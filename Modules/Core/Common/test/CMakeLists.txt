@@ -235,7 +235,7 @@ itk_add_test(
   ITKCommon1TestDriver
   itkVersionTest)
 
-if(ITK_BUILD_SHARED_LIBS)
+if(ITK_BUILD_SHARED_LIBS AND ITK_USE_AUTOLOAD_PATH)
   ## Create a library to test ITK loadable factories
   set(FactoryTest_Source itkFactoryTestLib.cxx)
   add_library(FactoryTestLib MODULE ${FactoryTest_Source})
@@ -1196,7 +1196,7 @@ itk_add_test(
   ITKCommon1TestDriver
   itkNumberToStringTest)
 
-if(ITK_BUILD_SHARED_LIBS)
+if(ITK_BUILD_SHARED_LIBS AND ITK_USE_AUTOLOAD_PATH)
   itk_add_test(
     NAME
     itkObjectFactoryTest2
