@@ -1565,6 +1565,7 @@ set(
   itkBuildInformationGTest.cxx
   itkByteSwapGTest.cxx
   itkBridgeCholeskySolveGTest.cxx
+  itkCgroupCpuLimitGTest.cxx
   itkCommandObserverObjectGTest.cxx
   itkCommonExceptionsGTest.cxx
   itkCommonTypeTraitsGTest.cxx
@@ -1701,6 +1702,11 @@ if(NOT ITK_USE_SYSTEM_VXL)
   list(APPEND ITKCommonGTests itkVnlReductionDeprecationGTest.cxx)
 endif()
 creategoogletestdriver(ITKCommon "${ITKCommon-Test_LIBRARIES}" "${ITKCommonGTests}")
+target_compile_definitions(
+  ITKCommonGTestDriver
+  PRIVATE
+    "-DITK_TEST_OUTPUT_DIR=${ITK_TEST_OUTPUT_DIR}"
+)
 # File-scope names in these sources collide in a unity translation unit.
 set_source_files_properties(
   itkImageBufferRangeGTest.cxx

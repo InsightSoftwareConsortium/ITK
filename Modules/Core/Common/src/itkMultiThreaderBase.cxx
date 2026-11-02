@@ -52,6 +52,12 @@
 #if defined(ITK_HAS_SCHED_GETAFFINITY)
 #  include <sched.h>
 #endif
+namespace itk::detail
+{
+// Defined in itkCgroupCpuLimit.cxx: the CPUs the Linux cgroup CPU quota allows this process, or the maximum if none.
+unsigned int
+GetProcessCgroupCpuLimit();
+} // namespace itk::detail
 
 #if defined(ITK_USE_TBB)
 #  include "itkTBBMultiThreader.h"
@@ -385,8 +391,11 @@ MultiThreaderBase::GetGlobalDefaultNumberOfThreads()
   return m_PimplGlobals->m_GlobalDefaultNumberOfThreads;
 }
 
+namespace
+{
+// The CPU count of the platform: the affinity mask where available, otherwise the processor count.
 ThreadIdType
-MultiThreaderBase::GetGlobalDefaultNumberOfThreadsByPlatform()
+GetPlatformCpuCount()
 {
 #if defined(ITK_HAS_SCHED_GETAFFINITY)
   cpu_set_t mask;
@@ -429,7 +438,15 @@ MultiThreaderBase::GetGlobalDefaultNumberOfThreadsByPlatform()
 #else
   return 1;
 #endif
-} // namespace itk
+}
+} // namespace
+
+ThreadIdType
+MultiThreaderBase::GetGlobalDefaultNumberOfThreadsByPlatform()
+{
+  // A CPU quota (for example docker --cpus or a Kubernetes CPU limit) does not change the platform CPU count.
+  return std::min<ThreadIdType>(GetPlatformCpuCount(), detail::GetProcessCgroupCpuLimit());
+}
 
 MultiThreaderBase::Pointer
 MultiThreaderBase::New()

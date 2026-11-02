@@ -62,6 +62,7 @@ set(
   ${ITKCommon_BINARY_DIR}/itkBuildInformation.cxx
   itkAnatomicalOrientation.cxx
   itkArrayOutputSpecialization.cxx
+  itkCgroupCpuLimit.cxx
   itkCommand.cxx
   itkCommonEnums.cxx
   itkCompensatedSummation.cxx
