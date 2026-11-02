@@ -1550,6 +1550,7 @@ set(
   itkBuildInformationGTest.cxx
   itkByteSwapGTest.cxx
   itkBridgeCholeskySolveGTest.cxx
+  itkCgroupCpuLimitGTest.cxx
   itkCommandObserverObjectGTest.cxx
   itkCommonExceptionsGTest.cxx
   itkCommonTypeTraitsGTest.cxx
