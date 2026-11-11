@@ -421,6 +421,13 @@ class itkTemplate(Mapping):
         """
         return hash(self.__name__)
 
+    def __or__(self, other):
+        """Support `X | Y` unions, which `typing.get_type_hints` builds."""
+        return Union[self, other]
+
+    def __ror__(self, other):
+        return Union[other, self]
+
     def __find_param__(self, paramSetString) -> List[Any]:
         """Find the parameters of the template.
 
