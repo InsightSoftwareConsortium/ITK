@@ -21,6 +21,7 @@
 #include "itkTransform.h"
 #include "itkIdentityTransform.h"
 #include "itkCompositeTransform.h"
+#include "itkMath.h"
 #include "itkPrintHelper.h"
 
 namespace itk
@@ -121,13 +122,24 @@ typename ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, 
   ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::GetNumberOfParameters()
     const
 {
-  const auto numberOfParameters = this->m_MovingTransform->GetNumberOfParameters();
+  const FullNumberOfParametersType numberOfParameters = this->GetFullNumberOfParameters();
   if (numberOfParameters > NumericTraits<NumberOfParametersType>::max())
   {
     itkExceptionMacro("Moving transform has " << numberOfParameters << " parameters, exceeding the metric limit of "
                                               << NumericTraits<NumberOfParametersType>::max());
   }
   return static_cast<NumberOfParametersType>(numberOfParameters);
+}
+
+template <unsigned int TFixedDimension,
+          unsigned int TMovingDimension,
+          typename TVirtualImage,
+          typename TParametersValueType>
+auto
+ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::
+  GetFullNumberOfParameters() const -> FullNumberOfParametersType
+{
+  return this->m_MovingTransform->GetNumberOfParameters();
 }
 
 template <unsigned int TFixedDimension,
@@ -161,7 +173,7 @@ typename ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, 
   ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::
     GetNumberOfLocalParameters() const
 {
-  return this->m_MovingTransform->GetNumberOfLocalParameters();
+  return Math::CastWithRangeCheck<NumberOfParametersType>(this->m_MovingTransform->GetNumberOfLocalParameters());
 }
 
 template <unsigned int TFixedDimension,
@@ -172,8 +184,8 @@ void
 ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::
   VerifyLocalAndFullParameterCountsAgree() const
 {
-  const NumberOfParametersType numberOfLocalParameters = this->GetNumberOfLocalParameters();
-  const IdentifierType         numberOfParameters = this->m_MovingTransform->GetNumberOfParameters();
+  const NumberOfParametersType     numberOfLocalParameters = this->GetNumberOfLocalParameters();
+  const FullNumberOfParametersType numberOfParameters = this->GetFullNumberOfParameters();
   if (!this->HasLocalSupport())
   {
     if (numberOfLocalParameters != numberOfParameters)
