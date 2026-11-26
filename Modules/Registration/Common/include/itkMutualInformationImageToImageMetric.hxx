@@ -260,7 +260,7 @@ MutualInformationImageToImageMetric<TFixedImage, TMovingImage>::GetValueAndDeriv
                                                                                       DerivativeType & derivative) const
 {
   value = MeasureType{};
-  const unsigned int numberOfParameters = this->m_Transform->GetNumberOfParameters();
+  const unsigned int numberOfParameters = this->GetNumberOfParameters();
   DerivativeType     temp(numberOfParameters);
   temp.Fill(0);
   derivative = temp;
@@ -419,7 +419,7 @@ MutualInformationImageToImageMetric<TFixedImage, TMovingImage>::CalculateDerivat
 
   this->m_Transform->ComputeJacobianWithRespectToParameters(point, jacobian);
 
-  const unsigned int numberOfParameters = this->m_Transform->GetNumberOfParameters();
+  const unsigned int numberOfParameters = this->GetNumberOfParameters();
   for (unsigned int k = 0; k < numberOfParameters; ++k)
   {
     derivatives[k] = 0.0;

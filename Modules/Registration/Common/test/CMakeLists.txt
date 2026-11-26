@@ -496,6 +496,7 @@ set(
   ITKRegistrationGTests
   itkGradientDifferenceImageToImageMetricGTest.cxx
   itkKullbackLeiblerCompareHistogramImageToImageMetricGTest.cxx
+  itkMetricParameterCountGTest.cxx
   itkMutualInformationMetricGTest.cxx
   itkTransformInitializersGTest.cxx
 )
