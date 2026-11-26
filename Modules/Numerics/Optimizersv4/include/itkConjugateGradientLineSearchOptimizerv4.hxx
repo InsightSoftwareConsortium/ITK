@@ -18,6 +18,9 @@
 #ifndef itkConjugateGradientLineSearchOptimizerv4_hxx
 #define itkConjugateGradientLineSearchOptimizerv4_hxx
 
+#include <functional>
+#include <numeric>
+
 
 namespace itk
 {
@@ -39,9 +42,9 @@ ConjugateGradientLineSearchOptimizerv4Template<TInternalComputationValueType>::S
   bool doOnlyInitialization)
 {
   this->m_LearningRate = this->m_InitialLearningRate;
-  this->m_ConjugateGradient.SetSize(this->m_Metric->GetNumberOfParameters());
+  this->m_ConjugateGradient.SetSize(this->m_Metric->GetFullNumberOfParameters());
   this->m_ConjugateGradient.Fill(TInternalComputationValueType{});
-  this->m_LastGradient.SetSize(this->m_Metric->GetNumberOfParameters());
+  this->m_LastGradient.SetSize(this->m_Metric->GetFullNumberOfParameters());
   this->m_LastGradient.Fill(TInternalComputationValueType{});
   Superclass::StartOptimization(doOnlyInitialization);
 }
@@ -61,10 +64,23 @@ ConjugateGradientLineSearchOptimizerv4Template<TInternalComputationValueType>::A
   }
 
   TInternalComputationValueType gamma{};
-  TInternalComputationValueType gammaDenom = inner_product(this->m_LastGradient, this->m_LastGradient);
+  // std::multiplies keeps each product unfused, as in vnl's inner_product.
+  const TInternalComputationValueType gammaDenom = std::inner_product(this->m_LastGradient.begin(),
+                                                                      this->m_LastGradient.end(),
+                                                                      this->m_LastGradient.begin(),
+                                                                      TInternalComputationValueType{},
+                                                                      std::plus<>{},
+                                                                      std::multiplies<>{});
   if (gammaDenom > itk::NumericTraits<TInternalComputationValueType>::epsilon())
   {
-    gamma = inner_product(this->m_Gradient - this->m_LastGradient, this->m_Gradient) / gammaDenom;
+    const auto gradientChange = this->m_Gradient - this->m_LastGradient;
+    gamma = std::inner_product(gradientChange.begin(),
+                               gradientChange.end(),
+                               this->m_Gradient.begin(),
+                               TInternalComputationValueType{},
+                               std::plus<>{},
+                               std::multiplies<>{}) /
+            gammaDenom;
   }
 
   /** Modified Polak-Ribiere restart conditions */

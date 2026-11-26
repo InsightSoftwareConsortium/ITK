@@ -19,6 +19,8 @@
 #define itkQuasiNewtonOptimizerv4_hxx
 
 #include "itkQuasiNewtonOptimizerv4EstimateNewtonStepThreader.h"
+#include <functional>
+#include <numeric>
 
 namespace itk
 {
@@ -57,9 +59,9 @@ QuasiNewtonOptimizerv4Template<TInternalComputationValueType>::StartOptimization
 {
   itkDebugMacro("StartOptimization");
 
-  const SizeValueType numPara = this->m_Metric->GetNumberOfParameters();
+  const SizeValueType numPara = this->m_Metric->GetFullNumberOfParameters();
   const SizeValueType numLocalPara = this->m_Metric->GetNumberOfLocalParameters();
-  const SizeValueType numLocals = this->m_Metric->GetNumberOfParameters() / numLocalPara;
+  const SizeValueType numLocals = this->m_Metric->GetFullNumberOfParameters() / numLocalPara;
 
   /* Set up the data for Quasi-Newton method */
   this->m_NewtonStep.SetSize(numPara);
@@ -92,7 +94,7 @@ void
 QuasiNewtonOptimizerv4Template<TInternalComputationValueType>::AdvanceOneStep()
 {
   itkDebugMacro("AdvanceOneStep");
-  const SizeValueType numPara = this->m_Metric->GetNumberOfParameters();
+  const SizeValueType numPara = this->m_Metric->GetFullNumberOfParameters();
   this->m_CurrentPosition = this->m_Metric->GetParameters();
 
   if (this->GetCurrentIteration() == 0)
@@ -137,7 +139,13 @@ QuasiNewtonOptimizerv4Template<TInternalComputationValueType>::AdvanceOneStep()
   {
     ParametersType lastStep(numPara);
     lastStep = this->m_CurrentPosition - this->m_PreviousPosition;
-    if (lastStep.squared_magnitude() < NumericTraits<TInternalComputationValueType>::epsilon())
+    // std::multiplies keeps each product unfused, as in vnl's inner_product.
+    if (std::inner_product(lastStep.begin(),
+                           lastStep.end(),
+                           lastStep.begin(),
+                           TInternalComputationValueType{},
+                           std::plus<>{},
+                           std::multiplies<>{}) < NumericTraits<TInternalComputationValueType>::epsilon())
     {
       this->m_StopCondition = StopConditionObjectToObjectOptimizerEnum::STEP_TOO_SMALL;
       this->m_StopConditionDescription << "Optimization stops after " << this->GetCurrentIteration()
@@ -179,7 +187,7 @@ void
 QuasiNewtonOptimizerv4Template<TInternalComputationValueType>::CombineGradientNewtonStep()
 {
   const SizeValueType numLocalPara = this->m_Metric->GetNumberOfLocalParameters();
-  const SizeValueType numLocals = this->m_Metric->GetNumberOfParameters() / numLocalPara;
+  const SizeValueType numLocals = this->m_Metric->GetFullNumberOfParameters() / numLocalPara;
 
   bool validNewtonStepExists = false;
   for (SizeValueType loc = 0; loc < numLocals; ++loc)
@@ -361,8 +369,10 @@ QuasiNewtonOptimizerv4Template<TInternalComputationValueType>::ComputeHessianAnd
 
   edg = this->m_HessianArray[loc] * dx;
 
-  TInternalComputationValueType dot_dg_dx = inner_product(dg, dx);
-  TInternalComputationValueType dot_edg_dx = inner_product(edg, dx);
+  TInternalComputationValueType dot_dg_dx = std::inner_product(
+    dg.begin(), dg.end(), dx.begin(), TInternalComputationValueType{}, std::plus<>{}, std::multiplies<>{});
+  TInternalComputationValueType dot_edg_dx = std::inner_product(
+    edg.begin(), edg.end(), dx.begin(), TInternalComputationValueType{}, std::plus<>{}, std::multiplies<>{});
 
   if (itk::Math::Absolute(dot_dg_dx) <= NumericTraits<TInternalComputationValueType>::epsilon() ||
       itk::Math::Absolute(dot_edg_dx) <= NumericTraits<TInternalComputationValueType>::epsilon())
