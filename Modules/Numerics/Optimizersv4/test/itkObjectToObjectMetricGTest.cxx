@@ -19,9 +19,13 @@
 // First include the header file to be tested:
 #include "itkObjectToObjectMetric.h"
 
+#include "itkConjugateGradientLineSearchOptimizerv4.h"
 #include "itkGTest.h"
 #include "itkIdentityTransform.h"
+#include "itkQuasiNewtonOptimizerv4.h"
+#include "itkRegularStepGradientDescentOptimizerv4.h"
 #include <limits>
+#include <type_traits>
 
 namespace
 {
@@ -48,12 +52,25 @@ public:
     return m_Count;
   }
 
+  void
+  SetLocalCount(NumberOfParametersType count)
+  {
+    m_LocalCount = count;
+  }
+
+  NumberOfParametersType
+  GetNumberOfLocalParameters() const override
+  {
+    return m_LocalCount == 0 ? m_Count : m_LocalCount;
+  }
+
 protected:
   CountTransform() = default;
   ~CountTransform() override = default;
 
 private:
   NumberOfParametersType m_Count{};
+  NumberOfParametersType m_LocalCount{};
 };
 
 class CountMetric : public itk::ObjectToObjectMetric<3, 3>
@@ -95,6 +112,179 @@ protected:
   CountMetric() = default;
   ~CountMetric() override = default;
 };
+
+class LegacyCountMetric : public itk::ObjectToObjectMetricBase
+{
+public:
+  ITK_DISALLOW_COPY_AND_MOVE(LegacyCountMetric);
+
+  using Self = LegacyCountMetric;
+  using Superclass = itk::ObjectToObjectMetricBase;
+  using Pointer = itk::SmartPointer<Self>;
+  itkNewMacro(Self);
+  itkOverrideGetNameOfClassMacro(LegacyCountMetric);
+
+  void
+  Initialize() override
+  {}
+  MeasureType
+  GetValue() const override
+  {
+    return 0.0;
+  }
+  void
+  GetDerivative(DerivativeType &) const override
+  {}
+  void
+  GetValueAndDerivative(MeasureType &, DerivativeType &) const override
+  {}
+  unsigned int
+  GetNumberOfParameters() const override
+  {
+    return 17;
+  }
+  unsigned int
+  GetNumberOfLocalParameters() const override
+  {
+    return 1;
+  }
+  void
+  SetParameters(ParametersType &) override
+  {}
+  const ParametersType &
+  GetParameters() const override
+  {
+    return m_Parameters;
+  }
+  bool
+  HasLocalSupport() const override
+  {
+    return false;
+  }
+  void
+  UpdateTransformParameters(const DerivativeType &, ParametersValueType) override
+  {}
+
+protected:
+  LegacyCountMetric() = default;
+  ~LegacyCountMetric() override = default;
+
+private:
+  ParametersType m_Parameters{};
+};
+
+// A quarter of the squared norm of its parameters. Acts like a metric with more than 2^32 - 1 parameters: only the
+// full count is available.
+class FullCountOnlyMetric : public itk::ObjectToObjectMetricBase
+{
+public:
+  ITK_DISALLOW_COPY_AND_MOVE(FullCountOnlyMetric);
+
+  using Self = FullCountOnlyMetric;
+  using Superclass = itk::ObjectToObjectMetricBase;
+  using Pointer = itk::SmartPointer<Self>;
+  itkNewMacro(Self);
+  itkOverrideGetNameOfClassMacro(FullCountOnlyMetric);
+
+  void
+  Initialize() override
+  {}
+  MeasureType
+  GetValue() const override
+  {
+    return m_Parameters.squared_magnitude() / 4.0;
+  }
+  void
+  GetDerivative(DerivativeType & derivative) const override
+  {
+    // v4 metrics return the direction that lowers the value.
+    derivative = m_Parameters * -0.5;
+  }
+  void
+  GetValueAndDerivative(MeasureType & value, DerivativeType & derivative) const override
+  {
+    value = this->GetValue();
+    this->GetDerivative(derivative);
+  }
+  unsigned int
+  GetNumberOfParameters() const override
+  {
+    itkExceptionStringMacro("The parameter count does not fit in 32 bits.");
+  }
+  FullNumberOfParametersType
+  GetFullNumberOfParameters() const override
+  {
+    return m_Parameters.GetSize();
+  }
+  void
+  SetNumberOfLocalParameters(unsigned int count)
+  {
+    m_NumberOfLocalParameters = count;
+  }
+  unsigned int
+  GetNumberOfLocalParameters() const override
+  {
+    return m_NumberOfLocalParameters;
+  }
+  void
+  SetParameters(ParametersType & parameters) override
+  {
+    m_Parameters = parameters;
+  }
+  const ParametersType &
+  GetParameters() const override
+  {
+    return m_Parameters;
+  }
+  bool
+  HasLocalSupport() const override
+  {
+    return m_NumberOfLocalParameters != m_Parameters.GetSize();
+  }
+  void
+  UpdateTransformParameters(const DerivativeType & update, ParametersValueType factor) override
+  {
+    m_Parameters += update * factor;
+  }
+
+protected:
+  FullCountOnlyMetric() { m_Parameters.Fill(4.0); }
+  ~FullCountOnlyMetric() override = default;
+
+private:
+  ParametersType m_Parameters{ 6 };
+  unsigned int   m_NumberOfLocalParameters{ 2 };
+};
+
+template <typename TOptimizer>
+class Optimizerv4FullParameterCount : public testing::Test
+{};
+
+using FullCountOptimizerTypes = testing::Types<itk::RegularStepGradientDescentOptimizerv4<double>,
+                                               itk::ConjugateGradientLineSearchOptimizerv4,
+                                               itk::QuasiNewtonOptimizerv4>;
+TYPED_TEST_SUITE(Optimizerv4FullParameterCount, FullCountOptimizerTypes);
+
+using TransformCountType = CountTransform::NumberOfParametersType;
+using MetricCountType = CountMetric::NumberOfParametersType;
+constexpr auto MetricCountMaximum = static_cast<TransformCountType>(std::numeric_limits<MetricCountType>::max());
+
+class ObjectToObjectMetricWideCount : public testing::Test
+{
+protected:
+  void
+  SetUp() override
+  {
+    if (std::numeric_limits<TransformCountType>::digits <= std::numeric_limits<MetricCountType>::digits)
+    {
+      GTEST_SKIP() << "The transform count type is not wider than the metric count type";
+    }
+    m_Metric->SetMovingTransform(m_Transform);
+  }
+
+  CountTransform::Pointer m_Transform{ CountTransform::New() };
+  CountMetric::Pointer    m_Metric{ CountMetric::New() };
+};
 } // namespace
 
 TEST(ObjectToObjectMetric, PreservesRepresentableParameterCounts)
@@ -107,24 +297,59 @@ TEST(ObjectToObjectMetric, PreservesRepresentableParameterCounts)
   {
     transform->SetCount(count);
     EXPECT_EQ(metric->GetNumberOfParameters(), count);
+    EXPECT_EQ(metric->GetFullNumberOfParameters(), count);
+    EXPECT_EQ(metric->GetNumberOfLocalParameters(), count);
   }
 }
 
-TEST(ObjectToObjectMetric, RejectsParameterCountOverflow)
+TEST(ObjectToObjectMetric, FullParameterCountDefaultsToLegacyOverride)
 {
-  using TransformCountType = CountTransform::NumberOfParametersType;
-  using MetricCountType = CountMetric::NumberOfParametersType;
-  if constexpr (std::numeric_limits<TransformCountType>::digits <= std::numeric_limits<MetricCountType>::digits)
+  const auto                                   metric = LegacyCountMetric::New();
+  const itk::ObjectToObjectMetricBase::Pointer base = metric.GetPointer();
+  EXPECT_EQ(base->GetFullNumberOfParameters(), 17u);
+}
+
+TEST_F(ObjectToObjectMetricWideCount, ReportsFullParameterCountBeyond32Bits)
+{
+  const TransformCountType count = MetricCountMaximum + 4;
+  m_Transform->SetCount(count);
+  EXPECT_EQ(m_Metric->GetFullNumberOfParameters(), count);
+  EXPECT_THROW(m_Metric->GetNumberOfParameters(), itk::ExceptionObject);
+  EXPECT_THROW(m_Metric->GetNumberOfLocalParameters(), itk::ExceptionObject);
+}
+
+TEST_F(ObjectToObjectMetricWideCount, DenseFieldKeepsItsLocalCountBeyond32Bits)
+{
+  constexpr TransformCountType localCount{ 3 };
+  constexpr TransformCountType numberOfVoxels = MetricCountMaximum + 1;
+  m_Transform->SetCount(numberOfVoxels * localCount);
+  m_Transform->SetLocalCount(localCount);
+  EXPECT_EQ(m_Metric->GetFullNumberOfParameters(), numberOfVoxels * localCount);
+  EXPECT_EQ(m_Metric->GetNumberOfLocalParameters(), localCount);
+  EXPECT_THROW(m_Metric->GetNumberOfParameters(), itk::ExceptionObject);
+}
+
+TEST_F(ObjectToObjectMetricWideCount, RejectsParameterCountOverflow)
+{
+  m_Transform->SetCount(MetricCountMaximum + 1);
+  EXPECT_THROW(m_Metric->GetNumberOfParameters(), itk::ExceptionObject);
+}
+
+TYPED_TEST(Optimizerv4FullParameterCount, OptimizesWithOnlyTheFullCountAvailable)
+{
+  const auto metric = FullCountOnlyMetric::New();
+  if (std::is_same_v<TypeParam, itk::RegularStepGradientDescentOptimizerv4<double>>)
   {
-    GTEST_SKIP() << "The transform count type is not wider than the metric count type";
+    // This optimizer needs one scale per parameter, so it does not support local parameters.
+    metric->SetNumberOfLocalParameters(static_cast<unsigned int>(metric->GetFullNumberOfParameters()));
   }
-  else
-  {
-    const auto transform = CountTransform::New();
-    const auto metric = CountMetric::New();
-    metric->SetMovingTransform(transform);
-    const auto maximum = static_cast<TransformCountType>(std::numeric_limits<MetricCountType>::max());
-    transform->SetCount(maximum + TransformCountType{ 1 });
-    EXPECT_THROW(metric->GetNumberOfParameters(), itk::ExceptionObject);
-  }
+  const auto initialValue = metric->GetValue();
+
+  const auto optimizer = TypeParam::New();
+  optimizer->SetMetric(metric);
+  optimizer->SetLearningRate(0.1);
+  // QuasiNewton needs a scales estimator after its first iteration.
+  optimizer->SetNumberOfIterations(1);
+  ASSERT_NO_THROW(optimizer->StartOptimization());
+  EXPECT_LT(metric->GetValue(), initialValue);
 }

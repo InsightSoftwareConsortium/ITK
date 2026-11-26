@@ -20,6 +20,7 @@
 
 #include "itkIdentityTransform.h"
 #include "itkCompensatedSummation.h"
+#include "itkMath.h"
 #include "itkPrintHelper.h"
 
 namespace itk
@@ -254,7 +255,7 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
   {
     // Initialize() compares the virtual domain only with the displacement field that was added last.
     // Dividing cannot overflow, unlike multiplying the local count by the pixel count.
-    const NumberOfParametersType numberOfParameters = this->GetNumberOfParameters();
+    const FullNumberOfParametersType numberOfParameters = this->GetFullNumberOfParameters();
     // A global transform may have no virtual domain, and GetVirtualRegion() would then throw.
     const SizeValueType numberOfVirtualPixels =
       this->HasLocalSupport() ? this->GetVirtualRegion().GetNumberOfPixels() : SizeValueType{};
@@ -284,7 +285,7 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
   }
   else
   {
-    derivative.SetSize(this->GetNumberOfParameters());
+    derivative.SetSize(this->GetFullNumberOfParameters());
   }
   derivative.Fill(DerivativeValueType{});
 
@@ -388,7 +389,7 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
           {
             for (NumberOfParametersType par = 0; par < numberOfLocalParameters; ++par)
             {
-              derivative[this->GetNumberOfLocalParameters() * index + par] = threadLocalTransformDerivative[par];
+              derivative[numberOfLocalParameters * index + par] = threadLocalTransformDerivative[par];
             }
           }
         }
@@ -472,9 +473,10 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
   // is scalar (both of which are verified during Metric initialization).
   try
   {
-    const OffsetValueType offset =
-      this->ComputeParameterOffsetFromVirtualPoint(virtualPoint, this->GetNumberOfLocalParameters());
-    for (NumberOfParametersType i = 0; i < this->GetNumberOfLocalParameters(); ++i)
+    // The caller sizes pointDerivative to the local parameter count.
+    const auto numberOfLocalParameters = Math::CastWithRangeCheck<NumberOfParametersType>(pointDerivative.GetSize());
+    const OffsetValueType offset = this->ComputeParameterOffsetFromVirtualPoint(virtualPoint, numberOfLocalParameters);
+    for (NumberOfParametersType i = 0; i < numberOfLocalParameters; ++i)
     {
       /* Be sure to *add* here and not assign. Required for proper behavior
        * with multi-variate metric. */
