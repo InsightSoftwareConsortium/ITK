@@ -30,6 +30,10 @@ details: |
 
   The Amoeba, LBFGS, LBFGSB, OnePlusOne, and Powell v4 optimizers still call
   `GetNumberOfParameters()` and throw for counts above 2^32 - 1.
+
+  The v3 metrics in `Registration/Common` now throw `itk::RangeError` when the
+  transform's count does not fit in `unsigned int`, where they previously
+  truncated it.
 actions:
   - No action is needed for code that overrides or calls
     `GetNumberOfParameters()`.
