@@ -95,6 +95,16 @@ itkMaskFeaturePointSelectionFilterTest(int argc, char * argv[])
   using MaskImageType = itk::Image<MaskPixelType, Dimension>;
   MaskImageType::Pointer maskImage;
 
+  // A mask that does not cover the input image is rejected
+  ITK_TRY_EXPECT_NO_EXCEPTION(reader->Update());
+  auto smallMaskRegion = reader->GetOutput()->GetLargestPossibleRegion();
+  smallMaskRegion.SetSize(0, smallMaskRegion.GetSize(0) / 2);
+  auto smallMask = MaskImageType::New();
+  smallMask->SetRegions(smallMaskRegion);
+  smallMask->AllocateInitialized();
+  filter->SetMaskImage(smallMask);
+  ITK_TRY_EXPECT_EXCEPTION(filter->Update());
+
   if (argc >= 8)
   {
     maskImage = itk::ReadImage<InputImageType>(argv[7]);
