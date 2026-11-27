@@ -20,7 +20,7 @@
 
 #include "itkImageScanlineIterator.h"
 #include "itkGaborKernelFunction.h"
-#include "itkProgressReporter.h"
+#include "itkTotalProgressReporter.h"
 #include "itkObjectFactory.h"
 
 namespace itk
@@ -54,10 +54,11 @@ GaborImageSource<TOutputImage>::GenerateData()
   gabor->SetPhaseOffset(this->m_PhaseOffset);
   gabor->SetCalculateImaginaryPart(this->m_CalculateImaginaryPart);
 
-  ProgressReporter progress(this, 0, outputPtr->GetRequestedRegion().GetNumberOfPixels());
+  const auto &          region = outputPtr->GetRequestedRegion();
+  TotalProgressReporter progress(this, region.GetNumberOfPixels());
 
   // Walk the output image, evaluating the spatial function at each pixel
-  for (ImageScanlineIterator outIt(outputPtr, outputPtr->GetRequestedRegion()); !outIt.IsAtEnd(); outIt.NextLine())
+  for (ImageScanlineIterator outIt(outputPtr, region); !outIt.IsAtEnd(); outIt.NextLine())
   {
     for (auto index = outIt.ComputeIndex(); !outIt.IsAtEndOfLine(); ++outIt, ++index[0])
     {
@@ -73,8 +74,8 @@ GaborImageSource<TOutputImage>::GenerateData()
 
       // Set the pixel value to the function value
       outIt.Set(static_cast<PixelType>(value));
-      progress.CompletedPixel();
     }
+    progress.Completed(region.GetSize(0));
   }
 }
 
