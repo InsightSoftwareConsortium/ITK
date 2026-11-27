@@ -18,6 +18,7 @@
 
 #include "itkMath.h"
 #include "itkNumericTraits.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkVectorRescaleIntensityImageFilter.h"
 #include "itkTestingMacros.h"
 
