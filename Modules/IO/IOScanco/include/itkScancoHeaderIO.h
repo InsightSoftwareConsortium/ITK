@@ -49,7 +49,7 @@ public:
    * \param headerData Pointer to the location to store the header data
    * \note m_RawHeader will be overwritten on read and/or write
    * \param filename optional filename to read the header from or write to.
-   * \ifnot filename is provided, it can be specified later using ReadHeader or WriteHeader
+   * If no filename is provided, it can be specified later using ReadHeader or WriteHeader
    * \see ReadHeader(std::string filename) and WriteHeader(std::string filename)
    * \throws std::runtime_error if headerData is null.
    */

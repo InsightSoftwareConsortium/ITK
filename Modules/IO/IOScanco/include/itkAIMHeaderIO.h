@@ -71,13 +71,12 @@ protected:
 
   /** Read the AIM v030 image structure header from a data structure.
    * \param headerData pointer to structure containing image structure header
-   * \overload ReadImgStructHeader for AIM v020
    */
   void
   ReadImgStructHeader(AIMV030StructHeader * headerData);
 
   /** Read the AIM processing log from the file stream.
-   * \param file The input file stream to read the header from.
+   * \param infile The input file stream to read the header from.
    * \param length The length of the processing log to read.
    * \param offset The offset in the file to start reading from.
    * \returns size of the processing log read
