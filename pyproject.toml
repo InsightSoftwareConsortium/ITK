@@ -139,6 +139,8 @@ depends-on = ["build-ci"]
 
 [tool.pixi.feature.doxygen.dependencies]
 doxygen = ">=1.13,<2"
+fftw = ">=3.3"
+numpy = ">=2.3.4,<3"
 
 # \cite resolution shells out to perl and bibtex; explicit \dot commands need graphviz.
 # texlive-core (the bibtex provider, ~100 MB but linux-only on conda-forge) resolves
@@ -179,6 +181,50 @@ cmd = '''cmake \
   -DModule_MGHIO:BOOL=ON \
   -DModule_GenericLabelInterpolator:BOOL=ON \
   -DModule_AdaptiveDenoising:BOOL=ON \
+  -DModule_AnisotropicDiffusionLBR:BOOL=ON \
+  -DModule_BSplineGradient:BOOL=ON \
+  -DModule_BoneEnhancement:BOOL=ON \
+  -DModule_BoneMorphometry:BOOL=ON \
+  -DModule_Cuberille:BOOL=ON \
+  -DModule_FastBilateral:BOOL=ON \
+  -DModule_FixedPointInverseDisplacementField:BOOL=ON \
+  -DModule_Fpfh:BOOL=ON \
+  -DModule_GrowCut:BOOL=ON \
+  -DModule_HigherOrderAccurateGradient:BOOL=ON \
+  -DModule_IOFDF:BOOL=ON \
+  -DModule_IOMeshMZ3:BOOL=ON \
+  -DModule_IOMeshSTL:BOOL=ON \
+  -DModule_IOMeshSWC:BOOL=ON \
+  -DModule_IOScanco:BOOL=ON \
+  -DModule_IsotropicWavelets:BOOL=ON \
+  -DModule_LabelErodeDilate:BOOL=ON \
+  -DModule_MeshNoise:BOOL=ON \
+  -DModule_MeshToPolyData:BOOL=ON \
+  -DModule_MinimalPathExtraction:BOOL=ON \
+  -DModule_Montage:BOOL=ON \
+  -DModule_MorphologicalContourInterpolation:BOOL=ON \
+  -DModule_MultipleImageIterator:BOOL=ON \
+  -DModule_ParabolicMorphology:BOOL=ON \
+  -DModule_PhaseSymmetry:BOOL=ON \
+  -DModule_PolarTransform:BOOL=ON \
+  -DModule_PrincipalComponentsAnalysis:BOOL=ON \
+  -DModule_RANSAC:BOOL=ON \
+  -DModule_RLEImage:BOOL=ON \
+  -DModule_SmoothingRecursiveYvvGaussianFilter:BOOL=ON \
+  -DModule_SplitComponents:BOOL=ON \
+  -DModule_Strain:BOOL=ON \
+  -DModule_SubdivisionQuadEdgeMeshFilter:BOOL=ON \
+  -DModule_TextureFeatures:BOOL=ON \
+  -DModule_Thickness3D:BOOL=ON \
+  -DModule_TwoProjectionRegistration:BOOL=ON \
+  -DModule_VariationalRegistration:BOOL=ON \
+  -DModule_ITKIOPhilipsREC:BOOL=ON \
+  -DModule_ITKIOTransformMINC:BOOL=ON \
+  -DModule_ITKBridgeNumPy:BOOL=ON \
+  -DModule_ITKFFTW:BOOL=ON \
+  -DITK_USE_FFTWD:BOOL=ON \
+  -DITK_USE_FFTWF:BOOL=ON \
+  -DITK_USE_SYSTEM_FFTW:BOOL=ON \
   -DITK_DOXYGEN_WARNINGS_ONLY:BOOL=ON'''
 description = "Configure ITK for the Doxygen warnings check"
 
