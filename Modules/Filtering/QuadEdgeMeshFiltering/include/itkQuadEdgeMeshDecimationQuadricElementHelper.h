@@ -19,6 +19,7 @@
 #define itkQuadEdgeMeshDecimationQuadricElementHelper_h
 
 #include "itkPoint.h"
+#include "itkBridgeMathReductions.h"
 #include "itkBridgeMathSVD.h"
 #include "vnl/vnl_vector_fixed.h"
 #include "vnl/vnl_matrix.h"
@@ -105,7 +106,16 @@ public:
     // Fold the absolute and relative singular-value tolerances into one rcond.
     const CoordType rcond =
       (wmax > CoordType{}) ? std::max(m_SVDAbsoluteThreshold / wmax, m_SVDRelativeThreshold) : m_SVDRelativeThreshold;
-    const CoordType oError = inner_product(iP.GetVnlVector(), svd.Recompose(rcond) * iP.GetVnlVector());
+    const auto recomposed = svd.Recompose(rcond);
+    CoordType  oError{};
+    for (size_t i = 0; i < recomposed.rows(); ++i)
+    {
+      const CoordType * row = recomposed[i];
+      const CoordType   projected = bridge::Math::DotProduct(row, row + recomposed.cols(), iP.begin());
+      // A separate statement, which clang and MSVC do not fuse into the sum, as in vnl.
+      const CoordType term = iP[i] * projected;
+      oError += term;
+    }
 
     return this->m_Coefficients.back() - oError;
     /*
