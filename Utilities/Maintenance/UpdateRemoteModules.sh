@@ -18,26 +18,70 @@
 #
 #==========================================================================*/
 
-
-# This script updates the git commit hashes of all successful remote modules.
-#
-# The script updates the git commit hashes in ITK's Modules/Remote
-# '*.remote.cmake' files for the remote modules whose CI build status is
-# successful.
-
+#% NAME
+#%     UpdateRemoteModules.sh - update the commit hashes of ITK's remote modules
+#%
+#% SYNOPSIS
+#%     UpdateRemoteModules.sh [-ongreen]
+#%     UpdateRemoteModules.sh -h | --help
+#%
+#% DESCRIPTION
+#%     This script updates the git commit hash in each of ITK's remote module
+#%     files (Modules/Remote/*.remote.cmake) to the latest commit on that
+#%     module's master or main branch. It edits those files in place and does
+#%     not commit the changes, so the result should be reviewed and committed
+#%     afterwards. To find each latest commit, it contacts GitHub over SSH.
+#%
+#%     Only -h, --help and -ongreen are recognized, and only as the first
+#%     argument. Any other argument is ignored and the update runs, so use
+#%     --help to read this text without modifying any files.
+#%
+#%     When it finishes, the script prints a list headed "Modules updated:",
+#%     or "All modules are up to date" when nothing was updated, including
+#%     when -ongreen skipped every newer commit. With -ongreen, it also lists
+#%     the skipped modules under "Modules failing:".
+#%
+#% OPTIONS
+#%     -h, --help
+#%         Print the usage summary and exit without making any changes.
+#%
+#%     -ongreen
+#%         Update a module only if its latest commit has the combined commit
+#%         status "success" in the GitHub Statuses API. GitHub Actions check
+#%         runs are not counted, and a failed or rate-limited request counts
+#%         as failing. Modules that fail the check are left unchanged and
+#%         listed as failing. Without this option, every module with a newer
+#%         commit is updated and no status is checked.
+#%
+#% IMPLEMENTATION
+#%     The script finds Modules/Remote relative to its own path, so run it
+#%     with a path such as ./Utilities/Maintenance/UpdateRemoteModules.sh;
+#%     running "bash UpdateRemoteModules.sh" from its own directory fails. It
+#%     reads each module's GIT_TAG and GIT_REPOSITORY, finds the latest commit
+#%     with git ls-remote over SSH, so a GitHub SSH key is required, and
+#%     rewrites the hash with ex. With -ongreen, it makes one unauthenticated
+#%     GitHub API request per module with a newer commit, which counts toward
+#%     GitHub's rate limit.
+#%
+#% EXAMPLES
+#%     ./Utilities/Maintenance/UpdateRemoteModules.sh --help
+#%         Print the usage text without changing anything.
+#%
+#%     ./Utilities/Maintenance/UpdateRemoteModules.sh
+#%         Update every remote module that has a newer commit.
+#%
+#%     ./Utilities/Maintenance/UpdateRemoteModules.sh -ongreen
+#%         Update modules whose latest commit has a successful status.
+#%
+#% SEE ALSO
+#%     - Release.md (Documentation/Maintenance/Release.md):
+#%         Describes the remote module procedure this script belongs to.
+#%     - UpdateRequiredITKVersionInRemoteModules.sh (same directory):
+#%         Updates the required ITK version in a remote module.
 
 # Utility functions
 usage() {
-cat << EOF
-Usage: $0
-
-Use this script to update the git commit hashes of all successful remote
-modules.
-
-The script updates the git commit hashes in ITK's Modules/Remote
-'*.remote.cmake' files for the remote modules whose CI build status is
-successful.
-EOF
+  sed -n 's/^#% \{0,1\}//p' "${BASH_SOURCE[0]}"
 }
 
 die() {
