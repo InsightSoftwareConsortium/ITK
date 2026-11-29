@@ -19,6 +19,7 @@
 #ifndef itkVectorFieldPCA_hxx
 #define itkVectorFieldPCA_hxx
 
+#include "itkBridgeMathReductions.h"
 #include "itkBridgeSymmetricEigenDecomposition.h"
 #include "vnl/vnl_c_vector.h"
 #include "itkMath.h"
@@ -216,7 +217,7 @@ VectorFieldPCA<TVectorFieldElementType,
       }
 
       MatrixType tmpB = alphaK - m_AveVectorField;
-      m_K(k, l) = vnl_c_vector<TPCType>::dot_product(tmpA.data_block(), tmpB.data_block(), tmpA.size());
+      m_K(k, l) = bridge::Math::DotProduct(tmpA, tmpB);
       m_K(l, k) = m_K(k, l);
     }
   }
