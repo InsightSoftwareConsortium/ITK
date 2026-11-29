@@ -22,6 +22,7 @@
 #endif
 
 #include "vnl_c_vector.h"
+#include "vnl_reduction_deprecation.h"
 #include "vnl_error.h"
 #include "vnl/vnl_export.h"
 #ifdef NDEBUG
@@ -43,9 +44,20 @@ class vnl_matrix;
 template <class T>
 VNL_EXPORT T
 dot_product(v const &, v const &);
+namespace vnl_detail
+{
 template <class T>
 VNL_EXPORT T
 inner_product(const v &, const v &);
+} // namespace vnl_detail
+#if VNL_DECLARE_DEPRECATED_REDUCTIONS
+template <class T>
+VNL_REDUCTION_DEPRECATED inline T
+inner_product(const v & a, const v & b)
+{
+  return vnl_detail::inner_product(a, b);
+}
+#endif
 template <class T>
 VNL_EXPORT T
 bracket(const v &, const m &, const v &);

@@ -591,7 +591,7 @@ dot_product(const vnl_vector<T> & v1, const vnl_vector<T> & v2)
 
 template <class T>
 T
-inner_product(const vnl_vector<T> & v1, const vnl_vector<T> & v2)
+vnl_detail::inner_product(const vnl_vector<T> & v1, const vnl_vector<T> & v2)
 {
 #ifndef NDEBUG
   if (v1.size() != v2.size())
@@ -717,7 +717,7 @@ cos_angle(const vnl_vector<T> & a, const vnl_vector<T> & b)
   using abs_t = typename vnl_numeric_traits<T>::abs_t;
   using abs_r = typename vnl_numeric_traits<abs_t>::real_t;
 
-  const real_t ab = inner_product(a, b);
+  const real_t ab = vnl_detail::inner_product(a, b);
   const real_t a_b = static_cast<real_t>(std::sqrt(abs_r(a.squared_magnitude() * b.squared_magnitude())));
   return T(ab / a_b);
 }
@@ -862,7 +862,7 @@ operator>>(std::istream & s, vnl_vector<T> & M)
   template VNL_EXPORT vnl_vector<T> element_product(vnl_vector<T> const &, vnl_vector<T> const &);    \
   template VNL_EXPORT vnl_vector<T> element_quotient(vnl_vector<T> const &, vnl_vector<T> const &);   \
   /* dot products, angles etc */                                                                      \
-  template VNL_EXPORT T inner_product(vnl_vector<T> const &, vnl_vector<T> const &);                  \
+  template VNL_EXPORT T vnl_detail::inner_product(vnl_vector<T> const &, vnl_vector<T> const &);      \
   template VNL_EXPORT T dot_product(vnl_vector<T> const &, vnl_vector<T> const &);                    \
   template VNL_EXPORT T bracket(vnl_vector<T> const &, vnl_matrix<T> const &, vnl_vector<T> const &); \
   template VNL_EXPORT vnl_matrix<T> outer_product(vnl_vector<T> const &, vnl_vector<T> const &);      \
