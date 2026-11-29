@@ -42,6 +42,7 @@ public:
 
   /** Write the header to an open file stream.
    * \param outfile Pointer to an open std::ofstream where the header will be written.
+   * \param imageSize size of the image that will be written after the header, in bytes
    * \throws std::runtime_error if headerData is null.
    * \returns number of bytes written to the file.
    */
@@ -56,7 +57,7 @@ private:
    * \param hour The hour (0-23).
    * \param minute The minute (0-59).
    * \param second The second (0-59).
-   * \param millis The milliseconds (0-999).
+   * \param milli The milliseconds (0-999).
    */
   void
   ReadDateValues(const int year,
