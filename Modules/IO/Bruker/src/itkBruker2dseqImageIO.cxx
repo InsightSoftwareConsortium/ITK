@@ -1066,7 +1066,7 @@ Bruker2dseqImageIO::ReadImageInformation()
           const vnl_vector<double> slice1(&position[0], 3);
           const vnl_vector<double> slice2(&position[3 * positionStride], 3);
           sliceDiff = slice2 - slice1;
-          spacingZ = sliceDiff.magnitude();
+          spacingZ = bridge::Math::Norm(sliceDiff);
         }
       }
       // A step well below the slice thickness lies inside one slice, so its sign is noise

@@ -23,6 +23,7 @@
 #include "itkNeighborhoodAlgorithm.h"
 #include "itkBinaryFunctorImageFilter.h"
 #include "itkDigitizerFunctor.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -412,8 +413,8 @@ RunLengthTextureFeaturesImageFilter<TInputImage, TOutputImage, TMaskImage>::Comp
       longRunHighGreyLevelEmphasis += (frequency * i2 * j2);
     }
   }
-  greyLevelNonuniformity = greyLevelNonuniformityVector.squared_magnitude();
-  runLengthNonuniformity = runLengthNonuniformityVector.squared_magnitude();
+  greyLevelNonuniformity = bridge::Math::SquaredNorm(greyLevelNonuniformityVector);
+  runLengthNonuniformity = bridge::Math::SquaredNorm(runLengthNonuniformityVector);
 
   // Normalize all measures by the total number of runs
 
