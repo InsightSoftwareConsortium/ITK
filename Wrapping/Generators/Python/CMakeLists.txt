@@ -42,7 +42,7 @@ set(_python_install_path "${PY_SITE_PACKAGES_PATH}")
 if(Python3_EXECUTABLE AND NOT _python_install_path)
   execute_process(
     COMMAND
-      "${Python3_EXECUTABLE}" -c "import json, sys, sysconfig; print(json.dumps([sys.prefix, sysconfig.get_path('platlib')]))"
+      "${Python3_EXECUTABLE}" -c "import json, sys, sysconfig; print(json.dumps([sys.prefix, sysconfig.get_path('platlib'), sysconfig.get_path('data')]))"
     RESULT_VARIABLE _python_install_result
     OUTPUT_VARIABLE _python_install_info
     OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -52,19 +52,26 @@ if(Python3_EXECUTABLE AND NOT _python_install_path)
   endif()
   string(JSON _python_prefix GET "${_python_install_info}" 0)
   string(JSON _python_site_packages GET "${_python_install_info}" 1)
+  string(JSON _python_data_prefix GET "${_python_install_info}" 2)
   cmake_path(CONVERT "${_python_prefix}" TO_CMAKE_PATH_LIST _python_prefix NORMALIZE)
   cmake_path(CONVERT "${_python_site_packages}" TO_CMAKE_PATH_LIST _python_site_packages NORMALIZE)
+  cmake_path(CONVERT "${_python_data_prefix}" TO_CMAKE_PATH_LIST _python_data_prefix NORMALIZE)
   cmake_path(NORMAL_PATH CMAKE_INSTALL_PREFIX OUTPUT_VARIABLE _install_prefix)
-  if(_install_prefix STREQUAL _python_prefix)
-    set(_python_install_path "${_python_site_packages}")
-  else()
-    cmake_path(RELATIVE_PATH _python_site_packages BASE_DIRECTORY "${_python_prefix}" OUTPUT_VARIABLE _python_install_path)
-    if(IS_ABSOLUTE "${_python_install_path}" OR _python_install_path MATCHES "^\\.\\.(/|$)")
-      if(WIN32)
-        set(_python_install_path "Lib/site-packages")
-      else()
-        set(_python_install_path "lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/site-packages")
-      endif()
+
+  set(_python_package_prefix "${_python_prefix}")
+  if(NOT _install_prefix STREQUAL _python_prefix)
+    # A distribution may put its package layout under an effective prefix such as /usr/local.
+    cmake_path(IS_PREFIX _python_data_prefix "${_python_site_packages}" NORMALIZE _packages_under_data)
+    if(_packages_under_data)
+      set(_python_package_prefix "${_python_data_prefix}")
+    endif()
+  endif()
+  cmake_path(RELATIVE_PATH _python_site_packages BASE_DIRECTORY "${_python_package_prefix}" OUTPUT_VARIABLE _python_install_path)
+  if(IS_ABSOLUTE "${_python_install_path}" OR _python_install_path MATCHES "^\\.\\.(/|$)")
+    if(WIN32)
+      set(_python_install_path "Lib/site-packages")
+    else()
+      set(_python_install_path "lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/site-packages")
     endif()
   endif()
 endif()
@@ -79,7 +86,7 @@ endif()
 set(ITK_PYTHON_INSTALL_PATH "${_python_install_path}" CACHE INTERNAL "Python bindings installation directory.")
 cmake_path(ABSOLUTE_PATH _python_install_path BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE OUTPUT_VARIABLE _python_install_absolute)
 message(STATUS "ITK Python bindings install directory: ${_python_install_absolute}")
-if(Python3_EXECUTABLE AND IS_DIRECTORY "${_python_install_absolute}")
+if(NOT WIN32 AND Python3_EXECUTABLE AND IS_DIRECTORY "${_python_install_absolute}")
   execute_process(
     COMMAND "${Python3_EXECUTABLE}" -c "import os, sys; sys.exit(not os.access(sys.argv[1], os.W_OK))" "${_python_install_absolute}"
     RESULT_VARIABLE _python_install_access
