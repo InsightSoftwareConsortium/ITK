@@ -1610,6 +1610,7 @@ set(
   itkMathVnlParityGTest.cxx
   itkBridgeMathSVDGTest.cxx
   itkBridgeMathLDLTGTest.cxx
+  itkBridgeMathReductionsGTest.cxx
   itkVnlCholeskyEngineGTest.cxx
   itkVnlMatlabReadGTest.cxx
   itkBridgeMathDeterminantGTest.cxx
