@@ -19,6 +19,7 @@
 #include "itkTranslationTransform.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
+#include "itkBridgeMathReductions.h"
 
 /* Simple test to verify that class builds and runs.
  * Results are not verified. See ImageToImageMetricv4Test
@@ -234,7 +235,7 @@ itkCorrelationImageToImageMetricv4Test(int, char ** const)
   }
 
   const vnl_vector<double> ddiff = vnl_vector<double>(derivative1) - vnl_vector<double>(derivative2);
-  if (ddiff.two_norm() > myeps)
+  if (itk::bridge::Math::Norm(ddiff) > myeps)
   {
     std::cerr << "derivative1: " << derivative1 << std::endl;
     std::cerr << "derivative2: " << derivative2 << std::endl;

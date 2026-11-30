@@ -246,12 +246,12 @@ TEST(BridgeMathSVD, SolveMatchesVnl)
 
   // residual A x - b is ~0 for a full-rank A
   const vnl_vector_fixed<double, 4> residual = A * x - b;
-  EXPECT_LT(residual.inf_norm(), 1e-10);
+  EXPECT_LT(itk::bridge::Math::InfNorm(residual), 1e-10);
 
 #ifndef ITK_FUTURE_LEGACY_REMOVE
   // agrees with vnl_svd's solve
   const vnl_vector<double> xVnl = vnl_svd<double>(A.as_matrix()).solve(b.as_vector());
-  EXPECT_LT((x.as_vector() - xVnl).inf_norm(), 1e-10);
+  EXPECT_LT(itk::bridge::Math::InfNorm(x.as_vector() - xVnl), 1e-10);
 #endif
 }
 
@@ -514,7 +514,7 @@ TEST(BridgeMathSVD, RectangularSolveMatchesVnl)
   EXPECT_EQ(x.size(), 3u);
 #ifndef ITK_FUTURE_LEGACY_REMOVE
   const vnl_vector<double> xVnl = vnl_svd<double>(A).solve(b);
-  EXPECT_LT((x - xVnl).inf_norm(), 1e-10);
+  EXPECT_LT(itk::bridge::Math::InfNorm(x - xVnl), 1e-10);
 #endif
 }
 
@@ -533,12 +533,12 @@ TEST(BridgeMathSVD, NullVector)
     A(2, j) = A(0, j) + A(1, j);
 
   const vnl_vector<double> nv = itk::bridge::Math::SVD(A).NullVector();
-  EXPECT_LT((A * nv).inf_norm(), 1e-12);
+  EXPECT_LT(itk::bridge::Math::InfNorm(A * nv), 1e-12);
 
 #ifndef ITK_FUTURE_LEGACY_REMOVE
   const vnl_vector<double> nvVnl = vnl_svd<double>(A).nullvector();
   const double             align =
-    std::abs(itk::bridge::Math::DotProduct(nv, nvVnl)) / (nv.magnitude() * nvVnl.magnitude());
+    std::abs(itk::bridge::Math::DotProduct(nv, nvVnl)) / (itk::bridge::Math::Norm(nv) * itk::bridge::Math::Norm(nvVnl));
   EXPECT_NEAR(align, 1.0, 1e-12);
 #endif
 
@@ -546,7 +546,7 @@ TEST(BridgeMathSVD, NullVector)
   vnl_matrix_fixed<double, 3, 3> Af;
   Af.copy_in(A.data_block());
   const vnl_vector_fixed<double, 3> nvf = itk::bridge::Math::SVD(Af).NullVector();
-  EXPECT_LT((A * nvf.as_vector()).inf_norm(), 1e-12);
+  EXPECT_LT(itk::bridge::Math::InfNorm(A * nvf.as_vector()), 1e-12);
 }
 
 // NullVector() refuses an underdetermined input whose thin V cannot span the nullspace.
@@ -624,7 +624,7 @@ TEST(BridgeMathSVD, FixedRectangular)
   for (unsigned int i = 0; i < rows; ++i)
     Adef(i, 2) = Adef(i, 0) + Adef(i, 1);
   const vnl_vector_fixed<double, cols> nv = itk::bridge::Math::SVD(Adef).NullVector();
-  EXPECT_LT((Adef.as_matrix() * nv.as_vector()).inf_norm(), 1e-12);
+  EXPECT_LT(itk::bridge::Math::InfNorm(Adef.as_matrix() * nv.as_vector()), 1e-12);
 }
 
 // Inverse of [[1, i], [0, 1]] is [[1, -i], [0, 1]].

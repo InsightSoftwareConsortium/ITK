@@ -28,6 +28,7 @@
 
 #include <gtest/gtest.h>
 #include <cmath>
+#include "itkBridgeMathReductions.h"
 
 namespace
 {
@@ -76,7 +77,7 @@ TEST(BridgeQRDecomposition, SolveResidual)
 
   const itk::bridge::QRDecomposition<double> qr(A);
   const vnl_vector<double>                   x = qr.Solve(b);
-  EXPECT_LT((A * x - b).two_norm() / b.two_norm(), 1e-10);
+  EXPECT_LT(itk::bridge::Math::Norm(A * x - b) / itk::bridge::Math::Norm(b), 1e-10);
 }
 
 
@@ -97,7 +98,7 @@ TEST(BridgeQRDecomposition, SolveMatrixRHS)
   ASSERT_EQ(X.cols(), k);
   EXPECT_LT((A * X - B).fro_norm() / B.fro_norm(), 1e-10);
   for (unsigned int j = 0; j < k; ++j)
-    EXPECT_LT((X.get_column(j) - qr.Solve(B.get_column(j))).two_norm(), 1e-12);
+    EXPECT_LT(itk::bridge::Math::Norm(X.get_column(j) - qr.Solve(B.get_column(j))), 1e-12);
 }
 
 
@@ -120,7 +121,7 @@ TEST(BridgeQRDecomposition, SolveMatrixRHSOverdetermined)
   ASSERT_EQ(X.cols(), k);
   EXPECT_LT((A.transpose() * (A * X - B)).fro_norm() / (A.transpose() * B).fro_norm(), 1e-10);
   for (unsigned int j = 0; j < k; ++j)
-    EXPECT_LT((X.get_column(j) - qr.Solve(B.get_column(j))).two_norm(), 1e-12);
+    EXPECT_LT(itk::bridge::Math::Norm(X.get_column(j) - qr.Solve(B.get_column(j))), 1e-12);
 }
 
 
@@ -137,7 +138,7 @@ TEST(BridgeQRDecomposition, EquivalentToVnlQR)
   const itk::bridge::QRDecomposition<double> qrItk(A);
   vnl_qr<double>                             qrVnl(A);
 
-  EXPECT_LT((qrItk.Solve(b) - qrVnl.solve(b)).two_norm() / qrVnl.solve(b).two_norm(), 1e-10);
+  EXPECT_LT(itk::bridge::Math::Norm(qrItk.Solve(b) - qrVnl.solve(b)) / itk::bridge::Math::Norm(qrVnl.solve(b)), 1e-10);
   EXPECT_NEAR(qrItk.GetDeterminant(), qrVnl.determinant(), 1e-9 * std::abs(qrVnl.determinant()) + 1e-12);
 }
 
