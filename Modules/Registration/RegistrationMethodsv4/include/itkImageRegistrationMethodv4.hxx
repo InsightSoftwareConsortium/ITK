@@ -33,6 +33,8 @@
 #include "itkRegistrationParameterScalesFromPhysicalShift.h"
 #include "itkPrintHelper.h"
 
+#include <algorithm>
+
 namespace itk
 {
 
@@ -703,6 +705,13 @@ ImageRegistrationMethodv4<TFixedImage, TMovingImage, TTransform, TVirtualImage, 
   {
     this->SetMetricSamplePoints();
   }
+  else if (level == 0 &&
+           std::any_of(this->m_MetricSamplingPercentagePerLevel.begin(),
+                       this->m_MetricSamplingPercentagePerLevel.end(),
+                       [](const RealType percentage) { return percentage < 1.0; }))
+  {
+    itkWarningMacro("Metric sampling percentages are ignored with the NONE strategy. Set REGULAR or RANDOM to sample.");
+  }
 
   // Update the optimizer
 
@@ -839,6 +848,14 @@ ImageRegistrationMethodv4<TFixedImage, TMovingImage, TTransform, TVirtualImage, 
 {
   if (this->m_NumberOfLevels != numberOfLevels)
   {
+    if (this->m_MetricSamplingPercentagePerLevel.Size() > 0 &&
+        std::any_of(this->m_MetricSamplingPercentagePerLevel.begin(),
+                    this->m_MetricSamplingPercentagePerLevel.end(),
+                    [](const RealType percentage) { return percentage < 1.0; }))
+    {
+      itkWarningMacro("Changing the number of levels resets the metric sampling percentages. Set them after "
+                      "SetNumberOfLevels().");
+    }
     this->m_NumberOfLevels = numberOfLevels;
 
     // Set default transform adaptors which don't do anything to the input transform

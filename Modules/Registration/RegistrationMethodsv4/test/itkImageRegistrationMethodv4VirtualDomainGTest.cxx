@@ -24,11 +24,13 @@
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkJointHistogramMutualInformationImageToImageMetricv4.h"
 #include "itkMeanSquaresImageToImageMetricv4.h"
+#include "itkOutputWindow.h"
 #include "itkRegistrationParameterScalesFromPhysicalShift.h"
 #include "itkTranslationTransform.h"
 #include "itkGTest.h"
 
 #include <cmath>
+#include <string>
 #include <vector>
 
 // With -fno-sanitize-recover=undefined, these fail if a path iterates the unallocated virtual image.
@@ -37,6 +39,28 @@ namespace
 constexpr unsigned int Dimension = 2;
 using ImageType = itk::Image<float, Dimension>;
 using TransformType = itk::TranslationTransform<double, Dimension>;
+
+class RegistrationWarningRecorder : public itk::OutputWindow
+{
+public:
+  ITK_DISALLOW_COPY_AND_MOVE(RegistrationWarningRecorder);
+
+  using Self = RegistrationWarningRecorder;
+  using Pointer = itk::SmartPointer<Self>;
+  itkNewMacro(Self);
+  itkOverrideGetNameOfClassMacro(RegistrationWarningRecorder);
+
+  void
+  DisplayWarningText(const char * warning) override
+  {
+    Text += warning;
+  }
+
+  std::string Text;
+
+protected:
+  RegistrationWarningRecorder() = default;
+};
 
 ImageType::Pointer
 MakeBlobImage(const double centerX, const ImageType::IndexType & start = {})
@@ -183,6 +207,46 @@ TEST(ImageRegistrationMethodv4VirtualDomain, SamplingStrategiesAndScalesEstimato
       EXPECT_GE(optimizer->GetCurrentIteration(), 1u);
     }
   }
+}
+
+TEST(ImageRegistrationMethodv4VirtualDomain, MetricSamplingPercentageWarnings)
+{
+  using RegistrationType = itk::ImageRegistrationMethodv4<ImageType, ImageType, TransformType>;
+  using SamplingStrategy = RegistrationType::MetricSamplingStrategyEnum;
+
+  const auto registration = RegistrationType::New();
+  registration->SetFixedImage(MakeBlobImage(16.0));
+  registration->SetMovingImage(MakeBlobImage(16.0));
+  registration->SetMetric(itk::MeanSquaresImageToImageMetricv4<ImageType, ImageType>::New());
+  const auto optimizer = itk::GradientDescentOptimizerv4::New();
+  optimizer->SetNumberOfIterations(1);
+  registration->SetOptimizer(optimizer);
+
+  const itk::OutputWindow::Pointer originalOutputWindow{ itk::OutputWindow::GetInstance() };
+  const auto recorder = RegistrationWarningRecorder::New();
+  itk::OutputWindow::SetInstance(recorder);
+
+  registration->SetMetricSamplingPercentage(0.25);
+  registration->SetNumberOfLevels(2);
+  EXPECT_EQ(registration->GetMetricSamplingPercentagePerLevel()[0], 1.0);
+  EXPECT_EQ(registration->GetMetricSamplingPercentagePerLevel()[1], 1.0);
+  EXPECT_NE(recorder->Text.find("resets the metric sampling percentages"), std::string::npos);
+
+  recorder->Text.clear();
+  registration->SetMetricSamplingPercentage(0.25);
+  EXPECT_EQ(registration->GetMetricSamplingPercentagePerLevel()[0], 0.25);
+  EXPECT_EQ(registration->GetMetricSamplingPercentagePerLevel()[1], 0.25);
+  EXPECT_NO_THROW(registration->Update());
+  constexpr auto ignoredWarning = "Metric sampling percentages are ignored";
+  EXPECT_NE(recorder->Text.find(ignoredWarning), std::string::npos);
+  EXPECT_EQ(recorder->Text.find(ignoredWarning), recorder->Text.rfind(ignoredWarning));
+
+  recorder->Text.clear();
+  registration->SetMetricSamplingStrategy(SamplingStrategy::REGULAR);
+  EXPECT_NO_THROW(registration->Update());
+  EXPECT_EQ(recorder->Text.find(ignoredWarning), std::string::npos);
+
+  itk::OutputWindow::SetInstance(originalOutputWindow);
 }
 
 namespace
