@@ -19,6 +19,7 @@
 #define itkFiniteCylinderSpatialFunction_hxx
 
 #include "itkFloatingPointExceptions.h"
+#include "itkBridgeMathReductions.h"
 #include "itkMath.h"
 #include <cmath>
 
@@ -94,7 +95,7 @@ FiniteCylinderSpatialFunction<VDimension, TInput>::Evaluate(const InputType & po
     FloatingPointExceptions::Disable();
   }
 
-  const double distanceFromCenter = dot_product(medialAxisVector.GetVnlVector(), pointVector.GetVnlVector());
+  const double distanceFromCenter = bridge::Math::DotProduct(medialAxisVector, pointVector);
 
   // restore state
   if (FloatingPointExceptions::HasFloatingPointExceptionsSupport())
