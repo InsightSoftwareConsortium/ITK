@@ -30,7 +30,8 @@ namespace itk
  *
  * For algorithm description see \cite kittler1986 and \cite glasbey1993.
  * Original Matlab code Copyright (C) 2004 Antti Niemisto. See
- * https://www.cs.tut.fi/~ant/histthresh/ for an excellent slide presentation and the original Matlab code.
+ * https://web.archive.org/web/20091122075042/http://www.cs.tut.fi/~ant/histthresh/
+ * for an excellent slide presentation and the original Matlab code.
  *
  * This class is templated over the input histogram type.
  * \warning This calculator assumes that the input histogram has only one dimension.
