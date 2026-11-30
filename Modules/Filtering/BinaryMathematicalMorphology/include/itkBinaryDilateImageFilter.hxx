@@ -29,6 +29,8 @@
 #include "itkMath.h"
 #include "itkPrintHelper.h"
 
+#include <optional>
+
 namespace itk
 {
 template <typename TInputImage, typename TOutputImage, typename TKernel>
@@ -76,9 +78,11 @@ BinaryDilateImageFilter<TInputImage, TOutputImage, TKernel>::GenerateData()
   // Support progress methods/callbacks
   // Setup a progress reporter.  We have 4 stages to the algorithm so
   // pretend we have 4 times the number of pixels
-  TotalProgressReporter progress(this,
-                                 outputRegion.GetNumberOfPixels() * 2 + tmpRequestedRegion.GetNumberOfPixels() +
-                                   requiredInputRegion.GetNumberOfPixels());
+  std::optional<TotalProgressReporter> progress(std::in_place,
+                                                this,
+                                                outputRegion.GetNumberOfPixels() * 2 +
+                                                  tmpRequestedRegion.GetNumberOfPixels() +
+                                                  requiredInputRegion.GetNumberOfPixels());
 
   // Allocate and reset output. We copy the input to the output,
   // except for pixels with DilateValue.  These pixels are initially
@@ -101,7 +105,7 @@ BinaryDilateImageFilter<TInputImage, TOutputImage, TKernel>::GenerateData()
       outIt.Set(static_cast<OutputPixelType>(value));
     }
   }
-  progress.Completed(outputRegion.GetNumberOfPixels());
+  progress->Completed(outputRegion.GetNumberOfPixels());
 
   // Create the temp image for surface encoding
   // The temp image size is equal to the output requested region for thread
@@ -159,7 +163,7 @@ BinaryDilateImageFilter<TInputImage, TOutputImage, TKernel>::GenerateData()
       tmpRegIt.Set(backgroundTag);
     }
   }
-  progress.Completed(requiredInputRegion.GetNumberOfPixels());
+  progress->Completed(requiredInputRegion.GetNumberOfPixels());
 
   // Second stage
   // Border tracking and encoding
@@ -326,7 +330,7 @@ BinaryDilateImageFilter<TInputImage, TOutputImage, TKernel>::GenerateData()
                 nit.SetPixel(i, innerTag, status);
               }
 
-              progress.CompletedPixel();
+              progress->CompletedPixel();
             } // if( nit.GetPixel( i ) == onTag )
           } // for (i = 0; i < neighborhoodSize; ++i)
         } // while ( !propagQueue.empty() )
@@ -338,7 +342,7 @@ BinaryDilateImageFilter<TInputImage, TOutputImage, TKernel>::GenerateData()
     } // if( tmpRegIndexIt.Get() == onTag )
     else
     {
-      progress.CompletedPixel();
+      progress->CompletedPixel();
     }
     // Here, the pixel is a background pixel ( value at 0 ) or an
     // already treated pixel:
@@ -427,7 +431,7 @@ BinaryDilateImageFilter<TInputImage, TOutputImage, TKernel>::GenerateData()
       }
 
       ++ouRegIndexIt;
-      progress.CompletedPixel();
+      progress->CompletedPixel();
     }
   }
   else
@@ -448,11 +452,13 @@ BinaryDilateImageFilter<TInputImage, TOutputImage, TKernel>::GenerateData()
       }
 
       ++ouRegIndexIt;
-      progress.CompletedPixel();
+      progress->CompletedPixel();
     }
   }
 
-  // The border tracking stage reports fewer pixels than it was allotted.
+  // The border tracking stage does not report exactly its allotted pixels.
+  // Destroy the reporter first; its destructor reports leftover pixels, a second event at 1.0.
+  progress.reset();
   this->UpdateProgress(1.0f);
 }
 

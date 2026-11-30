@@ -135,6 +135,7 @@ itkBinaryErodeImageFilterTest(int, char *[])
 
   // Execute the filter
   ITK_TRY_EXPECT_NO_EXCEPTION(filter->Update());
+  ITK_TEST_EXPECT_EQUAL(filter->GetProgress(), 1.0f);
 
 
   // Create an iterator for going through the image output
