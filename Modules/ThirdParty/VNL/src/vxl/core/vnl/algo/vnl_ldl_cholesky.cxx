@@ -88,7 +88,7 @@ ldl_estimate_rcond(const vnl_matrix<double> & A, long n, double anorm)
         zmax = std::fabs(z[i]);
         jmax = i;
       }
-    if (zmax <= dot_product(z, x))
+    if (zmax <= vnl_detail::dot_product(z, x))
       break;
     x.fill(0.0);
     x[jmax] = 1.0;

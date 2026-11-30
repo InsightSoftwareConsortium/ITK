@@ -41,11 +41,11 @@ class vnl_matrix;
 
 #define v vnl_vector<T>
 #define m vnl_matrix<T>
-template <class T>
-VNL_EXPORT T
-dot_product(v const &, v const &);
 namespace vnl_detail
 {
+template <class T>
+VNL_EXPORT T
+dot_product(const v &, const v &);
 template <class T>
 VNL_EXPORT T
 inner_product(const v &, const v &);
@@ -56,6 +56,14 @@ VNL_REDUCTION_DEPRECATED inline T
 inner_product(const v & a, const v & b)
 {
   return vnl_detail::inner_product(a, b);
+}
+#endif
+#if VNL_DECLARE_DEPRECATED_REDUCTIONS
+template <class T>
+VNL_REDUCTION_DEPRECATED inline T
+dot_product(const v & a, const v & b)
+{
+  return vnl_detail::dot_product(a, b);
 }
 #endif
 template <class T>

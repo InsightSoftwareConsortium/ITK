@@ -578,7 +578,7 @@ vnl_vector<T>::apply(T (*f)(T)) const
 
 template <class T>
 T
-dot_product(const vnl_vector<T> & v1, const vnl_vector<T> & v2)
+vnl_detail::dot_product(const vnl_vector<T> & v1, const vnl_vector<T> & v2)
 {
 #ifndef NDEBUG
   if (v1.size() != v2.size())
@@ -863,7 +863,7 @@ operator>>(std::istream & s, vnl_vector<T> & M)
   template VNL_EXPORT vnl_vector<T> element_quotient(vnl_vector<T> const &, vnl_vector<T> const &);   \
   /* dot products, angles etc */                                                                      \
   template VNL_EXPORT T vnl_detail::inner_product(vnl_vector<T> const &, vnl_vector<T> const &);      \
-  template VNL_EXPORT T dot_product(vnl_vector<T> const &, vnl_vector<T> const &);                    \
+  template VNL_EXPORT T vnl_detail::dot_product(vnl_vector<T> const &, vnl_vector<T> const &);        \
   template VNL_EXPORT T bracket(vnl_vector<T> const &, vnl_matrix<T> const &, vnl_vector<T> const &); \
   template VNL_EXPORT vnl_matrix<T> outer_product(vnl_vector<T> const &, vnl_vector<T> const &);      \
   /* I/O */                                                                                           \

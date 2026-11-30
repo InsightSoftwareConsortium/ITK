@@ -70,11 +70,11 @@ element_product(const m &, const m &);
 template <class T>
 VNL_EXPORT m
 element_quotient(const m &, const m &);
+namespace vnl_detail
+{
 template <class T>
 VNL_EXPORT T
 dot_product(const m &, const m &);
-namespace vnl_detail
-{
 template <class T>
 VNL_EXPORT T
 inner_product(const m &, const m &);
@@ -85,6 +85,14 @@ VNL_REDUCTION_DEPRECATED inline T
 inner_product(const m & a, const m & b)
 {
   return vnl_detail::inner_product(a, b);
+}
+#endif
+#if VNL_DECLARE_DEPRECATED_REDUCTIONS
+template <class T>
+VNL_REDUCTION_DEPRECATED inline T
+dot_product(const m & a, const m & b)
+{
+  return vnl_detail::dot_product(a, b);
 }
 #endif
 template <class T>

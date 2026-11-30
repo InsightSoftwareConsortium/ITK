@@ -708,7 +708,7 @@ vnl_matrix<T>::extract(vnl_matrix<T> & submatrix, unsigned top, unsigned left) c
 
 template <class T>
 T
-dot_product(const vnl_matrix<T> & m1, const vnl_matrix<T> & m2)
+vnl_detail::dot_product(const vnl_matrix<T> & m1, const vnl_matrix<T> & m2)
 {
 #ifndef NDEBUG
   if (m1.rows() != m2.rows() || m1.columns() != m2.columns()) // Size?
@@ -1682,7 +1682,7 @@ vnl_matrix<T>::inplace_transpose()
   template VNL_EXPORT vnl_matrix<T> operator-(T const &, vnl_matrix<T> const &);                    \
   /*template VNL_EXPORT vnl_matrix<T > operator+(T const &, vnl_matrix<T > const &) ; */            \
   /*template VNL_EXPORT vnl_matrix<T > operator*(T const &, vnl_matrix<T > const &) ; */            \
-  template VNL_EXPORT T dot_product(vnl_matrix<T> const &, vnl_matrix<T> const &);                  \
+  template VNL_EXPORT T vnl_detail::dot_product(vnl_matrix<T> const &, vnl_matrix<T> const &);      \
   template VNL_EXPORT T vnl_detail::inner_product(vnl_matrix<T> const &, vnl_matrix<T> const &);    \
   template VNL_EXPORT T cos_angle(vnl_matrix<T> const &, vnl_matrix<T> const &);                    \
   template VNL_EXPORT vnl_matrix<T> element_product(vnl_matrix<T> const &, vnl_matrix<T> const &);  \
