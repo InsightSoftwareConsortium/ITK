@@ -19,6 +19,7 @@
 #define itkVectorGradientMagnitudeImageFilter_h
 
 #include "itkNeighborhoodIterator.h"
+#include "itkBridgeMathReductions.h"
 #include "itkImageToImageFilter.h"
 #include "itkImage.h"
 #include "itkVector.h"
@@ -355,7 +356,7 @@ protected:
     {
       for (unsigned int j = i; j < ImageDimension; ++j)
       {
-        g[j][i] = g[i][j] = dot_product(d_phi_du[i], d_phi_du[j]);
+        g[j][i] = g[i][j] = bridge::Math::DotProduct(d_phi_du[i], d_phi_du[j]);
       }
     }
 
@@ -463,7 +464,7 @@ protected:
     {
       for (unsigned int j = i; j < ImageDimension; ++j)
       {
-        g[j][i] = g[i][j] = dot_product(d_phi_du[i], d_phi_du[j]);
+        g[j][i] = g[i][j] = bridge::Math::DotProduct(d_phi_du[i], d_phi_du[j]);
       }
     }
 
