@@ -18,6 +18,7 @@
 
 #include "itkBinaryDilateImageFilter.h"
 #include "itkBinaryBallStructuringElement.h"
+#include "itkMath.h"
 #include "itkSimpleFilterWatcher.h"
 #include "itkTestingMacros.h"
 
@@ -114,6 +115,14 @@ itkBinaryDilateImageFilterTest(int, char *[])
 
   const itk::SimpleFilterWatcher filterWatcher(filter);
 
+  unsigned int completeProgressEvents{ 0 };
+  filter->AddObserver(itk::ProgressEvent(), [&filter, &completeProgressEvents](const itk::EventObject &) {
+    if (itk::Math::ExactlyEquals(filter->GetProgress(), 1.0f))
+    {
+      ++completeProgressEvents;
+    }
+  });
+
   // Create the structuring element
   myKernelType           ball;
   myKernelType::SizeType ballSize;
@@ -135,6 +144,8 @@ itkBinaryDilateImageFilterTest(int, char *[])
 
   // Execute the filter
   ITK_TRY_EXPECT_NO_EXCEPTION(filter->Update());
+  ITK_TEST_EXPECT_EQUAL(filter->GetProgress(), 1.0f);
+  ITK_TEST_EXPECT_EQUAL(completeProgressEvents, 1u);
 
 
   // Create an iterator for going through the image output
