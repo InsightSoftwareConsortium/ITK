@@ -20,6 +20,7 @@
 
 #include "itkAffineTransform.h"
 #include <algorithm> // For max.
+#include "itkBridgeMathReductions.h"
 
 /**
  *  \class RegistrationParameterScalesEstimatorTestMetric for test.
@@ -200,7 +201,7 @@ public:
   double
   EstimateStepScale(const ParametersType & step) override
   {
-    const double norm = step.two_norm();
+    const double norm = itk::bridge::Math::Norm(step);
     return norm;
   }
 
