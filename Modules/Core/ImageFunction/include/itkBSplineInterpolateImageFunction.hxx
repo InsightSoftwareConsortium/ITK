@@ -141,6 +141,7 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::SetS
   // this->SetPoles();
   m_MaxNumberInterpolationPoints = Math::UnsignedPower(SplineOrder + 1, ImageDimension);
   this->GeneratePointsToIndex();
+  this->Modified();
 }
 
 template <typename TImageType, typename TCoordinate, typename TCoefficientType>
