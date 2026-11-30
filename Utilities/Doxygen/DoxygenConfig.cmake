@@ -57,7 +57,6 @@ set(
   "${ITK_SOURCE_DIR}/Modules/Core/Common/itkMathDetail.h"
   "${ITK_SOURCE_DIR}/Modules/Core/IO/itkPixelData.h"
   "${ITK_SOURCE_DIR}/Modules/Core/IO/itkAnalyzeDbh.h"
-  "${ITK_SOURCE_DIR}/Modules/Remote/"
 )
 set(
   DOXYGEN_EXCLUDE_PATTERNS
