@@ -16,8 +16,6 @@
  *
  *=========================================================================*/
 /**
- *         The specification for this file format is taken from the
- *         web site https://analyzedirect.com/support/10.0Documents/Analyze_Resource_01.pdf
  * \author Hans J. Johnson
  *         The University of Iowa 2002
  */
