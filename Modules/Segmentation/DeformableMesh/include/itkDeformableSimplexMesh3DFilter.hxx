@@ -238,7 +238,7 @@ DeformableSimplexMesh3DFilter<TInputMesh, TOutputMesh>::ComputeGeometry()
 
     const double D = 1.0 / (2 * data->sphereRadius); /* */
 
-    const double tmpNormalProd = dot_product(tmp.GetVnlVector(), data->normal.GetVnlVector());
+    const double tmpNormalProd = bridge::Math::DotProduct(tmp, data->normal);
 
     const double sinphi = 2 * data->circleRadius * D * itk::Math::sgn(tmpNormalProd);
     const double phi = std::asin(sinphi);
@@ -406,7 +406,7 @@ DeformableSimplexMesh3DFilter<TInputMesh, TOutputMesh>::ComputeExternalForce(Sim
     vec_for.Fill(0);
   }
 
-  double mag = dot_product(data->normal.GetVnlVector(), vec_for.GetVnlVector());
+  double mag = bridge::Math::DotProduct(data->normal, vec_for);
   //      double mag = vec_for[0]*(data->normal)[0] +
   // vec_for[1]*(data->normal)[1]+ vec_for[2]*(data->normal)[2];
 
@@ -548,9 +548,9 @@ DeformableSimplexMesh3DFilter<TInputMesh, TOutputMesh>::ComputeBarycentricCoordi
   nc.SetVnlVector(vnl_cross_3d((b - a).GetVnlVector(), (p - a).GetVnlVector()));
 
   PointType eps;
-  eps[0] = dot_product(n.GetVnlVector(), na.GetVnlVector()) / n.GetSquaredNorm();
-  eps[1] = dot_product(n.GetVnlVector(), nb.GetVnlVector()) / n.GetSquaredNorm();
-  eps[2] = dot_product(n.GetVnlVector(), nc.GetVnlVector()) / n.GetSquaredNorm();
+  eps[0] = bridge::Math::DotProduct(n, na) / n.GetSquaredNorm();
+  eps[1] = bridge::Math::DotProduct(n, nb) / n.GetSquaredNorm();
+  eps[2] = bridge::Math::DotProduct(n, nc) / n.GetSquaredNorm();
 
   return eps;
 }
