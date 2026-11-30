@@ -50,9 +50,7 @@ namespace itk
  * calling the Modified function by different threads on the same
  * instance of the class can lead to some unexpected behavior. The
  * global counter will always be correct but the local m_ModifiedTime
- * might not (see
- * https://www.itk.org/mailman/private/insight-developers/2009-February/011732.html
- * for more detail).
+ * might not.
  *
  * \ingroup ITKSystemObjects
  * \ingroup ITKCommon

@@ -87,8 +87,7 @@ CuberilleImageToMeshFilter<TInputImage, TOutputMesh, TInterpolator>::GenerateDat
   setConnectivity<InputImageIteratorType>(&it, false); // Set face connectivity
 
   // TODO: Estimate number of vertices/faces for which to reserve
-  // TODO: There is an issue with quad edge mesh related to reserving, see
-  // https://www.itk.org/mailman/private/insight-developers/2010-June/014653.html
+  // TODO: There is an issue with quad edge mesh related to reserving.
   // SizeType size = image->GetLargestPossibleRegion().GetSize();
   // mesh->GetPoints()->Reserve( (size[0]*size[1]*size[2]) / 200 );
   // mesh->GetCells()->Reserve( (size[0]*size[1]*size[2]) / 100 );

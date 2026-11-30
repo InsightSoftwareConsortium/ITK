@@ -3,7 +3,7 @@ set(
   "This module contains classes for reading and writing
 SpatialObjects as opposed to general images.  The SpatialObjects are written in
 <a
-href=\"https://www.vtk.org/Wiki/MetaIO/Documentation#Spatial_Objects\">MetaIO</a>
+href=\"https://docs.itk.org/en/latest/learn/metaio.html#spatial-objects\">MetaIO</a>
 format."
 )
 

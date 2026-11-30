@@ -36,7 +36,7 @@ namespace itk
  *  \brief Read MetaImage file format.
  *
  *  For a detailed description of using this format, please see
- *  https://insightsoftwareconsortium.github.io/ITKWikiArchive/Wiki/ITK/MetaIO/Documentation/
+ *  https://docs.itk.org/en/latest/learn/metaio.html#metaimage
  *
  *  \ingroup IOFilters
  * \ingroup ITKIOMeta
