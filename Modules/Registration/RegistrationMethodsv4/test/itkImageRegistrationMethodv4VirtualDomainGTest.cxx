@@ -222,22 +222,32 @@ TEST(ImageRegistrationMethodv4VirtualDomain, MetricSamplingPercentageWarnings)
   optimizer->SetNumberOfIterations(1);
   registration->SetOptimizer(optimizer);
 
-  const itk::OutputWindow::Pointer originalOutputWindow{ itk::OutputWindow::GetInstance() };
+  const struct RestoreOutputWindow
+  {
+    itk::OutputWindow::Pointer Original{ itk::OutputWindow::GetInstance() };
+
+    ~RestoreOutputWindow() { itk::OutputWindow::SetInstance(Original); }
+  } restoreOutputWindow;
   const auto recorder = RegistrationWarningRecorder::New();
   itk::OutputWindow::SetInstance(recorder);
 
   registration->SetMetricSamplingPercentage(0.25);
+  registration->SetNumberOfLevels(registration->GetNumberOfLevels());
+  EXPECT_TRUE(recorder->Text.empty());
   registration->SetNumberOfLevels(2);
   EXPECT_EQ(registration->GetMetricSamplingPercentagePerLevel()[0], 1.0);
   EXPECT_EQ(registration->GetMetricSamplingPercentagePerLevel()[1], 1.0);
   EXPECT_NE(recorder->Text.find("resets the metric sampling percentages"), std::string::npos);
 
   recorder->Text.clear();
+  constexpr auto ignoredWarning = "Metric sampling percentages are ignored";
+  EXPECT_NO_THROW(registration->Update());
+  EXPECT_EQ(recorder->Text.find(ignoredWarning), std::string::npos);
+
   registration->SetMetricSamplingPercentage(0.25);
   EXPECT_EQ(registration->GetMetricSamplingPercentagePerLevel()[0], 0.25);
   EXPECT_EQ(registration->GetMetricSamplingPercentagePerLevel()[1], 0.25);
   EXPECT_NO_THROW(registration->Update());
-  constexpr auto ignoredWarning = "Metric sampling percentages are ignored";
   EXPECT_NE(recorder->Text.find(ignoredWarning), std::string::npos);
   EXPECT_EQ(recorder->Text.find(ignoredWarning), recorder->Text.rfind(ignoredWarning));
 
@@ -245,8 +255,6 @@ TEST(ImageRegistrationMethodv4VirtualDomain, MetricSamplingPercentageWarnings)
   registration->SetMetricSamplingStrategy(SamplingStrategy::REGULAR);
   EXPECT_NO_THROW(registration->Update());
   EXPECT_EQ(recorder->Text.find(ignoredWarning), std::string::npos);
-
-  itk::OutputWindow::SetInstance(originalOutputWindow);
 }
 
 namespace
