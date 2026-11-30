@@ -34,7 +34,7 @@
 #include <set>
 
 #include "vxl_version.h"
-#include "vnl/vnl_cross.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -223,8 +223,9 @@ DeformableSimplexMesh3DFilter<TInputMesh, TOutputMesh>::ComputeGeometry()
     // compute normal
     CovariantVectorType normal{};
 
-    z.SetVnlVector(vnl_cross_3d((data->neighbors[1] - data->neighbors[0]).GetVnlVector(),
-                                (data->neighbors[2] - data->neighbors[0]).GetVnlVector()));
+    z = CovariantVectorType(
+      bridge::Math::CrossProduct3D(data->neighbors[1] - data->neighbors[0], data->neighbors[2] - data->neighbors[0])
+        .data());
     z.Normalize();
     normal += z;
 
@@ -538,14 +539,10 @@ DeformableSimplexMesh3DFilter<TInputMesh, TOutputMesh>::ComputeBarycentricCoordi
   const PointType b = data->neighbors[1];
   const PointType c = data->neighbors[2];
 
-  VectorType n;
-  n.SetVnlVector(vnl_cross_3d((b - a).GetVnlVector(), (c - a).GetVnlVector()));
-  VectorType na;
-  na.SetVnlVector(vnl_cross_3d((c - b).GetVnlVector(), (p - b).GetVnlVector()));
-  VectorType nb;
-  nb.SetVnlVector(vnl_cross_3d((a - c).GetVnlVector(), (p - c).GetVnlVector()));
-  VectorType nc;
-  nc.SetVnlVector(vnl_cross_3d((b - a).GetVnlVector(), (p - a).GetVnlVector()));
+  const VectorType n(bridge::Math::CrossProduct3D(b - a, c - a).data());
+  const VectorType na(bridge::Math::CrossProduct3D(c - b, p - b).data());
+  const VectorType nb(bridge::Math::CrossProduct3D(a - c, p - c).data());
+  const VectorType nc(bridge::Math::CrossProduct3D(b - a, p - a).data());
 
   PointType eps;
   eps[0] = bridge::Math::DotProduct(n, na) / n.GetSquaredNorm();

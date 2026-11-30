@@ -26,7 +26,7 @@
 #include "itkVectorContainer.h"
 
 #include "vxl_version.h"
-#include "vnl/vnl_cross.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -184,7 +184,7 @@ public:
       mesh->GetPoint(p1, &v1);
       mesh->GetPoint(p2, &v2);
       mesh->GetPoint(p3, &v3);
-      return itk::Math::Absolute(vnl_cross_3d((v2 - v1).GetVnlVector(), (v3 - v1).GetVnlVector()).two_norm() / 2.0);
+      return Math::Absolute(bridge::Math::Norm(bridge::Math::CrossProduct3D(v2 - v1, v3 - v1)) / 2.0);
     }
 
     typename DoubleValueMapType::Pointer

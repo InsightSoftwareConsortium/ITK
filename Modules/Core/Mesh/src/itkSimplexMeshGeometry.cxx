@@ -18,8 +18,6 @@
 #include "itkSimplexMeshGeometry.h"
 #include "itkMath.h"
 
-#include "vxl_version.h"
-#include "vnl/vnl_cross.h"
 
 namespace itk
 {
@@ -57,12 +55,9 @@ SimplexMeshGeometry::ComputeGeometry()
   VectorType b = this->neighbors[2] - this->neighbors[0];
   VectorType c = this->neighbors[1] - this->neighbors[0];
 
-  VectorType cXb;
-  cXb.SetVnlVector(vnl_cross_3d<double>(c.GetVnlVector(), b.GetVnlVector()));
+  const VectorType cXb = CrossProduct(c, b);
 
-  VectorType tmp;
-  tmp.SetVnlVector(b.GetSquaredNorm() * vnl_cross_3d<double>(cXb.GetVnlVector(), c.GetVnlVector()) +
-                   c.GetSquaredNorm() * vnl_cross_3d<double>(b.GetVnlVector(), cXb.GetVnlVector()));
+  VectorType tmp = b.GetSquaredNorm() * CrossProduct(cXb, c) + c.GetSquaredNorm() * CrossProduct(b, cXb);
 
   const double cXbSquaredNorm = 2 * cXb.GetSquaredNorm();
 
@@ -73,15 +68,11 @@ SimplexMeshGeometry::ComputeGeometry()
   circleCenter = this->neighbors[0] + tmp;
 
   // Compute the circum sphere (center and radius) of a point
-  VectorType d = pos - this->neighbors[0];
-  VectorType dXc;
-  dXc.SetVnlVector(vnl_cross_3d<double>(d.GetVnlVector(), c.GetVnlVector()));
-  VectorType bXd;
-  bXd.SetVnlVector(vnl_cross_3d<double>(b.GetVnlVector(), d.GetVnlVector()));
+  VectorType       d = pos - this->neighbors[0];
+  const VectorType dXc = CrossProduct(d, c);
+  const VectorType bXd = CrossProduct(b, d);
 
-  VectorType sphereTmp;
-  sphereTmp.SetVnlVector(d.GetSquaredNorm() * cXb.GetVnlVector() + b.GetSquaredNorm() * dXc.GetVnlVector() +
-                         c.GetSquaredNorm() * bXd.GetVnlVector());
+  VectorType sphereTmp = d.GetSquaredNorm() * cXb + b.GetSquaredNorm() * dXc + c.GetSquaredNorm() * bXd;
 
   double val =
     2 * (c[0] * (b[1] * d[2] - b[2] * d[1]) - c[1] * (b[0] * d[2] - b[2] * d[0]) + c[2] * (b[0] * d[1] - b[1] * d[0]));
