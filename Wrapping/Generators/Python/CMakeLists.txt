@@ -36,54 +36,57 @@ file(MAKE_DIRECTORY ${WRAPPER_MASTER_INDEX_OUTPUT_DIR}/python)
 
 ###############################################################################
 # Configure Python wrapping installation
-if(Python3_EXECUTABLE AND NOT PY_SITE_PACKAGES_PATH)
-  set(
-    python_check
-    "try:\n    import sysconfig\n    print(sysconfig.get_path('platlib'))\nexcept:\n    pass"
-  )
-  file(
-    WRITE
-    ${CMAKE_CURRENT_BINARY_DIR}/detect_site_package_path.py
-    ${python_check}
-  )
+set(PY_SITE_PACKAGES_PATH "" CACHE STRING "Override the Python bindings installation directory.")
+mark_as_advanced(PY_SITE_PACKAGES_PATH)
+set(_python_install_path "${PY_SITE_PACKAGES_PATH}")
+if(Python3_EXECUTABLE AND NOT _python_install_path)
   execute_process(
     COMMAND
-      "${Python3_EXECUTABLE}"
-      "${CMAKE_CURRENT_BINARY_DIR}/detect_site_package_path.py"
-    OUTPUT_VARIABLE py_spp
-    ERROR_VARIABLE py_spp
-  )
-
-  execute_process(
-    COMMAND
-      "${Python3_EXECUTABLE}" -c "import sys\nprint(sys.prefix)"
-    OUTPUT_VARIABLE py_prefix
-    ERROR_VARIABLE py_prefix
+      "${Python3_EXECUTABLE}" -c "import json, sys, sysconfig; print(json.dumps([sys.prefix, sysconfig.get_path('platlib')]))"
+    RESULT_VARIABLE _python_install_result
+    OUTPUT_VARIABLE _python_install_info
     OUTPUT_STRIP_TRAILING_WHITESPACE
   )
-  if(NOT "${CMAKE_INSTALL_PREFIX}" STREQUAL "${py_prefix}")
-    install(
-      CODE
-        "message(WARNING \"CMAKE_INSTALL_PREFIX, ${CMAKE_INSTALL_PREFIX}, does not match Python's prefix, ${py_prefix}\")"
-    )
+  if(NOT _python_install_result STREQUAL "0")
+    message(FATAL_ERROR "Could not determine Python's installation directory. Set PY_SITE_PACKAGES_PATH to override it.")
   endif()
-  string(REGEX REPLACE "\n" "" py_spp_no_newline "${py_spp}")
-  file(TO_CMAKE_PATH "${py_spp_no_newline}" py_spp_nobackslashes)
-
-  set(
-    PY_SITE_PACKAGES_PATH
-    "${py_spp_nobackslashes}"
-    CACHE STRING
-    "Python site-packages directory to install Python bindings."
-  )
-  mark_as_advanced(PY_SITE_PACKAGES_PATH)
+  string(JSON _python_prefix GET "${_python_install_info}" 0)
+  string(JSON _python_site_packages GET "${_python_install_info}" 1)
+  cmake_path(CONVERT "${_python_prefix}" TO_CMAKE_PATH_LIST _python_prefix NORMALIZE)
+  cmake_path(CONVERT "${_python_site_packages}" TO_CMAKE_PATH_LIST _python_site_packages NORMALIZE)
+  cmake_path(NORMAL_PATH CMAKE_INSTALL_PREFIX OUTPUT_VARIABLE _install_prefix)
+  if(_install_prefix STREQUAL _python_prefix)
+    set(_python_install_path "${_python_site_packages}")
+  else()
+    cmake_path(RELATIVE_PATH _python_site_packages BASE_DIRECTORY "${_python_prefix}" OUTPUT_VARIABLE _python_install_path)
+    if(IS_ABSOLUTE "${_python_install_path}" OR _python_install_path MATCHES "^\\.\\.(/|$)")
+      if(WIN32)
+        set(_python_install_path "Lib/site-packages")
+      else()
+        set(_python_install_path "lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/site-packages")
+      endif()
+    endif()
+  endif()
 endif()
 
-if(NOT PY_SITE_PACKAGES_PATH)
+if(NOT _python_install_path)
   message(
     SEND_ERROR
     "Please set PY_SITE_PACKAGES_PATH to the Python bindings installation directory."
   )
+endif()
+
+set(ITK_PYTHON_INSTALL_PATH "${_python_install_path}" CACHE INTERNAL "Python bindings installation directory.")
+cmake_path(ABSOLUTE_PATH _python_install_path BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE OUTPUT_VARIABLE _python_install_absolute)
+message(STATUS "ITK Python bindings install directory: ${_python_install_absolute}")
+if(Python3_EXECUTABLE AND IS_DIRECTORY "${_python_install_absolute}")
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" -c "import os, sys; sys.exit(not os.access(sys.argv[1], os.W_OK))" "${_python_install_absolute}"
+    RESULT_VARIABLE _python_install_access
+  )
+  if(NOT _python_install_access STREQUAL "0")
+    message(WARNING "Python bindings install directory is not writable: ${_python_install_absolute}. Set PY_SITE_PACKAGES_PATH to use a different directory.")
+  endif()
 endif()
 
 macro(WRAP_ITK_PYTHON_BINDINGS_INSTALL path wrapper_library_name)
@@ -95,7 +98,7 @@ macro(WRAP_ITK_PYTHON_BINDINGS_INSTALL path wrapper_library_name)
       set(_component_module "${wrapper_library_name}")
     endif()
   endif()
-  set(_ORIG_DESTINATION "${PY_SITE_PACKAGES_PATH}/${path}")
+  set(_ORIG_DESTINATION "${ITK_PYTHON_INSTALL_PATH}/${path}")
   cmake_path(
     NORMAL_PATH
     _ORIG_DESTINATION
@@ -254,7 +257,7 @@ if(NOT EXTERNAL_WRAP_ITK_PROJECT)
     SET
     _stub_destination
     NORMALIZE
-    "${PY_SITE_PACKAGES_PATH}/${ITK_STUB_BASENAME}"
+    "${ITK_PYTHON_INSTALL_PATH}/${ITK_STUB_BASENAME}"
   )
   install(DIRECTORY ${ITK_STUB_DIR}/ DESTINATION "${_stub_destination}")
   unset(_stub_destination)

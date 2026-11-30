@@ -1,0 +1,17 @@
+schema_version: 1
+title: Python bindings follow the installation prefix
+summary: CMake installs Python bindings under `CMAKE_INSTALL_PREFIX` when that prefix differs from the selected Python interpreter's prefix.
+details: |
+  The default retains Python's platform package layout under the chosen prefix.
+  When the prefixes match, installation uses the interpreter's `platlib` directly.
+actions:
+  - Set `PY_SITE_PACKAGES_PATH` explicitly if the bindings should be installed in a different location.
+  - Remove any old cached `PY_SITE_PACKAGES_PATH` value to adopt the new default in an existing build directory.
+categories:
+  - DefaultChanged
+environment:
+  - cmake
+  - wrapping
+impact: medium
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/issues/6931
