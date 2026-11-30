@@ -114,6 +114,68 @@ donations to NumFOCUS are tax-deductible as allowed by law. As with any
 donation, you should consult with your personal tax adviser or the IRS about
 your particular tax situation.
 
+Acknowledgements
+----------------
+
+The U.S. National Library of Medicine (NLM) created ITK in 1999 through
+six Visible Human Project Image Processing Tools contracts awarded to GE
+Global Research, Kitware, MathSoft (later Insightful Corporation), the
+University of North Carolina at Chapel Hill, the University of
+Pennsylvania, and the University of Tennessee (N01LM093531, N01LM093532,
+N01LM003501, N01LM003502, N01LM003503, and N01LM003504).
+
+NLM later funded the ITK version 4 refactor through contracts to Kitware,
+Harvard Medical School, and Cosmo Software (HHSN276201000489P,
+HHSN276201000490P, HHSN276201000493P, and HHSN276201000579P), and funded
+ITK maintenance and user support at Kitware from 2009 through 2019.
+
+Research grants and contracts have also improved ITK by contributing
+code developed for their own aims. Classes and modules in this
+repository acknowledge the following support:
+
+* National Institute of Biomedical Imaging and Bioengineering (NIBIB),
+  U54 EB005149, the National Alliance for Medical Image Computing:
+  `itk::VectorImage`, `itk::VariableLengthVector`,
+  `itk::DiffusionTensor3D`, and their pixel accessors;
+  `itk::DiffusionTensor3DReconstructionImageFilter`; the probability
+  distributions of the Statistics module; the Bayesian classifier image
+  filters; and `itk::LabelGeometryImageFilter`.
+* NIBIB, R01 EB014346: the RLEImage and
+  MorphologicalContourInterpolation modules.
+* National Center for Research Resources (NCRR), R01 RR021885:
+  `itk::ComplexToComplexFFTImageFilter` and
+  `itk::MagnitudeAndPhaseToComplexImageFilter`.
+* NCRR, P41 RR013218, the Neuroimage Analysis Center, and the Biomedical
+  Informatics Research Network:
+  `itk::KullbackLeiblerCompareHistogramImageToImageMetric`.
+* National Institute on Alcohol Abuse and Alcoholism (NIAAA), AA12999,
+  and National Institute on Aging, AG17919: contributions to
+  `itk::DiffusionTensor3D`.
+* NIAAA, AA05965 and AA13521: `itk::CurvatureRegistrationFilter`.
+* National Institute of Dental and Craniofacial Research, R21 DE025306
+  and R01 DE024450: the BoneMorphometry and TextureFeatures modules.
+* National Institute of General Medical Sciences (NIGMS), P41 GM103545
+  and R24 GM136986: the GrowCut module.
+* Defense Advanced Research Projects Agency (DARPA), through U.S. Army
+  agreement W81XWH-05-2-0059: `itk::ChangeLabelImageFilter`.
+* U.S. Air Force, prime contract FA8650-15-D-5231: the Montage module.
+* Netherlands Organisation for Scientific Research, NWO NRG-2010.02 and
+  NWO 639.021.124: `itk::GPUCastImageFilter`.
+* German Research Foundation, DFG EH 224/3-1 and HA 235/9-1: the
+  VariationalRegistration module.
+
+ITK remote modules acknowledge their own support: TubeTK (the National
+Cancer Institute, NIBIB, NIGMS, the National Institute of Neurological
+Disorders and Stroke, and DARPA), HASI (the National Institute of
+Arthritis and Musculoskeletal and Skin Diseases), Cleaver (NIGMS),
+LesionSizingToolkit (the Optical Society of America, the Air Force
+Research Laboratory, and NLM), and SCIFIO (the FARSIGHT project and the
+Open Microscopy Environment).
+
+We thank the many institutions, researchers, and volunteers whose
+contributions, recorded in this repository's history, have built and
+sustained ITK.
+
 Professional Services
 ---------------------
 
