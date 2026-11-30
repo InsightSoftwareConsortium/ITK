@@ -2,7 +2,9 @@ project(ITKTIFF)
 set(ITKTIFF_THIRD_PARTY 1)
 
 if(ITK_USE_SYSTEM_TIFF)
-  find_package(TIFF REQUIRED)
+  # TIFFImageIO uses the libtiff 4 API, available from 4.0.3.
+  set(_itk_tiff_min_version 4.0.3)
+  find_package(TIFF ${_itk_tiff_min_version} REQUIRED)
   set(
     ITKTIFF_INCLUDE_DIRS
     ${ITKTIFF_BINARY_DIR}/src
@@ -14,14 +16,14 @@ if(ITK_USE_SYSTEM_TIFF)
   set(
     ITKTIFF_EXPORT_CODE_INSTALL
     "
-  find_package(TIFF REQUIRED)
+  find_package(TIFF ${_itk_tiff_min_version} REQUIRED)
   "
   )
   set(
     ITKTIFF_EXPORT_CODE_BUILD
     "
   if(NOT ITK_BINARY_DIR)
-    find_package(TIFF REQUIRED)
+    find_package(TIFF ${_itk_tiff_min_version} REQUIRED)
   endif()
   "
   )
