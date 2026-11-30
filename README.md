@@ -60,7 +60,7 @@ pay for developer time, professional services, travel, workshops, and a variety 
 <div align="center">
   <a href="https://numfocus.org/project/itk">
     <img height="60px"
-         src="https://raw.githubusercontent.com/numfocus/templates/main/images/numfocus-logo.png"
+         src="https://raw.githubusercontent.com/numfocus/templates/0ea46ff25ef283b4ae702614028533ec43dc4815/images/numfocus-logo.png"
          align="center">
   </a>
 </div>
