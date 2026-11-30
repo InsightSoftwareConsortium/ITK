@@ -27,6 +27,7 @@
 #include "itkLinearInterpolateImageFunction.h"
 #include "itkImageFileWriter.h"
 #include "itkImageToImageMetricv4.h"
+#include "itkBridgeMathReductions.h"
 
 /*
  * Test moving image gradients computed inside metricv4
@@ -343,7 +344,7 @@ itkMetricImageGradientTestRunTest(unsigned int                 imageSize,
       const double norm2 = p2.two_norm();
       if (norm1 > 0 && norm2 > 0)
       {
-        const double correlation = dot_product(p2, p1) / (norm1 * norm2);
+        const double correlation = itk::bridge::Math::DotProduct(p2, p1) / (norm1 * norm2);
         sumc += correlation;
       }
 

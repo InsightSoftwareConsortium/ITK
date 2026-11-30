@@ -32,6 +32,7 @@
 #include <cmath>
 #include <algorithm>
 #include <complex>
+#include "itkBridgeMathReductions.h"
 
 namespace
 {
@@ -536,7 +537,8 @@ TEST(BridgeMathSVD, NullVector)
 
 #ifndef ITK_FUTURE_LEGACY_REMOVE
   const vnl_vector<double> nvVnl = vnl_svd<double>(A).nullvector();
-  const double             align = std::abs(dot_product(nv, nvVnl)) / (nv.magnitude() * nvVnl.magnitude());
+  const double             align =
+    std::abs(itk::bridge::Math::DotProduct(nv, nvVnl)) / (nv.magnitude() * nvVnl.magnitude());
   EXPECT_NEAR(align, 1.0, 1e-12);
 #endif
 
