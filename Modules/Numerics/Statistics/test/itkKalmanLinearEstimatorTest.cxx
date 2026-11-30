@@ -17,6 +17,7 @@
  *=========================================================================*/
 
 #include "itkKalmanLinearEstimator.h"
+#include "itkBridgeMathReductions.h"
 
 #include <iostream>
 
@@ -72,7 +73,7 @@ itkKalmanLinearEstimatorTest(int, char *[])
           {
             predictor(4) = ex;
 
-            const ValueType measure = dot_product(predictor, planeEquation);
+            const ValueType measure = itk::bridge::Math::DotProduct(predictor, planeEquation);
 
             filter.UpdateWithNewMeasure(measure, predictor);
           }
@@ -90,7 +91,7 @@ itkKalmanLinearEstimatorTest(int, char *[])
   std::cout << estimation;
 
   const VectorType error = estimation - planeEquation;
-  const ValueType  errorMagnitude = dot_product(error, error);
+  const ValueType  errorMagnitude = itk::bridge::Math::DotProduct(error, error);
 
   std::cout << std::endl << "Errors : " << std::endl;
   std::cout << error;
