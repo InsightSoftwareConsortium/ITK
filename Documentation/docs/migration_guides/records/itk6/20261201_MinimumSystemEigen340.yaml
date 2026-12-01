@@ -1,0 +1,13 @@
+schema_version: 1
+title: Minimum system Eigen version raised to 3.4.0
+summary: |
+  ITK builds configured with `ITK_USE_SYSTEM_EIGEN=ON` and downstream projects using those builds require Eigen 3.4.0 or newer.
+actions:
+  - Upgrade the system Eigen installation to 3.4.0 or newer, or rebuild ITK with `ITK_USE_SYSTEM_EIGEN=OFF` to use ITK's bundled Eigen.
+categories:
+  - Dependency
+environment:
+  - cmake
+impact: medium
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/issues/7047
