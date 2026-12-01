@@ -33,7 +33,6 @@
 
 #include <set>
 
-#include "vxl_version.h"
 #include "itkBridgeMathReductions.h"
 
 namespace itk

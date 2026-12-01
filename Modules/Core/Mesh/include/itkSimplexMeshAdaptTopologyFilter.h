@@ -25,7 +25,6 @@
 #include "itkMeshToMeshFilter.h"
 #include "itkVectorContainer.h"
 
-#include "vxl_version.h"
 #include "itkBridgeMathReductions.h"
 
 namespace itk

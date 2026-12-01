@@ -22,7 +22,6 @@
 #include "itkProcessObject.h"
 #include <algorithm>
 
-#include "vxl_version.h"
 #include "itkBridgeMathReductions.h"
 #include "itkPrintHelper.h"
 
