@@ -99,7 +99,7 @@ extern ITKIONIFTI_EXPORT std::ostream &
  * Nifti IMAGE FILE FORMAT - As much information as I can determine from sourceforge.net/projects/Niftilib
  *
  * The specification for this file format is taken from the
- * web site https://nifti.nimh.nih.gov/nifti-1
+ * web site https://nifti.nimh.nih.gov/nifti-1/
  *
  * \ingroup IOFilters
  * \ingroup ITKIONIFTI
