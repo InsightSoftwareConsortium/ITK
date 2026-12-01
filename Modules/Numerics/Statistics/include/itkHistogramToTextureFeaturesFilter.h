@@ -97,13 +97,8 @@ operator<<(std::ostream & out, const HistogramToTextureFeaturesFilterEnums::Text
  * This algorithm takes three passes through the input
  * histogram if the histogram was already normalized, and four if not.
  *
- * Web references:
- *
- * http://www.cssip.uq.edu.au/meastex/www/algs/algs/algs.html
- * https://www.ucalgary.ca/~mhallbey/texture/texture_tutorial.html
- *
  * For algorithmic details see \cite haralick1973, \cite haralick1979,
- * \cite conners1980 and \cite conners1984.
+ * \cite conners1980 and \cite conners1984. For a tutorial see \cite hallbeyer2017.
  *
  * \sa ScalarImageToCooccurrenceMatrixFilter
  * \sa ScalarImageToTextureFeaturesFilter
