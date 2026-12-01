@@ -214,7 +214,7 @@ public:
    *
    * For details, please see:
    *
-   * https://www.itk.org/Wiki/Proposals:Orientation#Some_notes_on_the_DICOM_convention_and_current_ITK_usage
+   * https://web.archive.org/web/20220621005853/https://itk.org/Wiki/Proposals:Orientation#Some_notes_on_the_DICOM_convention_and_current_ITK_usage
    *
    * \sa GetDirection() */
   virtual void
