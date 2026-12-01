@@ -245,7 +245,7 @@ D. NIFTI
 > There is no mention of licensing nor copyright
 > at the NIFTI Web site:
 >
->     https://nifti.nimh.nih.gov/nifti-1
+>     https://nifti.nimh.nih.gov/nifti-1/
 >
 > However at http://niftilib.sourceforge.net it
 > appears as "public domain" license, but in
