@@ -19,11 +19,8 @@
 #include "itkConfigure.h"
 
 //
-// This example is based on the on that was contributed by Stephan in the
-// users list
-//
-//     https://public.kitware.com/pipermail/insight-users/2005-June/013482.html
-//
+// This example is based on the one that was contributed by Stefan on the
+// insight-users mailing list in June 2005.
 //
 
 // Software Guide : BeginLatex

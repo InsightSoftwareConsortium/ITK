@@ -318,7 +318,6 @@ WaveletFrequencyForwardUndecimated<TInputImage, TOutputImage, TWaveletFilterBank
         (-static_cast<double>(level + 1) + band / static_cast<double>(this->m_HighPassSubBands)) * ImageDimension / 2.0;
       multiplyByAnalysisBandFactor->SetConstant(std::pow(scaleFactor, expBandFactor));
       // TODO Warning: InPlace here deletes buffered region of input.
-      // https://public.kitware.com/pipermail/community/2015-April/008819.html
       // multiplyByAnalysisBandFactor->InPlaceOn();
       multiplyByAnalysisBandFactor->Update();
 

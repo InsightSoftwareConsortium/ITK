@@ -17,10 +17,8 @@
  *=========================================================================*/
 
 //
-// This example was originally contributed by Stephan in the users list
-//
-//     https://public.kitware.com/pipermail/insight-users/2005-June/013482.html
-//
+// This example was originally contributed by Stefan on the insight-users
+// mailing list in June 2005.
 //
 
 // Software Guide : BeginLatex
