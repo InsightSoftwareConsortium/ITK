@@ -104,69 +104,21 @@ DoConicShellInteriorExteriorSpatialFunctionTest(int, char *[])
   outsidePoint[1] = 2.0;
   outsidePoint[2] = 1.0;
 
-  ConicShellInteriorExteriorSpatialFunctionType::OutputType insidePointOutputValue =
-    conicShellInteriorExteriorSpatialFunction->Evaluate(insidePoint);
+  const auto reflectedInsidePoint = origin - (insidePoint - origin);
+  const auto farPoint = itk::MakeFilled<PointType>(60.0f);
 
-  ConicShellInteriorExteriorSpatialFunctionType::OutputType outsidePointOutputValue =
-    conicShellInteriorExteriorSpatialFunction->Evaluate(outsidePoint);
-
-  if (!insidePointOutputValue)
-  {
-    std::cerr << "Error " << std::endl;
-    std::cerr << " Expected : " << insidePoint << std::endl;
-    std::cerr << " point to be inside conic shell" << std::endl;
-    std::cerr << " is outside conic shell" << std::endl;
-    std::cerr << "Test FAILED ! " << std::endl;
-    testStatus = EXIT_FAILURE;
-  }
-  if (outsidePointOutputValue)
-  {
-    std::cerr << "Error " << std::endl;
-    std::cerr << " Expected : " << outsidePoint << std::endl;
-    std::cerr << " point to be outside conic shell" << std::endl;
-    std::cerr << " is inside conic shell" << std::endl;
-    std::cerr << "Test FAILED ! " << std::endl;
-    testStatus = EXIT_FAILURE;
-  }
+  EXPECT_TRUE(conicShellInteriorExteriorSpatialFunction->Evaluate(insidePoint)) << insidePoint;
+  EXPECT_FALSE(conicShellInteriorExteriorSpatialFunction->Evaluate(reflectedInsidePoint)) << reflectedInsidePoint;
+  EXPECT_FALSE(conicShellInteriorExteriorSpatialFunction->Evaluate(outsidePoint)) << outsidePoint;
+  EXPECT_FALSE(conicShellInteriorExteriorSpatialFunction->Evaluate(farPoint)) << farPoint;
 
   // Test for the opposite polarity
-  //
   polarity = true;
   ITK_TEST_SET_GET_BOOLEAN(conicShellInteriorExteriorSpatialFunction, Polarity, polarity);
 
-  insidePoint[0] = 60.0;
-  insidePoint[1] = 60.0;
-  insidePoint[2] = 60.0;
-
-  outsidePoint[0] = 0.0;
-  outsidePoint[1] = 2.0;
-  outsidePoint[2] = 1.0;
-
-  insidePointOutputValue = conicShellInteriorExteriorSpatialFunction->Evaluate(insidePoint);
-
-  outsidePointOutputValue = conicShellInteriorExteriorSpatialFunction->Evaluate(outsidePoint);
-
-  if (!insidePointOutputValue)
-  {
-    std::cerr << "Error " << std::endl;
-    std::cerr << " Expected : " << insidePoint << std::endl;
-    std::cerr << " point to be inside conic shell" << std::endl;
-    std::cerr << " is outside conic shell" << std::endl;
-    std::cerr << "Test FAILED ! " << std::endl;
-    // ToDo
-    // Check this case. See
-    // https://insightsoftwareconsortium.atlassian.net/browse/ITK-3536
-    // testStatus = EXIT_FAILURE;
-  }
-  if (outsidePointOutputValue)
-  {
-    std::cerr << "Error " << std::endl;
-    std::cerr << " Expected : " << outsidePoint << std::endl;
-    std::cerr << " point to be outside conic shell" << std::endl;
-    std::cerr << " is inside conic shell" << std::endl;
-    std::cerr << "Test FAILED ! " << std::endl;
-    testStatus = EXIT_FAILURE;
-  }
+  EXPECT_TRUE(conicShellInteriorExteriorSpatialFunction->Evaluate(reflectedInsidePoint)) << reflectedInsidePoint;
+  EXPECT_FALSE(conicShellInteriorExteriorSpatialFunction->Evaluate(insidePoint)) << insidePoint;
+  EXPECT_FALSE(conicShellInteriorExteriorSpatialFunction->Evaluate(outsidePoint)) << outsidePoint;
 
   return testStatus;
 }
