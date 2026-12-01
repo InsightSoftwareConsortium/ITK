@@ -1,49 +1,18 @@
 itk_module_test()
 
-if(ITK_USE_GPU)
-  add_definitions(-DGPU)
-
-  if(GPU_HANDLES_DOUBLE)
-    add_definitions(-DWITH_DOUBLE)
-  endif()
-
-  if(NVIDIA_GPU)
-    add_definitions(-DNVIDIA)
-    message(STATUS "NVIDIA platform detected")
-  endif()
-
-  include_directories("${${itk-module}_SOURCE_DIR}/include")
-
-  set(
-    ${itk-module}TestSRC
-    itkCPURecursiveYvvGaussianImageFilterTest.cxx
-    itkGPURecursiveYvvGaussianImageFilterTest.cxx
-    itkYvvGpuCpuSimilarityTest.cxx
-    itkYvvBenchmark.cxx
-    itkYvvWhiteImageTest.cxx
-  )
-else()
-  #No GPU, but CPU user will probably want double-precision.
-  add_definitions(-DWITH_DOUBLE)
-  set(
-    ${itk-module}TestSRC
-    itkCPURecursiveYvvGaussianImageFilterTest.cxx
-    itkYvvBenchmark.cxx
-    itkYvvWhiteImageTest.cxx
-  )
-endif()
+# CPU users will probably want double precision.
+add_definitions(-DWITH_DOUBLE)
+set(
+  ${itk-module}TestSRC
+  itkCPURecursiveYvvGaussianImageFilterTest.cxx
+  itkYvvBenchmark.cxx
+  itkYvvWhiteImageTest.cxx
+)
 
 #set(ITK_TEST_DRIVER itkTestDriver)
 
 createtestdriver(${itk-module} "${${itk-module}-Test_LIBRARIES}" "${${itk-module}TestSRC}")
 
-if(ITK_USE_GPU)
-  # The GPU kernel library is absent from this header-only module's
-  # Test_LIBRARIES; link it so GetOpenCLSource() resolves.
-  target_link_libraries(${itk-module}TestDriver PRIVATE ${itk-module})
-endif()
-
-#Common tests for CPU and/or GPU
 itk_add_test(
   NAME itkCPURecursiveYvvGaussianImageFilterTest2D
   COMMAND
@@ -101,37 +70,3 @@ itk_add_test(
     256
     16
 )
-
-if(ITK_USE_GPU)
-  itk_add_test(
-    NAME itkGPURecursiveYvvGaussianImageFilterTest2DLow
-    COMMAND
-      ${itk-module}TestDriver
-      itkGPURecursiveYvvGaussianImageFilterTest
-      DATA{Input/512ex.jpg}
-      2
-      0.5
-      1
-  )
-
-  itk_add_test(
-    NAME itkGPURecursiveYvvGaussianImageFilterTest2D
-    COMMAND
-      ${itk-module}TestDriver
-      itkGPURecursiveYvvGaussianImageFilterTest
-      DATA{Input/512ex.jpg}
-      2
-      20
-      1
-  )
-
-  itk_add_test(
-    NAME itkYvvGpuCpuSimilarityTest2D
-    COMMAND
-      ${itk-module}TestDriver
-      itkYvvGpuCpuSimilarityTest
-      DATA{Input/512ex.jpg}
-      2
-      14
-  )
-endif()

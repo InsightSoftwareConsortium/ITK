@@ -25,13 +25,6 @@
 #include "itkSmoothingRecursiveYvvGaussianImageFilter.h"
 #include "itkTimeProbesCollectorBase.h"
 
-#ifdef GPU
-#  include "itkGPUImage.h"
-#  include "itkGPUSmoothingRecursiveYvvGaussianImageFilter.h"
-#endif
-
-#include <chrono>
-#include <thread>
 
 template <typename ImageType>
 void
@@ -75,11 +68,11 @@ int
 getSourceImage(void * sourceImagePtr, std::string inputFilename)
 {
   using ReaderType = itk::ImageFileReader<ImageType>;
-  typename ReaderType::Pointer readerGPU = ReaderType::New();
-  readerGPU->SetFileName(inputFilename);
+  typename ReaderType::Pointer reader = ReaderType::New();
+  reader->SetFileName(inputFilename);
   try
   {
-    readerGPU->Update();
+    reader->Update();
   }
   catch (const itk::ImageFileReaderException & e)
   {
@@ -88,7 +81,7 @@ getSourceImage(void * sourceImagePtr, std::string inputFilename)
   }
 
   auto * kimg = (typename ImageType::Pointer *)sourceImagePtr;
-  *kimg = readerGPU->GetOutput();
+  *kimg = reader->GetOutput();
 
   (*kimg)->DisconnectPipeline();
   return EXIT_SUCCESS;
@@ -170,86 +163,10 @@ testCpuFilter(std::string &                                 filterLabel,
 }
 
 
-#ifdef GPU
-
-template <typename FilterType>
-int
-testGpuFilter(std::string &                                 filterLabel,
-              std::string &                                 inputFilename,
-              typename FilterType::InputImageType::SizeType size,
-              float                                         sigma,
-              std::string                                   parameters,
-              itk::TimeProbesCollectorBase *                timeCollector,
-              bool                                          measureWithSync)
-{
-  using InputImage = typename FilterType::InputImageType;
-
-  typename InputImage::Pointer src;
-  void *                       imgPtr = &src;
-
-  if (inputFilename.empty())
-  {
-    createWhiteImage<InputImage>(imgPtr, size);
-    // createStepImage<InputImage>(imgPtr, size);
-
-    std::ostringstream sizeStream;
-
-    sizeStream << size[0];
-    for (int i = 1; i < InputImage::ImageDimension; ++i)
-    {
-      sizeStream << "x" << size[i];
-    }
-    parameters += sizeStream.str();
-  }
-  else
-  {
-    getSourceImage<InputImage>(imgPtr, inputFilename);
-  }
-
-  typename FilterType::Pointer filter = FilterType::New();
-  filter->SetSigma(sigma);
-  filter->SetInput(src);
-  filter->Update();
-  filter->GetOutput()->UpdateBuffers(); // force first CPU-GPU synchronisation
-
-  {
-    // src->Modified(); //No need, filter->Update forces call to GPUGenerateData()
-    filter->Modified();
-    if (measureWithSync)
-    {
-      timeCollector->Start(filterLabel.c_str());
-      filter->Update();
-      filter->GetOutput()->UpdateBuffers();
-      timeCollector->Stop(filterLabel.c_str());
-    }
-    else
-    {
-      timeCollector->Start(filterLabel.c_str());
-      filter->Update();
-      timeCollector->Stop(filterLabel.c_str());
-      filter->GetOutput()->UpdateBuffers();
-    }
-    writeImage<InputImage>(filterLabel + parameters, filter->GetOutput());
-  }
-
-  src->DisconnectPipeline();
-  src = nullptr;
-  filter = nullptr;
-  imgPtr = nullptr;
-  return EXIT_SUCCESS;
-}
-
-#endif
-
-
 template <typename ImageType>
 int
 testImage(std::string inputFilename, float sigma, itk::TimeProbesCollectorBase * timeCollector, unsigned int ntests)
 {
-#ifdef GPU
-  using GPUImageType = itk::GPUImage<typename ImageType::PixelType, ImageType::ImageDimension>;
-  using GPUrecursiveYVVFilterType = itk::GPUSmoothingRecursiveYvvGaussianImageFilter<GPUImageType, GPUImageType>;
-#endif
   using CPUImageType = ImageType;
   using RecursiveYVVFilterType = itk::SmoothingRecursiveYvvGaussianImageFilter<CPUImageType, CPUImageType>;
   using DericheFilterType = itk::SmoothingRecursiveGaussianImageFilter<CPUImageType, CPUImageType>;
@@ -274,29 +191,6 @@ testImage(std::string inputFilename, float sigma, itk::TimeProbesCollectorBase *
       cpuYvvLabel, inputFilename, size, sigma, parameterStream.str(), timeCollector);
   }
 
-//////////////////////////////
-#ifdef GPU
-  std::string gpuYvvLabel = "gpu_Yvv_wSync";
-  for (unsigned int i = 0; i < ntests; ++i)
-  {
-    testGpuFilter<GPUrecursiveYVVFilterType>(
-      gpuYvvLabel, inputFilename, size, sigma, parameterStream.str(), timeCollector, true);
-    /* Stress tests (e.g. high ntests) may cause CL_MEM_OBJECT_ALLOCATION_FAILURE,
-     * even when re-instantiating input _and_ filter. Not all GPUs support resetting, so adding a sleep helps.*/
-    std::this_thread::sleep_for(std::chrono::seconds{ 1 });
-  }
-
-  std::string gpuYvvLabelNoSync = "gpu_Yvv_NoSyn";
-  for (unsigned int i = 0; i < ntests; ++i)
-  {
-    testGpuFilter<GPUrecursiveYVVFilterType>(
-      gpuYvvLabelNoSync, inputFilename, size, sigma, parameterStream.str(), timeCollector, false);
-
-    // helps for stress tests
-    std::this_thread::sleep_for(std::chrono::seconds{ 1 });
-  }
-
-#endif
   return EXIT_SUCCESS;
 }
 
@@ -310,10 +204,6 @@ testWhite(typename ImageType::SizeType   size,
 {
   std::cout << "Testing: " << size << " with sigma = " << sigma << ". Average over " << ntests << " runs." << std::endl;
 
-#ifdef GPU
-  using GPUImageType = itk::GPUImage<typename ImageType::PixelType, ImageType::ImageDimension>;
-  using GPUrecursiveYVVFilterType = itk::GPUSmoothingRecursiveYvvGaussianImageFilter<GPUImageType, GPUImageType>;
-#endif
   using CPUImageType = ImageType;
   using RecursiveYVVFilterType = itk::SmoothingRecursiveYvvGaussianImageFilter<CPUImageType, CPUImageType>;
   using DericheFilterType = itk::SmoothingRecursiveGaussianImageFilter<CPUImageType, CPUImageType>;
@@ -338,28 +228,6 @@ testWhite(typename ImageType::SizeType   size,
       cpuYvvLabel, emptyFilename, size, sigma, parameterStream.str(), timeCollector);
   }
 
-//////////////////////////////
-#ifdef GPU
-  std::string gpuYvvLabelSync = "gpu_Yvv_wSync";
-  for (unsigned int i = 0; i < ntests; ++i)
-  {
-    testGpuFilter<GPUrecursiveYVVFilterType>(
-      gpuYvvLabelSync, emptyFilename, size, sigma, parameterStream.str(), timeCollector, true);
-    /* Stress tests (e.g. high ntests) may cause CL_MEM_OBJECT_ALLOCATION_FAILURE,
-     * even when re-instantiating input _and_ filter. Not all GPUs support resetting, so adding a sleep helps.*/
-    std::this_thread::sleep_for(std::chrono::seconds{ 1 });
-  }
-
-  std::string gpuYvvLabelNoSync = "gpu_Yvv_NoSyn";
-  for (unsigned int i = 0; i < ntests; ++i)
-  {
-    testGpuFilter<GPUrecursiveYVVFilterType>(
-      gpuYvvLabelNoSync, emptyFilename, size, sigma, parameterStream.str(), timeCollector, false);
-
-    // helps for stress tests
-    std::this_thread::sleep_for(std::chrono::seconds{ 1 });
-  }
-#endif
   return EXIT_SUCCESS;
 }
 

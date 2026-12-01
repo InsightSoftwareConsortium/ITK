@@ -20,10 +20,6 @@
 #include <fstream>
 #include <iostream>
 
-#ifdef GPU
-#  include "itkGPUContextManager.h"
-#endif
-
 #ifdef WITH_DOUBLE
 using PixelType = double;
 #else
@@ -38,14 +34,6 @@ using PixelType = float;
 int
 itkYvvWhiteImageTest(int argc, char * argv[])
 {
-#ifdef GPU
-  if (!itk::IsGPUAvailable())
-  {
-    std::cerr << "OpenCL-enabled GPU is not present." << std::endl;
-    return EXIT_FAILURE;
-  }
-#endif
-
   if (argc < 4)
   {
     die("missing arguments.");
@@ -110,10 +98,6 @@ itkYvvWhiteImageTest(int argc, char * argv[])
 
   delete[] size;
 
-#ifndef GPU
-  std::cout << "--      ITK GPU support was not detected and/or not configured, so no GPU filters were tested.     --"
-            << std::endl;
-#endif
 
   return result;
 }

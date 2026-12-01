@@ -20,10 +20,6 @@
 #include <fstream>
 #include <iostream>
 
-#ifdef GPU
-#  include "itkGPUContextManager.h"
-#endif
-
 #ifdef WITH_DOUBLE
 using PixelType = double;
 #else
@@ -33,14 +29,6 @@ using PixelType = float;
 int
 itkYvvBenchmark(int argc, char * argv[])
 {
-#ifdef GPU
-  if (!itk::IsGPUAvailable())
-  {
-    std::cerr << "OpenCL-enabled GPU is not present." << std::endl;
-    return EXIT_FAILURE;
-  }
-#endif
-
   if (argc < 5)
   {
     std::cerr << "Error: missing arguments" << std::endl;
@@ -72,10 +60,6 @@ itkYvvBenchmark(int argc, char * argv[])
   }
 
   timeCollector.Report();
-#ifndef GPU
-  std::cout
-    << "--      ITK GPU support was not detected and/or not configured, so no GPU filters were tested.     --\n";
-#endif
 
   return res;
 }

@@ -59,6 +59,5 @@ itkCPURecursiveYvvGaussianImageFilterTest(int argc, char * argv[])
   }
 
   timeCollector.Report();
-  std::cout << "\n(!) GPU results will only be shown if GPU support has been detected and activated by the user.\n";
   return res;
 }

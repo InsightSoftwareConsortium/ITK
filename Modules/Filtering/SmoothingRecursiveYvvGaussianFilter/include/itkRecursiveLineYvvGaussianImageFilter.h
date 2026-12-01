@@ -30,11 +30,6 @@ namespace itk
  * \brief 1D recursive Gaussian blur based on Young-Van Vliet's algorithm,
  *  implemented for CPU.
  *
- *  This CPU implementation is more efficient than the GPU implamentation for
- *  smaller images (e.g. 512 and smaller for quadcores at over 3GHz); use
- *  the benchmark tests to establish the size for which this implementation
- *  performs better for your particular hardware configuration.
- *
  *  More information in the Insight Journal publication:
  *  https://hdl.handle.net/10380/3425
  *
