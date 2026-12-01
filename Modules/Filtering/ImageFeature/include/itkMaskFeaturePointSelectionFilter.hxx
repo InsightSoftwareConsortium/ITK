@@ -20,6 +20,7 @@
 
 
 #include <map>
+#include "itkImageAlgorithm.h"
 #include "vnl/vnl_trace.h"
 #include "itkNeighborhood.h"
 #include "itkNumericTraits.h"
@@ -136,12 +137,12 @@ MaskFeaturePointSelectionFilter<TImage, TMask, TFeatures>::GenerateData()
   else
   {
     // copy mask into selectionMap
-    ImageRegionConstIterator maskItr(mask, region);
-    ImageRegionIterator      mapItr(selectionMap, region);
-    for (maskItr.GoToBegin(), mapItr.GoToBegin(); !maskItr.IsAtEnd(); ++maskItr, ++mapItr)
+    if (!mask->GetBufferedRegion().IsInside(region))
     {
-      mapItr.Set(static_cast<MapPixelType>(maskItr.Get()));
+      itkExceptionMacro("Mask buffered region " << mask->GetBufferedRegion() << " does not contain the input region "
+                                                << region);
     }
+    ImageAlgorithm::Copy(mask, selectionMap.GetPointer(), region, region);
   }
 
   // set safe region for picking feature points depending on whether tensors are computed
