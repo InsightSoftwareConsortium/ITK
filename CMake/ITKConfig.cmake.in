@@ -110,8 +110,8 @@ set(ITK_USE_FFTWD "@ITK_USE_FFTWD@")
 set(ITK_USE_FFTWF "@ITK_USE_FFTWF@")
 set(ITK_USE_SYSTEM_FFTW "@ITK_USE_SYSTEM_FFTW@")
 
-# Add configuration with GPU
-set(ITK_USE_GPU "@ITK_USE_GPU@")
+# Always OFF; set for consumers that still test ITK_USE_GPU.
+set(ITK_USE_GPU "OFF")
 
 # Wrapping
 set(ITK_WRAPPING "@ITK_WRAPPING@")

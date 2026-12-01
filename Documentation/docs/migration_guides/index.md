@@ -38,6 +38,7 @@ advances with every commit.
 :hidden:
 :maxdepth: 3
 
+generated/itk_7_migration_guide
 generated/itk_6_migration_guide
 generated/itk_5_migration_guide
 ```

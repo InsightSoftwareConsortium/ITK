@@ -1,0 +1,30 @@
+schema_version: 1
+title: In-tree OpenCL GPU modules and ITK_USE_GPU removed
+summary: |
+  The eight OpenCL GPU modules (`ITKGPUCommon`, `ITKGPUFiniteDifference`,
+  `ITKGPUImageFilterBase`, `ITKGPUAnisotropicSmoothing`, `ITKGPUSmoothing`,
+  `ITKGPUThresholding`, `ITKGPURegistrationCommon`, and
+  `ITKGPUPDEDeformableRegistration`), the `ITK_USE_GPU` option, and
+  `CMake/itkOpenCL.cmake` are removed, along with
+  `itk::GPUSmoothingRecursiveYvvGaussianImageFilter`. Configuring with
+  `ITK_USE_GPU=ON` now fails with an error.
+details: |
+  OpenCL has been deprecated on macOS since 10.14, and no ITK CI job built
+  these modules. ITK 6 deprecated them and excluded them from the default
+  build.
+  `ITKConfig.cmake` still sets `ITK_USE_GPU` to `OFF` for projects that test
+  it, and `itkConfigure.h` no longer defines it. The `itkGPUKernelClassMacro`,
+  `itkGPUKernelMacro`, and `itkGetOpenCLSourceFromKernelMacro` macros in
+  `itkMacro.h` remain for projects that ship their own OpenCL classes.
+actions:
+  - 'Remove `ITK_USE_GPU` from build scripts and CMake caches.'
+  - 'Remove the GPU modules from `find_package(ITK COMPONENTS ...)` lists; a project with its own copies of the GPU classes, such as elastix with `ELASTIX_USE_OPENCL`, also drops `ITKGPUCommon` from the ITK modules it links.'
+  - 'For GPU acceleration, use RTK''s CUDA support or the ITKVkFFTBackend remote module.'
+categories:
+  - ApiRemoved
+  - Dependency
+environment:
+  - cxx
+  - cmake
+  - python
+impact: medium
