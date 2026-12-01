@@ -5,6 +5,29 @@
 **Agent default:** AI-agent-assisted PRs are opened in **Draft mode**
 and stay there until every item below is satisfied.
 
+## Keeping the issue current
+
+An issue being worked on shows it, so two contributors do not fix it in
+parallel. GitHub derives an issue's status (in progress, in review, done)
+and its Development sidebar from the branches and pull requests linked
+to it.
+
+**Agent default.** For work that addresses an issue:
+
+- **Starting:** if nobody is assigned, assign the human directing the
+  work (`gh issue edit N --add-assignee @me`). If someone else is
+  assigned, ask before continuing.
+- **Opening the PR:** put `Closes #N` in the PR body so GitHub links it;
+  when the PR only partly addresses the issue, write `Related to #N`
+  instead and link the PR from the issue's Development sidebar.
+- **Blocked:** add `status:Blocked` and comment what it waits on.
+  Remove the label when unblocked.
+- **Abandoning:** unassign, and comment what was found, so the next
+  contributor starts from there.
+
+Each transition gets at most one issue comment; skip it when the linked
+PR already says the same.
+
 ## Ready-for-Review Checklist
 
 Applies to every PR, however it was produced.
