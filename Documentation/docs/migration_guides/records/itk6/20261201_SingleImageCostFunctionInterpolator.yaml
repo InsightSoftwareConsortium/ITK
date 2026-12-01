@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: SingleImageCostFunction uses its configured interpolator for derivatives
+
+summary: |
+  `itk::SingleImageCostFunction` uses the configured interpolator for both
+  cost values and derivatives. The default interpolator remains linear.
+
+details: |
+  Gradient-based path extraction can produce different paths when the cost
+  function uses a non-linear interpolator.
+
+categories:
+  - ResultsChange
+
+environment:
+  - cxx
+  - python
+
+impact: low
+
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/issues/6351

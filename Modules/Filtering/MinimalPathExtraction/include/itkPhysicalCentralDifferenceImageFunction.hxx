@@ -18,6 +18,7 @@
 #ifndef itkPhysicalCentralDifferenceImageFunction_hxx
 #define itkPhysicalCentralDifferenceImageFunction_hxx
 
+#include <algorithm>
 
 namespace itk
 {
@@ -42,26 +43,55 @@ template <typename TInputImage, typename TCoordRep>
 typename PhysicalCentralDifferenceImageFunction<TInputImage, TCoordRep>::OutputType
 PhysicalCentralDifferenceImageFunction<TInputImage, TCoordRep>::Evaluate(const PointType & point) const
 {
+  return this->EvaluateWithInterpolator(point, *m_Interpolator);
+}
+
+
+template <typename TInputImage, typename TCoordRep>
+typename PhysicalCentralDifferenceImageFunction<TInputImage, TCoordRep>::OutputType
+PhysicalCentralDifferenceImageFunction<TInputImage, TCoordRep>::EvaluateWithInterpolator(
+  const PointType &        point,
+  const InterpolatorType & interpolator) const
+{
   OutputType derivative;
   derivative.Fill(0.0);
 
-  for (unsigned int dim = 0; dim < TInputImage::ImageDimension; dim++)
+  const auto * const image = this->GetInputImage();
+  const auto &       spacing = image->GetSpacing();
+
+  const auto constrainSample = [this, image, &interpolator](PointType & sample) {
+    if (interpolator.IsInsideBuffer(sample))
+    {
+      return true;
+    }
+
+    // Extend the image with its boundary values when the stencil crosses the buffer edge.
+    auto index = image->template TransformPhysicalPointToContinuousIndex<TCoordRep>(sample);
+    for (unsigned int axis = 0; axis < ImageDimension; ++axis)
+    {
+      index[axis] = std::clamp(index[axis],
+                               static_cast<TCoordRep>(this->GetStartIndex()[axis]),
+                               static_cast<TCoordRep>(this->GetEndIndex()[axis]));
+    }
+    image->TransformContinuousIndexToPhysicalPoint(index, sample);
+    return interpolator.IsInsideBuffer(sample);
+  };
+
+  for (unsigned int dim = 0; dim < ImageDimension; ++dim)
   {
-    // Get the left neighbor
     PointType pointLeft(point);
-    pointLeft[dim] += -1 * Superclass::m_Image->GetSpacing()[dim];
-    TCoordRep valueLeft = m_Interpolator->Evaluate(pointLeft);
-
-    // Get the right neighbor
     PointType pointRight(point);
-    pointRight[dim] += 1 * Superclass::m_Image->GetSpacing()[dim];
-    TCoordRep valueRight = m_Interpolator->Evaluate(pointRight);
-
-    // Compute derivative
-    derivative[dim] = (valueRight - valueLeft) * (0.5 / Superclass::m_Image->GetSpacing()[dim]);
+    pointLeft[dim] -= spacing[dim];
+    pointRight[dim] += spacing[dim];
+    if (constrainSample(pointLeft) && constrainSample(pointRight))
+    {
+      const TCoordRep valueLeft = interpolator.Evaluate(pointLeft);
+      const TCoordRep valueRight = interpolator.Evaluate(pointRight);
+      derivative[dim] = (valueRight - valueLeft) * (0.5 / spacing[dim]);
+    }
   }
 
-  return (derivative);
+  return derivative;
 }
 
 } // end namespace itk
