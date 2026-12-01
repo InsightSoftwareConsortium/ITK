@@ -35,8 +35,7 @@ namespace itk
  * force and make external force derived from the gradient work effectively in the
  * framework of deformable model.
  *
- * This implementation of GVF closely follows this paper:
- * http://ww.vavlab.ee.boun.edu.tr/courses/574/materialx/Active%20Contours/xu_GVF.pdf
+ * This implementation of GVF closely follows \cite xu1998.
  *
  * dx and dy are assumed to be 1 and the CFL restriction for convergence
  * has been modified for multi-dimensional images

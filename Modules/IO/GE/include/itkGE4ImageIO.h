@@ -31,8 +31,6 @@
  *         the University of Iowa Imaging Group library with the
  *         permission of the authors, Milan Sonka, Joseph Reinhardt,
  *         Ryan Long, Hans Johnson, Gary Christensen, and others.
- *         The specification for this file format is taken from the
- *         web site https://analyzedirect.com/support/10.0Documents/Analyze_Resource_01.pdf
  * \author Kent Williams
  *         The University of Iowa 2003
  * \brief This file was written as a modification to the itkMetaImageIO
