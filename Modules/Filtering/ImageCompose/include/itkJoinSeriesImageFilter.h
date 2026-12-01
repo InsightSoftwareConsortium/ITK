@@ -42,8 +42,7 @@ namespace itk
  *
  * \author Hideaki Hiraki
  *
- * Contributed in the users list
- * https://public.kitware.com/pipermail/insight-users/2004-February/006542.html
+ * Contributed on the insight-users mailing list in February 2004.
  *
  * \ingroup ITKImageCompose
  */

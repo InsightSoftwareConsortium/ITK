@@ -33,8 +33,7 @@ namespace itk
  *   to the full understanding of how to use this filter.
  *
  *   \par CREDITS
- *   This class was contributed to ITK by Stefan Lindenau
- *   https://www.itk.org/pipermail/insight-users/2003-December/005969.html
+ *   This class was contributed to ITK by Stefan Lindenau.
  *
  *    \par OVERVIEW
  *    This class is a level set method segmentation filter.  It constructs a
