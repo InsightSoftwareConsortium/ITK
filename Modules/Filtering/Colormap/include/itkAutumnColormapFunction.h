@@ -30,10 +30,7 @@ namespace itk::Function
  * and James C. Gee
  *
  * \image html AutumnColormapFunction.png "Autumn colormap."
- * This code was contributed in the Insight Journal paper:
- *
- * "Meeting Andy Warhol Somewhere Over the Rainbow: RGB Colormapping and ITK"
- * https://doi.org/10.54294/tmojbk
+ * This code was contributed in the Insight Journal paper \cite Tustison_2009_c.
  *
  * \ingroup ITKColormap
  */

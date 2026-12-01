@@ -39,8 +39,7 @@ namespace itk
  * \author Johnson H.J., Harris G., Williams K. University of Iowa Carver
  * College of Medicine, Department of Psychiatry NeuroImaging Center
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/hmb052
+ * This implementation was taken from the Insight Journal paper \cite Johnson_2007.
  *
  * \ingroup ITKTransform
  */

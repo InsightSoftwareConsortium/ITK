@@ -41,8 +41,7 @@ namespace itk
  * "Direct Fourier Tomographic Reconstruction Image-to-Image Filter"
  * by D. Zosso, M. Bach Cuadra and J. Thiran, August 2007
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/z83ly1
+ * This implementation was taken from the Insight Journal paper \cite Zosso_2007.
  *
  * \ingroup ImageFilters
  * \ingroup ITKReview

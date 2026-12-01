@@ -33,7 +33,7 @@ namespace itk
  *
  * In this context output mesh vertices are exactly constrained to provided output locations.
  *
- *  For details, see https://doi.org/10.54294/s91axg
+ *  For details, see \cite Gelas_2013.
  *
  *  \ingroup ITKQuadEdgeMeshFiltering
  */

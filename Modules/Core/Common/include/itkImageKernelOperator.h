@@ -28,11 +28,7 @@ namespace itk
  * \class ImageKernelOperator
  * \brief A NeighborhoodOperator whose coefficients are from an image.
  *
- * This code was contributed in the Insight Journal paper:
- *
- * "Image Kernel Convolution"
- * by Tustison N., Gee J.
- * https://doi.org/10.54294/e292kx
+ * This code was contributed in the Insight Journal paper \cite Tustison_2009_a.
  *
  *
  * \note ImageKernelOperator does not have any user-declared "special member function",

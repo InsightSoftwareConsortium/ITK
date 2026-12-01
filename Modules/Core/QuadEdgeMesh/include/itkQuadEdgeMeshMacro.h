@@ -37,8 +37,7 @@ namespace itk
  *
  * \author Alexandre Gouaillard, Leonardo Florez-Valencia, Eric Boix
  *
- * This implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/4mx7kk
+ * This implementation was contributed as a paper to the Insight Journal \cite Gouaillard_2006.
  *
  * \warning Don't forget to close the opened block with the corresponding
  *          itk::itkQEMeshForAllPointsMacro macro.
@@ -89,8 +88,7 @@ namespace itk
  *
  * \author Alexandre Gouaillard, Leonardo Florez-Valencia, Eric Boix
  *
- * This implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/4mx7kk
+ * This implementation was contributed as a paper to the Insight Journal \cite Gouaillard_2006.
  *
 
  * \warning Don't forget to close the opened block with the corresponding
@@ -136,8 +134,7 @@ namespace itk
  *
  * \author Alexandre Gouaillard, Leonardo Florez-Valencia, Eric Boix
  *
- * This implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/4mx7kk
+ * This implementation was contributed as a paper to the Insight Journal \cite Gouaillard_2006.
  *
  * \warning Don't forget to close the opened block with the corresponding
  *          itk::itkQEMeshForAllPrimalEdgesMacro macro.

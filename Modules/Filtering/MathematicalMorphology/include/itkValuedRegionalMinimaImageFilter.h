@@ -33,10 +33,7 @@ namespace itk
  * value. A completely flat image will be marked as a regional minima
  * by this filter.
  *
- * This code was contributed in the Insight Journal paper:
- * "Finding regional extrema - methods and performance"
- * by Beare R., Lehmann G.
- * https://doi.org/10.54294/hva3gz
+ * This code was contributed in the Insight Journal paper \cite Beare_2005.
  *
  * \author Richard Beare. Department of Medicine, Monash University,
  * Melbourne, Australia.

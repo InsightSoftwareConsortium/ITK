@@ -36,8 +36,7 @@ namespace itk
  * \class ScanlineFilterCommon
  * \brief Helper class for a group of filters which operate on scan-lines.
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/q6auw4
+ * This implementation was taken from the Insight Journal paper \cite Lehmann_2007.
  *
  * \ingroup ITKImageLabel
  */

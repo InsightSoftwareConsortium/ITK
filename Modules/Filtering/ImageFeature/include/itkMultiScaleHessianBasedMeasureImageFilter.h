@@ -63,10 +63,7 @@ operator<<(std::ostream & out, const MultiScaleHessianBasedMeasureImageFilterEnu
  * containing the scales at which each pixel gave the best response.
  *
  *
- * This code was contributed in the Insight Journal paper:
- * "Generalizing vesselness with respect to dimensionality and shape"
- * by Antiga L.
- * https://doi.org/10.54294/urgadx
+ * This code was contributed in the Insight Journal paper \cite Antiga_2007.
  *
  *
  * \author Luca Antiga Ph.D.  Medical Imaging Unit,

@@ -66,10 +66,7 @@ namespace itk
  * ReleaseInputs() and AllocateOutputs() provided here.
  *
  *
- * This code was contributed in the Insight Journal paper:
- * "Label object representation and manipulation with ITK"
- * by Lehmann G.
- * https://doi.org/10.54294/q6auw4
+ * This code was contributed in the Insight Journal paper \cite Lehmann_2007.
  *
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction,

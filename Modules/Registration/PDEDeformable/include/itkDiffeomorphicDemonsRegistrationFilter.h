@@ -62,8 +62,7 @@ namespace itk
  * \warning This filter assumes that the fixed image type, moving image type
  * and deformation field type all have the same number of dimensions.
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/ux2obj
+ * This implementation was taken from the Insight Journal paper \cite Vercauteren_2008.
  *
  * \sa DemonsRegistrationFilter
  * \sa DemonsRegistrationFunction

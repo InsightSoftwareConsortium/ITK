@@ -61,10 +61,7 @@ namespace itk
  *  Information on the National Centers for Biomedical Computing
  *  can be obtained from https://commonfund.nih.gov/bioinformatics.
  *
- *  This filter was contributed in the Insight Journal paper:
- *  "A Label Geometry Image Filter for Multiple Object Measurement"
- *  by Padfield D., Miller J
- *  https://doi.org/10.54294/saa3nn
+ *  This filter was contributed in the Insight Journal paper \cite Padfield_2013.
  *
  * This class contains computational inefficiencies and bugs such as some attributes are not computed with respect to
  * image geometry, consider using these supported alternatives:

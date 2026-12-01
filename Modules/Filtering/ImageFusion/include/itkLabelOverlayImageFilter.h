@@ -39,8 +39,7 @@ namespace itk
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction,
  * INRA de Jouy-en-Josas, France.
  *
- * This class was contributed to the Insight Journal
- * https://doi.org/10.54294/xr1bvx
+ * This class was contributed to the Insight Journal \cite Lehmann_2006_f.
  *
  * \sa LabelToRGBImageFilter
  * \sa LabelMapOverlayImageFilter, LabelOverlayFunctor

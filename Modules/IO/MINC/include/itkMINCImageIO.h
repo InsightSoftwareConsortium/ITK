@@ -60,10 +60,7 @@ struct ITKIOMINC_HIDDEN MINCImageIOPImpl;
  * Compression is supported with only the default compressor. The
  * compression level option is supported in the range 0-9.
  *
- * This code was contributed in the Insight Journal paper:
- * "MINC2.0 IO Support for ITK"
- * by Baghdadi L.
- * https://doi.org/10.54294/j8lsa6
+ * This code was contributed in the Insight Journal paper \cite Baghdadi_2006.
  *
  * \ingroup IOFilters
  *

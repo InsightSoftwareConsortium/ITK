@@ -37,11 +37,7 @@ namespace itk
  *
  * This filter is implemented using the method describe in \cite meijster2002.
  *
- * This code was contributed in the Insight Journal paper
- *
- * "Grayscale morphological attribute operations"
- * by Beare R.
- * https://doi.org/10.54294/ifvjls
+ * This code was contributed in the Insight Journal paper \cite Beare_2007_a.
  *
  * \author Richard Beare. Department of Medicine, Monash University, Melbourne, Australia.
  *

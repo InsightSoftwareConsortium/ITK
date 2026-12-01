@@ -27,10 +27,7 @@ namespace itk
  * \brief Compute the robust automatic threshold
  *
  *
- * This code was contributed in the Insight Journal paper:
- * "Robust Automatic Threshold Selection"
- * by Lehmann G.
- * https://doi.org/10.54294/7w23qz
+ * This code was contributed in the Insight Journal paper \cite Lehmann_2006_d.
  *
  *
  * \ingroup Operators

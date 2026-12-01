@@ -37,10 +37,7 @@ namespace itk
  * having values > 0 are candidates for affecting the center pixel.
  *
  *
- * This code was contributed in the Insight Journal paper:
- * "Binary morphological closing and opening image filters"
- * by Lehmann G.
- * https://doi.org/10.54294/bcwtvq
+ * This code was contributed in the Insight Journal paper \cite Lehmann_2005.
  *
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France.

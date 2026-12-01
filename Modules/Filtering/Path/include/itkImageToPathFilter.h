@@ -31,10 +31,7 @@ namespace itk
  * path data and require image data as input. Specifically, this class
  * defines the SetInput() method for defining the input to a filter.
  *
- * This code was contributed in the Insight Journal paper:
- * "ContourExtractor2DImageFilter: A subpixel-precision image isocontour extraction filter."
- * by Pincus Z.
- * https://doi.org/10.54294/olkmog
+ * This code was contributed in the Insight Journal paper \cite Pincus_2006.
  *
  * \ingroup ImageFilters
  * \ingroup ITKPath

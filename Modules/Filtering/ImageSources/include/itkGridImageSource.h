@@ -48,8 +48,7 @@ namespace itk
  *
  * \author Tustison N., Avants B., Gee J. University of Pennsylvania
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/ze1ssz
+ * This implementation was taken from the Insight Journal paper \cite Tustison_2007_a.
  *
  * \ingroup DataSources
  * \ingroup ITKImageSources

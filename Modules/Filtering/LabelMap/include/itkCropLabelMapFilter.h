@@ -42,8 +42,7 @@ namespace itk
  * The SetCropSize() method can be used to set the crop size of the lower and the upper
  * boundaries in a single call. By default, the filter does not crop anything.
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/q6auw4
+ * This implementation was taken from the Insight Journal paper \cite Lehmann_2007.
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France.
  *

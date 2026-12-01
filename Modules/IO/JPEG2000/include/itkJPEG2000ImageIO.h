@@ -75,10 +75,7 @@ extern ITKIOJPEG2000_EXPORT std::ostream &
  *  compression (lossless and lossy), streaming, multi-channel images.
  *
  *
- * This code was contributed in the Insight Journal paper:
- * "Support for Streaming the JPEG2000 File Format"
- * by Mosaliganti K., Ibanez L., Megason S
- * https://doi.org/10.54294/bo53br
+ * This code was contributed in the Insight Journal paper \cite Mosaliganti_2010.
  *
  *
  *  \ingroup IOFilters

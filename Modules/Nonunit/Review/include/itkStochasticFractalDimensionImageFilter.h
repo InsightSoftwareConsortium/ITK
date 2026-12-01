@@ -39,10 +39,7 @@ namespace itk
  *
  * This filter was contributed by Nick Tustison and James Gee
  * from the PICSL lab, at the University of Pennsylvania
- * as an paper to the Insight Journal:
- *
- *  "Stochastic Fractal Dimension Image"
- *  https://doi.org/10.54294/ne109t
+ * as an paper to the Insight Journal \cite Tustison_2009_b.
  *
  * \author Nick Tustison
  *

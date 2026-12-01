@@ -71,7 +71,7 @@ namespace itk::Statistics
  * For algorithmic details see \cite galloway1975, \cite chu1990 and
  * \cite dasarathy1991.
  *
- * IJ article: https://doi.org/10.54294/ex0itu
+ * Insight Journal article \cite Tustison_2011.
  *
  * \sa ScalarImageToRunLengthMatrixFilter
  * \sa HistogramToRunLengthFeaturesFilter

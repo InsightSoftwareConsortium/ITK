@@ -78,7 +78,7 @@ namespace itk
  * \author Nicholas J. Tustison
  *
  * Contributed by Nicholas J. Tustison, James C. Gee in the Insight Journal
- * paper: https://doi.org/10.54294/jculxw
+ * paper \cite Tustison_2010.
  *
  * Algorithmic details can be found in \cite sled1998 and \cite tustison2010.
  *

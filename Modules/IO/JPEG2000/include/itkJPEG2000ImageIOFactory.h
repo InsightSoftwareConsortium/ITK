@@ -30,10 +30,7 @@ namespace itk
  * \brief Supports for the JPEG2000 file format based on openjpeg
  *
  *
- * This code was contributed in the Insight Journal paper:
- * "Support for Streaming the JPEG2000 File Format"
- * by Mosaliganti K., Ibanez L., Megason S
- * https://doi.org/10.54294/bo53br
+ * This code was contributed in the Insight Journal paper \cite Mosaliganti_2010.
  *
  *
  *  JPEG2000 offers a large collection of interesting features including:

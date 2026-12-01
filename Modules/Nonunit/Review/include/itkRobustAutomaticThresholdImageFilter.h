@@ -34,10 +34,7 @@ namespace itk
  * change the most.
  *
  *
- * This code was contributed in the Insight Journal paper:
- * "Robust Automatic Threshold Selection"
- * by Lehmann G.
- * https://doi.org/10.54294/7w23qz
+ * This code was contributed in the Insight Journal paper \cite Lehmann_2006_d.
  *
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France.

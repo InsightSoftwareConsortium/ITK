@@ -51,10 +51,7 @@ namespace itk
  * values (zero or one). Only elements of the structuring element
  * having values > 0 are candidates for affecting the center pixel.
  *
- * This code was contributed in the Insight Journal paper:
- * "Efficient implementation of kernel filtering"
- * by Beare R., Lehmann G
- * https://doi.org/10.54294/igq8fn
+ * This code was contributed in the Insight Journal paper \cite Beare_2007_b.
  *
  * \author Richard Beare
  * \ingroup ITKMathematicalMorphology

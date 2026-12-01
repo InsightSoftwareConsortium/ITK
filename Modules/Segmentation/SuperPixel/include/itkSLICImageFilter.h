@@ -49,11 +49,7 @@ namespace itk
  * superpixel cluster. Every pixel in the output is labeled, and the
  * starting label id is zero.
  *
- * This code was contributed in the Insight Journal paper:
- * "Scalable Simple Linear Iterative Clustering (SSLIC) Using a
- * Generic and Parallel Approach" by Lowekamp B. C., Chen D. T., Yaniv
- * Z., Yoo T. S.
- * https://doi.org/10.54294/8hic7f
+ * This code was contributed in the Insight Journal paper \cite Lowekamp_2018.
  *
  * \ingroup ImageSegmentation ITKSuperPixel MultiThreaded
  */

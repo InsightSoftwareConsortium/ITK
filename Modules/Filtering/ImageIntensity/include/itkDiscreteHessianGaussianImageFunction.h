@@ -35,8 +35,7 @@ namespace itk
  *
  * \author Ivan Macia, Vicomtech, Spain, https://www.vicomtech.org/en
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/mrg5is
+ * This implementation was taken from the Insight Journal paper \cite Macia_2007.
  *
  * \sa NeighborhoodOperator
  * \sa ImageFunction

@@ -46,8 +46,7 @@ namespace itk
  *
  * \author Gaëtan Lehmann
  *
- * This code was contributed in the Insight Journal paper "Noise
- * Simulation". https://doi.org/10.54294/vh6vbw
+ * This code was contributed in the Insight Journal paper \cite Lehmann_2010_a.
  *
  * \ingroup ITKImageNoise
  */

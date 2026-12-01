@@ -29,8 +29,7 @@ namespace itk
  *
  * \author Burstein, Pablo D.; Yushkevich, Paul; Gee, James C.
  *
- * This implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/k9nj7c
+ * This implementation was contributed as a paper to the Insight Journal \cite Burstein_2006.
  *
  * \ingroup ITKReview
  */

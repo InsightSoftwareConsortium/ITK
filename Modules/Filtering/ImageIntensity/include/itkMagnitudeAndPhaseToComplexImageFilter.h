@@ -45,8 +45,7 @@ namespace itk
  * Health (NIH).  Its contents are solely the responsibility of the authors
  * and do not necessarily represent the official view of NCRR or NIH.
  *
- * This class was taken from the Insight Journal paper:
- * https://doi.org/10.54294/h4j7t7
+ * This class was taken from the Insight Journal paper \cite Warfield_2006.
  *
  * \sa ComposeImageFilter
  *

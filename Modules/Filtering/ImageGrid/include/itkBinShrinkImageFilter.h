@@ -46,10 +46,7 @@ namespace itk
  *
  * \image html BinShrinkGrid.png "The change in image geometry from a 5x5 image binned by a factor of 2x2."
  *
- * This code was contributed in the Insight Journal paper:
- * "BinShrink: A multi-resolution filter with cache efficient averaging"
- * by Lowekamp B., Chen D.
- * https://doi.org/10.54294/p39qox
+ * This code was contributed in the Insight Journal paper \cite Lowekamp_2013.
  *
  * \ingroup ITKImageGrid
  * \ingroup Streamed

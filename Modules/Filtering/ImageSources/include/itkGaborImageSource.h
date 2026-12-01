@@ -38,8 +38,7 @@ namespace itk
  *
  * The output image may be of any dimension.
  *
- * This implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/dhogdz
+ * This implementation was contributed as a paper to the Insight Journal \cite Tustison_2007_b.
  *
  * \ingroup DataSources
  * \ingroup ITKImageSources

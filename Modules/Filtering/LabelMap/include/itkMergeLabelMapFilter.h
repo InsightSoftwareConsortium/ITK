@@ -84,8 +84,7 @@ inline constexpr ChoiceMethodEnum STRICT = ChoiceMethodEnum::STRICT;
  *   STRICT (3): MergeLabelMapFilter keeps the labels unchanged and raises an
  *               exception if the same label is found in several images.
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/q6auw4
+ * This implementation was taken from the Insight Journal paper \cite Lehmann_2007.
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France.
  *

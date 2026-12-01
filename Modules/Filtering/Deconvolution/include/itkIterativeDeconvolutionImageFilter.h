@@ -40,11 +40,7 @@ namespace itk
  * resume iterating, you must call SetStopIteration( bool ) with the
  * argument set to false before calling Update() a second time.
  *
- * This code was adapted from the Insight Journal contribution:
- *
- * "Deconvolution: infrastructure and reference algorithms"
- * by Gaëtan Lehmann
- * https://doi.org/10.54294/tvgfv1
+ * This code was adapted from the Insight Journal contribution \cite Lehmann_2010_c.
  *
  * \ingroup ITKDeconvolution
  */

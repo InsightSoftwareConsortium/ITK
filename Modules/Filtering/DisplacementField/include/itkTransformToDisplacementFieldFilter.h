@@ -45,8 +45,7 @@ namespace itk
  *
  * \author Marius Staring, Leiden University Medical Center, The Netherlands.
  *
- * This class was taken from the Insight Journal paper:
- * https://doi.org/10.54294/4ids6q
+ * This class was taken from the Insight Journal paper \cite Staring_2008.
  *
  * \ingroup GeometricTransform
  * \ingroup ITKDisplacementField

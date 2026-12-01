@@ -42,8 +42,7 @@ namespace itk
  * a file.
  * \sa StreamReadBufferAsBinary StreamWriteBufferAsBinary
  *
- * This implementation was taken from the Insight Journal:
- * https://doi.org/10.54294/ufs19w
+ * This implementation was taken from the Insight Journal \cite Lowekamp_2010.
  *
  * \sa itk::ImageFileReader itk::ImageFileWriter
  * \ingroup IOFilters

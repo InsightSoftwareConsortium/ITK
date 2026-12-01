@@ -47,11 +47,7 @@ namespace itk
  * of the kernel image and treats them as identical to those in the
  * input image.
  *
- * This code was contributed in the Insight Journal paper:
- *
- * "Image Kernel Convolution"
- * by Tustison N., Gee J.
- * https://doi.org/10.54294/e292kx
+ * This code was contributed in the Insight Journal paper \cite Tustison_2009_a.
  *
  * \author Nicholas J. Tustison
  * \author James C. Gee
