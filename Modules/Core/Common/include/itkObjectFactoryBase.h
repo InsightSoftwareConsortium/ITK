@@ -92,8 +92,9 @@ public:
   /** Set/Get the list of paths searched for dynamically loadable factories.
    * The list is initialized by splitting the ITK_AUTOLOAD_PATH environment
    * variable (colon separated, semi-colon on win32) when the global state is
-   * created. Set it before the factories are first used (or call ReHash()
-   * afterwards) for the new value to take effect.
+   * created. Set the paths before the factories are first used. After factory
+   * initialization, call ReHash() to scan the new paths. ReHash() removes
+   * factories registered through RegisterFactory().
    * The path list is only stored, and has no effect, when dynamic factory
    * loading is disabled (ITK_USE_AUTOLOAD_PATH is OFF, e.g. in
    * Python-wrapped builds). */
@@ -102,10 +103,14 @@ public:
   static std::list<std::string>
   GetAutoloadPaths();
 
-  /** Re-check the autoload path (see SetAutoloadPaths()) for new factory
-   * libraries. This calls UnRegisterAll before re-loading.
-   * The environment is not re-read: changing ITK_AUTOLOAD_PATH after startup
-   * requires SetAutoloadPaths(). */
+  /** Rebuild the factory registry using the configured autoload paths.
+   * Built-in factories registered through RegisterFactoryInternal() are restored.
+   * To change the paths at runtime, use SetAutoloadPaths().
+   *
+   * \warning This removes factories registered through RegisterFactory().
+   * Re-register application-owned factories afterward. Release references to
+   * dynamically loaded factories and objects they created before calling
+   * ReHash(), which unloads their libraries. */
   static void
   ReHash();
 
