@@ -55,6 +55,7 @@ TEST(ImageRandomConstIteratorWithIndex, IsDeterministicWhenGlobalRandomSeedsAreR
       MersenneTwisterRandomVariateGenerator::ResetNextSeed();
 
       itk::ImageRandomConstIteratorWithIndex<ImageType> iterator(image, image->GetRequestedRegion());
+      iterator.GoToBegin();
 
       // Request just a small number of samples, for performance reasons. Note that even for this small number of
       // samples, it is important to have the global seeds reset, in order to have a deterministic iteration.
@@ -94,6 +95,7 @@ TEST(ImageRandomConstIteratorWithIndex, ConstructorAllowsSpecifyingGenerator)
     generator->SetSeed(seed);
 
     itk::ImageRandomConstIteratorWithIndex<ImageType> iterator(image, image->GetRequestedRegion(), generator);
+    iterator.GoToBegin();
 
     // Request just a small number of samples, for performance reasons.
     std::array<std::pair<ImageType::PixelType, ImageType::IndexType>, 3> samples{};
