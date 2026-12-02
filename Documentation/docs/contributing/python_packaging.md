@@ -17,7 +17,7 @@ This section describes how to build Python packages for the main ITK libraries u
 ## Prerequisites
 
 Building ITK Python wheels requires the following:
-- CMake >= 3.16
+- CMake >= 3.28.3
 - Git
 - C++ Compiler (see [scikit-build platform specific requirements](https://scikit-build.readthedocs.io/en/latest/generators.html))
 - Python >= 3.11
