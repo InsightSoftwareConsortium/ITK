@@ -22,3 +22,5 @@ impact: low
 
 links:
   - https://github.com/InsightSoftwareConsortium/ITK/issues/6351
+
+pr: 7289
