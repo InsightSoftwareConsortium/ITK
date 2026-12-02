@@ -47,3 +47,9 @@ itk_add_test(
   ITK_REMOVE_TEMPORARY_TEST_FILES
     ${ITK_TEST_OUTPUT_DIR}/GradientAnisotropicDiffusionImageFilterTest2.png
 )
+
+set(
+  ITKAnisotropicSmoothingGTests
+  itkScalarAnisotropicDiffusionFunctionGTest.cxx
+)
+creategoogletestdriver(ITKAnisotropicSmoothing "${ITKAnisotropicSmoothing-Test_LIBRARIES}" "${ITKAnisotropicSmoothingGTests}")
