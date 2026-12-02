@@ -28,8 +28,7 @@ namespace itk
  * \brief Iterates over a flood-filled image function with write access
  *        to pixels.
  *
- * Contributed as a paper to the Insight Journal:
- * https://doi.org/10.54294/iei8xt
+ * Contributed as a paper to the Insight Journal \cite Heibel_2007.
  *
  * \ingroup ImageIterators
  *

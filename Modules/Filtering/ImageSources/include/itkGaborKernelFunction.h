@@ -34,8 +34,7 @@ namespace itk
  * See \cite klein1997 for a basic discussion
  * including additional references.
  *
- * This implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/dhogdz
+ * This implementation was contributed as a paper to the Insight Journal \cite Tustison_2007_b.
  *
  * \sa KernelFunctionBase
  *

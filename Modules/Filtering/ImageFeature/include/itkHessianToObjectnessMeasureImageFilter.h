@@ -37,8 +37,7 @@ namespace itk
  * pixels ) and produces an enhanced image. The Hessian input image can be produced
  * using itk::HessianRecursiveGaussianImageFilter.
  *
- * Additional information can be from in the Insight Journal:
- * https://doi.org/10.54294/urgadx
+ * Additional information can be found in the Insight Journal paper \cite Antiga_2007.
  *
  * \author Luca Antiga Ph.D.  Medical Imaging Unit,
  *                            Bioengineering Department, Mario Negri Institute, Italy.

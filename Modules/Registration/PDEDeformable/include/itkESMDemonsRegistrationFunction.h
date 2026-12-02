@@ -71,8 +71,7 @@ operator<<(std::ostream & out, const ESMDemonsRegistrationFunctionEnums::Gradien
  *
  * \author Tom Vercauteren, INRIA & Mauna Kea Technologies
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/ux2obj
+ * This implementation was taken from the Insight Journal paper \cite Vercauteren_2008.
  *
  * \sa SymmetricForcesDemonsRegistrationFunction
  * \sa SymmetricForcesDemonsRegistrationFilter

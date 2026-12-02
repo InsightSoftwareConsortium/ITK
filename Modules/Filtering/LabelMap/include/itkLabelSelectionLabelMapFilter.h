@@ -38,10 +38,7 @@ namespace itk
  * ordering relation for the attribute is needed in that filter.
  *
  *
- * This code was contributed in the Insight Journal paper:
- * "Label object representation and manipulation with ITK"
- * by Lehmann G.
- * https://doi.org/10.54294/q6auw4
+ * This code was contributed in the Insight Journal paper \cite Lehmann_2007.
  *
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France.

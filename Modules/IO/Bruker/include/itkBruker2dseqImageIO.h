@@ -68,8 +68,7 @@ namespace itk
  * file. However, if the other Bruker headers are still present they are read
  * and added to the meta-data in case users wish to extract data from them.
  *
- * The original implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/o8w4c0
+ * The original implementation was contributed as a paper to the Insight Journal \cite Bigler_2008.
  *
  * \ingroup ITKIOBruker
  *

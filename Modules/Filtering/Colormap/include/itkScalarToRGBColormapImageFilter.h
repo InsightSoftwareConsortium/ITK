@@ -111,10 +111,7 @@ operator<<(std::ostream & out, const ScalarToRGBColormapImageFilterEnums::RGBCol
  * The range of values present in the input image is the range that is mapped to the entire
  * range of colors.
  *
- * This code was contributed in the Insight Journal paper:
- * "Meeting Andy Warhol Somewhere Over the Rainbow: RGB Colormapping and ITK"
- * by Tustison N., Zhang H., Lehmann G., Yushkevich P., Gee J.
- * https://doi.org/10.54294/tmojbk
+ * This code was contributed in the Insight Journal paper \cite Tustison_2009_c.
  *
  * \sa BinaryFunctionImageFilter TernaryFunctionImageFilter
  *

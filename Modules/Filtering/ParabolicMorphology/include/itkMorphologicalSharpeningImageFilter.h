@@ -32,24 +32,10 @@ namespace itk
  * \brief Image sharpening using methods based on parabolic
  * structuring elements.
  *
- * This is an implemtentation of the method of Schavemaker for testing
+ * This is an implementation of the method of Schavemaker \cite schavemaker2000 for testing
  * the parabolic morphology routines. No particular efforts have been
  * made to minimize memory consumption.
  *
- *
- * \@article{Schavemaker2000,
- *  author    = {Schavemaker, J. and Reinders, M. and Gerbrands, J. and Backer, E.
-},
- * title     = {Image sharpening by morphological filtering},
- * journal   = {Pattern Recognition},
- * volume    = {33},
- * number    = {6},
- * year      = {2000},
- * pages     = {997-1012},
- * ee        = {https://dx.doi.org/10.1016/S0031-3203(99)00160-0},
- * bibsource = {DBLP, https://dblp.uni-trier.de}
-}
-
  * Core methods described in the InsightJournal article:
  * "Morphology with parabolic structuring elements"
  *
@@ -61,7 +47,7 @@ namespace itk
  * \author Richard Beare, Monash University, Department of Medicine,
  * Melbourne, Australia. <Richard.Beare@monash.edu>
  *
-**/
+ **/
 
 template <typename TInputImage, typename TOutputImage = TInputImage>
 class ITK_TEMPLATE_EXPORT MorphologicalSharpeningImageFilter : public ImageToImageFilter<TInputImage, TOutputImage>

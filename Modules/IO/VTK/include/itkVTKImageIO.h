@@ -40,8 +40,7 @@ namespace itk
  *
  *  \brief ImageIO class for reading VTK images
  *
- * This implementation was taken from the Insight Journal:
- * https://doi.org/10.54294/ufs19w
+ * This implementation was taken from the Insight Journal \cite Lowekamp_2010.
  *
  * \ingroup IOFilters
  *

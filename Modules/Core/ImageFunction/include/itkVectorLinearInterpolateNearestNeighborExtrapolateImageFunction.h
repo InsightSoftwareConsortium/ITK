@@ -43,8 +43,7 @@ namespace itk
  * \warning This function work only for Vector images. For
  * scalar images use LinearInterpolateImageFunction.
  *
- * This paper was contributed in the Insight Journal paper:
- * https://doi.org/10.54294/ux2obj
+ * This paper was contributed in the Insight Journal paper \cite Vercauteren_2008.
  *
  * \ingroup ImageFunctions ImageInterpolators
  * \ingroup ITKImageFunction

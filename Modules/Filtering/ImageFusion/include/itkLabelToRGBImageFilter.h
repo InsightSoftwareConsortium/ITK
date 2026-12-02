@@ -32,10 +32,7 @@ namespace itk
  * value. In that case, a gray pixel with the same intensity than the background
  * label is produced.
  *
- * This code was contributed in the Insight Journal paper:
- * "The watershed transform in ITK - discussion and new developments"
- * by Beare R., Lehmann G.
- * https://doi.org/10.54294/lf8u75
+ * This code was contributed in the Insight Journal paper \cite Beare_2006.
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France.
  * \author Richard Beare. Department of Medicine, Monash University, Melbourne, Australia.

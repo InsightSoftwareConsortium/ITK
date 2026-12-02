@@ -108,7 +108,7 @@ operator<<(std::ostream & out, const LaplacianDeformationQuadEdgeMeshFilterEnums
  * \tparam TOutputMesh Output Mesh Type
  * \tparam TSolverTraits Linear Sparse Solver Traits see VNLIterativeSparseSolverTraits and SparseLUSolverTraits
  *
- *  For details, see https://doi.org/10.54294/s91axg
+ *  For details, see \cite Gelas_2013.
  *
  *  \ingroup ITKQuadEdgeMeshFiltering
  */

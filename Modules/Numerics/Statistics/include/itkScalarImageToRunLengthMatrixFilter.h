@@ -81,7 +81,7 @@ namespace itk::Statistics
  * NumericTraits class is the same, and thus cannot hold any larger values,
  * this would cause a float overflow.
  *
- * IJ article: https://doi.org/10.54294/ex0itu
+ * Insight Journal article \cite Tustison_2011.
  *
  * \sa ScalarImageToRunLengthFeaturesFilter
  * \sa HistogramToRunLengthFeaturesFilter

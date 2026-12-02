@@ -77,11 +77,7 @@ public:
  * algorithm that enforces a positivity constraint on each
  * intermediate solution, see ProjectedLandweberDeconvolutionImageFilter.
  *
- * This code was adapted from the Insight Journal contribution:
- *
- * "Deconvolution: infrastructure and reference algorithms"
- * by Gaëtan Lehmann
- * https://doi.org/10.54294/tvgfv1
+ * This code was adapted from the Insight Journal contribution \cite Lehmann_2010_c.
  *
  * \author Gaëtan Lehmann, Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France
  * \author Cory Quammen, The University of North Carolina at Chapel Hill

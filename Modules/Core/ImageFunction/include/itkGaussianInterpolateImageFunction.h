@@ -40,9 +40,7 @@ namespace itk
  *   2. Alpha - a scalar specifying the cutoff distance over which the function
  *      is calculated.
  *
- * This work was originally described in the Insight Journal article:
- * P. Yushkevich, N. Tustison, J. Gee, Gaussian interpolation.
- * \sa{https://doi.org/10.54294/n8k79e}
+ * This work was originally described in the Insight Journal article \cite Yushkevich_2009.
  *
  * \author Paul Yushkevich
  * \author Nick Tustison

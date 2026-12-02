@@ -39,8 +39,7 @@ namespace itk
  * Melbourne, Australia.
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France.
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/efycla
+ * This implementation was taken from the Insight Journal paper \cite Beare_2011.
  *
  * \sa HistogramThresholdImageFilter
  *

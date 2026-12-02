@@ -43,10 +43,7 @@ namespace itk
  * This filter is multithreaded and supports input images with sizes which are not
  * a power of two.
  *
- * This code was contributed in the Insight Journal paper:
- * "FFT Complex to Complex filters and helper classes"
- * by Warfield S.
- * https://doi.org/10.54294/h4j7t7
+ * This code was contributed in the Insight Journal paper \cite Warfield_2006.
  *
  * \author Simon K. Warfield simon.warfield\@childrens.harvard.edu
  *

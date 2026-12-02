@@ -30,8 +30,7 @@ namespace itk
  * and assigns them to the first label of the label map. At the end of the
  * execution of this filter, the map will contain a single filter.
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/q6auw4
+ * This implementation was taken from the Insight Journal paper \cite Lehmann_2007.
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction,
  * INRA de Jouy-en-Josas, France.

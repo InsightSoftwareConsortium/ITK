@@ -34,8 +34,7 @@ namespace itk
  * for this class: Set spline order before setting the input image!
  * Derivative support is currently not implemented
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/z83ly1
+ * This implementation was taken from the Insight Journal paper \cite Zosso_2007.
  *
  * \ingroup ImageInterpolators
  * \ingroup ITKReview

@@ -35,7 +35,7 @@ namespace itk
  * This class was contributed to the Insight Journal by
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction,
  * INRA de Jouy-en-Josas, France.
- * https://doi.org/10.54294/hva3gz
+ * \cite Beare_2005
  *
  * \sa RegionalMaximaImageFilter
  * \sa ValuedRegionalMinimaImageFilter

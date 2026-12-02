@@ -35,8 +35,7 @@ namespace itk
  *
  * \author Gaëtan Lehmann
  *
- * \note This class was taken from the Insight Journal paper:
- * https://doi.org/10.54294/39qekn
+ * \note This class was taken from the Insight Journal paper \cite Lehmann_2006_b.
  *
  * \sa KappaSigmaThresholdImageCalculator
  * \ingroup IntensityImageFilters

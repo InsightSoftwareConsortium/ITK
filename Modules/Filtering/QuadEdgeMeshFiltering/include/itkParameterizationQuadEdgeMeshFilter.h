@@ -43,8 +43,7 @@ namespace itk
  *  first decompose sparse matrix (e.g. SparseLUSolverTraits).
  *
  *
- *  This implementation was taken from the Insight Journal paper:
- *  https://doi.org/10.54294/8ga88z
+ *  This implementation was taken from the Insight Journal paper \cite Gelas_2007.
  *
  * \ingroup ITKQuadEdgeMeshFiltering
  *

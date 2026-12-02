@@ -88,8 +88,7 @@ namespace itk
  * set on the output; however since paths have no notion of a "region", this
  * must be set at the filter level.
  *
- * This class was contributed to the Insight Journal by Zachary Pincus.
- * https://doi.org/10.54294/olkmog
+ * This class was contributed to the Insight Journal by Zachary Pincus \cite Pincus_2006.
  *
  * \sa Image
  * \sa Path

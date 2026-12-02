@@ -31,8 +31,7 @@ namespace itk
  * with the highest (or lowest) attribute value. The attribute is provided by an
  * attribute accessor given in template parameter.
  *
- * This implementation was taken from the Insight Journal paper:
- * https://doi.org/10.54294/q6auw4
+ * This implementation was taken from the Insight Journal paper \cite Lehmann_2007.
  *
  * \author Gaëtan Lehmann. Biologie du Developpement et de la Reproduction, INRA de Jouy-en-Josas, France.
  *

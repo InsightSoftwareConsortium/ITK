@@ -32,11 +32,7 @@ namespace itk
  * based on area while leaving the rest of the image
  * unchanged.
  *
- * This code was contributed in the Insight Journal paper
- *
- * "Grayscale morphological attribute operations"
- * by Beare R.
- * https://doi.org/10.54294/ifvjls
+ * This code was contributed in the Insight Journal paper \cite Beare_2007_a.
  *
  * \author Richard Beare. Department of Medicine, Monash University, Melbourne, Australia.
  *

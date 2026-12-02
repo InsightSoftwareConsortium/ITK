@@ -41,7 +41,7 @@ itkGPUKernelClassMacro(GPUCastImageFilterKernel);
  * Scientific Research (NWO NRG-2010.02 and NWO 639.021.124).
  *
  * \note Imported from elastix. More information can be found in the Insight Journal
- * article: https://doi.org/10.54294/j5h811
+ * article \cite Shamonin_2012.
  *
  * \ingroup ITKGPUImageFilterBase
  */

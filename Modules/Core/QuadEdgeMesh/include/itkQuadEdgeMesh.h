@@ -42,8 +42,7 @@ namespace itk
  *
  * \author Alexandre Gouaillard, Leonardo Florez-Valencia, Eric Boix
  *
- * This implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/4mx7kk
+ * This implementation was contributed as a paper to the Insight Journal \cite Gouaillard_2006.
  *
  * \ingroup ITKQuadEdgeMesh
  */

@@ -30,8 +30,7 @@ namespace itk
  * \author Don C. Bigler
  *         The Pennsylvania State University 2005
  *
- * This implementation was contributed as a paper to the Insight Journal
- * https://doi.org/10.54294/o8w4c0
+ * This implementation was contributed as a paper to the Insight Journal \cite Bigler_2008.
  *
  * \ingroup ITKIOPhilipsREC
  */

@@ -27,10 +27,7 @@ namespace itk
  * \brief Implements a fast rectangular sigma filter using the
  * accumulator approach
  *
- * This code was contributed in the Insight Journal paper:
- * "Efficient implementation of kernel filtering"
- * by Beare R., Lehmann G
- * https://doi.org/10.54294/igq8fn
+ * This code was contributed in the Insight Journal paper \cite Beare_2007_b.
  *
  * \author Gaëtan Lehmann
  * \ingroup ITKSmoothing

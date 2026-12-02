@@ -62,6 +62,7 @@ Modules/Core/Common/include/itkMacro.h hooks-max-size=200000
 Modules/ThirdParty/Expat/src/expat/lib/xmlparse.c hooks-max-size=320000
 Documentation/docs/releases/* hooks-max-size=300000
 Documentation/Art/* hooks-max-size=300000
+Documentation/Doxygen/doxygen.bib hooks-max-size=200000
 pixi.lock hooks-max-size=1000000
 Testing/Data/content-links.manifest hooks-max-size=1000000
 

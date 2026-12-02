@@ -33,10 +33,7 @@ namespace itk
  *
  * ConformalFlatteningMeshFilter applies a conformal mapping from 3D to 2D.
  *
- * This code was contributed in the Insight Journal paper:
- * "Conformal Flattening ITK Filter"
- * by Gao Y., Melonakos J., Tannenbaum A.
- * https://doi.org/10.54294/msr7a5
+ * This code was contributed in the Insight Journal paper \cite Gao_2006.
  *
  * \ingroup MeshFilters
  * \sa TransformMeshFilter

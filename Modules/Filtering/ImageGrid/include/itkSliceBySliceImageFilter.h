@@ -64,8 +64,7 @@ namespace itk
  *
  * \author Gaëtan Lehmann
  *
- * This class was taken from the Insight Journal paper:
- * https://doi.org/10.54294/47329s
+ * This class was taken from the Insight Journal paper \cite Lehmann_2006_c.
  *
  * \ingroup ITKImageGrid
  */
