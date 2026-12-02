@@ -234,6 +234,14 @@ endforeach()
 list(SORT ITK_MODULES_ENABLED) # Deterministic order.
 list(SORT ITK_MODULES_DISABLED) # Deterministic order.
 
+set(_opencl_modules ${ITK_MODULES_ENABLED})
+list(FILTER _opencl_modules INCLUDE REGEX "^ITKGPU")
+if(_opencl_modules)
+  list(JOIN _opencl_modules ", " _opencl_modules)
+  itk_check_opencl_deprecation("Enabling ${_opencl_modules}")
+endif()
+unset(_opencl_modules)
+
 # Order list to satisfy dependencies.
 include(CMake/TopologicalSort.cmake)
 topological_sort(ITK_MODULES_ENABLED ITK_MODULE_ _DEPENDS)
