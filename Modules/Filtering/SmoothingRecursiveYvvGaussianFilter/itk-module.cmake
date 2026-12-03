@@ -23,6 +23,7 @@ itk_module(
     ${${ModuleName}_GPU_DEPENDANCIES}
     ${${ModuleName}_GPU_COMMON}
   TEST_DEPENDS
+    ITKGoogleTest
     ITKTestKernel #to handle IO in src
     ${${ModuleName}_GPU_COMMON}
     ITKSmoothing
