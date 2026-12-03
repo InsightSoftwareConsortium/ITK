@@ -1,0 +1,45 @@
+schema_version: 1
+title: '`SmoothingRecursiveYvvGaussianImageFilter` computes `double` images in `double`'
+summary: |
+  `itk::SmoothingRecursiveYvvGaussianImageFilter` and
+  `itk::RecursiveLineYvvGaussianImageFilter` now use `double` arithmetic when
+  the input pixel type is `double`. The smoothing filter also uses `double`
+  intermediate images. Results change, more so for a large sigma in pixels.
+details: |
+  Before, intermediate images were `float` for every pixel type, and the
+  arithmetic was also `float` unless the including code defined `WITH_DOUBLE`.
+  Largest relative error on a constant 2D `double` image, without
+  `WITH_DOUBLE`:
+
+  | Sigma in pixels | Before | Now |
+  |---|---|---|
+  | 5 | 5e-6 | 7e-14 |
+  | 20 | 1.4e-3 | 5e-12 |
+  | 50 | 2.6e-2 | 6e-11 |
+
+  Other input pixel types and the OpenCL code path are unchanged. For `double`
+  input, `RealType`, `ScalarRealType`, `SigmaArrayType`, and
+  `InternalRealType` now use `double`.
+
+  With `InPlace` off, peak memory falls for `double` input with `double` output
+  (12 to 8 bytes per pixel beyond the input) and rises for `double` input with
+  another output type (4 to 12 bytes per pixel for `float` output).
+
+  Repeated updates of one filter on large `double` images can take longer: with
+  glibc and 48 threads, 2048x2048 went from 5 ms to 118 ms per update because of
+  page faults on newly mapped memory.
+
+  With `InPlaceOn()`, a `double` input is now overwritten and released even when
+  the output type differs, as already happened for `float` input.
+actions:
+  - 'Regenerate stored baselines of `double` results.'
+  - 'Leave `InPlace` off, its default, if a `double` input image is used again after filtering.'
+categories:
+  - ResultsChange
+  - Performance
+environment:
+  - cxx
+  - python
+  - data
+impact: medium
+pr: 7291

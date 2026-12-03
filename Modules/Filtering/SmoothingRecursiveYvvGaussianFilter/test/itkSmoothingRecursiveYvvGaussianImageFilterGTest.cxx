@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <type_traits>
 
 namespace
 {
@@ -125,8 +126,10 @@ TYPED_TEST(SmoothingRecursiveYvvGaussianImageFilter, MatchesAnalyticGaussianAnis
 TYPED_TEST(SmoothingRecursiveYvvGaussianImageFilter, PreservesConstantImage)
 {
   using ImageType = itk::Image<TypeParam, 3>;
-  constexpr TypeParam value{ 100 };
-  auto                image = ImageType::New();
+  // 100.1 is not representable in float, so float storage of double pixels exceeds the double tolerance.
+  constexpr auto   value = static_cast<TypeParam>(100.1);
+  constexpr double relativeTolerance = std::is_same_v<TypeParam, double> ? 1e-12 : 1e-4;
+  auto             image = ImageType::New();
   image->SetRegions(typename ImageType::SizeType{ { 32, 24, 16 } });
   image->Allocate();
   image->FillBuffer(value);
@@ -140,7 +143,7 @@ TYPED_TEST(SmoothingRecursiveYvvGaussianImageFilter, PreservesConstantImage)
        !it.IsAtEnd();
        ++it)
   {
-    ASSERT_NEAR(it.Get(), value, 1e-4 * value) << it.GetIndex();
+    ASSERT_NEAR(it.Get(), value, relativeTolerance * value) << it.GetIndex();
   }
 }
 
