@@ -170,15 +170,6 @@ else()
   endif()
   unset(_itk_limited_api_origin)
   if(ITK_USE_PYTHON_LIMITED_API)
-    if(CMAKE_VERSION VERSION_LESS "3.26")
-      message(
-        FATAL_ERROR
-        "CMake version ${CMAKE_VERSION} is too old for Python limited API wrapping: "
-        "the FindPython Development.SABIModule component requires CMake >= 3.26. "
-        "Either upgrade CMake or disable ITK_USE_PYTHON_LIMITED_API."
-      )
-    endif()
-
     set(
       _python_find_components
       Interpreter

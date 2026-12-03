@@ -202,16 +202,11 @@ elseif(swig_prebuilt)
     endif()
 
     include(FetchContent)
-    # DOWNLOAD_EXTRACT_TIMESTAMP requires CMake >= 3.24.
-    if(${CMAKE_VERSION} VERSION_LESS 3.24)
-      set(swig_extract_timestamp)
-    else()
-      set(
-        swig_extract_timestamp
-        DOWNLOAD_EXTRACT_TIMESTAMP
-        TRUE
-      )
-    endif()
+    set(
+      swig_extract_timestamp
+      DOWNLOAD_EXTRACT_TIMESTAMP
+      TRUE
+    )
 
     itk_swig_mirror_urls(swig_urls "${swig_archive_hash}" "${swig_archive_cid}")
     FetchContent_Declare(
@@ -268,15 +263,11 @@ else()
     # Set the timestamps of the extracted files to their archived timestamps.
     # Necessary to build configure/autoconf-based projects such as SWIG and
     # PCRE robustly.
-    if(${CMAKE_VERSION} VERSION_LESS 3.24)
-      set(download_extract_timestamp_flag)
-    else()
-      set(
-        download_extract_timestamp_flag
-        DOWNLOAD_EXTRACT_TIMESTAMP
-        TRUE
-      )
-    endif()
+    set(
+      download_extract_timestamp_flag
+      DOWNLOAD_EXTRACT_TIMESTAMP
+      TRUE
+    )
 
     # If we are building ITK
     if(ITK_BINARY_DIR)
