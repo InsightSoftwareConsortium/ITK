@@ -46,5 +46,5 @@ itk_fetch_module(
   "Framework for determining the sizes of lesions in medical images."
   MODULE_COMPLIANCE_LEVEL 2
   GIT_REPOSITORY https://github.com/InsightSoftwareConsortium/LesionSizingToolkit.git
-  GIT_TAG 28f2cf52201757610ee46e99116ac46055fac285
+  GIT_TAG 714974a74bfef8c668eb6fb1a2274401131f92e5
   )
