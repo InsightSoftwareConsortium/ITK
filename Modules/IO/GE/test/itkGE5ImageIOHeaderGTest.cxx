@@ -230,6 +230,12 @@ struct InvalidLengthCase
   bool         isCT;
   std::size_t  offset;
   std::int32_t length;
+
+  friend void
+  PrintTo(const InvalidLengthCase & testCase, std::ostream * os)
+  {
+    *os << testCase.name;
+  }
 };
 
 std::vector<InvalidLengthCase>
@@ -285,6 +291,12 @@ struct ValidHeaderCase
   std::string  name;
   bool         isCT;
   HeaderLayout layout;
+
+  friend void
+  PrintTo(const ValidHeaderCase & testCase, std::ostream * os)
+  {
+    *os << testCase.name;
+  }
 };
 
 class GE5ImageIOHeaderValidLength : public testing::TestWithParam<ValidHeaderCase>
