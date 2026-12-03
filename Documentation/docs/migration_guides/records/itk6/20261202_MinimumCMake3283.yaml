@@ -1,0 +1,15 @@
+schema_version: 1
+title: Minimum CMake raised to 3.28.3
+summary: |
+  Configuring ITK now requires CMake 3.28.3 or newer, the version shipped with Ubuntu 24.04 LTS; the previous minimum was 3.22.1. Building an external or remote module now has the same requirement; projects that only call `find_package(ITK)` are not affected.
+details: |
+  **What you need to do**
+
+  Ubuntu 22.04, Debian 12, and RHEL 8 and 9 package an older CMake. Install a current one with `pip install cmake`, from [apt.kitware.com](https://apt.kitware.com/), or from [cmake.org](https://cmake.org/download/).
+categories:
+  - CompilerEnvironment
+environment:
+  - cmake
+impact: low
+links:
+  - https://discourse.itk.org/t/raise-minimum-cmake-to-3-28-3-ubuntu-24-04-lts/7839

@@ -170,9 +170,7 @@ else()
     # extracted files to their extraction timestamps. Used for
     # CMake-based projects such as CastXML.
     cmake_policy(PUSH)
-    if(POLICY CMP0135)
-      cmake_policy(SET CMP0135 NEW)
-    endif()
+    cmake_policy(SET CMP0135 NEW)
     ExternalProject_Add(
       castxml
       URL
@@ -267,15 +265,11 @@ else()
       set(llvm_folder 18.1.3)
       set(LLVM_DIR ${CMAKE_CURRENT_BINARY_DIR}/llvm/lib/cmake/llvm/)
 
-      if(${CMAKE_VERSION} VERSION_LESS 3.24)
-        set(download_extract_timestamp_flag)
-      else()
-        set(
-          download_extract_timestamp_flag
-          DOWNLOAD_EXTRACT_TIMESTAMP
-          TRUE
-        )
-      endif()
+      set(
+        download_extract_timestamp_flag
+        DOWNLOAD_EXTRACT_TIMESTAMP
+        TRUE
+      )
 
       set(
         llvm_cmake_sha256

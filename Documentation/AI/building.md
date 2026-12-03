@@ -26,7 +26,7 @@ See `pyproject.toml` for the full list of tasks and environment definitions.
 
 ## Direct CMake
 
-ITK requires CMake 3.22.1+.
+ITK requires CMake 3.28.3+.
 
 **Standard build:**
 ```bash

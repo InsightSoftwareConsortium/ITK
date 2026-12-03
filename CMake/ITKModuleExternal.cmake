@@ -7,6 +7,12 @@ endif()
 if(NOT ITK_VERSION VERSION_GREATER "5.1")
   message(FATAL_ERROR "Requires ITK 5.1 or later to work.")
 endif()
+if(CMAKE_VERSION VERSION_LESS "3.28.3")
+  message(
+    FATAL_ERROR
+    "Building an ITK module requires CMake 3.28.3 or newer; this is ${CMAKE_VERSION}."
+  )
+endif()
 if(MSVC AND ${CMAKE_MINIMUM_REQUIRED_VERSION} LESS 3.16.3)
   message(
     STATUS
