@@ -42,5 +42,5 @@ itk_fetch_module(
   "Framework for processing images with Cuda."
   MODULE_COMPLIANCE_LEVEL 3
   GIT_REPOSITORY https://github.com/RTKConsortium/ITKCudaCommon.git
-  GIT_TAG a4df831f8068a8bdea88a1169b9bae61e6aab1e2
+  GIT_TAG c46955bf8328512259ad6e6f51c7eda6f2def279
   )

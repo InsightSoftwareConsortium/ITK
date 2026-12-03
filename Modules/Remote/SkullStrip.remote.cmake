@@ -46,5 +46,5 @@ itk_fetch_module(
   "A class to perform automatic skull-stripping for neuroimage analysis."
   MODULE_COMPLIANCE_LEVEL 2
   GIT_REPOSITORY https://github.com/InsightSoftwareConsortium/ITKSkullStrip.git
-  GIT_TAG 1dab60549eb1a0a830d1b7af92546fa369afd12f
+  GIT_TAG d00ee21d2a2b9543085edede2224f6db027690fa
   )

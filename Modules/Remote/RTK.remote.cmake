@@ -42,5 +42,5 @@ itk_fetch_module(
   "Reconstruction Toolkit (RTK) https://www.openrtk.org/"
   MODULE_COMPLIANCE_LEVEL 3
   GIT_REPOSITORY https://github.com/RTKConsortium/RTK.git
-  GIT_TAG d396e17c034f92bd141714fa0b02ad97e0eef7d7
+  GIT_TAG 2101d0fad2c967796d9526d0ab59cb11b07b2475
   )
