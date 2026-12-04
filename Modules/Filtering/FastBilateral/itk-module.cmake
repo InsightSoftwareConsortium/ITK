@@ -2,7 +2,7 @@ set(
   DOCUMENTATION
   "A fast approximation to the bilateral filter for ITK, edge-preserving
 smoothing using a low-resolution intensity-spatial bilateral grid.
-See the Insight Journal article: https://doi.org/10.54294/noo5vc."
+See the Insight Journal article @cite Woehr_2009."
 )
 
 # itk_module() defines the module dependencies in FastBilateral
