@@ -16,6 +16,7 @@
  *
  *=========================================================================*/
 
+#include "itkBridgeMetricSumsReducer.h"
 #include "itkBridgeParallelReducer.h"
 #include "itkImage.h"
 #include "itkImageRegionConstIterator.h"
@@ -329,4 +330,39 @@ TEST(BridgeParallelReducer, ThrowingMergeIsReportedByReduceInto)
   EXPECT_THROW(reducer.ReduceInto(result), itk::ExceptionObject);
   EXPECT_NO_THROW(reducer.ReduceInto(result));
   EXPECT_EQ(result, 0);
+}
+
+TEST(BridgeParallelReducer, MetricSumsWithoutAKeyAreStillCounted)
+{
+  itk::bridge::MetricSumsReducer<2>       reducer;
+  itk::bridge::WorkUnitReduceKey<2>       firstKey;
+  itk::bridge::WorkUnitReduceKey<2>       secondKey;
+  const itk::bridge::WorkUnitReduceKey<2> noKey;
+  firstKey.SetFromFirstIndex(itk::Index<2>{ { 0, 0 } });
+  firstKey.SetFromFirstIndex(itk::Index<2>{ { 5, 5 } });
+  secondKey.SetFromFirstIndex(itk::Index<2>{ { 0, 8 } });
+  EXPECT_EQ(firstKey.Get(), itk::bridge::MakeReduceKey(itk::Index<2>{ { 0, 0 } }));
+  EXPECT_FALSE(noKey.IsSet());
+
+  reducer.Deposit(secondKey, 2.0, 20, 0.5);
+  reducer.Deposit(noKey, 4.0, 40, 0.25);
+  reducer.Deposit(firstKey, 1.0, 10, 1.0);
+
+  double             sumOfMetricValues = 100.0;
+  itk::SizeValueType numberOfPixelsProcessed = 1;
+  double             sumOfSquaredChange = 0.0;
+  double             metric = 0.0;
+  double             rmsChange = 0.0;
+  reducer.ReduceInto(sumOfMetricValues, numberOfPixelsProcessed, sumOfSquaredChange, metric, rmsChange);
+  EXPECT_EQ(sumOfMetricValues, 107.0);
+  EXPECT_EQ(numberOfPixelsProcessed, 71u);
+  EXPECT_EQ(sumOfSquaredChange, 1.75);
+  EXPECT_EQ(metric, 107.0 / 71.0);
+  EXPECT_EQ(rmsChange, std::sqrt(1.75 / 71.0));
+
+  reducer.Deposit(firstKey, 1.0, 1, 1.0);
+  reducer.Deposit(noKey, 1.0, 1, 1.0);
+  reducer.Clear();
+  reducer.ReduceInto(sumOfMetricValues, numberOfPixelsProcessed, sumOfSquaredChange, metric, rmsChange);
+  EXPECT_EQ(numberOfPixelsProcessed, 71u);
 }

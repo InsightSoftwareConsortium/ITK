@@ -22,7 +22,7 @@
 #include "itkPoint.h"
 #include "itkLinearInterpolateImageFunction.h"
 #include "itkCentralDifferenceImageFunction.h"
-#include <mutex>
+#include "itkBridgeMetricSumsReducer.h"
 
 namespace itk
 {
@@ -178,6 +178,7 @@ public:
   virtual double
   GetMetric() const
   {
+    this->ReduceWorkUnitSums();
     return m_Metric;
   }
 
@@ -185,6 +186,7 @@ public:
   virtual const double &
   GetRMSChange() const
   {
+    this->ReduceWorkUnitSums();
     return m_RMSChange;
   }
 
@@ -211,9 +213,10 @@ protected:
    * iterators for the fixed image. */
   struct GlobalDataStruct
   {
-    double        m_SumOfSquaredDifference;
-    SizeValueType m_NumberOfPixelsProcessed;
-    double        m_SumOfSquaredChange;
+    double                                    m_SumOfSquaredDifference;
+    SizeValueType                             m_NumberOfPixelsProcessed;
+    double                                    m_SumOfSquaredChange;
+    bridge::WorkUnitReduceKey<ImageDimension> m_ReduceKey{};
   };
 
 private:
@@ -246,8 +249,11 @@ private:
   mutable double        m_RMSChange{};
   mutable double        m_SumOfSquaredChange{};
 
-  /** Mutex lock to protect modification to metric. */
-  mutable std::mutex m_MetricCalculationMutex{};
+  /** Merge the sums of the finished work units, in a fixed order, into the metric and RMS change. */
+  void
+  ReduceWorkUnitSums() const;
+
+  mutable bridge::MetricSumsReducer<ImageDimension> m_Reducer{};
 };
 } // end namespace itk
 
