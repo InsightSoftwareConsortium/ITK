@@ -92,18 +92,60 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::MergeMap(MapType & m1, Map
         labelStats.m_BoundingBox[ii + 1] =
           std::max(labelStats.m_BoundingBox[ii + 1], m2_value.second.m_BoundingBox[ii + 1]);
       }
+    }
+  }
+}
 
-      // if enabled, update the histogram for this label
-      if (m_UseHistograms)
-      {
-        typename HistogramType::IndexType index;
-        index.SetSize(1);
-        for (unsigned int bin = 0; bin < m_NumBins[0]; ++bin)
-        {
-          index[0] = bin;
-          labelStats.m_Histogram->IncreaseFrequency(bin, m2_value.second.m_Histogram->GetFrequency(bin));
-        }
-      }
+template <typename TInputImage, typename TLabelImage>
+void
+LabelStatisticsImageFilter<TInputImage, TLabelImage>::AddHistogram(HistogramType & into, const HistogramType & from)
+{
+  const auto numberOfBins = from.Size();
+  for (typename HistogramType::InstanceIdentifier bin = 0; bin < numberOfBins; ++bin)
+  {
+    into.IncreaseFrequency(bin, from.GetFrequency(bin));
+  }
+}
+
+template <typename TInputImage, typename TLabelImage>
+void
+LabelStatisticsImageFilter<TInputImage, TLabelImage>::MergeHistogramMap(HistogramMapType & into,
+                                                                        HistogramMapType & from)
+{
+  for (auto & labelAndHistogram : from)
+  {
+    const auto found = into.find(labelAndHistogram.first);
+    if (found == into.end())
+    {
+      into.emplace(labelAndHistogram.first, std::move(labelAndHistogram.second));
+    }
+    else
+    {
+      AddHistogram(*found->second, *labelAndHistogram.second);
+    }
+  }
+  from.clear();
+}
+
+template <typename TInputImage, typename TLabelImage>
+void
+LabelStatisticsImageFilter<TInputImage, TLabelImage>::StreamedGenerateData(unsigned int inputRequestedRegionNumber)
+{
+  Superclass::StreamedGenerateData(inputRequestedRegionNumber);
+  m_Reducer.ReduceInto(m_LabelStatistics);
+
+  HistogramMapType histograms;
+  m_HistogramReducer.ReduceInto(histograms);
+  for (auto & labelAndHistogram : histograms)
+  {
+    HistogramPointer & histogram = m_LabelStatistics.at(labelAndHistogram.first).m_Histogram;
+    if (histogram)
+    {
+      AddHistogram(*histogram, *labelAndHistogram.second);
+    }
+    else
+    {
+      histogram = std::move(labelAndHistogram.second);
     }
   }
 }
@@ -161,8 +203,6 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::ThreadedStreamedGenerateDa
   const RegionType & outputRegionForThread)
 {
 
-  MapType localStatistics;
-
   typename HistogramType::IndexType             histogramIndex(1);
   typename HistogramType::MeasurementVectorType histogramMeasurement(1);
 
@@ -171,6 +211,9 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::ThreadedStreamedGenerateDa
   {
     return;
   }
+
+  auto      local = m_Reducer.MakeLocal(bridge::MakeReduceKey(outputRegionForThread));
+  MapType & localStatistics = *local;
 
   ImageLinearConstIteratorWithIndex it(this->GetInput(), outputRegionForThread);
 
@@ -242,28 +285,15 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::ThreadedStreamedGenerateDa
     it.NextLine();
   }
 
-
-  // Merge localStatistics and m_LabelStatistics concurrently safe in a
-  // local copy, this thread may do multiple merges.
-  while (true)
+  if (m_UseHistograms)
   {
-    MapType tomerge{};
+    HistogramMapType localHistograms;
+    for (auto & labelAndStatistics : localStatistics)
     {
-      const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-
-      if (m_LabelStatistics.empty())
-      {
-        swap(m_LabelStatistics, localStatistics);
-        break;
-      }
-
-      // Move the data of the output map to the local `tomerge` and clear the output map.
-      swap(m_LabelStatistics, tomerge);
-
-    } // release lock, allow other threads to merge data
-
-    // Merge tomerge into localStatistics, locally
-    MergeMap(localStatistics, tomerge);
+      localHistograms.emplace(labelAndStatistics.first, labelAndStatistics.second.m_Histogram);
+      labelAndStatistics.second.m_Histogram = nullptr;
+    }
+    m_HistogramReducer.Deposit(std::move(localHistograms));
   }
 }
 

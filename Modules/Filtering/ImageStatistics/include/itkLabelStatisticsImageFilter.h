@@ -22,8 +22,8 @@
 #include "itkNumericTraits.h"
 #include "itkSimpleDataObjectDecorator.h"
 #include "itkHistogram.h"
+#include "itkBridgeParallelReducer.h"
 #include "itkPrintHelper.h"
-#include <mutex>
 #include <unordered_map>
 #include <vector>
 
@@ -380,7 +380,12 @@ protected:
   {
     this->AllocateOutputs();
     m_LabelStatistics.clear();
+    m_Reducer.Clear();
+    m_HistogramReducer.Clear();
   }
+
+  void
+  StreamedGenerateData(unsigned int inputRequestedRegionNumber) override;
 
   /** Do final mean and variance computation from data accumulated in threads.
    */
@@ -394,6 +399,14 @@ private:
   void
   MergeMap(MapType &, MapType &) const;
 
+  using HistogramMapType = std::unordered_map<LabelPixelType, HistogramPointer>;
+
+  static void
+  AddHistogram(HistogramType & into, const HistogramType & from);
+
+  static void
+  MergeHistogramMap(HistogramMapType & into, HistogramMapType & from);
+
   MapType                       m_LabelStatistics{};
   ValidLabelValuesContainerType m_ValidLabelValues{};
 
@@ -404,7 +417,30 @@ private:
   RealType m_LowerBound{};
   RealType m_UpperBound{};
 
-  std::mutex m_Mutex{};
+  struct MergeMaps
+  {
+    const Self * m_Filter;
+    void
+    operator()(MapType & into, MapType & from) const
+    {
+      m_Filter->MergeMap(into, from);
+    }
+  };
+  bridge::ParallelReducer<MapType, bridge::ImageRegionReduceKey<ImageDimension>, MergeMaps> m_Reducer{ MergeMaps{
+    this } };
+
+  // Bin counts are exact in any merge order, and merging them is the expensive part.
+  struct MergeHistogramMaps
+  {
+    void
+    operator()(HistogramMapType & into, HistogramMapType & from) const
+    {
+      MergeHistogramMap(into, from);
+    }
+  };
+  bridge::ParallelReducer<HistogramMapType, SizeValueType, MergeHistogramMaps> m_HistogramReducer{
+    bridge::ReduceOrder::AsDeposited
+  };
 
 }; // end of class
 } // end namespace itk
