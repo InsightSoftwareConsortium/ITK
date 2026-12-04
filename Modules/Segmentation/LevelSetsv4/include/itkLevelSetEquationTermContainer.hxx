@@ -381,7 +381,7 @@ LevelSetEquationTermContainer<TInputImage, TLevelSetContainer>::ComputeRequiredD
 
   auto tIt = m_Container.begin();
 
-  const LevelSetPointer levelset = (tIt->second)->GetModifiableCurrentLevelSetPointer();
+  LevelSetType * const levelset = (tIt->second)->GetModifiableCurrentLevelSetPointer();
 
   while (dIt != dEnd)
   {
