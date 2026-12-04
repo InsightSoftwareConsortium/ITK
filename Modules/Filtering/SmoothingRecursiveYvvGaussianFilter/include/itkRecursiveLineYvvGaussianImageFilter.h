@@ -23,6 +23,8 @@
 #include "itkNumericTraits.h"
 #include "itkImageRegionSplitterDirection.h"
 
+#include <type_traits>
+
 namespace itk
 {
 /**
@@ -73,8 +75,10 @@ public:
   using RealType = typename NumericTraits<InputPixelType>::RealType;
   using ScalarRealType = typename NumericTraits<InputPixelType>::ScalarRealType;
 #else
-  using RealType = typename NumericTraits<InputPixelType>::FloatType;
-  using ScalarRealType = typename NumericTraits<InputPixelType>::FloatType;
+  // NumericTraits<double>::FloatType is float.
+  using RealType = std::
+    conditional_t<std::is_same_v<InputPixelType, double>, double, typename NumericTraits<InputPixelType>::FloatType>;
+  using ScalarRealType = RealType;
 #endif
 
   using OutputImageRegionType = typename TOutputImage::RegionType;

@@ -135,3 +135,6 @@ if(ITK_USE_GPU)
       14
   )
 endif()
+
+set(${itk-module}GTests itkSmoothingRecursiveYvvGaussianImageFilterGTest.cxx)
+creategoogletestdriver(${itk-module} "${${itk-module}-Test_LIBRARIES}" "${${itk-module}GTests}")

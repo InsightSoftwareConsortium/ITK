@@ -26,6 +26,8 @@
 #include "itkCommand.h"
 #include "itkFixedArray.h"
 
+#include <type_traits>
+
 namespace itk
 {
 /**
@@ -59,12 +61,17 @@ public:
   using InputImageType = TInputImage;
   using OutputImageType = TOutputImage;
   using PixelType = typename TInputImage::PixelType;
+
+  /** Pixel type of the intermediate images: double for double pixels, whose FloatType is float. */
+  using InternalRealType =
+    std::conditional_t<std::is_same_v<PixelType, double>, double, typename NumericTraits<PixelType>::FloatType>;
+
 #ifdef WITH_DOUBLE
   using RealType = typename NumericTraits<PixelType>::RealType;
   using ScalarRealType = typename NumericTraits<PixelType>::ScalarRealType;
 #else
-  using RealType = typename NumericTraits<PixelType>::FloatType;
-  using ScalarRealType = typename NumericTraits<PixelType>::FloatType;
+  using RealType = InternalRealType;
+  using ScalarRealType = RealType;
 #endif
 
   /** Runtime information support. */
@@ -76,11 +83,7 @@ public:
   /** Define the type for the sigma array */
   using SigmaArrayType = FixedArray<ScalarRealType, Self::ImageDimension>;
 
-  /** Define the image type for internal computations
-   RealType is usually 'double' in NumericTraits.
-   Here we prefer float in order to save memory.  */
-
-  using InternalRealType = typename NumericTraits<PixelType>::FloatType;
+  /** Image type for internal computations. */
   using RealImageType = typename InputImageType::template Rebind<InternalRealType>::Type;
 
   /**  The first in the pipeline  */
