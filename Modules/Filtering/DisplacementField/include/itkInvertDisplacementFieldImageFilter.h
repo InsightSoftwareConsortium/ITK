@@ -237,14 +237,18 @@ private:
 
   // internal ivars necessary for multithreading basic operations
 
-  typename DisplacementFieldType::Pointer m_ComposedField{};
-  typename RealImageType::Pointer         m_ScaledNormImage{};
+  typename DisplacementFieldType::Pointer        m_ComposedField{};
+  typename RealImageType::Pointer                m_ScaledNormImage{};
+  typename RealImageType::Pointer                m_VoxelEpsilonImage{};
+  typename InverseDisplacementFieldType::Pointer m_PreviousInverseField{};
+  typename DisplacementFieldType::Pointer        m_PreviousResidualField{};
+  typename RealImageType::Pointer                m_PreviousScaledNormImage{};
 
   RealType    m_MaxErrorNorm{};
   RealType    m_MeanErrorNorm{};
-  RealType    m_Epsilon{};
   SpacingType m_DisplacementFieldSpacing{};
   bool        m_DoThreadedEstimateInverse{ false };
+  bool        m_HasPreviousIteration{ false };
   bool        m_EnforceBoundaryCondition{ true };
   std::mutex  m_Mutex{};
 };
