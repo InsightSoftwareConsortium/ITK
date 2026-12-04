@@ -21,7 +21,7 @@
 #include "itkFiniteDifferenceFunction.h"
 // #include "itkWarpImageFilter.h"
 #include "itkContinuousBorderWarpImageFilter.h"
-#include <mutex>
+#include "itkBridgeMetricSumsReducer.h"
 
 namespace itk
 {
@@ -227,14 +227,14 @@ public:
   virtual double
   GetMetric() const
   {
-    return m_Metric;
+    return m_Reducer.GetTotals().m_Metric;
   }
 
   /** Get the rms change in deformation field. */
   virtual double
   GetRMSChange() const
   {
-    return m_RMSChange;
+    return m_Reducer.GetTotals().m_RMSChange;
   }
 
 protected:
@@ -258,9 +258,10 @@ protected:
    * information for computing the metric. */
   struct GlobalDataStruct
   {
-    double        m_SumOfMetricValues;
-    SizeValueType m_NumberOfPixelsProcessed;
-    double        m_SumOfSquaredChange;
+    double                                    m_SumOfMetricValues;
+    SizeValueType                             m_NumberOfPixelsProcessed;
+    double                                    m_SumOfSquaredChange;
+    bridge::WorkUnitReduceKey<ImageDimension> m_ReduceKey{};
   };
 
 private:
@@ -285,17 +286,7 @@ private:
   /** Threshold to define the background in the mask image. */
   MaskImagePixelType m_MaskBackgroundThreshold;
 
-  /** The metric value is the mean square difference in intensity between
-   * the fixed image and transforming moving image computed over the
-   * the overlapping region between the two images. */
-  mutable double        m_Metric;
-  mutable double        m_SumOfMetricValues;
-  mutable SizeValueType m_NumberOfPixelsProcessed;
-  mutable double        m_RMSChange;
-  mutable double        m_SumOfSquaredChange;
-
-  /** Mutex lock to protect modification to metric. */
-  mutable std::mutex m_MetricCalculationLock;
+  mutable bridge::MetricSumsReducer<ImageDimension> m_Reducer{};
 };
 
 } // end namespace itk

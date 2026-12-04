@@ -38,13 +38,6 @@ VariationalRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::
 
   m_MaskBackgroundThreshold = NumericTraits<MaskImagePixelType>::Zero;
 
-  // Metric calculation members
-  m_Metric = NumericTraits<double>::max();
-  m_SumOfMetricValues = 0.0;
-  m_NumberOfPixelsProcessed = 0L;
-  m_RMSChange = NumericTraits<double>::max();
-  m_SumOfSquaredChange = 0.0;
-
   m_MovingImageWarper = MovingImageWarperType::New();
 }
 
@@ -62,10 +55,7 @@ VariationalRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::
 
   this->WarpMovingImage();
 
-  // initialize metric computation variables
-  m_SumOfMetricValues = 0.0;
-  m_NumberOfPixelsProcessed = 0L;
-  m_SumOfSquaredChange = 0.0;
+  m_Reducer.StartIteration();
 }
 
 /**
@@ -130,17 +120,10 @@ VariationalRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::
 {
   auto * globalData = (GlobalDataStruct *)gd;
 
-  std::lock_guard<std::mutex> mutexHolder(m_MetricCalculationLock);
-
-  m_SumOfMetricValues += globalData->m_SumOfMetricValues;
-  m_NumberOfPixelsProcessed += globalData->m_NumberOfPixelsProcessed;
-  m_SumOfSquaredChange += globalData->m_SumOfSquaredChange;
-
-  if (m_NumberOfPixelsProcessed)
-  {
-    m_Metric = m_SumOfMetricValues / static_cast<double>(m_NumberOfPixelsProcessed);
-    m_RMSChange = std::sqrt(m_SumOfSquaredChange / static_cast<double>(m_NumberOfPixelsProcessed));
-  }
+  m_Reducer.Deposit(globalData->m_ReduceKey,
+                    globalData->m_SumOfMetricValues,
+                    globalData->m_NumberOfPixelsProcessed,
+                    globalData->m_SumOfSquaredChange);
 
   delete globalData;
 }
@@ -169,16 +152,17 @@ VariationalRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::
   os << indent << "MaskBackgroundThreshold: ";
   os << static_cast<int>(m_MaskBackgroundThreshold) << std::endl;
 
+  const auto totals = m_Reducer.GetTotals();
   os << indent << "Metric: ";
-  os << m_Metric << std::endl;
+  os << totals.m_Metric << std::endl;
   os << indent << "SumOfSquaredDifference: ";
-  os << m_SumOfMetricValues << std::endl;
+  os << totals.m_SumOfMetricValues << std::endl;
   os << indent << "NumberOfPixelsProcessed: ";
-  os << m_NumberOfPixelsProcessed << std::endl;
+  os << totals.m_NumberOfPixelsProcessed << std::endl;
   os << indent << "RMSChange: ";
-  os << m_RMSChange << std::endl;
+  os << totals.m_RMSChange << std::endl;
   os << indent << "SumOfSquaredChange: ";
-  os << m_SumOfSquaredChange << std::endl;
+  os << totals.m_SumOfSquaredChange << std::endl;
 }
 
 } // end namespace itk
