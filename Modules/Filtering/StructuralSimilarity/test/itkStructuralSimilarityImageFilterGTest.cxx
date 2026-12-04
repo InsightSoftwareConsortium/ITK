@@ -812,6 +812,12 @@ struct RealImagePair
   const char * file2;
   double       expected;
   double       tolerance;
+
+  friend void
+  PrintTo(const RealImagePair & pair, std::ostream * os)
+  {
+    *os << pair.name;
+  }
 };
 
 class RealImages : public ::testing::TestWithParam<RealImagePair>
