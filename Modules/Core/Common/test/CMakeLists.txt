@@ -1679,6 +1679,10 @@ set(
   SparseLUSolverTraitsGTest.cxx
   VnlEigenSparseLUEquivalenceGTest.cxx
 )
+# The fixture needs mkdtemp.
+if(UNIX)
+  list(APPEND ITKCommonGTests itkCgroupCpuLimitGTest.cxx)
+endif()
 creategoogletestdriver(ITKCommon "${ITKCommon-Test_LIBRARIES}" "${ITKCommonGTests}")
 # If `-static` was passed to CMAKE_EXE_LINKER_FLAGS, compilation fails. No need to
 # test this case.
