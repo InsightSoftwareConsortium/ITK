@@ -25,11 +25,11 @@
 #include "itkImageRegionIterator.h"
 #include "itkMath.h"
 #include "itkMultiplyImageFilter.h"
+#include "itkBridgeParallelReducer.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <mutex>
 
 namespace itk
 {
@@ -241,9 +241,9 @@ StructuralSimilarityImageFilter<TInputImage, TOutputImage>::GenerateData()
     const RealImageRegionType region = x->GetBufferedRegion();
     const bool                writeOutput = (scale == 0);
 
-    std::mutex accumulatorMutex;
-    RealType   ssimSum{};
-    RealType   csSum{};
+    // (SSIM sum, contrast-structure sum) of one work unit
+    using SumsType = std::pair<RealType, RealType>;
+    bridge::ParallelReducer<SumsType, bridge::ImageRegionReduceKey<ImageDimension>> reducer;
 
     this->GetMultiThreader()->template ParallelizeImageRegion<ImageDimension>(
       region,
@@ -301,11 +301,14 @@ StructuralSimilarityImageFilter<TInputImage, TOutputImage>::GenerateData()
           localCSSum += cs;
         }
 
-        const std::lock_guard<std::mutex> lock(accumulatorMutex);
-        ssimSum += localSSIMSum;
-        csSum += localCSSum;
+        reducer.Deposit(bridge::MakeReduceKey(subRegion), SumsType{ localSSIMSum, localCSSum });
       },
       nullptr);
+
+    SumsType sums{};
+    reducer.ReduceInto(sums);
+    const RealType ssimSum = sums.first;
+    const RealType csSum = sums.second;
 
     const auto numberOfPixels = static_cast<RealType>(region.GetNumberOfPixels());
     m_SSIMPerScale[scale] = ssimSum / numberOfPixels;

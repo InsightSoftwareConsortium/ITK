@@ -114,6 +114,7 @@ DirectedHausdorffDistanceImageFilter<TInputImage1, TInputImage2>::BeforeThreaded
   m_MaxDistance = RealType{};
   m_PixelCount = 0;
   m_Sum = 0;
+  m_Reducer.Clear();
 
   // Compute distance from non-zero pixels in the second image
   using FilterType = itk::SignedMaurerDistanceMapImageFilter<InputImage2Type, DistanceMapType>;
@@ -131,6 +132,11 @@ template <typename TInputImage1, typename TInputImage2>
 void
 DirectedHausdorffDistanceImageFilter<TInputImage1, TInputImage2>::AfterThreadedGenerateData()
 {
+  WorkUnitResult total;
+  m_Reducer.ReduceInto(total);
+  m_MaxDistance = total.m_MaxDistance;
+  m_PixelCount = total.m_PixelCount;
+  m_Sum = total.m_Sum;
 
   if (m_PixelCount != 0)
   {
@@ -180,10 +186,7 @@ DirectedHausdorffDistanceImageFilter<TInputImage1, TInputImage2>::DynamicThreade
 
     progress.CompletedPixel();
   }
-  const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-  m_MaxDistance = std::max(m_MaxDistance, maxDistance);
-  m_Sum += sum;
-  m_PixelCount += pixelCount;
+  m_Reducer.Deposit(bridge::MakeReduceKey(regionForThread), WorkUnitResult{ maxDistance, pixelCount, sum });
 }
 
 template <typename TInputImage1, typename TInputImage2>

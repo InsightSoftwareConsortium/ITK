@@ -68,6 +68,7 @@ ComparisonImageFilter<TInputImage, TOutputImage>::BeforeThreadedGenerateData()
   m_MeanDifference = RealType{};
   m_TotalDifference = AccumulateType{};
   m_NumberOfPixelsWithDifferences = 0;
+  m_Reducer.Clear();
 }
 
 
@@ -200,12 +201,9 @@ ComparisonImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerateData(
     }
   }
 
-  const std::lock_guard<std::mutex> lock(m_Mutex);
-  m_TotalDifference += threadDifferenceSum;
-  m_NumberOfPixelsWithDifferences += threadNumberOfPixels;
-
-  m_MinimumDifference = std::min(threadMinimumDifference, m_MinimumDifference);
-  m_MaximumDifference = std::max(threadMaximumDifference, m_MaximumDifference);
+  m_Reducer.Deposit(
+    bridge::MakeReduceKey(threadRegion),
+    WorkUnitResult{ threadDifferenceSum, threadNumberOfPixels, threadMinimumDifference, threadMaximumDifference });
 }
 
 //----------------------------------------------------------------------------
@@ -213,6 +211,13 @@ template <typename TInputImage, typename TOutputImage>
 void
 ComparisonImageFilter<TInputImage, TOutputImage>::AfterThreadedGenerateData()
 {
+  WorkUnitResult total;
+  m_Reducer.ReduceInto(total);
+  m_TotalDifference = total.m_TotalDifference;
+  m_NumberOfPixelsWithDifferences = total.m_NumberOfPixelsWithDifferences;
+  m_MinimumDifference = total.m_MinimumDifference;
+  m_MaximumDifference = total.m_MaximumDifference;
+
   // Calculate the mean difference.
   m_MeanDifference = 0.0;
   if (m_NumberOfPixelsWithDifferences > 0)

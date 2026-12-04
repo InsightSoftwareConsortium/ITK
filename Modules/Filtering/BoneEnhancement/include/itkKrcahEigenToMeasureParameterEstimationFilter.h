@@ -21,7 +21,7 @@
 
 #include "itkMath.h"
 #include "itkEigenToMeasureParameterEstimationFilter.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 #include "itkCompensatedSummation.h"
 
 namespace itk
@@ -182,7 +182,9 @@ private:
   CompensatedSummation<RealType> m_ThreadCount;
   CompensatedSummation<RealType> m_ThreadAccumulatedTrace;
 
-  std::mutex m_Mutex;
+  // (count, accumulated trace) of one work unit
+  using SumsType = std::pair<CompensatedSummation<RealType>, CompensatedSummation<RealType>>;
+  bridge::ParallelReducer<SumsType, bridge::ImageRegionReduceKey<TInputImage::ImageDimension>> m_Reducer{};
 }; // end class
 } // namespace itk
 
