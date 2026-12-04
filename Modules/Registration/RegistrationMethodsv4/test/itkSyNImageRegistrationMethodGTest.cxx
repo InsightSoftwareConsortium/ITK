@@ -450,7 +450,7 @@ ReferenceSmooth(const FieldType * field, double variance)
     {
       const auto index = itF.GetIndex()[d];
       isOnBoundary =
-        isOnBoundary || index == start[d] || index == static_cast<itk::IndexValueType>(size[d]) - start[d] - 1;
+        isOnBoundary || index == start[d] || index == start[d] + static_cast<itk::IndexValueType>(size[d]) - 1;
     }
     result.push_back(isOnBoundary ? FieldType::PixelType{} : itS.Get() * weight1 + itF.Get() * weight2);
   }
@@ -677,5 +677,43 @@ TEST(SyNImageRegistrationMethod, DoesNotLeakMasksBetweenHalfStepsWhenDownsamplin
     {
       checkPattern(m1, "multi[1]");
     }
+  }
+}
+
+TEST(SyNImageRegistrationMethod, GaussianSmoothingEnforcesBoundaryWithNonZeroStartIndex)
+{
+  FieldType::RegionType region;
+  region.SetIndex(FieldType::IndexType{ { 5, 7 } });
+  region.SetSize(FieldType::SizeType{ { 14, 16 } });
+
+  auto field = FieldType::New();
+  field->SetRegions(region);
+  field->Allocate();
+  for (itk::ImageRegionIteratorWithIndex<FieldType> it(field, region); !it.IsAtEnd(); ++it)
+  {
+    FieldType::PixelType v{};
+    v[0] = 1.0;
+    v[1] = -0.5;
+    it.Set(v);
+  }
+
+  auto       syn = SmoothingSyN::New();
+  const auto start = region.GetIndex();
+  const auto upper = region.GetUpperIndex();
+  for (const double variance : { 0.25, 3.0 })
+  {
+    const auto smoothed = syn->GaussianSmoothDisplacementField(field, variance);
+    EXPECT_EQ(Pixels(smoothed), ReferenceSmooth(field, variance)) << "variance " << variance;
+    for (itk::ImageRegionConstIteratorWithIndex<FieldType> it(smoothed, region); !it.IsAtEnd(); ++it)
+    {
+      const auto & idx = it.GetIndex();
+      if (idx[0] == start[0] || idx[0] == upper[0] || idx[1] == start[1] || idx[1] == upper[1])
+      {
+        EXPECT_EQ(it.Get(), FieldType::PixelType{}) << "variance " << variance << " boundary " << idx;
+      }
+    }
+    // size - start - 1 is 8 in both dimensions, which is not on the boundary.
+    const FieldType::IndexType interior{ { 8, 8 } };
+    EXPECT_GT(smoothed->GetPixel(interior).GetNorm(), 0.2) << "variance " << variance;
   }
 }

@@ -846,15 +846,11 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
     for (unsigned int d = 0; d < ImageDimension; ++d)
     {
       for (const IndexValueType boundaryIndex :
-           { startIndex[d], static_cast<IndexValueType>(size[d]) - startIndex[d] - 1 })
+           { startIndex[d], startIndex[d] + static_cast<IndexValueType>(size[d]) - 1 })
       {
         typename DisplacementFieldType::RegionType face = region;
         face.SetIndex(d, boundaryIndex);
         face.SetSize(d, 1);
-        if (!region.IsInside(face))
-        {
-          continue;
-        }
         for (ImageRegionIterator ItS(smoothField, face); !ItS.IsAtEnd(); ++ItS)
         {
           ItS.Set(zeroVector);
@@ -875,7 +871,7 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
           bool                                      isOnBoundary = false;
           for (unsigned int d = 0; d < ImageDimension; ++d)
           {
-            if (index[d] == startIndex[d] || index[d] == static_cast<IndexValueType>(size[d]) - startIndex[d] - 1)
+            if (index[d] == startIndex[d] || index[d] == startIndex[d] + static_cast<IndexValueType>(size[d]) - 1)
             {
               isOnBoundary = true;
               break;
