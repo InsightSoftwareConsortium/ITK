@@ -131,7 +131,8 @@ private:
     DerivativeType        m_MSEDerivative;
   };
 
-  itkAlignedTypedef(64, PerThreadS, AlignedPerThreadType);
+  itkPadStruct(ITK_CACHE_LINE_ALIGNMENT, PerThreadS, PaddedPerThreadS);
+  itkAlignedTypedef(ITK_CACHE_LINE_ALIGNMENT, PaddedPerThreadS, AlignedPerThreadType);
   std::unique_ptr<AlignedPerThreadType[]> m_PerThread;
 };
 } // end namespace itk
