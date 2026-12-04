@@ -127,8 +127,7 @@ CheckIteratorSupportsClassTemplateArgumentDeduction()
 {
   using RegionType = typename TImage::RegionType;
   using PointerType = typename TImage::Pointer;
-  static_assert(std::is_same_v<decltype(TIteratorTemplate(PointerType{}, RegionType{})),
-                               decltype(TIteratorTemplate<TImage>(PointerType{}, RegionType{}))>);
+  static_assert(std::is_same_v<decltype(TIteratorTemplate(PointerType{}, RegionType{})), TIteratorTemplate<TImage>>);
 }
 
 
@@ -138,8 +137,8 @@ CheckConstIteratorSupportsClassTemplateArgumentDeduction()
 {
   using RegionType = typename TImage::RegionType;
   using ConstPointerType = typename TImage::ConstPointer;
-  static_assert(std::is_same_v<decltype(TIteratorTemplate(ConstPointerType{}, RegionType{})),
-                               decltype(TIteratorTemplate<TImage>(ConstPointerType{}, RegionType{}))>);
+  static_assert(
+    std::is_same_v<decltype(TIteratorTemplate(ConstPointerType{}, RegionType{})), TIteratorTemplate<TImage>>);
 }
 
 
@@ -150,9 +149,8 @@ CheckIteratorWithGeneratorSupportsClassTemplateArgumentDeduction()
   using RegionType = typename TImage::RegionType;
   using PointerType = typename TImage::Pointer;
   using GeneratorPointerType = typename TIteratorTemplate<TImage>::GeneratorPointer;
-  static_assert(
-    std::is_same_v<decltype(TIteratorTemplate(PointerType{}, RegionType{}, GeneratorPointerType{})),
-                   decltype(TIteratorTemplate<TImage>(PointerType{}, RegionType{}, GeneratorPointerType{}))>);
+  static_assert(std::is_same_v<decltype(TIteratorTemplate(PointerType{}, RegionType{}, GeneratorPointerType{})),
+                               TIteratorTemplate<TImage>>);
 }
 
 
@@ -164,14 +162,13 @@ CheckConstIteratorWithGeneratorSupportsClassTemplateArgumentDeduction()
   using ConstPointerType = typename TImage::ConstPointer;
   using GeneratorPointerType = typename TIteratorTemplate<TImage>::GeneratorPointer;
 
-  static_assert(
-    std::is_same_v<decltype(TIteratorTemplate(ConstPointerType{}, RegionType{}, GeneratorPointerType{})),
-                   decltype(TIteratorTemplate<TImage>(ConstPointerType{}, RegionType{}, GeneratorPointerType{}))>);
+  static_assert(std::is_same_v<decltype(TIteratorTemplate(ConstPointerType{}, RegionType{}, GeneratorPointerType{})),
+                               TIteratorTemplate<TImage>>);
 
   using RawConstImagePointerType = const TImage *;
-  static_assert(std::is_same_v<
-                decltype(TIteratorTemplate(RawConstImagePointerType{}, RegionType{}, GeneratorPointerType{})),
-                decltype(TIteratorTemplate<TImage>(RawConstImagePointerType{}, RegionType{}, GeneratorPointerType{}))>);
+  static_assert(
+    std::is_same_v<decltype(TIteratorTemplate(RawConstImagePointerType{}, RegionType{}, GeneratorPointerType{})),
+                   TIteratorTemplate<TImage>>);
 }
 
 
