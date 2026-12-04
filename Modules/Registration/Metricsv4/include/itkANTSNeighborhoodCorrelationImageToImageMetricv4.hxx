@@ -18,10 +18,90 @@
 #ifndef itkANTSNeighborhoodCorrelationImageToImageMetricv4_hxx
 #define itkANTSNeighborhoodCorrelationImageToImageMetricv4_hxx
 
+#include "itkImageRegionConstIterator.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkNumericTraits.h"
+
+#include <cmath>
 
 namespace itk
 {
+
+template <typename TFixedImage,
+          typename TMovingImage,
+          typename TVirtualImage,
+          typename TInternalComputationValueType,
+          typename TMetricTraits>
+template <typename TImage, typename TMask>
+void
+ANTSNeighborhoodCorrelationImageToImageMetricv4<TFixedImage,
+                                                TMovingImage,
+                                                TVirtualImage,
+                                                TInternalComputationValueType,
+                                                TMetricTraits>::ComputeImageStatistics(const TImage * image,
+                                                                                       const TMask *  mask,
+                                                                                       double &       mean,
+                                                                                       double &       variance)
+{
+  mean = 0.0;
+  variance = 0.0;
+  if (image == nullptr)
+  {
+    return;
+  }
+
+  const typename TImage::RegionType region = image->GetBufferedRegion();
+  double                            runningMean = 0.0;
+  double                            runningM2 = 0.0;
+  SizeValueType                     count = 0;
+
+  if (mask != nullptr)
+  {
+    ImageRegionConstIteratorWithIndex<TImage> it(image, region);
+    for (it.GoToBegin(); !it.IsAtEnd(); ++it)
+    {
+      typename TImage::PointType physicalPoint;
+      image->TransformIndexToPhysicalPoint(it.GetIndex(), physicalPoint);
+      if (!mask->IsInsideInWorldSpace(physicalPoint))
+      {
+        continue;
+      }
+      const auto value = static_cast<double>(it.Get());
+      if (!std::isfinite(value))
+      {
+        continue;
+      }
+      ++count;
+      const double delta = value - runningMean;
+      runningMean += delta / static_cast<double>(count);
+      const double delta2 = value - runningMean;
+      runningM2 += delta * delta2;
+    }
+  }
+  else
+  {
+    ImageRegionConstIterator<TImage> it(image, region);
+    for (it.GoToBegin(); !it.IsAtEnd(); ++it)
+    {
+      const auto value = static_cast<double>(it.Get());
+      if (!std::isfinite(value))
+      {
+        continue;
+      }
+      ++count;
+      const double delta = value - runningMean;
+      runningMean += delta / static_cast<double>(count);
+      const double delta2 = value - runningMean;
+      runningM2 += delta * delta2;
+    }
+  }
+
+  if (count > 0)
+  {
+    mean = runningMean;
+    variance = runningM2 / static_cast<double>(count);
+  }
+}
 
 template <typename TFixedImage,
           typename TMovingImage,
@@ -58,6 +138,15 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4<TFixedImage,
                                                 TMetricTraits>::Initialize()
 {
   Superclass::Initialize();
+
+  ComputeImageStatistics(this->m_FixedImage.GetPointer(),
+                         this->m_FixedImageMask.GetPointer(),
+                         this->m_FixedIntensityOffset,
+                         this->m_FixedGlobalVariance);
+  ComputeImageStatistics(this->m_MovingImage.GetPointer(),
+                         this->m_MovingImageMask.GetPointer(),
+                         this->m_MovingIntensityOffset,
+                         this->m_MovingGlobalVariance);
 }
 
 template <typename TFixedImage,
@@ -74,6 +163,7 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4<TFixedImage,
 {
   Superclass::PrintSelf(os, indent);
   os << indent << "Correlation window radius: " << m_Radius << std::endl;
+  os << indent << "RelativeVarianceThreshold: " << m_RelativeVarianceThreshold << std::endl;
 }
 
 } // end namespace itk
