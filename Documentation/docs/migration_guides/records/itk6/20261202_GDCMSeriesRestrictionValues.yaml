@@ -1,0 +1,36 @@
+schema_version: 1
+title: '`GDCMSeriesFileNames` series restrictions keep every distinct value apart'
+summary: |
+  Tags passed to `itk::GDCMSeriesFileNames::AddSeriesRestriction()` now split
+  a series by their exact values. Values that differ only in sign or beyond
+  the sixth significant digit no longer share a series, and the series
+  identifiers of restricted series change when a
+  restricting value contains anything other than letters, digits, and `.`.
+details: |
+  Restriction values are read from each file, private tags included. String
+  values lose the leading and trailing spaces DICOM treats as insignificant.
+  Floating-point values (FL, FD, OF) are printed with the shortest text that
+  reads back to the same number. In the series identifier, every byte of a
+  restricting value other than `.` and the ASCII letters and digits, and the
+  letter `x` itself, is written as `x` followed by two hex digits: `-1\0\0`
+  becomes `x2d1x5c0x5c0`. Before, these bytes were dropped, so `1\0\0` and
+  `-1\0\0` produced the same identifier.
+
+  Series identifiers without restrictions, and the default
+  `SetUseSeriesDetails(true)` tags, are unchanged. A restriction on a tag
+  whose value is letters and digits only, such as Series Date `0008|0021`,
+  produces the same identifier as before.
+
+  Binary (OB, OW, UN) and sequence (SQ) values, and private elements whose VR
+  is unknown in an implicit VR file, still contribute nothing to the
+  identifier.
+actions:
+  - Nothing for code that treats series identifiers as opaque keys returned by `GetSeriesUIDs()`.
+  - If you stored or compared restricted series identifiers across ITK versions, regenerate them.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - python
+impact: low
+pr: 7152

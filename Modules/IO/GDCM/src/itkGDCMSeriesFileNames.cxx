@@ -18,17 +18,40 @@
 
 #include "itkGDCMSeriesFileNames.h"
 #include "itksys/SystemTools.hxx"
+#include "itkNumberToString.h"
 #include "itkPrintHelper.h"
+// gdcm::PrivateTag has a user-provided copy assignment but an implicit copy constructor.
+#if defined(__clang__) && defined(__has_warning)
+#  if __has_warning("-Wdeprecated-copy-with-user-provided-copy")
+#    define ITK_GDCM_SUPPRESS ITK_PRAGMA(clang diagnostic ignored "-Wdeprecated-copy-with-user-provided-copy")
+#  endif
+#elif defined(__GNUC__) && __GNUC__ >= 9
+#  define ITK_GDCM_SUPPRESS ITK_PRAGMA(GCC diagnostic ignored "-Wdeprecated-copy")
+#endif
+#ifndef ITK_GDCM_SUPPRESS
+#  define ITK_GDCM_SUPPRESS
+#endif
+ITK_CLANG_PRAGMA_PUSH
+ITK_GCC_PRAGMA_PUSH
+ITK_GDCM_SUPPRESS
+#include "gdcmDataSetHelper.h"
 #include "gdcmDirectory.h"
+#include "gdcmElement.h"
+#include "gdcmReader.h"
 #include "gdcmScanner.h"
+#include "gdcmStringFilter.h"
 #include "gdcmIPPSorter.h"
 #include "gdcmTag.h"
 #include "gdcmDirectionCosines.h"
+ITK_GCC_PRAGMA_POP
+ITK_CLANG_PRAGMA_POP
+#undef ITK_GDCM_SUPPRESS
 #include <algorithm>
 #include <array>
 #include <cctype>
 #include <map>
 #include <optional>
+#include <set>
 #include <stdexcept>
 #include <vector>
 
@@ -53,6 +76,113 @@ constexpr double OrientationTolerance = 1e-6;
 // IPPSorter compares unnormalized normals; after OrientationsAgree, this only
 // absorbs their length error.
 constexpr double UnnormalizedNormalTolerance = 1e-3;
+
+// Keeps '.' and ASCII letters and digits other than 'x'; every other byte becomes "x" plus two hex digits.
+std::string
+EscapeIdentifierValue(const std::string & value)
+{
+  constexpr char hexDigits[] = "0123456789abcdef";
+  std::string    escaped;
+  for (const char c : value)
+  {
+    const auto byte = static_cast<unsigned char>(c);
+    const bool keep =
+      c == '.' || (c != 'x' && ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')));
+    if (keep)
+    {
+      escaped += c;
+      continue;
+    }
+    escaped += 'x';
+    escaped += hexDigits[byte >> 4];
+    escaped += hexDigits[byte & 0xF];
+  }
+  return escaped;
+}
+
+// PS3.5 6.2: trailing spaces are insignificant in every string VR, leading spaces in all but ST, LT, UT, and UC.
+std::string
+TrimStringValues(const std::string & value, bool keepLeadingSpaces)
+{
+  std::string            trimmed;
+  std::string::size_type start = 0;
+  while (true)
+  {
+    const std::string::size_type end = value.find('\\', start);
+    std::string                  part = value.substr(start, end == std::string::npos ? std::string::npos : end - start);
+    part.erase(part.find_last_not_of(' ') + 1);
+    if (!keepLeadingSpaces)
+    {
+      part.erase(0, part.find_first_not_of(' '));
+    }
+    trimmed += part;
+    if (end == std::string::npos)
+    {
+      return trimmed;
+    }
+    trimmed += '\\';
+    start = end + 1;
+  }
+}
+
+template <long long TVR>
+std::string
+FloatingPointValues(const gdcm::DataElement & dataElement)
+{
+  gdcm::Element<TVR, gdcm::VM::VM1_n> element;
+  element.Set(dataElement.GetValue());
+  std::string values;
+  for (unsigned int i = 0; i < element.GetLength(); ++i)
+  {
+    if (i > 0)
+    {
+      values += '\\';
+    }
+    values += ConvertNumberToString(element.GetValue(i));
+  }
+  return values;
+}
+
+// gdcm::StringFilter prints floating-point values with six significant digits; print them exactly instead.
+std::string
+RestrictionValue(const gdcm::File & file, const gdcm::Tag & tag)
+{
+  const gdcm::DataSet & dataSet = file.GetDataSet();
+  if (!dataSet.FindDataElement(tag))
+  {
+    return {};
+  }
+  const gdcm::DataElement & dataElement = dataSet.GetDataElement(tag);
+  if (dataElement.IsEmpty() || dataElement.GetByteValue() == nullptr)
+  {
+    return {};
+  }
+  gdcm::VR vr = dataElement.GetVR();
+  if (vr == gdcm::VR::INVALID || vr == gdcm::VR::UN || vr.IsDual())
+  {
+    vr = gdcm::DataSetHelper::ComputeVR(file, dataSet, tag);
+  }
+  switch (vr)
+  {
+    case gdcm::VR::FL:
+      return FloatingPointValues<gdcm::VR::FL>(dataElement);
+    case gdcm::VR::FD:
+      return FloatingPointValues<gdcm::VR::FD>(dataElement);
+    case gdcm::VR::OF:
+      return FloatingPointValues<gdcm::VR::OF>(dataElement);
+    default:
+      break;
+  }
+  gdcm::StringFilter filter;
+  filter.SetFile(file);
+  const std::string value = filter.ToString(tag);
+  if (!gdcm::VR::IsASCII(vr))
+  {
+    return value;
+  }
+  const bool keepLeadingSpaces = vr == gdcm::VR::ST || vr == gdcm::VR::LT || vr == gdcm::VR::UT || vr == gdcm::VR::UC;
+  return TrimStringValues(value, keepLeadingSpaces);
+}
 
 bool
 OrientationsAgree(const std::vector<std::string> & files)
@@ -195,11 +325,18 @@ GDCMSeriesFileNames::BuildSeriesMap()
     return;
   }
 
-  std::vector<std::pair<unsigned short, unsigned short>> refineTags;
+  std::vector<gdcm::Tag> detailTags;
+  std::vector<gdcm::Tag> restrictionTags;
   if (m_UseSeriesDetails)
   {
-    refineTags.assign(std::begin(DefaultDetailTags), std::end(DefaultDetailTags));
-    refineTags.insert(refineTags.end(), m_UserRefineTags.begin(), m_UserRefineTags.end());
+    for (const auto & [group, element] : DefaultDetailTags)
+    {
+      detailTags.emplace_back(group, element);
+    }
+    for (const auto & [group, element] : m_UserRefineTags)
+    {
+      restrictionTags.emplace_back(group, element);
+    }
   }
 
   const gdcm::Tag seriesUID(0x0020, 0x000e);
@@ -209,9 +346,20 @@ GDCMSeriesFileNames::BuildSeriesMap()
   scanner.AddTag(seriesUID);
   scanner.AddTag(instanceNumber);
   scanner.AddTag(rows);
-  for (const auto & [group, element] : refineTags)
+  for (const gdcm::Tag & tag : detailTags)
   {
-    scanner.AddTag(gdcm::Tag(group, element));
+    scanner.AddTag(tag);
+  }
+  // gdcm::Scanner drops private tags and rounds floating-point values, so read restrictions from each file.
+  std::set<gdcm::Tag> fileTags;
+  for (const gdcm::Tag & tag : restrictionTags)
+  {
+    fileTags.insert(tag);
+    if (tag.IsPrivate() && !tag.IsPrivateCreator())
+    {
+      // The private creator gives the element's VR in implicit VR files.
+      fileTags.insert(tag.GetPrivateCreator());
+    }
   }
   if (!scanner.Scan(filenames))
   {
@@ -219,21 +367,46 @@ GDCMSeriesFileNames::BuildSeriesMap()
     return;
   }
 
+  auto readRestrictionValues = [&fileTags, &restrictionTags](const char * fn) {
+    std::vector<std::string> values(restrictionTags.size());
+    if (fileTags.empty())
+    {
+      return values;
+    }
+    gdcm::Reader reader;
+    reader.SetFileName(fn);
+    if (!reader.ReadSelectedTags(fileTags))
+    {
+      return values;
+    }
+    for (size_t i = 0; i < restrictionTags.size(); ++i)
+    {
+      values[i] = EscapeIdentifierValue(RestrictionValue(reader.GetFile(), restrictionTags[i]));
+    }
+    return values;
+  };
+
   // Build the unique series identifier per file, replicating
   // gdcm::SerieHelper::CreateUniqueSeriesIdentifier.
   auto makeIdentifier = [&](const char * fn) -> std::string {
     const char *      uidValue = scanner.GetValue(fn, seriesUID);
     std::string       id = (uidValue != nullptr) ? uidValue : "";
     const std::string uid = id;
-    for (const auto & [group, element] : refineTags)
-    {
-      const char *      value = scanner.GetValue(fn, gdcm::Tag(group, element));
-      const std::string s = (value != nullptr) ? value : "";
+    auto              append = [&id, &uid](const std::string & s) {
       if (id == uid && !s.empty())
       {
         id += '.';
       }
       id += s;
+    };
+    for (const gdcm::Tag & tag : detailTags)
+    {
+      const char * value = scanner.GetValue(fn, tag);
+      append(value != nullptr ? value : "");
+    }
+    for (const std::string & value : readRestrictionValues(fn))
+    {
+      append(value);
     }
     // Eliminate all non-alphanumeric characters (keep '.').
     id.erase(std::remove_if(id.begin(), id.end(), [](unsigned char c) { return c != '.' && std::isalnum(c) == 0; }),
