@@ -20,6 +20,7 @@
 #include "itkGrayscaleDilateImageFilter.h"
 #include "itkGrayscaleMorphologicalOpeningImageFilter.h"
 #include "itkImageRegionConstIteratorWithIndex.h"
+#include "itkMultiThreaderBase.h"
 #include "itkGTest.h"
 
 namespace
@@ -27,6 +28,26 @@ namespace
 using ImageType = itk::Image<float, 2>;
 using KernelType = itk::FlatStructuringElement<2>;
 using AlgorithmEnum = itk::MathematicalMorphologyEnums::Algorithm;
+
+// The 16 x NumberOfThreads image splits into 1-row per-thread regions.
+constexpr itk::ThreadIdType NumberOfThreads = 3;
+
+// Sets the global default thread count for one scope and restores it, even on exceptions.
+class DefaultThreadCountGuard
+{
+public:
+  ITK_DISALLOW_COPY_AND_MOVE(DefaultThreadCountGuard);
+
+  explicit DefaultThreadCountGuard(itk::ThreadIdType count)
+    : m_Saved(itk::MultiThreaderBase::GetGlobalDefaultNumberOfThreads())
+  {
+    itk::MultiThreaderBase::SetGlobalDefaultNumberOfThreads(count);
+  }
+  ~DefaultThreadCountGuard() { itk::MultiThreaderBase::SetGlobalDefaultNumberOfThreads(m_Saved); }
+
+private:
+  itk::ThreadIdType m_Saved;
+};
 
 ImageType::Pointer
 MakeImage(const ImageType::SizeType & size)
@@ -49,7 +70,11 @@ template <typename TFilter>
 ImageType::Pointer
 Filter(const ImageType * input, const KernelType::RadiusType & radius, AlgorithmEnum algorithm)
 {
-  auto filter = TFilter::New();
+  // Composite filters build their inner filters with work units derived from the global default thread count.
+  const auto filter = [] {
+    const DefaultThreadCountGuard guard(NumberOfThreads);
+    return TFilter::New();
+  }();
   filter->SetInput(input);
   filter->SetKernel(KernelType::Box(radius));
   filter->SetAlgorithm(algorithm);
@@ -62,7 +87,7 @@ template <typename TFilter>
 void
 ExpectSameAsBasicAlgorithm()
 {
-  const ImageType::SizeType    sizes[] = { { { 16, 1 } }, { { 1, 16 } }, { { 16, 3 } }, { { 3, 16 } } };
+  const ImageType::SizeType    sizes[] = { { { 16, 1 } }, { { 1, 16 } }, { { 16, NumberOfThreads } }, { { 3, 16 } } };
   const KernelType::RadiusType radii[] = { { { 1, 1 } }, { { 1, 0 } }, { { 0, 1 } } };
   for (const auto algorithm : { AlgorithmEnum::ANCHOR, AlgorithmEnum::VHGW })
   {
