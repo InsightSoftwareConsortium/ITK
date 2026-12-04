@@ -30,7 +30,7 @@
 #include "itkWindowConvergenceMonitoringFunction.h"
 #include "itkPrintHelper.h"
 
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 
 namespace itk
 {
@@ -667,11 +667,12 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
 {
   typename DisplacementFieldType::SpacingType spacing = updateField->GetSpacing();
 
-  RealType   maxNorm = NumericTraits<RealType>::NonpositiveMin();
-  std::mutex maxNormMutex;
+  // A maximum is exact in any merge order.
+  bridge::ParallelReducer<RealType, SizeValueType, bridge::ReduceByMaximum> maxNormReducer(
+    bridge::ReduceOrder::AsDeposited);
   this->GetMultiThreader()->template ParallelizeImageRegion<ImageDimension>(
     updateField->GetLargestPossibleRegion(),
-    [updateField, &spacing, &maxNorm, &maxNormMutex](const typename DisplacementFieldType::RegionType & region) {
+    [updateField, &spacing, &maxNormReducer](const typename DisplacementFieldType::RegionType & region) {
       RealType regionMaxNorm = NumericTraits<RealType>::NonpositiveMin();
       for (ImageRegionConstIterator ItF(updateField, region); !ItF.IsAtEnd(); ++ItF)
       {
@@ -689,13 +690,11 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
           regionMaxNorm = localNorm;
         }
       }
-      const std::lock_guard<std::mutex> lock(maxNormMutex);
-      if (regionMaxNorm > maxNorm)
-      {
-        maxNorm = regionMaxNorm;
-      }
+      maxNormReducer.Deposit(std::move(regionMaxNorm));
     },
     nullptr);
+  RealType maxNorm = NumericTraits<RealType>::NonpositiveMin();
+  maxNormReducer.ReduceInto(maxNorm);
 
   RealType scale = this->m_LearningRate;
   if (maxNorm > RealType{})

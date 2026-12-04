@@ -20,7 +20,8 @@
 
 #include "itkImageToImageFilter.h"
 #include "itkArray.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
+#include <utility>
 
 namespace itk
 {
@@ -113,6 +114,9 @@ protected:
   BeforeThreadedGenerateData() override;
 
   void
+  AfterThreadedGenerateData() override;
+
+  void
   DynamicThreadedGenerateData(const OutputImageRegionType &) override;
 
 private:
@@ -122,7 +126,9 @@ private:
   SizeValueType m_UnderflowCount{ 0 };
   SizeValueType m_OverflowCount{ 0 };
 
-  std::mutex m_Mutex{};
+  // (underflow, overflow) counts of one work unit; exact in any merge order.
+  using CountsType = std::pair<SizeValueType, SizeValueType>;
+  bridge::ParallelReducer<CountsType> m_Reducer{ bridge::ReduceOrder::AsDeposited };
 };
 } // end namespace itk
 

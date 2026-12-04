@@ -21,7 +21,7 @@
 #include "itkInPlaceImageFilter.h"
 #include "itkImage.h"
 #include <vector>
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 
 namespace itk
 {
@@ -281,10 +281,27 @@ private:
   ObjectSizeType m_MinimumObjectSize{ 0 };
   bool           m_SortByObjectSize{ true };
 
-  std::mutex m_Mutex{};
-
   using MapType = std::map<LabelType, RelabelComponentObjectType>;
   MapType m_SizeMap{};
+
+  // Pixel counts are exact in any merge order, and a map can be large.
+  struct MergeSizeMaps
+  {
+    void
+    operator()(MapType & into, MapType & from) const
+    {
+      if (into.empty())
+      {
+        swap(into, from);
+        return;
+      }
+      for (auto & sizePair : from)
+      {
+        into[sizePair.first] += sizePair.second;
+      }
+    }
+  };
+  bridge::ParallelReducer<MapType, SizeValueType, MergeSizeMaps> m_Reducer{ bridge::ReduceOrder::AsDeposited };
 
   ObjectSizeInPixelsContainerType        m_SizeOfObjectsInPixels{};
   ObjectSizeInPhysicalUnitsContainerType m_SizeOfObjectsInPhysicalUnits{};
