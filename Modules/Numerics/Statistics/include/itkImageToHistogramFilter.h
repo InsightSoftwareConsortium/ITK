@@ -22,6 +22,7 @@
 
 #include "itkHistogram.h"
 #include "itkImageSink.h"
+#include "itkBridgeParallelReducer.h"
 #include "itkSimpleDataObjectDecorator.h"
 #include "itkProgressReporter.h"
 
@@ -182,6 +183,22 @@ protected:
   HistogramMeasurementVectorType m_Maximum{};
 
 private:
+  static void
+  MergeHistograms(HistogramPointer & into, HistogramPointer & from);
+
+  // Bin counts are exact in any merge order, and a histogram can be large.
+  struct MergeHistogramPointers
+  {
+    void
+    operator()(HistogramPointer & into, HistogramPointer & from) const
+    {
+      MergeHistograms(into, from);
+    }
+  };
+  bridge::ParallelReducer<HistogramPointer, SizeValueType, MergeHistogramPointers> m_Reducer{
+    bridge::ReduceOrder::AsDeposited
+  };
+
   void
   ApplyMarginalScale(HistogramMeasurementVectorType & min,
                      HistogramMeasurementVectorType & max,

@@ -43,6 +43,15 @@ LabelOverlapMeasuresImageFilter<TLabelImage>::BeforeStreamedGenerateData()
 
   // Initialize the final map
   this->m_LabelSetMeasures.clear();
+  m_Reducer.Clear();
+}
+
+template <typename TLabelImage>
+void
+LabelOverlapMeasuresImageFilter<TLabelImage>::AfterStreamedGenerateData()
+{
+  Superclass::AfterStreamedGenerateData();
+  m_Reducer.ReduceInto(m_LabelSetMeasures);
 }
 
 template <typename TLabelImage>
@@ -78,7 +87,8 @@ void
 LabelOverlapMeasuresImageFilter<TLabelImage>::ThreadedStreamedGenerateData(const RegionType & outputRegionForThread)
 {
 
-  MapType localStatistics;
+  auto      local = m_Reducer.MakeLocal();
+  MapType & localStatistics = *local;
 
   ImageRegionConstIterator itS(this->GetSourceImage(), outputRegionForThread);
   ImageRegionConstIterator itT(this->GetTargetImage(), outputRegionForThread);
@@ -113,30 +123,6 @@ LabelOverlapMeasuresImageFilter<TLabelImage>::ThreadedStreamedGenerateData(const
     }
 
     progress.CompletedPixel();
-  }
-
-
-  // Merge localStatistics and m_LabelSetMeasures concurrently safe in a
-  // local copy, this thread may do multiple merges.
-  while (true)
-  {
-    MapType tomerge{};
-    {
-      const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-
-      if (m_LabelSetMeasures.empty())
-      {
-        swap(m_LabelSetMeasures, localStatistics);
-        break;
-      }
-
-      // Move the data of the output map to the local `tomerge` and clear the output map.
-      swap(m_LabelSetMeasures, tomerge);
-
-    } // release lock, allow other threads to merge data
-
-    // Merge tomerge into localStatistics, locally
-    MergeMap(localStatistics, tomerge);
   }
 }
 
