@@ -20,7 +20,8 @@
 
 #include "itkImageSink.h"
 #include "itkSimpleDataObjectDecorator.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
+#include <utility>
 
 #include <vector>
 
@@ -136,10 +137,24 @@ protected:
   itkSetDecoratedOutputMacro(Maximum, PixelType);
 
 private:
-  PixelType m_ThreadMin{};
-  PixelType m_ThreadMax{};
-
-  std::mutex m_Mutex{};
+  struct MinimumMaximum
+  {
+    PixelType m_Minimum{};
+    PixelType m_Maximum{};
+  };
+  struct MergeMinimumMaximum
+  {
+    void
+    operator()(MinimumMaximum & into, MinimumMaximum & from) const
+    {
+      into.m_Minimum = std::min(into.m_Minimum, from.m_Minimum);
+      into.m_Maximum = std::max(into.m_Maximum, from.m_Maximum);
+    }
+  };
+  // A minimum and a maximum are exact in any merge order.
+  bridge::ParallelReducer<MinimumMaximum, SizeValueType, MergeMinimumMaximum> m_Reducer{
+    bridge::ReduceOrder::AsDeposited
+  };
 };
 } // end namespace itk
 

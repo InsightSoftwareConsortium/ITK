@@ -21,7 +21,7 @@
 
 #include "itkMath.h"
 #include "itkEigenToMeasureParameterEstimationFilter.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 
 namespace itk
 {
@@ -124,7 +124,10 @@ private:
   RealType m_FrobeniusNormWeight;
   RealType m_MaxFrobeniusNorm;
 
-  std::mutex m_Mutex;
+  // A maximum is exact in any merge order.
+  bridge::ParallelReducer<RealType, SizeValueType, bridge::ReduceByMaximum> m_Reducer{
+    bridge::ReduceOrder::AsDeposited
+  };
 }; // end class
 } // namespace itk
 

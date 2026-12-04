@@ -43,6 +43,7 @@ void
 DescoteauxEigenToMeasureParameterEstimationFilter<TInputImage, TOutputImage>::BeforeThreadedGenerateData()
 {
   m_MaxFrobeniusNorm = NumericTraits<RealType>::NonpositiveMin();
+  m_Reducer.Clear();
 }
 
 template <typename TInputImage, typename TOutputImage>
@@ -54,6 +55,8 @@ DescoteauxEigenToMeasureParameterEstimationFilter<TInputImage, TOutputImage>::Af
   alpha = 0.5f;
   beta = 0.5f;
   c = 0.0f;
+
+  m_Reducer.ReduceInto(m_MaxFrobeniusNorm);
 
   /* Scale c */
   if (m_MaxFrobeniusNorm > 0)
@@ -128,10 +131,7 @@ DescoteauxEigenToMeasureParameterEstimationFilter<TInputImage, TOutputImage>::Dy
         ++outputIt;
       }
 
-
-      /* Block and store */
-      std::lock_guard<std::mutex> mutexHolder(m_Mutex);
-      m_MaxFrobeniusNorm = std::max(m_MaxFrobeniusNorm, max);
+      m_Reducer.Deposit(std::move(max));
     },
     nullptr);
 }

@@ -20,7 +20,6 @@
 
 
 #include "itkImageScanlineIterator.h"
-#include <mutex>
 
 #include <vector>
 #include "itkPrintHelper.h"
@@ -51,8 +50,7 @@ MinimumMaximumImageFilter<TInputImage>::BeforeStreamedGenerateData()
 {
   Superclass::BeforeStreamedGenerateData();
 
-  m_ThreadMin = NumericTraits<PixelType>::max();
-  m_ThreadMax = NumericTraits<PixelType>::NonpositiveMin();
+  m_Reducer.Clear();
 }
 
 template <typename TInputImage>
@@ -61,8 +59,10 @@ MinimumMaximumImageFilter<TInputImage>::AfterStreamedGenerateData()
 {
   Superclass::AfterStreamedGenerateData();
 
-  this->SetMinimum(m_ThreadMin);
-  this->SetMaximum(m_ThreadMax);
+  MinimumMaximum minimumMaximum{ NumericTraits<PixelType>::max(), NumericTraits<PixelType>::NonpositiveMin() };
+  m_Reducer.ReduceInto(minimumMaximum);
+  this->SetMinimum(minimumMaximum.m_Minimum);
+  this->SetMaximum(minimumMaximum.m_Maximum);
 }
 
 template <typename TInputImage>
@@ -113,9 +113,7 @@ MinimumMaximumImageFilter<TInputImage>::ThreadedStreamedGenerateData(const Regio
     it.NextLine();
   }
 
-  const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-  m_ThreadMin = std::min(localMin, m_ThreadMin);
-  m_ThreadMax = std::max(localMax, m_ThreadMax);
+  m_Reducer.Deposit(MinimumMaximum{ localMin, localMax });
 }
 
 template <typename TImage>
