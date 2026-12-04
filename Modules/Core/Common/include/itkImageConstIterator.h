@@ -18,8 +18,48 @@
 #ifndef itkImageConstIterator_h
 #define itkImageConstIterator_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkImageIterator.h" // IWYU pragma: export
+#include "itkImageIterator.h"
+
+namespace itk
+{
+/** \class ImageConstIterator
+ * \brief Read-only ImageIterator: ImageConstIterator<TImage> behaves as ImageIterator<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKCommon
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT ImageConstIterator : public ImageIterator<std::add_const_t<TImage>>
+{
+public:
+  using Self = ImageConstIterator;
+  using Superclass = ImageIterator<std::add_const_t<TImage>>;
+
+  itkOverrideGetNameOfClassMacro(ImageConstIterator);
+
+  using Superclass::Superclass;
+
+  ImageConstIterator() = default;
+
+  /** Conversion from ImageIterator<const TImage>. */
+  ImageConstIterator(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+ImageConstIterator(const TImage *, const typename TImage::RegionType &) -> ImageConstIterator<TImage>;
+
+template <typename TImage>
+ImageConstIterator(SmartPointer<TImage>, const typename TImage::RegionType &)
+  -> ImageConstIterator<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+ImageConstIterator(const ImageIterator<TImage> &) -> ImageConstIterator<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif
