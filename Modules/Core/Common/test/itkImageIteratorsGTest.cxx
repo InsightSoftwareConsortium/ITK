@@ -143,6 +143,38 @@ CheckConstIteratorSupportsClassTemplateArgumentDeduction()
 }
 
 
+template <template <typename> typename TIteratorTemplate, typename TImage>
+void
+CheckIteratorWithGeneratorSupportsClassTemplateArgumentDeduction()
+{
+  using RegionType = typename TImage::RegionType;
+  using PointerType = typename TImage::Pointer;
+  using GeneratorPointerType = typename TIteratorTemplate<TImage>::GeneratorPointer;
+  static_assert(
+    std::is_same_v<decltype(TIteratorTemplate(PointerType{}, RegionType{}, GeneratorPointerType{})),
+                   decltype(TIteratorTemplate<TImage>(PointerType{}, RegionType{}, GeneratorPointerType{}))>);
+}
+
+
+template <template <typename> typename TIteratorTemplate, typename TImage>
+void
+CheckConstIteratorWithGeneratorSupportsClassTemplateArgumentDeduction()
+{
+  using RegionType = typename TImage::RegionType;
+  using ConstPointerType = typename TImage::ConstPointer;
+  using GeneratorPointerType = typename TIteratorTemplate<TImage>::GeneratorPointer;
+
+  static_assert(
+    std::is_same_v<decltype(TIteratorTemplate(ConstPointerType{}, RegionType{}, GeneratorPointerType{})),
+                   decltype(TIteratorTemplate<TImage>(ConstPointerType{}, RegionType{}, GeneratorPointerType{}))>);
+
+  using RawConstImagePointerType = const TImage *;
+  static_assert(std::is_same_v<
+                decltype(TIteratorTemplate(RawConstImagePointerType{}, RegionType{}, GeneratorPointerType{})),
+                decltype(TIteratorTemplate<TImage>(RawConstImagePointerType{}, RegionType{}, GeneratorPointerType{}))>);
+}
+
+
 template <template <typename> typename... TIteratorTemplate>
 void
 CheckIteratorsSupportClassTemplateArgumentDeduction()
@@ -158,6 +190,25 @@ CheckConstIteratorsSupportClassTemplateArgumentDeduction()
 {
   (CheckConstIteratorSupportsClassTemplateArgumentDeduction<TIteratorTemplate, itk::Image<int>>(), ...);
   (CheckConstIteratorSupportsClassTemplateArgumentDeduction<TIteratorTemplate, itk::Image<double, 3>>(), ...);
+}
+
+
+template <template <typename> typename... TIteratorTemplate>
+void
+CheckIteratorsWithGeneratorSupportsClassTemplateArgumentDeduction()
+{
+  (CheckIteratorWithGeneratorSupportsClassTemplateArgumentDeduction<TIteratorTemplate, itk::Image<int>>(), ...);
+  (CheckIteratorWithGeneratorSupportsClassTemplateArgumentDeduction<TIteratorTemplate, itk::Image<double, 3>>(), ...);
+}
+
+
+template <template <typename> typename... TIteratorTemplate>
+void
+CheckConstIteratorsWithGeneratorSupportsClassTemplateArgumentDeduction()
+{
+  (CheckConstIteratorWithGeneratorSupportsClassTemplateArgumentDeduction<TIteratorTemplate, itk::Image<int>>(), ...);
+  (CheckConstIteratorWithGeneratorSupportsClassTemplateArgumentDeduction<TIteratorTemplate, itk::Image<double, 3>>(),
+   ...);
 }
 
 
@@ -446,6 +497,10 @@ TEST(ImageIterators, SupportClassTemplateArgumentDeduction)
                                                            itk::ImageReverseConstIterator,
                                                            itk::ImageScanlineConstIterator,
                                                            itk::ImageSliceConstIteratorWithIndex>();
+
+  CheckIteratorsWithGeneratorSupportsClassTemplateArgumentDeduction<itk::ImageRandomConstIteratorWithIndex,
+                                                                    itk::ImageRandomIteratorWithIndex>();
+  CheckConstIteratorsWithGeneratorSupportsClassTemplateArgumentDeduction<itk::ImageRandomConstIteratorWithIndex>();
 }
 
 

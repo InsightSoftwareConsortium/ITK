@@ -163,14 +163,16 @@ public:
   using typename Superclass::OffsetValueType;
   using typename Superclass::SizeValueType;
 
+  using GeneratorPointer = Statistics::MersenneTwisterRandomVariateGenerator::Pointer;
+
   /** Default constructor. */
   ImageRandomIteratorWithIndex() = default;
 
   ~ImageRandomIteratorWithIndex() override = default;
 
-  /** Constructor establishes an iterator to walk a particular image and a
-   * particular region of that image. */
-  ImageRandomIteratorWithIndex(TImage * ptr, const RegionType & region);
+  /** Constructor establishes an iterator to walk a particular image and a particular region of that image. Optionally,
+   * a custom random number generator may be specified. */
+  ImageRandomIteratorWithIndex(TImage * ptr, const RegionType & region, GeneratorPointer generator = {});
 
   /** Constructor that can be used to cast from an ImageIterator to an
    * ImageRandomIteratorWithIndex. Many routines return an ImageIterator, but for a
@@ -268,7 +270,6 @@ private:
   void
   RandomJump();
 
-  using GeneratorPointer = Statistics::MersenneTwisterRandomVariateGenerator::Pointer;
   GeneratorPointer m_Generator{ Statistics::MersenneTwisterRandomVariateGenerator::New() };
   SizeValueType    m_NumberOfSamplesRequested{};
   SizeValueType    m_NumberOfSamplesDone{};
@@ -277,7 +278,9 @@ private:
 
 // Deduction guides for class template argument deduction (CTAD).
 template <typename TImage>
-ImageRandomIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
+ImageRandomIteratorWithIndex(SmartPointer<TImage>,
+                             const typename TImage::RegionType &,
+                             Statistics::MersenneTwisterRandomVariateGenerator::Pointer = {})
   -> ImageRandomIteratorWithIndex<TImage>;
 
 template <typename TImage>
@@ -313,11 +316,15 @@ public:
 
 // Deduction guides for class template argument deduction (CTAD).
 template <typename TImage>
-ImageRandomConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
+ImageRandomConstIteratorWithIndex(const TImage *,
+                                  const typename TImage::RegionType &,
+                                  Statistics::MersenneTwisterRandomVariateGenerator::Pointer = {})
   -> ImageRandomConstIteratorWithIndex<TImage>;
 
 template <typename TImage>
-ImageRandomConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
+ImageRandomConstIteratorWithIndex(SmartPointer<TImage>,
+                                  const typename TImage::RegionType &,
+                                  Statistics::MersenneTwisterRandomVariateGenerator::Pointer = {})
   -> ImageRandomConstIteratorWithIndex<std::remove_const_t<TImage>>;
 
 template <typename TImage>
