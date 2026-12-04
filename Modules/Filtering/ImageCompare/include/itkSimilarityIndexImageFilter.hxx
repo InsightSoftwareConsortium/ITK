@@ -147,21 +147,23 @@ SimilarityIndexImageFilter<TInputImage1, TInputImage2>::ThreadedGenerateData(con
   // support progress methods/callbacks
   ProgressReporter progress(this, threadId, outputRegionForThread.GetNumberOfPixels());
 
-  // do the work
+  SizeValueType countImage1{};
+  SizeValueType countImage2{};
+  SizeValueType countIntersection{};
   while (!it1.IsAtEnd())
   {
     bool nonzero = false;
     if (it1.Get() != InputImage1PixelType{})
     {
-      m_CountOfImage1[threadId]++;
+      ++countImage1;
       nonzero = true;
     }
     if (Math::NotExactlyEquals(it2.Get(), InputImage2PixelType{}))
     {
-      m_CountOfImage2[threadId]++;
+      ++countImage2;
       if (nonzero)
       {
-        m_CountOfIntersection[threadId]++;
+        ++countIntersection;
       }
     }
     ++it1;
@@ -169,6 +171,9 @@ SimilarityIndexImageFilter<TInputImage1, TInputImage2>::ThreadedGenerateData(con
 
     progress.CompletedPixel();
   }
+  m_CountOfImage1[threadId] += countImage1;
+  m_CountOfImage2[threadId] += countImage2;
+  m_CountOfIntersection[threadId] += countIntersection;
 }
 
 template <typename TInputImage1, typename TInputImage2>
