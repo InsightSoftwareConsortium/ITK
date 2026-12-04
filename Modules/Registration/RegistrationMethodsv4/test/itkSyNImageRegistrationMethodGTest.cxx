@@ -310,7 +310,7 @@ TEST(SyNImageRegistrationMethod, MatchesBaseline)
     { -0.27311490551753081, 1.3763187723850656, 0.20881543269035774, 0.19702995233577525 },
     { -0.27268737095291229, 1.3008609297425906, 0.21090716804163279, 0.17900305205919409 },
     { -0.34488616123441318, 0.23092394821163253, 0.11462549081682383, -0.63336005356165614 },
-    { -0.28395371732891306, 1.2694115559413852, 0.22097440143027924, 0.10737856101015097 }
+    { -0.28655563984549559, 1.2586432108602281, 0.22037311953496364, 0.1137838239524136 }
   };
   const double relativeTolerance = std::max(1e-6, 100.0 * std::numeric_limits<itk::SpacePrecisionType>::epsilon());
   for (size_t c = 0; c < Configurations().size(); ++c)
@@ -450,7 +450,7 @@ ReferenceSmooth(const FieldType * field, double variance)
     {
       const auto index = itF.GetIndex()[d];
       isOnBoundary =
-        isOnBoundary || index == start[d] || index == static_cast<itk::IndexValueType>(size[d]) - start[d] - 1;
+        isOnBoundary || index == start[d] || index == start[d] + static_cast<itk::IndexValueType>(size[d]) - 1;
     }
     result.push_back(isOnBoundary ? FieldType::PixelType{} : itS.Get() * weight1 + itF.Get() * weight2);
   }
@@ -552,4 +552,167 @@ TEST(SyNImageRegistrationMethod, ResampleCacheReusesResultsUntilCleared)
   const auto again = syn->ResampleImageToVirtualDomain(image.GetPointer(), shift, image);
   EXPECT_NE(again, first);
   EXPECT_EQ(Pixels(again), expected);
+}
+
+namespace
+{
+// Records whether fixed and moving image masks are present on every metric evaluation.
+class MaskRecordingMetric : public MetricType
+{
+public:
+  ITK_DISALLOW_COPY_AND_MOVE(MaskRecordingMetric);
+  using Self = MaskRecordingMetric;
+  using Pointer = itk::SmartPointer<Self>;
+  itkNewMacro(Self);
+
+  void
+  GetValueAndDerivative(MeasureType & value, DerivativeType & derivative) const override
+  {
+    m_MaskPresence.emplace_back(this->GetFixedImageMask() != nullptr, this->GetMovingImageMask() != nullptr);
+    MetricType::GetValueAndDerivative(value, derivative);
+  }
+
+  mutable std::vector<std::pair<bool, bool>> m_MaskPresence;
+
+protected:
+  MaskRecordingMetric() = default;
+};
+} // namespace
+
+// With DownsampleImagesForMetricDerivatives enabled and only a fixed mask set, SyN must
+// clear the unused mask slot on each symmetric half-step rather than leaking the previous mask.
+TEST(SyNImageRegistrationMethod, DoesNotLeakMasksBetweenHalfStepsWhenDownsampling)
+{
+  const auto fixed = MakeFixedImage();
+  const auto moving = Warp(fixed);
+
+  auto maskImage = MaskImageType::New();
+  maskImage->CopyInformation(fixed);
+  maskImage->SetRegions(fixed->GetBufferedRegion());
+  maskImage->Allocate();
+  for (itk::ImageRegionIteratorWithIndex<MaskImageType> it(maskImage, maskImage->GetBufferedRegion()); !it.IsAtEnd();
+       ++it)
+  {
+    it.Set(fixed->GetPixel(it.GetIndex()) > 5.0 ? 1 : 0);
+  }
+  auto mask = itk::ImageMaskSpatialObject<Dimension>::New();
+  mask->SetImage(maskImage);
+  mask->Update();
+
+  for (const bool useMulti : { false, true })
+  {
+    auto m0 = MaskRecordingMetric::New();
+    m0->SetUseMovingImageGradientFilter(false);
+    m0->SetUseFixedImageGradientFilter(false);
+    m0->SetFixedImageMask(mask);
+
+    MaskRecordingMetric::Pointer m1;
+    auto                         registration = RegistrationType::New();
+    if (useMulti)
+    {
+      m1 = MaskRecordingMetric::New();
+      m1->SetUseMovingImageGradientFilter(false);
+      m1->SetUseFixedImageGradientFilter(false);
+      m1->SetFixedImageMask(mask);
+
+      auto multi = MultiMetricType::New();
+      multi->AddMetric(m0);
+      multi->AddMetric(m1);
+      registration->SetMetric(multi);
+      registration->SetFixedImage(0, fixed);
+      registration->SetMovingImage(0, moving);
+      registration->SetFixedImage(1, fixed);
+      registration->SetMovingImage(1, moving);
+    }
+    else
+    {
+      registration->SetMetric(m0);
+      registration->SetFixedImage(fixed);
+      registration->SetMovingImage(moving);
+    }
+
+    auto field = FieldType::New();
+    field->CopyInformation(fixed);
+    field->SetRegions(fixed->GetBufferedRegion());
+    field->AllocateInitialized();
+    auto inverse = FieldType::New();
+    inverse->CopyInformation(fixed);
+    inverse->SetRegions(fixed->GetBufferedRegion());
+    inverse->AllocateInitialized();
+    auto outputTransform = TransformType::New();
+    outputTransform->SetDisplacementField(field);
+    outputTransform->SetInverseDisplacementField(inverse);
+
+    registration->SetInitialTransform(outputTransform);
+    registration->InPlaceOn();
+    registration->SetNumberOfLevels(1);
+    RegistrationType::ShrinkFactorsArrayType shrink(1);
+    shrink.Fill(2);
+    RegistrationType::SmoothingSigmasArrayType sigmas(1);
+    sigmas.Fill(1.0);
+    RegistrationType::NumberOfIterationsArrayType iters(1);
+    iters[0] = 3;
+    registration->SetShrinkFactorsPerLevel(shrink);
+    registration->SetSmoothingSigmasPerLevel(sigmas);
+    registration->SetSmoothingSigmasAreSpecifiedInPhysicalUnits(false);
+    registration->SetNumberOfIterationsPerLevel(iters);
+    registration->SetLearningRate(0.25);
+    registration->SetGaussianSmoothingVarianceForTheUpdateField(3.0);
+    registration->SetGaussianSmoothingVarianceForTheTotalField(0.0);
+    registration->SetDownsampleImagesForMetricDerivatives(true);
+    registration->Update();
+
+    const auto checkPattern = [&](const MaskRecordingMetric * rec, const char * label) {
+      ASSERT_GE(rec->m_MaskPresence.size(), 6u) << label;
+      for (size_t i = 0; i < rec->m_MaskPresence.size(); ++i)
+      {
+        const bool expectFixed = (i % 2 == 0);
+        const bool expectMoving = !expectFixed;
+        EXPECT_EQ(rec->m_MaskPresence[i].first, expectFixed) << label << " call " << i;
+        EXPECT_EQ(rec->m_MaskPresence[i].second, expectMoving) << label << " call " << i;
+      }
+    };
+    checkPattern(m0, useMulti ? "multi[0]" : "single");
+    if (useMulti)
+    {
+      checkPattern(m1, "multi[1]");
+    }
+  }
+}
+
+TEST(SyNImageRegistrationMethod, GaussianSmoothingEnforcesBoundaryWithNonZeroStartIndex)
+{
+  FieldType::RegionType region;
+  region.SetIndex(FieldType::IndexType{ { 5, 7 } });
+  region.SetSize(FieldType::SizeType{ { 14, 16 } });
+
+  auto field = FieldType::New();
+  field->SetRegions(region);
+  field->Allocate();
+  for (itk::ImageRegionIteratorWithIndex<FieldType> it(field, region); !it.IsAtEnd(); ++it)
+  {
+    FieldType::PixelType v{};
+    v[0] = 1.0;
+    v[1] = -0.5;
+    it.Set(v);
+  }
+
+  auto       syn = SmoothingSyN::New();
+  const auto start = region.GetIndex();
+  const auto upper = region.GetUpperIndex();
+  for (const double variance : { 0.25, 3.0 })
+  {
+    const auto smoothed = syn->GaussianSmoothDisplacementField(field, variance);
+    EXPECT_EQ(Pixels(smoothed), ReferenceSmooth(field, variance)) << "variance " << variance;
+    for (itk::ImageRegionConstIteratorWithIndex<FieldType> it(smoothed, region); !it.IsAtEnd(); ++it)
+    {
+      const auto & idx = it.GetIndex();
+      if (idx[0] == start[0] || idx[0] == upper[0] || idx[1] == start[1] || idx[1] == upper[1])
+      {
+        EXPECT_EQ(it.Get(), FieldType::PixelType{}) << "variance " << variance << " boundary " << idx;
+      }
+    }
+    const FieldType::IndexType interior{ { 8, 8 } };
+    EXPECT_GT(smoothed->GetPixel(interior).GetNorm(), 0.2) << "variance " << variance;
+  }
 }
