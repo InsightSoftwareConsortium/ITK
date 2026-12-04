@@ -300,7 +300,7 @@ MakeEnlargedFace(const typename TInputImage::ConstPointer itkNotUsed(input),
     }
   }
 
-  // Select the face by DomDir, not by a size of 1: AllImage itself may have size 1 along other dimensions.
+  // AllImage may have size 1 along dimensions other than DomDir.
   typename TInputImage::RegionType RelevantRegion = AllImage;
   RelevantRegion.SetSize(DomDir, 1);
   bool foundFace = true;
@@ -317,17 +317,15 @@ MakeEnlargedFace(const typename TInputImage::ConstPointer itkNotUsed(input),
   {
     // enlarge the region so that sweeping the line across it will
     // cause all pixels to be visited.
-    const unsigned int NonFaceDim = DomDir;
-
     // figure out how much extra each other dimension needs to be extended
     typename TInputImage::SizeType  NewSize = RelevantRegion.GetSize();
     typename TInputImage::IndexType NewStart = RelevantRegion.GetIndex();
-    const unsigned int              NonFaceLen = AllImage.GetSize()[NonFaceDim];
+    const unsigned int              NonFaceLen = AllImage.GetSize()[DomDir];
     for (unsigned int i = 0; i < TInputImage::RegionType::ImageDimension; ++i)
     {
-      if (i != NonFaceDim)
+      if (i != DomDir)
       {
-        auto Pad = Math::Ceil<int>(static_cast<float>(NonFaceLen) * line[i] / itk::Math::Absolute(line[NonFaceDim]));
+        auto Pad = Math::Ceil<int>(static_cast<float>(NonFaceLen) * line[i] / Math::Absolute(line[DomDir]));
         if (Pad < 0)
         {
           // just increase the size - no need to change the start
