@@ -47,12 +47,6 @@ LevelSetMotionRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField
 
   m_MovingImageInterpolator = static_cast<InterpolatorType *>(interp.GetPointer());
 
-  m_Metric = NumericTraits<double>::max();
-  m_SumOfSquaredDifference = 0.0;
-  m_NumberOfPixelsProcessed = 0L;
-  m_RMSChange = NumericTraits<double>::max();
-  m_SumOfSquaredChange = 0.0;
-
   m_MovingImageSmoothingFilter = MovingImageSmoothingFilterType::New();
   m_MovingImageSmoothingFilter->SetSigma(m_GradientSmoothingStandardDeviations);
   m_MovingImageSmoothingFilter->SetNormalizeAcrossScale(false);
@@ -80,11 +74,12 @@ LevelSetMotionRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField
   os << indent << "IntensityDifferenceThreshold: " << m_IntensityDifferenceThreshold << std::endl;
   os << indent << "GradientSmoothingStandardDeviations: " << m_GradientSmoothingStandardDeviations << std::endl;
 
-  os << indent << "Metric: " << m_Metric << std::endl;
-  os << indent << "SumOfSquaredDifference: " << m_SumOfSquaredDifference << std::endl;
-  print_helper::PrintNumericTrait(os, indent, "NumberOfPixelsProcessed", m_NumberOfPixelsProcessed);
-  os << indent << "RMSChange: " << m_RMSChange << std::endl;
-  os << indent << "SumOfSquaredChange: " << m_SumOfSquaredChange << std::endl;
+  const auto totals = m_Reducer.GetTotals();
+  os << indent << "Metric: " << totals.m_Metric << std::endl;
+  os << indent << "SumOfSquaredDifference: " << totals.m_SumOfMetricValues << std::endl;
+  print_helper::PrintNumericTrait(os, indent, "NumberOfPixelsProcessed", totals.m_NumberOfPixelsProcessed);
+  os << indent << "RMSChange: " << totals.m_RMSChange << std::endl;
+  os << indent << "SumOfSquaredChange: " << totals.m_SumOfSquaredChange << std::endl;
 
   itkPrintSelfBooleanMacro(UseImageSpacing);
 }
@@ -187,10 +182,7 @@ LevelSetMotionRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField
   // setup moving image interpolator
   m_MovingImageInterpolator->SetInputImage(this->GetMovingImage());
 
-  // initialize metric computation variables
-  m_SumOfSquaredDifference = 0.0;
-  m_NumberOfPixelsProcessed = 0L;
-  m_SumOfSquaredChange = 0.0;
+  m_Reducer.StartIteration();
 }
 
 template <typename TFixedImage, typename TMovingImage, typename TDisplacementField>
@@ -201,6 +193,11 @@ LevelSetMotionRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField
   const FloatOffsetType &  itkNotUsed(offset)) -> PixelType
 {
   const IndexType index = it.GetIndex();
+  auto * const    workUnitData = static_cast<GlobalDataStruct *>(gd);
+  if (workUnitData)
+  {
+    workUnitData->m_ReduceKey.SetFromFirstIndex(index);
+  }
 
   // Get fixed image related information
   // Note: no need to check the index is within
@@ -373,15 +370,10 @@ LevelSetMotionRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField
 {
   const std::unique_ptr<const GlobalDataStruct> globalData(static_cast<GlobalDataStruct *>(gd));
 
-  const std::lock_guard<std::mutex> lockGuard(m_MetricCalculationMutex);
-  m_SumOfSquaredDifference += globalData->m_SumOfSquaredDifference;
-  m_NumberOfPixelsProcessed += globalData->m_NumberOfPixelsProcessed;
-  m_SumOfSquaredChange += globalData->m_SumOfSquaredChange;
-  if (m_NumberOfPixelsProcessed)
-  {
-    m_Metric = m_SumOfSquaredDifference / static_cast<double>(m_NumberOfPixelsProcessed);
-    m_RMSChange = std::sqrt(m_SumOfSquaredChange / static_cast<double>(m_NumberOfPixelsProcessed));
-  }
+  m_Reducer.Deposit(globalData->m_ReduceKey,
+                    globalData->m_SumOfSquaredDifference,
+                    globalData->m_NumberOfPixelsProcessed,
+                    globalData->m_SumOfSquaredChange);
 }
 } // end namespace itk
 

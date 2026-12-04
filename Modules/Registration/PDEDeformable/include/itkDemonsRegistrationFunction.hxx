@@ -49,12 +49,6 @@ DemonsRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::Demon
 
   m_MovingImageInterpolator = static_cast<InterpolatorType *>(interp.GetPointer());
 
-  m_Metric = NumericTraits<double>::max();
-  m_SumOfSquaredDifference = 0.0;
-  m_NumberOfPixelsProcessed = 0L;
-  m_RMSChange = NumericTraits<double>::max();
-  m_SumOfSquaredChange = 0.0;
-
   m_MovingImageGradientCalculator = MovingImageGradientCalculatorType::New();
   m_UseMovingImageGradient = false;
 }
@@ -78,16 +72,17 @@ DemonsRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::Print
   os << indent << "UseMovingImageGradient: ";
   os << m_UseMovingImageGradient << std::endl;
 
+  const auto totals = m_Reducer.GetTotals();
   os << indent << "Metric: ";
-  os << m_Metric << std::endl;
+  os << totals.m_Metric << std::endl;
   os << indent << "SumOfSquaredDifference: ";
-  os << m_SumOfSquaredDifference << std::endl;
+  os << totals.m_SumOfMetricValues << std::endl;
   os << indent << "NumberOfPixelsProcessed: ";
-  os << m_NumberOfPixelsProcessed << std::endl;
+  os << totals.m_NumberOfPixelsProcessed << std::endl;
   os << indent << "RMSChange: ";
-  os << m_RMSChange << std::endl;
+  os << totals.m_RMSChange << std::endl;
   os << indent << "SumOfSquaredChange: ";
-  os << m_SumOfSquaredChange << std::endl;
+  os << totals.m_SumOfSquaredChange << std::endl;
 }
 
 template <typename TFixedImage, typename TMovingImage, typename TDisplacementField>
@@ -133,10 +128,7 @@ DemonsRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::Initi
   // setup moving image interpolator
   m_MovingImageInterpolator->SetInputImage(this->GetMovingImage());
 
-  // initialize metric computation variables
-  m_SumOfSquaredDifference = 0.0;
-  m_NumberOfPixelsProcessed = 0L;
-  m_SumOfSquaredChange = 0.0;
+  m_Reducer.StartIteration();
 }
 
 template <typename TFixedImage, typename TMovingImage, typename TDisplacementField>
@@ -150,7 +142,12 @@ DemonsRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::Compu
   // Note: no need to check the index is within
   // fixed image buffer. This is done by the external filter.
   const IndexType index = it.GetIndex();
-  const auto      fixedValue = static_cast<double>(this->GetFixedImage()->GetPixel(index));
+  auto * const    workUnitData = static_cast<GlobalDataStruct *>(gd);
+  if (workUnitData)
+  {
+    workUnitData->m_ReduceKey.SetFromFirstIndex(index);
+  }
+  const auto fixedValue = static_cast<double>(this->GetFixedImage()->GetPixel(index));
 
   // Get moving image related information
   PointType mappedPoint;
@@ -236,15 +233,10 @@ DemonsRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::Relea
 {
   const std::unique_ptr<const GlobalDataStruct> globalData(static_cast<GlobalDataStruct *>(gd));
 
-  const std::lock_guard<std::mutex> lockGuard(m_MetricCalculationMutex);
-  m_SumOfSquaredDifference += globalData->m_SumOfSquaredDifference;
-  m_NumberOfPixelsProcessed += globalData->m_NumberOfPixelsProcessed;
-  m_SumOfSquaredChange += globalData->m_SumOfSquaredChange;
-  if (m_NumberOfPixelsProcessed)
-  {
-    m_Metric = m_SumOfSquaredDifference / static_cast<double>(m_NumberOfPixelsProcessed);
-    m_RMSChange = std::sqrt(m_SumOfSquaredChange / static_cast<double>(m_NumberOfPixelsProcessed));
-  }
+  m_Reducer.Deposit(globalData->m_ReduceKey,
+                    globalData->m_SumOfSquaredDifference,
+                    globalData->m_NumberOfPixelsProcessed,
+                    globalData->m_SumOfSquaredChange);
 }
 } // end namespace itk
 

@@ -52,12 +52,6 @@ FastSymmetricForcesDemonsRegistrationFunction<TFixedImage, TMovingImage, TDispla
   m_WarpedMovingImageGradientCalculator = MovingGradientCalculatorType::New();
   m_MovingImageWarper = WarperType::New();
   m_MovingImageWarper->SetInterpolator(m_MovingImageInterpolator);
-
-  m_Metric = NumericTraits<double>::max();
-  m_SumOfSquaredDifference = 0.0;
-  m_NumberOfPixelsProcessed = 0L;
-  m_RMSChange = NumericTraits<double>::max();
-  m_SumOfSquaredChange = 0.0;
 }
 
 template <typename TFixedImage, typename TMovingImage, typename TDisplacementField>
@@ -80,11 +74,12 @@ FastSymmetricForcesDemonsRegistrationFunction<TFixedImage, TMovingImage, TDispla
   os << indent << "DenominatorThreshold: " << m_DenominatorThreshold << std::endl;
   os << indent << "IntensityDifferenceThreshold: " << m_IntensityDifferenceThreshold << std::endl;
 
-  os << indent << "Metric: " << m_Metric << std::endl;
-  os << indent << "SumOfSquaredDifference: " << m_SumOfSquaredDifference << std::endl;
-  print_helper::PrintNumericTrait(os, indent, "NumberOfPixelsProcessed", m_NumberOfPixelsProcessed);
-  os << indent << "RMSChange: " << m_RMSChange << std::endl;
-  os << indent << "SumOfSquaredChange: " << m_SumOfSquaredChange << std::endl;
+  const auto totals = m_Reducer.GetTotals();
+  os << indent << "Metric: " << totals.m_Metric << std::endl;
+  os << indent << "SumOfSquaredDifference: " << totals.m_SumOfMetricValues << std::endl;
+  print_helper::PrintNumericTrait(os, indent, "NumberOfPixelsProcessed", totals.m_NumberOfPixelsProcessed);
+  os << indent << "RMSChange: " << totals.m_RMSChange << std::endl;
+  os << indent << "SumOfSquaredChange: " << totals.m_SumOfSquaredChange << std::endl;
 }
 
 template <typename TFixedImage, typename TMovingImage, typename TDisplacementField>
@@ -137,10 +132,7 @@ FastSymmetricForcesDemonsRegistrationFunction<TFixedImage, TMovingImage, TDispla
   // setup moving image interpolator for further access
   m_MovingImageInterpolator->SetInputImage(this->GetMovingImage());
 
-  // initialize metric computation variables
-  m_SumOfSquaredDifference = 0.0;
-  m_NumberOfPixelsProcessed = 0L;
-  m_SumOfSquaredChange = 0.0;
+  m_Reducer.StartIteration();
 }
 
 template <typename TFixedImage, typename TMovingImage, typename TDisplacementField>
@@ -156,6 +148,11 @@ FastSymmetricForcesDemonsRegistrationFunction<TFixedImage, TMovingImage, TDispla
                               this->GetFixedImage()->GetLargestPossibleRegion().GetSize();
 
   const IndexType index = it.GetIndex();
+  auto * const    workUnitData = static_cast<GlobalDataStruct *>(gd);
+  if (workUnitData)
+  {
+    workUnitData->m_ReduceKey.SetFromFirstIndex(index);
+  }
 
   // Get fixed image related information
   // Note: no need to check the index is within
@@ -261,15 +258,10 @@ FastSymmetricForcesDemonsRegistrationFunction<TFixedImage, TMovingImage, TDispla
 {
   const std::unique_ptr<const GlobalDataStruct> globalData(static_cast<GlobalDataStruct *>(gd));
 
-  const std::lock_guard<std::mutex> lockGuard(m_MetricCalculationMutex);
-  m_SumOfSquaredDifference += globalData->m_SumOfSquaredDifference;
-  m_NumberOfPixelsProcessed += globalData->m_NumberOfPixelsProcessed;
-  m_SumOfSquaredChange += globalData->m_SumOfSquaredChange;
-  if (m_NumberOfPixelsProcessed)
-  {
-    m_Metric = m_SumOfSquaredDifference / static_cast<double>(m_NumberOfPixelsProcessed);
-    m_RMSChange = std::sqrt(m_SumOfSquaredChange / static_cast<double>(m_NumberOfPixelsProcessed));
-  }
+  m_Reducer.Deposit(globalData->m_ReduceKey,
+                    globalData->m_SumOfSquaredDifference,
+                    globalData->m_NumberOfPixelsProcessed,
+                    globalData->m_SumOfSquaredChange);
 }
 } // end namespace itk
 

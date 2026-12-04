@@ -16,6 +16,7 @@
  *
  *=========================================================================*/
 
+#include "itkBridgeMetricSumsReducer.h"
 #include "itkBridgeParallelReducer.h"
 #include "itkImage.h"
 #include "itkImageRegionConstIterator.h"
@@ -25,8 +26,10 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
+#include <limits>
 #include <numeric>
 #include <stdexcept>
 #include <thread>
@@ -325,4 +328,90 @@ TEST(BridgeParallelReducer, ThrowingMergeIsReportedByReduceInto)
   EXPECT_THROW(reducer.ReduceInto(result), itk::ExceptionObject);
   EXPECT_NO_THROW(reducer.ReduceInto(result));
   EXPECT_EQ(result, 0);
+}
+
+TEST(BridgeMetricSumsReducer, SumsWithoutAKeyAreStillCounted)
+{
+  itk::bridge::MetricSumsReducer<2>       reducer;
+  itk::bridge::WorkUnitReduceKey<2>       firstKey;
+  itk::bridge::WorkUnitReduceKey<2>       secondKey;
+  const itk::bridge::WorkUnitReduceKey<2> noKey;
+  firstKey.SetFromFirstIndex(itk::Index<2>{ { 0, 0 } });
+  firstKey.SetFromFirstIndex(itk::Index<2>{ { 5, 5 } });
+  secondKey.SetFromFirstIndex(itk::Index<2>{ { 0, 8 } });
+  EXPECT_EQ(firstKey.Get(), itk::bridge::MakeReduceKey(itk::Index<2>{ { 0, 0 } }));
+  EXPECT_FALSE(noKey.IsSet());
+
+  const auto before = reducer.GetTotals();
+  EXPECT_EQ(before.m_Metric, std::numeric_limits<double>::max());
+  EXPECT_EQ(before.m_RMSChange, std::numeric_limits<double>::max());
+
+  reducer.Deposit(secondKey, 2.0, 20, 0.5);
+  reducer.Deposit(noKey, 4.0, 40, 0.25);
+  reducer.Deposit(firstKey, 1.0, 10, 1.0);
+
+  const auto totals = reducer.GetTotals();
+  EXPECT_EQ(totals.m_SumOfMetricValues, 7.0);
+  EXPECT_EQ(totals.m_NumberOfPixelsProcessed, 70u);
+  EXPECT_EQ(totals.m_SumOfSquaredChange, 1.75);
+  EXPECT_EQ(totals.m_Metric, 7.0 / 70.0);
+  EXPECT_EQ(totals.m_RMSChange, std::sqrt(1.75 / 70.0));
+}
+
+TEST(BridgeMetricSumsReducer, KeyedSumsIgnoreDepositOrder)
+{
+  // In key order the sum is 1; merging the two large terms first gives 2.
+  const std::array<double, 4>                    terms{ 1.0, 1e16, -1e16, 1.0 };
+  itk::bridge::MetricSumsReducer<2>              reducer;
+  std::vector<itk::bridge::WorkUnitReduceKey<2>> keys(terms.size());
+  for (size_t i = 0; i < keys.size(); ++i)
+  {
+    keys[i].SetFromFirstIndex(itk::Index<2>{ { 0, static_cast<itk::IndexValueType>(i) } });
+  }
+  for (const std::array<size_t, 4> & order : { std::array<size_t, 4>{ 0, 1, 2, 3 },
+                                               std::array<size_t, 4>{ 1, 2, 0, 3 },
+                                               std::array<size_t, 4>{ 2, 1, 0, 3 } })
+  {
+    reducer.StartIteration();
+    for (const size_t i : order)
+    {
+      reducer.Deposit(keys[i], terms[i], 1, terms[i]);
+    }
+    const auto totals = reducer.GetTotals();
+    EXPECT_EQ(totals.m_SumOfMetricValues, 1.0);
+    EXPECT_EQ(totals.m_SumOfSquaredChange, 1.0);
+    EXPECT_EQ(totals.m_Metric, 0.25);
+  }
+}
+
+TEST(BridgeMetricSumsReducer, SumsWithoutPixelsStillUpdateTheRMSChange)
+{
+  itk::bridge::MetricSumsReducer<2>       reducer;
+  const itk::bridge::WorkUnitReduceKey<2> noKey;
+  reducer.Deposit(noKey, 2.0, 4, 4.0);
+  EXPECT_EQ(reducer.GetTotals().m_RMSChange, 1.0);
+  reducer.Deposit(noKey, 0.0, 0, 12.0);
+  EXPECT_EQ(reducer.GetTotals().m_RMSChange, 2.0);
+  EXPECT_EQ(reducer.GetTotals().m_Metric, 0.5);
+}
+
+TEST(BridgeMetricSumsReducer, StartIterationKeepsTheMetric)
+{
+  itk::bridge::MetricSumsReducer<2> reducer;
+  itk::bridge::WorkUnitReduceKey<2> key;
+  key.SetFromFirstIndex(itk::Index<2>{ { 0, 0 } });
+
+  reducer.Deposit(key, 7.0, 70, 1.75);
+  reducer.StartIteration();
+  const auto restarted = reducer.GetTotals();
+  EXPECT_EQ(restarted.m_NumberOfPixelsProcessed, 0u);
+  EXPECT_EQ(restarted.m_SumOfMetricValues, 0.0);
+  EXPECT_EQ(restarted.m_SumOfSquaredChange, 0.0);
+  EXPECT_EQ(restarted.m_Metric, 7.0 / 70.0);
+  EXPECT_EQ(restarted.m_RMSChange, std::sqrt(1.75 / 70.0));
+
+  reducer.Deposit(key, 3.0, 2, 8.0);
+  reducer.StartIteration();
+  EXPECT_EQ(reducer.GetTotals().m_Metric, 1.5);
+  EXPECT_EQ(reducer.GetTotals().m_RMSChange, 2.0);
 }

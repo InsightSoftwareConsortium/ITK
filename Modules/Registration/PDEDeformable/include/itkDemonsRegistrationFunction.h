@@ -22,7 +22,7 @@
 #include "itkPoint.h"
 #include "itkLinearInterpolateImageFunction.h"
 #include "itkCentralDifferenceImageFunction.h"
-#include <mutex>
+#include "itkBridgeMetricSumsReducer.h"
 
 namespace itk
 {
@@ -174,14 +174,14 @@ public:
   virtual double
   GetMetric() const
   {
-    return m_Metric;
+    return m_Reducer.GetTotals().m_Metric;
   }
 
   /** Get the rms change in displacement field. */
   virtual double
   GetRMSChange() const
   {
-    return m_RMSChange;
+    return m_Reducer.GetTotals().m_RMSChange;
   }
 
   /** Select if the fixed image or moving image gradient is used for
@@ -222,9 +222,10 @@ protected:
    * information for computing the metric. */
   struct GlobalDataStruct
   {
-    double        m_SumOfSquaredDifference;
-    SizeValueType m_NumberOfPixelsProcessed;
-    double        m_SumOfSquaredChange;
+    double                                    m_SumOfSquaredDifference;
+    SizeValueType                             m_NumberOfPixelsProcessed;
+    double                                    m_SumOfSquaredChange;
+    bridge::WorkUnitReduceKey<ImageDimension> m_ReduceKey{};
   };
 
 private:
@@ -253,17 +254,7 @@ private:
   /** Threshold below which two intensity value are assumed to match. */
   double m_IntensityDifferenceThreshold{};
 
-  /** The metric value is the mean square difference in intensity between
-   * the fixed image and transforming moving image computed over the
-   * the overlapping region between the two images. */
-  mutable double        m_Metric{};
-  mutable double        m_SumOfSquaredDifference{};
-  mutable SizeValueType m_NumberOfPixelsProcessed{};
-  mutable double        m_RMSChange{};
-  mutable double        m_SumOfSquaredChange{};
-
-  /** Mutex lock to protect modification to metric. */
-  mutable std::mutex m_MetricCalculationMutex{};
+  mutable bridge::MetricSumsReducer<ImageDimension> m_Reducer{};
 };
 } // end namespace itk
 
