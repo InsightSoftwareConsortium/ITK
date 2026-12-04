@@ -204,7 +204,7 @@ GaussianExponentialDiffeomorphicTransform<TParametersValueType, VDimension>::Gau
     for (unsigned int dimension = 0; dimension < Dimension; ++dimension)
     {
       if (index[dimension] == startIndex[dimension] ||
-          index[dimension] == static_cast<IndexValueType>(size[dimension]) - startIndex[dimension] - 1)
+          index[dimension] == startIndex[dimension] + static_cast<IndexValueType>(size[dimension]) - 1)
       {
         isOnBoundary = true;
         break;
