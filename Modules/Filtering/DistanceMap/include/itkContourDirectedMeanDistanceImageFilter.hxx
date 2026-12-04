@@ -34,8 +34,6 @@ namespace itk
 template <typename TInputImage1, typename TInputImage2>
 ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::ContourDirectedMeanDistanceImageFilter()
   : m_DistanceMap(nullptr)
-  , m_MeanDistance(1)
-  , m_Count(1)
   , m_ContourDirectedMeanDistance(RealType{})
 {
   // this filter requires two input images
@@ -115,15 +113,7 @@ template <typename TInputImage1, typename TInputImage2>
 void
 ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::BeforeThreadedGenerateData()
 {
-  const ThreadIdType numberOfWorkUnits = this->GetNumberOfWorkUnits();
-
-  // Resize the thread temporaries
-  m_MeanDistance.SetSize(numberOfWorkUnits);
-  m_Count.SetSize(numberOfWorkUnits);
-
-  // Initialize the temporaries
-  m_MeanDistance.Fill(RealType{});
-  m_Count.Fill(0);
+  m_Reducer.Clear();
 
   // Compute Signed distance from non-zero pixels in the second image
   using FilterType = SignedMaurerDistanceMapImageFilter<InputImage2Type, DistanceMapType>;
@@ -142,17 +132,11 @@ template <typename TInputImage1, typename TInputImage2>
 void
 ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::AfterThreadedGenerateData()
 {
-  const ThreadIdType numberOfWorkUnits = this->GetNumberOfWorkUnits();
+  SumAndCount sumAndCount{};
+  m_Reducer.ReduceInto(sumAndCount);
+  const RealType       sum = sumAndCount.m_Sum;
+  const IdentifierType count = sumAndCount.m_Count;
 
-  // Find mean over all threads
-  IdentifierType count = 0;
-  RealType       sum{};
-
-  for (ThreadIdType i = 0; i < numberOfWorkUnits; ++i)
-  {
-    sum += m_MeanDistance[i];
-    count += m_Count[i];
-  }
   if (count != 0)
   {
     m_ContourDirectedMeanDistance = sum / static_cast<RealType>(count);
@@ -185,6 +169,9 @@ ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::ThreadedGene
 
   // Support progress methods/callbacks
   ProgressReporter progress(this, threadId, outputRegionForThread.GetNumberOfPixels());
+
+  RealType       sum{};
+  IdentifierType count{};
 
   // Process each of the boundary faces.  These are N-d regions which border
   // the edge of the buffer.
@@ -220,8 +207,8 @@ ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::ThreadedGene
         if (bIsOnContour)
         {
           const RealType value = it2.Get();
-          m_MeanDistance[threadId] += itk::Math::Absolute(value);
-          m_Count[threadId]++;
+          sum += itk::Math::Absolute(value);
+          ++count;
         }
       }
       ++bit;
@@ -229,6 +216,7 @@ ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::ThreadedGene
       progress.CompletedPixel();
     }
   }
+  m_Reducer.Deposit(threadId, SumAndCount{ sum, count });
 }
 
 template <typename TInputImage1, typename TInputImage2>
