@@ -389,6 +389,11 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
             dynamic_cast<ImageMetricType *>(multiMetric->GetMetricQueue()[n].GetPointer())
               ->SetFixedImageMask(resampledFixedImageMask);
           }
+          else
+          {
+            dynamic_cast<ImageMetricType *>(multiMetric->GetMetricQueue()[n].GetPointer())
+              ->SetFixedImageMask(fixedImageMasks[n]);
+          }
 
           if (movingImageMasks[n])
           {
@@ -399,6 +404,11 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
               virtualDomainImage));
             dynamic_cast<ImageMetricType *>(multiMetric->GetMetricQueue()[n].GetPointer())
               ->SetMovingImageMask(resampledMovingImageMask);
+          }
+          else
+          {
+            dynamic_cast<ImageMetricType *>(multiMetric->GetMetricQueue()[n].GetPointer())
+              ->SetMovingImageMask(movingImageMasks[n]);
           }
         }
       }
@@ -468,6 +478,10 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
             virtualDomainImage));
           dynamic_cast<ImageMetricType *>(this->m_Metric.GetPointer())->SetFixedImageMask(resampledFixedImageMask);
         }
+        else
+        {
+          dynamic_cast<ImageMetricType *>(this->m_Metric.GetPointer())->SetFixedImageMask(fixedImageMasks[0]);
+        }
 
         if (movingImageMasks[0])
         {
@@ -477,6 +491,10 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
             movingTransform,
             virtualDomainImage));
           dynamic_cast<ImageMetricType *>(this->m_Metric.GetPointer())->SetMovingImageMask(resampledMovingImageMask);
+        }
+        else
+        {
+          dynamic_cast<ImageMetricType *>(this->m_Metric.GetPointer())->SetMovingImageMask(movingImageMasks[0]);
         }
       }
     }
