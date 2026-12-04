@@ -541,6 +541,10 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
 
   // Every v4 metric zeroes the derivative before accumulating into it.
   this->m_Metric->GetValueAndDerivative(value, metricDerivative);
+  if (multiMetric)
+  {
+    value = multiMetric->GetWeightedValue();
+  }
   if (metricDerivative.Size() != metricDerivativeSize)
   {
     itkExceptionStringMacro("The metric changed the size of the derivative array.");

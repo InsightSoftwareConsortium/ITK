@@ -17,6 +17,9 @@
  *=========================================================================*/
 
 #include "itkSyNImageRegistrationMethod.h"
+#include "itkTimeVaryingVelocityFieldImageRegistrationMethodv4.h"
+#include "itkTimeVaryingVelocityFieldTransformParametersAdaptor.h"
+#include "itkCommand.h"
 #include "itkDisplacementFieldTransformParametersAdaptor.h"
 #include "itkGaussianOperator.h"
 #include "itkVectorNeighborhoodOperatorImageFilter.h"
@@ -552,4 +555,246 @@ TEST(SyNImageRegistrationMethod, ResampleCacheReusesResultsUntilCleared)
   const auto again = syn->ResampleImageToVirtualDomain(image.GetPointer(), shift, image);
   EXPECT_NE(again, first);
   EXPECT_EQ(Pixels(again), expected);
+}
+
+// Multi-metric SyN must monitor GetWeightedValue() rather than metric 0, making convergence
+// and reported metric values invariant to swapping the metric ordering.
+TEST(SyNImageRegistrationMethod, MultiMetricConvergenceIsOrderInvariant)
+{
+  const auto fixedA = MakeFixedImage();
+  const auto movingA = Warp(fixedA);
+
+  // Build a second image pair with different scale and inverted warp direction.
+  auto fixedB = ImageType::New();
+  fixedB->CopyInformation(fixedA);
+  fixedB->SetRegions(fixedA->GetBufferedRegion());
+  fixedB->Allocate();
+  for (itk::ImageRegionIteratorWithIndex<ImageType> it(fixedB, fixedB->GetBufferedRegion()); !it.IsAtEnd(); ++it)
+  {
+    const double x = it.GetIndex()[0] - 20.0;
+    const double y = it.GetIndex()[1] - 26.0;
+    it.Set(250.0 * std::exp(-(2.0 * x * x + y * y) / 140.0));
+  }
+  const auto movingB = Warp(fixedB);
+
+  struct RunResult
+  {
+    std::vector<double> metricValues;
+    std::vector<double> fieldValues;
+  };
+
+  const auto runOrder = [&](bool swapOrder) {
+    auto multi = MultiMetricType::New();
+    multi->AddMetric(MakeMetric());
+    multi->AddMetric(MakeMetric());
+    MultiMetricType::WeightsArrayType weights(2);
+    weights[0] = swapOrder ? 2.0 : 1.0;
+    weights[1] = swapOrder ? 1.0 : 2.0;
+    multi->SetMetricWeights(weights);
+
+    auto field = FieldType::New();
+    field->CopyInformation(fixedA);
+    field->SetRegions(fixedA->GetBufferedRegion());
+    field->AllocateInitialized();
+    auto inverse = FieldType::New();
+    inverse->CopyInformation(fixedA);
+    inverse->SetRegions(fixedA->GetBufferedRegion());
+    inverse->AllocateInitialized();
+    auto outputTransform = TransformType::New();
+    outputTransform->SetDisplacementField(field);
+    outputTransform->SetInverseDisplacementField(inverse);
+
+    auto registration = RegistrationType::New();
+    if (!swapOrder)
+    {
+      registration->SetFixedImage(0, fixedA);
+      registration->SetMovingImage(0, movingA);
+      registration->SetFixedImage(1, fixedB);
+      registration->SetMovingImage(1, movingB);
+    }
+    else
+    {
+      registration->SetFixedImage(0, fixedB);
+      registration->SetMovingImage(0, movingB);
+      registration->SetFixedImage(1, fixedA);
+      registration->SetMovingImage(1, movingA);
+    }
+    registration->SetMetric(multi);
+    registration->SetInitialTransform(outputTransform);
+    registration->InPlaceOn();
+    registration->SetNumberOfLevels(1);
+    RegistrationType::ShrinkFactorsArrayType shrink(1);
+    shrink.Fill(2);
+    RegistrationType::SmoothingSigmasArrayType sigmas(1);
+    sigmas.Fill(1.0);
+    RegistrationType::NumberOfIterationsArrayType iters(1);
+    iters[0] = 15;
+    registration->SetShrinkFactorsPerLevel(shrink);
+    registration->SetSmoothingSigmasPerLevel(sigmas);
+    registration->SetSmoothingSigmasAreSpecifiedInPhysicalUnits(false);
+    registration->SetNumberOfIterationsPerLevel(iters);
+    registration->SetLearningRate(0.25);
+    registration->SetGaussianSmoothingVarianceForTheUpdateField(3.0);
+    registration->SetGaussianSmoothingVarianceForTheTotalField(0.0);
+    registration->SetConvergenceThreshold(1e-2);
+    registration->SetConvergenceWindowSize(5);
+
+    RunResult result;
+    auto      observer = itk::CStyleCommand::New();
+    observer->SetClientData(&result);
+    observer->SetCallback([](itk::Object * caller, const itk::EventObject &, void * data) {
+      auto * reg = dynamic_cast<RegistrationType *>(caller);
+      auto * res = static_cast<RunResult *>(data);
+      if (reg && res)
+      {
+        res->metricValues.push_back(reg->GetCurrentMetricValue());
+      }
+    });
+    registration->AddObserver(itk::IterationEvent(), observer);
+    registration->Update();
+
+    for (const auto & v : Pixels(outputTransform->GetDisplacementField()))
+    {
+      result.fieldValues.push_back(v[0]);
+      result.fieldValues.push_back(v[1]);
+    }
+    return result;
+  };
+
+  const auto r1 = runOrder(false);
+  const auto r2 = runOrder(true);
+
+  ASSERT_FALSE(r1.metricValues.empty());
+  ASSERT_EQ(r1.metricValues.size(), r2.metricValues.size());
+  for (size_t i = 0; i < r1.metricValues.size(); ++i)
+  {
+    EXPECT_NEAR(r1.metricValues[i], r2.metricValues[i], 1e-8 * std::max(1.0, std::abs(r1.metricValues[i])))
+      << "iteration " << i;
+  }
+  ASSERT_EQ(r1.fieldValues.size(), r2.fieldValues.size());
+  for (size_t i = 0; i < r1.fieldValues.size(); ++i)
+  {
+    EXPECT_NEAR(r1.fieldValues[i], r2.fieldValues[i], 1e-8) << "index " << i;
+  }
+}
+
+// Multi-metric TimeVaryingVelocityField must also monitor GetWeightedValue() identically regardless of metric order.
+TEST(SyNImageRegistrationMethod, TimeVaryingVelocityMultiMetricIsOrderInvariant)
+{
+  using TVVRegistrationType = itk::TimeVaryingVelocityFieldImageRegistrationMethodv4<ImageType, ImageType>;
+  const auto fixedA = MakeFixedImage();
+  const auto movingA = Warp(fixedA);
+
+  auto fixedB = ImageType::New();
+  fixedB->CopyInformation(fixedA);
+  fixedB->SetRegions(fixedA->GetBufferedRegion());
+  fixedB->Allocate();
+  for (itk::ImageRegionIteratorWithIndex<ImageType> it(fixedB, fixedB->GetBufferedRegion()); !it.IsAtEnd(); ++it)
+  {
+    const double x = it.GetIndex()[0] - 20.0;
+    const double y = it.GetIndex()[1] - 26.0;
+    it.Set(250.0 * std::exp(-(2.0 * x * x + y * y) / 140.0));
+  }
+  const auto movingB = Warp(fixedB);
+
+  const auto runOrder = [&](bool swapOrder) {
+    auto multi = MultiMetricType::New();
+    multi->AddMetric(MakeMetric());
+    multi->AddMetric(MakeMetric());
+    MultiMetricType::WeightsArrayType weights(2);
+    weights[0] = swapOrder ? 2.0 : 1.0;
+    weights[1] = swapOrder ? 1.0 : 2.0;
+    multi->SetMetricWeights(weights);
+
+    using TVVTransformType = TVVRegistrationType::OutputTransformType;
+    using VelocityFieldType = TVVTransformType::VelocityFieldType;
+    using TVVAdaptorType = itk::TimeVaryingVelocityFieldTransformParametersAdaptor<TVVTransformType>;
+
+    auto velocityField = VelocityFieldType::New();
+    auto vSize = VelocityFieldType::SizeType::Filled(imageSize);
+    vSize[Dimension] = 4;
+    velocityField->SetRegions(vSize);
+    velocityField->AllocateInitialized();
+
+    auto transform = TVVTransformType::New();
+    transform->SetVelocityField(velocityField);
+    transform->SetLowerTimeBound(0.0);
+    transform->SetUpperTimeBound(1.0);
+    transform->SetGaussianSpatialSmoothingVarianceForTheUpdateField(3.0);
+    transform->SetGaussianTemporalSmoothingVarianceForTheUpdateField(0.5);
+    transform->SetGaussianSpatialSmoothingVarianceForTheTotalField(0.0);
+    transform->SetGaussianTemporalSmoothingVarianceForTheTotalField(0.0);
+
+    auto adaptor = TVVAdaptorType::New();
+    auto reqSize = TVVAdaptorType::SizeType::Filled(imageSize / 4);
+    reqSize[Dimension] = 4;
+    auto reqSpacing = itk::MakeFilled<TVVAdaptorType::SpacingType>(4.0);
+    reqSpacing[Dimension] = 1.0;
+    auto reqOrigin = itk::MakeFilled<TVVAdaptorType::PointType>(1.5);
+    reqOrigin[Dimension] = 0.0;
+    TVVAdaptorType::DirectionType reqDirection;
+    reqDirection.SetIdentity();
+    adaptor->SetRequiredSize(reqSize);
+    adaptor->SetRequiredSpacing(reqSpacing);
+    adaptor->SetRequiredOrigin(reqOrigin);
+    adaptor->SetRequiredDirection(reqDirection);
+    adaptor->SetTransform(transform);
+    TVVRegistrationType::TransformParametersAdaptorsContainerType adaptors{ adaptor };
+
+    auto reg = TVVRegistrationType::New();
+    if (!swapOrder)
+    {
+      reg->SetFixedImage(0, fixedA);
+      reg->SetMovingImage(0, movingA);
+      reg->SetFixedImage(1, fixedB);
+      reg->SetMovingImage(1, movingB);
+    }
+    else
+    {
+      reg->SetFixedImage(0, fixedB);
+      reg->SetMovingImage(0, movingB);
+      reg->SetFixedImage(1, fixedA);
+      reg->SetMovingImage(1, movingA);
+    }
+    reg->SetMetric(multi);
+    reg->SetInitialTransform(transform);
+    reg->InPlaceOn();
+    reg->SetNumberOfLevels(1);
+    TVVRegistrationType::ShrinkFactorsArrayType shrink(1);
+    shrink.Fill(4);
+    TVVRegistrationType::SmoothingSigmasArrayType sigmas(1);
+    sigmas.Fill(1.0);
+    TVVRegistrationType::NumberOfIterationsArrayType iters(1);
+    iters[0] = 3;
+    reg->SetShrinkFactorsPerLevel(shrink);
+    reg->SetSmoothingSigmasPerLevel(sigmas);
+    reg->SetSmoothingSigmasAreSpecifiedInPhysicalUnits(false);
+    reg->SetNumberOfIterationsPerLevel(iters);
+    reg->SetTransformParametersAdaptorsPerLevel(adaptors);
+    reg->SetLearningRate(0.25);
+
+    std::vector<double> values;
+    auto                observer = itk::CStyleCommand::New();
+    observer->SetClientData(&values);
+    observer->SetCallback([](itk::Object * caller, const itk::EventObject &, void * data) {
+      auto * r = dynamic_cast<TVVRegistrationType *>(caller);
+      auto * v = static_cast<std::vector<double> *>(data);
+      if (r && v)
+      {
+        v->push_back(r->GetCurrentMetricValue());
+      }
+    });
+    reg->AddObserver(itk::IterationEvent(), observer);
+    reg->Update();
+    return values;
+  };
+
+  const auto v1 = runOrder(false);
+  const auto v2 = runOrder(true);
+  ASSERT_FALSE(v1.empty());
+  ASSERT_EQ(v1.size(), v2.size());
+  for (size_t i = 0; i < v1.size(); ++i)
+  {
+    EXPECT_NEAR(v1[i], v2[i], 1e-8 * std::max(1.0, std::abs(v1[i]))) << "iteration " << i;
+  }
 }
