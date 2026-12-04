@@ -1,5 +1,9 @@
-set(test_input_dir ${CMAKE_CURRENT_SOURCE_DIR}/../../test/Input)
-# cmake_path(CONVERT ${test_input_dir} TO_CMAKE_PATH_LIST test_input_dir NORMALIZE)  # CMake 3.20+
+cmake_path(
+  SET
+  test_input_dir
+  NORMALIZE
+  ${CMAKE_CURRENT_SOURCE_DIR}/../../test/Input
+)
 
 list(FIND ITK_WRAP_IMAGE_DIMS 3 wrap_3_index)
 if(wrap_3_index GREATER -1)

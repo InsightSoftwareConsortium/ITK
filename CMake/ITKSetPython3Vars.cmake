@@ -6,7 +6,6 @@
 # Additionally, setting Python3_EXECUTABLE can be used to set the Python version explicitly, but
 # may become less reliable with newer versions of CMake (as opposed setting FindPython3 HINTS).  Current
 # implementation gives preference to active virtualenvs.
-cmake_policy(SET CMP0094 NEW) # makes FindPython3 prefer activated virtualenv Python to latest version
 # Canonical floor; a specified Python3_EXECUTABLE narrows PYTHON_VERSION_MIN below, so keep it separate.
 set(ITK_WRAP_PYTHON_MINIMUM_VERSION 3.11)
 set(PYTHON_VERSION_MIN ${ITK_WRAP_PYTHON_MINIMUM_VERSION})
