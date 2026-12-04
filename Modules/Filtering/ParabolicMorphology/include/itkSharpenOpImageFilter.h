@@ -33,10 +33,7 @@ namespace itk
  * In reality the input and output types of this filter are expected
  * to be the same.
  *
- * Core methods described in the InsightJournal article:
- * "Morphology with parabolic structuring elements"
- *
- * https://hdl.handle.net/1926/1370
+ * Core methods described in the Insight Journal article \cite Beare_2008.
  * \ingroup ParabolicMorphology
  *
  * \author Richard Beare, Department of Medicine, Monash University,

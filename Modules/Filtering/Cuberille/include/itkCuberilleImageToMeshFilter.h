@@ -101,8 +101,7 @@ namespace itk
        Volume 45, Pages 196-214, 1989.
  * [3] https://www2.imm.dtu.dk/~jab/gallery/polygonization.html
  *
- * This implementation was taken from the Insight Journal:
- *     https://hdl.handle.net/10380/3186
+ * This implementation was taken from the Insight Journal \cite Mueller_2010.
  *
  * \author Dan Mueller, Philips Healthcare, dan dot muel at gmail dot com
  *

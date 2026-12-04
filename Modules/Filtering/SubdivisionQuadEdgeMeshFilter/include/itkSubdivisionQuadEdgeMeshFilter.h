@@ -29,10 +29,7 @@ namespace itk
  * \class SubdivisionQuadEdgeMeshFilter
  * \brief Abstract base class for itk::QuadEdgeMesh subdivision
  *
- * Code imported from Insight Journal publication:
- *
- * Wanlin Zhu, Triangle Mesh Subdivision
- * https://hdl.handle.net/10380/3307
+ * Code imported from Insight Journal publication \cite Zhu_2011.
  *
  * \ingroup SubdivisionQuadEdgeMeshFilter
  */

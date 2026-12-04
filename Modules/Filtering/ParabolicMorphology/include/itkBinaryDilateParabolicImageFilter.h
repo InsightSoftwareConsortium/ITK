@@ -50,10 +50,7 @@ namespace itk
  *
  * Also note that the inputs must be 0/1 not 0/max for pixel type.
  *
- * Core methods described in the InsightJournal article:
- * "Morphology with parabolic structuring elements"
- *
- * https://hdl.handle.net/1926/1370
+ * Core methods described in the Insight Journal article \cite Beare_2008.
  *
  * \sa itkParabolicDilateImageFilter
  *

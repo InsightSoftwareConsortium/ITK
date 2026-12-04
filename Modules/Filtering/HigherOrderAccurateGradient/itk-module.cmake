@@ -10,5 +10,5 @@ itk_module(
     ITKTestKernel
   EXCLUDE_FROM_DEFAULT
   DESCRIPTION
-    "Filters that compute higher-order accurate numerical derivatives and gradients from a scalar image (Insight Journal: https://www.insight-journal.org/browse/publication/775, https://hdl.handle.net/10380/3231)."
+    "Filters that compute higher-order accurate numerical derivatives and gradients from a scalar image. See @cite Mccormick_2010_a."
 )

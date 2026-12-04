@@ -67,8 +67,7 @@ namespace itk
  * The output image size in each dimension is given by:
  * outputSize[j] = std::floor(inputSize[j]/shrinkFactor[j]);
  *
- * This code was contributed in the Insight Journal paper:
- * https://hdl.handle.net....
+ * This code was contributed in the Insight Journal paper \cite Hernandez_Cerdan_2016.
  *
  * \ingroup IsotropicWavelets
  */

@@ -54,10 +54,7 @@ namespace itk
  * Otherwise it is meant to have an interface to the other
  * DistanceTransforms filters.
  *
- * Core methods described in the InsightJournal article:
- * "Morphology with parabolic structuring elements"
- *
- * https://hdl.handle.net/1926/1370
+ * Core methods described in the Insight Journal article \cite Beare_2008.
  *
  *
  * \ingroup ParabolicMorphology

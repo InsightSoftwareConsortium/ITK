@@ -42,10 +42,7 @@ namespace itk
  *
  * \author Michael Bowers, Laurent Younes
  *
- * This code was contributed in the Insight Journal paper:
- *
- * "Principal Components Analysis of Scalar, Vector, and Mesh Vertex Data"
- * https://www.insight-journal.org/browse/publication/878
+ * This code was contributed in the Insight Journal paper \cite Bowers_2013.
  *
  * \ingroup ITKStatistics
  * \ingroup PrincipalComponentsAnalysis

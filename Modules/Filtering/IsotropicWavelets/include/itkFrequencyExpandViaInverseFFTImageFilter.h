@@ -41,8 +41,7 @@ namespace itk
  *
  * OutputSize[j] = InputSize[j] * ExpandFactors[j]
  *
- * This code was contributed in the Insight Journal paper:
- * https://hdl.handle.net....
+ * This code was contributed in the Insight Journal paper \cite Hernandez_Cerdan_2016.
  *
  * \ingroup IsotropicWavelets
  */
