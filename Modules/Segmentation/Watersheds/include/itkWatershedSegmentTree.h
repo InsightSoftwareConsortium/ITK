@@ -20,7 +20,6 @@
 
 #include "itkProcessObject.h"
 #include <deque>
-#include <functional>
 
 namespace itk::watershed
 {

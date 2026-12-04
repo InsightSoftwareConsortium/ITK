@@ -20,7 +20,6 @@
 
 #include "itkUnaryFunctorImageFilter.h"
 #include "itkConceptChecking.h"
-#include "itkSimpleDataObjectDecorator.h"
 
 #include <map>
 

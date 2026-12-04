@@ -17,11 +17,9 @@
  *=========================================================================*/
 
 #include <iostream>
-#include <algorithm>
 #include "itkPNGImageIO.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
-#include "itkMetaDataDictionary.h"
 #include "itkTestingMacros.h"
 
 

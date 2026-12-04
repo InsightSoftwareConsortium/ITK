@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <fstream>
 #include "itkNoiseImageFilter.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

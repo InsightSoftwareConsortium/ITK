@@ -33,7 +33,6 @@
 #include <functional>
 #include <iostream>
 #include <numeric>
-#include <string>
 
 namespace itk
 {

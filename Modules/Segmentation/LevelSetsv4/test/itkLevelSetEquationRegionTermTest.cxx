@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include "itkLevelSetEquationRegionTerm.h"
 #include "itkTestingMacros.h"
 
 int

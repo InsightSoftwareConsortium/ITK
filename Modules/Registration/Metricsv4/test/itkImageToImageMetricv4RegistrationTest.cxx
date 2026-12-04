@@ -22,7 +22,6 @@
 #include "itkANTSNeighborhoodCorrelationImageToImageMetricv4.h"
 #include "itkCorrelationImageToImageMetricv4.h"
 #include "itkTranslationTransform.h"
-#include "itkLinearInterpolateImageFunction.h"
 #include "itkImage.h"
 #include "itkGaussianImageSource.h"
 #include "itkCyclicShiftImageFilter.h"

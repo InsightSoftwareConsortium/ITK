@@ -23,8 +23,6 @@
 #include "itkNeighborhoodAlgorithm.h"
 #include "itkVector.h"
 #include "itkVectorImage.h"
-#include "itkRGBPixel.h"
-#include "itkRGBAPixel.h"
 #include "itkDiffusionTensor3D.h"
 #include "itkFixedArray.h"
 #include "itkMatrix.h"

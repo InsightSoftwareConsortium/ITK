@@ -19,7 +19,6 @@
 #define itkLabelMapToRGBImageFilter_hxx
 
 #include "itkNumericTraits.h"
-#include "itkProgressReporter.h"
 
 namespace itk
 {

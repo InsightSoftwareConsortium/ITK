@@ -18,7 +18,6 @@
 #ifndef itkShapeDetectionLevelSetFunction_hxx
 #define itkShapeDetectionLevelSetFunction_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkImageAlgorithm.h"
 
 namespace itk

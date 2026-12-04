@@ -18,7 +18,6 @@
 #ifndef itkGrayscaleConnectedOpeningImageFilter_hxx
 #define itkGrayscaleConnectedOpeningImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkReconstructionByDilationImageFilter.h"
 #include "itkMinimumMaximumImageCalculator.h"
 #include "itkProgressAccumulator.h"

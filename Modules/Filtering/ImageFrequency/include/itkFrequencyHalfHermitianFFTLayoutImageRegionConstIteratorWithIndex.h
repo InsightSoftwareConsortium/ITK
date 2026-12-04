@@ -18,6 +18,6 @@
 #ifndef itkFrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex_h
 #define itkFrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex_h
 
-#include "itkFrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex.h"
+#include "itkFrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex.h" // IWYU pragma: export
 
 #endif

@@ -21,7 +21,6 @@
 #include "itkStatisticsImageFilter.h"
 #include "itkShiftScaleImageFilter.h"
 
-#include "itkEventObject.h"
 
 namespace itk
 {

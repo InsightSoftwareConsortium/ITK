@@ -19,7 +19,6 @@
 #define itkJointHistogramMutualInformationImageToImageMetricv4_hxx
 
 #include "itkCompensatedSummation.h"
-#include "itkImageIterator.h"
 #include "itkDiscreteGaussianImageFilter.h"
 
 namespace itk

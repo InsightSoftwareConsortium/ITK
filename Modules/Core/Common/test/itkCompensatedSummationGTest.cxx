@@ -22,8 +22,6 @@
 #include "itkMersenneTwisterRandomVariateGenerator.h"
 #include "itkDomainThreader.h"
 #include "itkThreadedIndexedContainerPartitioner.h"
-#include <iostream>
-#include <iomanip>
 
 TEST(CompensatedSummation, ConvertedLegacyTest)
 {

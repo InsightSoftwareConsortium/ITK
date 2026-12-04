@@ -21,7 +21,6 @@
 #include "itkRescaleIntensityImageFilter.h"
 #include "itkRandomImageSource.h"
 #include "itkTestingMacros.h"
-#include "itkUnaryFunctorImageFilter.h"
 
 int
 itkRescaleIntensityImageFilterTest(int, char *[])

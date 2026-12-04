@@ -18,14 +18,9 @@
 #ifndef itkAdaptiveHistogramEqualizationImageFilter_hxx
 #define itkAdaptiveHistogramEqualizationImageFilter_hxx
 
-#include <map>
 #include <set>
 #include "itkMath.h"
 
-#include "itkImageRegionIterator.h"
-#include "itkConstNeighborhoodIterator.h"
-#include "itkNeighborhoodAlgorithm.h"
-#include "itkProgressReporter.h"
 #include "itkMinimumMaximumImageFilter.h"
 #include "itkPrintHelper.h"
 

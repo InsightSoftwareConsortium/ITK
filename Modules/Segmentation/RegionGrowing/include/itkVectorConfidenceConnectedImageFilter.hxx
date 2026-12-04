@@ -19,7 +19,6 @@
 #define itkVectorConfidenceConnectedImageFilter_hxx
 
 #include "itkMacro.h"
-#include "itkImageRegionIterator.h"
 #include "itkVectorMeanImageFunction.h"
 #include "itkCovarianceImageFunction.h"
 #include "itkBinaryThresholdImageFunction.h"

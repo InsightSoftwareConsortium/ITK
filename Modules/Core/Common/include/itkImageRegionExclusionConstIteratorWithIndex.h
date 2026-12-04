@@ -18,6 +18,6 @@
 #ifndef itkImageRegionExclusionConstIteratorWithIndex_h
 #define itkImageRegionExclusionConstIteratorWithIndex_h
 
-#include "itkImageRegionExclusionIteratorWithIndex.h"
+#include "itkImageRegionExclusionIteratorWithIndex.h" // IWYU pragma: export
 
 #endif

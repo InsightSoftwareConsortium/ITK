@@ -18,7 +18,6 @@
 #ifndef itkImageToListSampleAdaptor_h
 #define itkImageToListSampleAdaptor_h
 
-#include <typeinfo>
 #include <utility>
 
 #include "itkImage.h"

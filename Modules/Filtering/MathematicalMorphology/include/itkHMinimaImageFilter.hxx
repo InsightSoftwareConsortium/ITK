@@ -18,7 +18,6 @@
 #ifndef itkHMinimaImageFilter_hxx
 #define itkHMinimaImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkReconstructionByErosionImageFilter.h"
 #include "itkShiftScaleImageFilter.h"
 #include "itkCastImageFilter.h"

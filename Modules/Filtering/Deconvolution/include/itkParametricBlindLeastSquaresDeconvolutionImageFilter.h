@@ -20,7 +20,6 @@
 
 #include "itkIterativeDeconvolutionImageFilter.h"
 
-#include "itkParametricImageSource.h"
 #include "itkTernaryGeneratorImageFilter.h"
 
 namespace itk

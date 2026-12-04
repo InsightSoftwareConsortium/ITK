@@ -22,7 +22,6 @@
 #include "itkStreamingImageFilter.h"
 #include "itkTestingMacros.h"
 
-#include <fstream>
 #include <algorithm> // For clamp.
 #include <numeric>   // For iota.
 

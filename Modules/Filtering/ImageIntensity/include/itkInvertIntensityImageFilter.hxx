@@ -28,7 +28,6 @@
 #ifndef itkInvertIntensityImageFilter_hxx
 #define itkInvertIntensityImageFilter_hxx
 
-#include "itkMinimumMaximumImageCalculator.h"
 #include "itkPrintHelper.h"
 
 namespace itk

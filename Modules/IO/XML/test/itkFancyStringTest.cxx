@@ -23,7 +23,6 @@ This program tests operations of itk::FancyString.
 #include "itkFancyString.h"
 
 #include <iostream>
-#include "itkMacro.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
 

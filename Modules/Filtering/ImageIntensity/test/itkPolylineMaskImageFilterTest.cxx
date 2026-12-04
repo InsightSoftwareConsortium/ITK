@@ -20,7 +20,6 @@
 #include "itkPolyLineParametricPath.h"
 #include "itkEllipseSpatialObject.h"
 #include "itkImageFileWriter.h"
-#include "itkImageToImageFilter.h"
 #include "itkSpatialObjectToImageFilter.h"
 #include "itkTestingMacros.h"
 

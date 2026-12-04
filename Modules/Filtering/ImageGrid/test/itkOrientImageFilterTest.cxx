@@ -17,7 +17,6 @@
  *=========================================================================*/
 
 #include "itkOrientImageFilter.h"
-#include "itkImageToImageFilter.h"
 #include "itkTestingMacros.h"
 #include <random> // For mt19937.
 

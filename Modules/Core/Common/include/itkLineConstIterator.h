@@ -18,6 +18,6 @@
 #ifndef itkLineConstIterator_h
 #define itkLineConstIterator_h
 
-#include "itkLineIterator.h"
+#include "itkLineIterator.h" // IWYU pragma: export
 
 #endif

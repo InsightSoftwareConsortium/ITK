@@ -18,7 +18,6 @@
 #ifndef itkPixelAccessor_h
 #define itkPixelAccessor_h
 
-#include "itkMacro.h"
 namespace itk
 {
 /**

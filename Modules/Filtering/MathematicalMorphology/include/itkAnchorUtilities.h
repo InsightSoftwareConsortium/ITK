@@ -18,7 +18,6 @@
 #ifndef itkAnchorUtilities_h
 #define itkAnchorUtilities_h
 
-#include <list>
 
 #include "itkSharedMorphologyUtilities.h"
 

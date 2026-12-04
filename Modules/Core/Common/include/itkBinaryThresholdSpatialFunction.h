@@ -19,7 +19,6 @@
 #define itkBinaryThresholdSpatialFunction_h
 
 #include "itkSpatialFunction.h"
-#include "itkImageBase.h"
 
 namespace itk
 {

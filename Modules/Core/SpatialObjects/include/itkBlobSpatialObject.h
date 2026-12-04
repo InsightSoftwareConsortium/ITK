@@ -18,7 +18,6 @@
 #ifndef itkBlobSpatialObject_h
 #define itkBlobSpatialObject_h
 
-#include <list>
 
 #include "itkPointBasedSpatialObject.h"
 

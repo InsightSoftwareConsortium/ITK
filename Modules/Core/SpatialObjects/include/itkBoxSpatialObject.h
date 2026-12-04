@@ -19,7 +19,6 @@
 #define itkBoxSpatialObject_h
 
 #include "itkSpatialObject.h"
-#include "itkAffineTransform.h"
 #include "itkFixedArray.h"
 
 namespace itk

@@ -20,11 +20,7 @@
 
 
 #include "itkAddImageFilter.h"
-#include "itkDivideImageFilter.h"
-#include "itkExpImageFilter.h"
 #include "itkImageBufferRange.h"
-#include "itkImageRegionIterator.h"
-#include "itkImageRegionIteratorWithIndex.h"
 #include "itkIterationReporter.h"
 #include "itkVectorIndexSelectionCastImageFilter.h"
 

@@ -18,7 +18,6 @@
 #ifndef itkVectorContainerToListSampleAdaptor_h
 #define itkVectorContainerToListSampleAdaptor_h
 
-#include <typeinfo>
 
 #include "itkListSample.h"
 #include "itkSmartPointer.h"

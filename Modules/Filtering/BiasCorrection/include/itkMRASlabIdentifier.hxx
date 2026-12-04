@@ -18,7 +18,6 @@
 #ifndef itkMRASlabIdentifier_hxx
 #define itkMRASlabIdentifier_hxx
 
-#include <algorithm>
 #include <vector>
 #include <queue>
 #include "itkImageRegionIterator.h"

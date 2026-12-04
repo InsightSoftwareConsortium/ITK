@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <fstream>
 #include "itkGrayscaleErodeImageFilter.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

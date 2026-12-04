@@ -18,12 +18,10 @@
 #ifndef itkMaskedMovingHistogramImageFilter_hxx
 #define itkMaskedMovingHistogramImageFilter_hxx
 
-#include "itkImageRegionIteratorWithIndex.h"
 #include "itkOffset.h"
 #include "itkTotalProgressReporter.h"
 #include "itkNumericTraits.h"
 
-#include "itkImageRegionIterator.h"
 #include "itkImageLinearConstIteratorWithIndex.h"
 #include "itkPrintHelper.h"
 

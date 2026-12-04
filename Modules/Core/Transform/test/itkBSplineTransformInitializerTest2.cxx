@@ -23,10 +23,8 @@
 
 #include "itkPermuteAxesImageFilter.h"
 
-#include "itkObject.h"
 #include "itkTestingMacros.h"
 
-#include <fstream>
 
 // This test is meant to demonstrate the transform domain defining issues
 // associated with the current B-spline deformable transform initializer

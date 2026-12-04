@@ -131,10 +131,7 @@
 
 #include "itkDiscreteGaussianImageFilter.h"
 #include "itkNormalVariateGenerator.h"
-#include "itkImageFileReader.h"
-#include "itkImageFileWriter.h"
 #include "itkCastImageFilter.h"
-#include "itkRescaleIntensityImageFilter.h"
 
 
 //  Software Guide : BeginLatex

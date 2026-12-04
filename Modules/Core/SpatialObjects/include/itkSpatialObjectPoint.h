@@ -21,7 +21,6 @@
 #include "itkSpatialObject.h"
 
 #include "itkPoint.h"
-#include "vnl/vnl_vector_fixed.h"
 #include "itkRGBAPixel.h"
 
 

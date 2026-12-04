@@ -19,7 +19,6 @@
 #define itkMeanSquaresImageToImageMetric_h
 
 #include "itkImageToImageMetric.h"
-#include "itkPoint.h"
 #include "itkIndex.h"
 
 #include <memory> // For unique_ptr.

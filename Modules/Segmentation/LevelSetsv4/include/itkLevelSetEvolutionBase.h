@@ -20,10 +20,8 @@
 #ifndef itkLevelSetEvolutionBase_h
 #define itkLevelSetEvolutionBase_h
 
-#include <list>
 
 #include "itkImage.h"
-#include "itkDiscreteLevelSetImage.h"
 #include "itkBinaryThresholdImageFilter.h"
 #include "itkSignedMaurerDistanceMapImageFilter.h"
 #include "itkNumericTraits.h"

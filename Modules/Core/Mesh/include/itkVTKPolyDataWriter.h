@@ -18,7 +18,6 @@
 #ifndef itkVTKPolyDataWriter_h
 #define itkVTKPolyDataWriter_h
 
-#include "itkIntTypes.h"
 #include "itkMesh.h"
 #include "itkTriangleCell.h"
 

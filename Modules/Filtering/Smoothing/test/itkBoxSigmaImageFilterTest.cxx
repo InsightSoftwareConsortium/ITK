@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <fstream>
 #include "itkBoxSigmaImageFilter.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

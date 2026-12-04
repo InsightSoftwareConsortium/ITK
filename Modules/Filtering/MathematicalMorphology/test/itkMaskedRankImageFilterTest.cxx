@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <fstream>
 #include "itkMaskedRankImageFilter.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

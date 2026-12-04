@@ -19,7 +19,6 @@
 #define itkConvertPixelBuffer_h
 #include "ITKIOImageBaseExport.h"
 
-#include "itkObject.h"
 #include "itkNumericTraits.h"
 #include <type_traits> // for enable_if
 

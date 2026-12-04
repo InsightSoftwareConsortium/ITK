@@ -19,7 +19,6 @@
 #include "itkLevenbergMarquardtOptimizer.h"
 #include "itkMultipleValuedCostFunction.h"
 #include <gtest/gtest.h>
-#include <cmath>
 
 // Cases scavenged from the VXL test_levenberg_marquardt.cxx: the Rosenbrock
 // banana (with and without an analytic Jacobian) and a linear least-squares

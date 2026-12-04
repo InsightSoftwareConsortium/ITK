@@ -20,7 +20,6 @@
 
 #include "itkMath.h"
 #include "itkMacro.h"
-#include "itkImageRegionIterator.h"
 #include "itkImageNeighborhoodOffsets.h"
 #include "itkShapedImageNeighborhoodRange.h"
 #include "itkBinaryThresholdImageFunction.h"

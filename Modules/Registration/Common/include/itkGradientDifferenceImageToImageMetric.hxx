@@ -23,10 +23,7 @@
 #include "itkMath.h"
 
 #include <iostream>
-#include <iomanip>
-#include <cstdio>
 
-#include "itkSimpleFilterWatcher.h"
 namespace itk
 {
 

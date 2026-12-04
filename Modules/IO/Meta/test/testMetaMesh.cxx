@@ -18,11 +18,9 @@
 
 #include <iostream>
 #include <cstdlib>
-#include <cmath>
 #include <metaMesh.h>
 #include <metaScene.h>
 #include "itksys/SystemTools.hxx"
-#include "itkMacro.h"
 #include "itkMath.h"
 
 

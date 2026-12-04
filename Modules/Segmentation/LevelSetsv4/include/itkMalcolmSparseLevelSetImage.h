@@ -22,8 +22,6 @@
 #include "itkImage.h"
 #include "itkLevelSetSparseImage.h"
 
-#include "itkLabelObject.h"
-#include "itkLabelMap.h"
 
 namespace itk
 {

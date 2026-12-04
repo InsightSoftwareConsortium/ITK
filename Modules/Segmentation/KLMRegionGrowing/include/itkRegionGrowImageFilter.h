@@ -18,7 +18,6 @@
 #ifndef itkRegionGrowImageFilter_h
 #define itkRegionGrowImageFilter_h
 
-#include "itkObject.h"
 #include "itkImageToImageFilter.h"
 
 namespace itk

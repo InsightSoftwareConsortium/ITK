@@ -22,7 +22,6 @@
 #include "itkProcessObject.h"
 #include <algorithm>
 
-#include "vxl_version.h"
 #include "vnl/vnl_cross.h"
 #include "itkPrintHelper.h"
 

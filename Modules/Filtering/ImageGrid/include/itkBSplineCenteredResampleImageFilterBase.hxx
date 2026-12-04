@@ -27,7 +27,6 @@
  *=========================================================================*/
 #ifndef itkBSplineCenteredResampleImageFilterBase_hxx
 #define itkBSplineCenteredResampleImageFilterBase_hxx
-#include "itkImageLinearIteratorWithIndex.h"
 #include "itkProgressReporter.h"
 namespace itk
 {

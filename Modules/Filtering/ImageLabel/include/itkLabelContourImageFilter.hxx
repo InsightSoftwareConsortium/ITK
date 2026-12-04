@@ -20,7 +20,6 @@
 
 
 #include "itkImageScanlineIterator.h"
-#include "itkConnectedComponentAlgorithm.h"
 #include "itkProgressTransformer.h"
 #include "itkPrintHelper.h"
 

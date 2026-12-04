@@ -34,7 +34,6 @@
 #include "itkMetaArrowConverter.h"
 #include "itkMetaContourConverter.h"
 
-#include <algorithm>
 
 namespace itk
 {

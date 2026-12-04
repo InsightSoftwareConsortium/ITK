@@ -21,7 +21,6 @@
 #include "itkImageSeriesReader.h"
 #include "itkImageSeriesWriter.h"
 #include "itkNumericSeriesFileNames.h"
-#include "itkRescaleIntensityImageFilter.h"
 #include "itkTestingMacros.h"
 #include "itkGDCMImageIO.h"
 

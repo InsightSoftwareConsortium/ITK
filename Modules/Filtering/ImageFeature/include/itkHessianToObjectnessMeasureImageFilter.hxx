@@ -20,7 +20,6 @@
 
 #include "itkImageRegionIterator.h"
 #include "itkSymmetricEigenAnalysis.h"
-#include "itkProgressReporter.h"
 #include "itkTotalProgressReporter.h"
 
 #include "itkMath.h"

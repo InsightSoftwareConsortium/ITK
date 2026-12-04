@@ -20,7 +20,6 @@
 
 #include "itkAffineTransform.h"
 #include "itkResampleImageFilter.h"
-#include "itkImageFileWriter.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
 

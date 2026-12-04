@@ -36,7 +36,6 @@
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
 
-#include <iomanip>
 #include "itkTestingMacros.h"
 
 int

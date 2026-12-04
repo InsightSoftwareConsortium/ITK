@@ -19,7 +19,6 @@
 #define itkThreadedDomainPartitioner_h
 
 #include "itkIntTypes.h"
-#include "itkMultiThreaderBase.h"
 #include "itkObject.h"
 
 namespace itk

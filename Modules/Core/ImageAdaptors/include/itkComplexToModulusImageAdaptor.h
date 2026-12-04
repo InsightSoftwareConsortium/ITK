@@ -19,7 +19,6 @@
 #define itkComplexToModulusImageAdaptor_h
 
 #include "itkImageAdaptor.h"
-#include <complex>
 
 namespace itk
 {

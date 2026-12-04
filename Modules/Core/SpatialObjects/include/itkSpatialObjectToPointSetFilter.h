@@ -21,7 +21,6 @@
 #include "itkPointSet.h"
 #include "itkDataObject.h"
 #include "itkMeshSource.h"
-#include "itkPointBasedSpatialObject.h"
 
 namespace itk
 {

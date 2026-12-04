@@ -18,7 +18,6 @@
 #ifndef itkGradientMagnitudeRecursiveGaussianImageFilter_hxx
 #define itkGradientMagnitudeRecursiveGaussianImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkProgressAccumulator.h"
 #include "itkMath.h"
 #include <algorithm> // For generate.

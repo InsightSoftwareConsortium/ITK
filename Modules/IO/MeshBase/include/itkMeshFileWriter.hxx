@@ -25,8 +25,6 @@
 #include "itkObjectFactoryBase.h"
 #include "itkMakeUniqueForOverwrite.h"
 
-#include "vnl/vnl_vector.h"
-
 
 namespace itk
 {

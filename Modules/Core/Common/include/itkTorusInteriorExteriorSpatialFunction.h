@@ -18,7 +18,6 @@
 #ifndef itkTorusInteriorExteriorSpatialFunction_h
 #define itkTorusInteriorExteriorSpatialFunction_h
 
-#include "vnl/vnl_vector.h"
 #include "itkInteriorExteriorSpatialFunction.h"
 #include "itkCovariantVector.h"
 

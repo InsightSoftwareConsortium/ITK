@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 #include "itkConjugateGradientLineSearchOptimizerv4.h"
-#include "itkTestingMacros.h"
 
 /**
  *  \class ConjugateGradientLineSearchOptimizerv4TestMetric for test

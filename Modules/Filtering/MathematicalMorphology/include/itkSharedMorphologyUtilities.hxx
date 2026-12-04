@@ -19,7 +19,6 @@
 #define itkSharedMorphologyUtilities_hxx
 
 #include "itkImageRegionConstIterator.h"
-#include "itkNeighborhoodAlgorithm.h"
 
 namespace itk
 {

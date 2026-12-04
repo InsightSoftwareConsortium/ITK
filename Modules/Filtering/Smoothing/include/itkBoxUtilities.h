@@ -18,7 +18,6 @@
 #ifndef itkBoxUtilities_h
 #define itkBoxUtilities_h
 
-#include "itkProgressReporter.h"
 #include "itkShapedNeighborhoodIterator.h"
 #include "itkImageRegionIterator.h"
 #include "itkConstantBoundaryCondition.h"

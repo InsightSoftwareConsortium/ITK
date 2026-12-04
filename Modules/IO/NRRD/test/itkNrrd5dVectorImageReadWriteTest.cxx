@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <fstream>
 #include "itkExtractImageFilter.h"
 #include "itkImageDuplicator.h"
 #include "itkImageFileReader.h"

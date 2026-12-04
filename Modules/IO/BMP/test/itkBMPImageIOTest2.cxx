@@ -18,7 +18,6 @@
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
 #include "itkTestingMacros.h"
-#include <fstream>
 
 
 // Specific ImageIO test
