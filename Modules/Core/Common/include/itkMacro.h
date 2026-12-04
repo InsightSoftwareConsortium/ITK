@@ -737,11 +737,15 @@ OutputWindowDisplayGenericOutputText(const char * file, unsigned int line, const
                                   " and will be removed in a future version.  Use " #replace " instead.")
 #endif
 
-// Most modern x86 CPUs have 64 byte aligned blocks which are used for
-// the cache lines. By aligning multi-threaded structures with the
-// cache lines, false shared can be reduced, and performance
-// increased.
+// Separation for per-thread data; set by target architecture only so every compiler agrees (ODR).
+// 128 covers Apple silicon's 128-byte lines and Intel's paired-line prefetch; s390x lines are 256.
+#if defined(__s390x__)
+constexpr size_t ITK_CACHE_LINE_ALIGNMENT{ 256 };
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__aarch64__) || defined(_M_ARM64) || defined(__powerpc64__)
+constexpr size_t ITK_CACHE_LINE_ALIGNMENT{ 128 };
+#else
 constexpr size_t ITK_CACHE_LINE_ALIGNMENT{ 64 };
+#endif
 
 //
 // itkPadStruct will add padding to a structure to ensure a minimum size
