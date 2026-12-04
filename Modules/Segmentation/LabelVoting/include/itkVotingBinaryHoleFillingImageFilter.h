@@ -19,7 +19,7 @@
 #define itkVotingBinaryHoleFillingImageFilter_h
 
 #include "itkVotingBinaryImageFilter.h"
-#include "itkArray.h"
+#include "itkBridgeParallelReducer.h"
 
 namespace itk
 {
@@ -143,8 +143,8 @@ private:
 
   SizeValueType m_NumberOfPixelsChanged{};
 
-  // Auxiliary array for multi-threading
-  Array<SizeValueType> m_Count{};
+  // Changed-pixel count of one work unit; exact in any merge order.
+  bridge::ParallelReducer<SizeValueType> m_Reducer{ bridge::ReduceOrder::AsDeposited };
 };
 } // end namespace itk
 

@@ -58,19 +58,8 @@ MatchCardinalityImageToImageMetric<TFixedImage, TMovingImage>::GetNonconstValue(
   MeasureType measure{};
   this->m_NumberOfPixelsCounted = 0;
 
-  m_ThreadMatches.clear();
-  m_ThreadCounts.clear();
-  m_ThreadMatches.resize(this->GetNumberOfWorkUnits());
-  m_ThreadCounts.resize(this->GetNumberOfWorkUnits());
+  m_Reducer.Clear();
 
-  {
-    auto mIt = m_ThreadMatches.begin();
-    for (auto cIt = m_ThreadCounts.begin(); mIt != m_ThreadMatches.end(); ++mIt, ++cIt)
-    {
-      *mIt = MeasureType{};
-      *cIt = 0;
-    }
-  }
   // store the parameters in the transform so all threads can access them
   this->SetTransformParameters(parameters);
 
@@ -86,14 +75,10 @@ MatchCardinalityImageToImageMetric<TFixedImage, TMovingImage>::GetNonconstValue(
   // Collect the contribution to the metric for each thread
   //
   //
-  {
-    auto mIt = m_ThreadMatches.begin();
-    for (auto cIt = m_ThreadCounts.begin(); mIt != m_ThreadMatches.end(); ++mIt, ++cIt)
-    {
-      measure += *mIt;
-      this->m_NumberOfPixelsCounted += *cIt;
-    }
-  }
+  MatchesAndCount matchesAndCount{};
+  m_Reducer.ReduceInto(matchesAndCount);
+  measure = matchesAndCount.m_Matches;
+  this->m_NumberOfPixelsCounted = matchesAndCount.m_Count;
   if (!this->m_NumberOfPixelsCounted)
   {
     itkExceptionStringMacro("All the points mapped to outside of the moving image");
@@ -165,8 +150,7 @@ MatchCardinalityImageToImageMetric<TFixedImage, TMovingImage>::ThreadedGetValue(
     ++ti;
   }
 
-  m_ThreadMatches[threadId] = threadMeasure;
-  m_ThreadCounts[threadId] = threadNumberOfPixelsCounted;
+  m_Reducer.Deposit(threadId, MatchesAndCount{ threadMeasure, threadNumberOfPixelsCounted });
 }
 
 template <typename TFixedImage, typename TMovingImage>
@@ -258,9 +242,6 @@ MatchCardinalityImageToImageMetric<TFixedImage, TMovingImage>::PrintSelf(std::os
   Superclass::PrintSelf(os, indent);
 
   itkPrintSelfBooleanMacro(MeasureMatches);
-
-  os << indent << "ThreadMatches: " << m_ThreadMatches << std::endl;
-  os << indent << "ThreadCounts: " << m_ThreadCounts << std::endl;
 
   itkPrintSelfObjectMacro(Threader);
 }

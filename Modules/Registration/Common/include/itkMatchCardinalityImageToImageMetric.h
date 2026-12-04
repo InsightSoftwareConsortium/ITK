@@ -24,7 +24,9 @@
  */
 
 #include "itkImageToImageMetric.h"
+#include "itkBridgeParallelReducer.h"
 #include "itkPoint.h"
+#include <utility>
 #include <vector>
 
 namespace itk
@@ -180,9 +182,22 @@ protected:
 
 private:
   // default to measure percentage of pixel matches
-  bool                       m_MeasureMatches{ true };
-  std::vector<MeasureType>   m_ThreadMatches{};
-  std::vector<SizeValueType> m_ThreadCounts{};
+  bool m_MeasureMatches{ true };
+
+  struct MatchesAndCount
+  {
+    MeasureType   m_Matches{};
+    SizeValueType m_Count{};
+
+    MatchesAndCount &
+    operator+=(const MatchesAndCount & other)
+    {
+      m_Matches += other.m_Matches;
+      m_Count += other.m_Count;
+      return *this;
+    }
+  };
+  bridge::ParallelReducer<MatchesAndCount> m_Reducer{};
 };
 } // end namespace itk
 
