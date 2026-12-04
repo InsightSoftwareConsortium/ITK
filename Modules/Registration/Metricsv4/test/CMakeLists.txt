@@ -426,6 +426,7 @@ itk_add_test(
 
 set(
   ITKMetricsv4GTests
+  itkANTSNeighborhoodCorrelationImageToImageMetricv4GTest.cxx
   itkImageToImageMetricv4CompositeTransformGTest.cxx
   itkImageToImageMetricv4FixedSampleCacheGTest.cxx
   itkImageToImageMetricv4WorkUnitsGTest.cxx
