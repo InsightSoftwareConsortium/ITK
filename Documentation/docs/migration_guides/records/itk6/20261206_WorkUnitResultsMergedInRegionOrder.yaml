@@ -1,0 +1,56 @@
+schema_version: 1
+title: 'Multi-threaded sums are merged in a fixed order; floating-point results change in their last bits'
+summary: |
+  Filters and registration functions that sum over work units now merge the
+  partial sums in a fixed order (the order of the image regions), not in the
+  order the threads finish. A run gives the same floating-point result every
+  time for a given split of the image; that result can differ from earlier ITK
+  in the last bits.
+details: |
+  Affected results: the mean, sum, sigma, and variance of
+  `StatisticsImageFilter` and `LabelStatisticsImageFilter`; the metric and RMS
+  change of the demons, level-set motion, and variational registration
+  functions; the mean error norm of `InvertDisplacementFieldImageFilter`; and
+  the outputs of `DirectedHausdorffDistanceImageFilter`,
+  `StructuralSimilarityImageFilter`,
+  `KrcahEigenToMeasureParameterEstimationFilter`, `SLICImageFilter`, and
+  `Testing::ComparisonImageFilter`. `NMinimaMaximaImageCalculator` keeps the
+  first of several equal values in region order. Integer counts, minima, and
+  maxima are unchanged.
+
+  A threader that splits the image differently from run to run (TBB) or a
+  different number of work units still changes the rounding.
+
+  For subclasses:
+
+  - The `GlobalDataStruct` of the five demons-family functions, of
+    `VariationalRegistrationFunction`, and the `NCCGlobalDataStruct` of
+    `VariationalRegistrationFastNCCFunction` gained the member
+    `m_ReduceKey`. A `ComputeUpdate()` override that wants its sums merged in
+    region order calls `m_ReduceKey.SetFromFirstIndex(index)`, as the ITK
+    overrides do. An override that does not still has its sums added, in the
+    order the work units finish.
+  - `GetMetric()`, `GetRMSChange()`, and `PrintSelf()` of those functions
+    merge pending work-unit sums when called.
+  - `ShiftScaleImageFilter` assigns its underflow and overflow counts in
+    `AfterThreadedGenerateData()`, and `LabelOverlapMeasuresImageFilter`
+    merges in `AfterStreamedGenerateData()`. `LabelStatisticsImageFilter`
+    merges once per streamed piece in a new `StreamedGenerateData()` override.
+    A subclass that overrides one of these calls the superclass method.
+  - The protected `ImageToHistogramFilter::m_MergeHistogram` is filled in
+    `AfterStreamedGenerateData()`, no longer while the work units run.
+  - The converted headers no longer include `<mutex>` or `itkArray.h`. Code
+    that relied on them for those includes adds its own.
+actions:
+  - Regenerate regression baselines of the affected results, or compare them with a tolerance of a few ULP
+  - In a subclass override of a merging method listed in the details, call the superclass method
+  - Add `<mutex>` or `itkArray.h` to code that relied on a converted header to include it
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - data
+impact: low
+pr: 7323
+hints:
+  - "Regression baselines compared with a zero tolerance on these outputs need regenerating or a tolerance of a few ULP."

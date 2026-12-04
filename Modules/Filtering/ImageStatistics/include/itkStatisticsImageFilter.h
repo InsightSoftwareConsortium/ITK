@@ -22,8 +22,8 @@
 #include "itkNumericTraits.h"
 #include "itkArray.h"
 #include "itkSimpleDataObjectDecorator.h"
-#include <mutex>
 #include "itkCompensatedSummation.h"
+#include "itkBridgeParallelReducer.h"
 
 namespace itk
 {
@@ -159,14 +159,30 @@ protected:
   itkSetDecoratedOutputMacro(SumOfSquares, RealType);
 
 private:
-  CompensatedSummation<RealType> m_ThreadSum{ 1 };
-  CompensatedSummation<RealType> m_SumOfSquares{ 1 };
+  struct Accumulator
+  {
+    CompensatedSummation<RealType> m_Sum{};
+    CompensatedSummation<RealType> m_SumOfSquares{};
+    SizeValueType                  m_Count{};
+    PixelType                      m_Minimum{ NumericTraits<PixelType>::max() };
+    PixelType                      m_Maximum{ NumericTraits<PixelType>::NonpositiveMin() };
+  };
 
-  SizeValueType m_Count{ 1 };
-  PixelType     m_ThreadMin{ 1 };
-  PixelType     m_ThreadMax{ 1 };
+  static void
+  MergeAccumulator(Accumulator & into, Accumulator & from);
 
-  std::mutex m_Mutex{};
+  Accumulator m_Accumulator{};
+
+  struct MergeAccumulators
+  {
+    void
+    operator()(Accumulator & into, Accumulator & from) const
+    {
+      MergeAccumulator(into, from);
+    }
+  };
+  bridge::ParallelReducer<Accumulator, bridge::ImageRegionReduceKey<TInputImage::ImageDimension>, MergeAccumulators>
+    m_Reducer{};
 }; // end of class
 } // end namespace itk
 
