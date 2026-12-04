@@ -69,7 +69,7 @@ itkInvertDisplacementFieldImageFilterTest(int argc, char * argv[])
     bool                             isOnBoundary = false;
     for (unsigned int d = 0; d < ImageDimension; ++d)
     {
-      if (index[d] == startIndex[d] || index[d] == static_cast<int>(size[d]) - startIndex[d] - 1)
+      if (index[d] == startIndex[d] || index[d] == startIndex[d] + static_cast<int>(size[d]) - 1)
       {
         isOnBoundary = true;
         break;
