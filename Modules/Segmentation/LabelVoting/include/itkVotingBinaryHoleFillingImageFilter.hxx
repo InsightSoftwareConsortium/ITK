@@ -61,13 +61,7 @@ VotingBinaryHoleFillingImageFilter<TInputImage, TOutputImage>::BeforeThreadedGen
   this->SetSurvivalThreshold(0);
 
   this->m_NumberOfPixelsChanged = 0;
-
-  const unsigned int numberOfWorkUnits = this->GetNumberOfWorkUnits();
-  this->m_Count.SetSize(numberOfWorkUnits);
-  for (unsigned int i = 0; i < numberOfWorkUnits; ++i)
-  {
-    this->m_Count[i] = 0;
-  }
+  m_Reducer.Clear();
 }
 
 template <typename TInputImage, typename TOutputImage>
@@ -144,7 +138,7 @@ VotingBinaryHoleFillingImageFilter<TInputImage, TOutputImage>::ThreadedGenerateD
       progress.CompletedPixel();
     }
   }
-  this->m_Count[threadId] = numberOfPixelsChanged;
+  m_Reducer.Deposit(SizeValueType{ numberOfPixelsChanged });
 }
 
 template <typename TInputImage, typename TOutputImage>
@@ -152,13 +146,7 @@ void
 VotingBinaryHoleFillingImageFilter<TInputImage, TOutputImage>::AfterThreadedGenerateData()
 {
   this->m_NumberOfPixelsChanged = SizeValueType{};
-
-  const unsigned int numberOfWorkUnits = this->GetNumberOfWorkUnits();
-  this->m_Count.SetSize(numberOfWorkUnits);
-  for (unsigned int t = 0; t < numberOfWorkUnits; ++t)
-  {
-    this->m_NumberOfPixelsChanged += this->m_Count[t];
-  }
+  m_Reducer.ReduceInto(this->m_NumberOfPixelsChanged);
 }
 
 
