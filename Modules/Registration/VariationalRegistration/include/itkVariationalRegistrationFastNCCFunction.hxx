@@ -62,6 +62,10 @@ VariationalRegistrationFastNCCFunction<TFixedImage, TMovingImage, TDisplacementF
 
   // Get the index at current location
   const IndexType index = it.GetIndex();
+  if (globalData)
+  {
+    globalData->m_ReduceKey.SetFromFirstIndex(index);
+  }
 
   // Check if index lies inside mask
   const MaskImageType * mask = this->GetMaskImage();
@@ -411,6 +415,7 @@ VariationalRegistrationFastNCCFunction<TFixedImage, TMovingImage, TDisplacementF
   baseRegFunctionGlobalData->m_SumOfMetricValues = globalData->m_SumOfMetricValues;
   baseRegFunctionGlobalData->m_NumberOfPixelsProcessed = globalData->m_NumberOfPixelsProcessed;
   baseRegFunctionGlobalData->m_SumOfSquaredChange = globalData->m_SumOfSquaredChange;
+  baseRegFunctionGlobalData->m_ReduceKey = globalData->m_ReduceKey;
 
   VariationalRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::ReleaseGlobalDataPointer(
     baseRegFunctionGlobalData);

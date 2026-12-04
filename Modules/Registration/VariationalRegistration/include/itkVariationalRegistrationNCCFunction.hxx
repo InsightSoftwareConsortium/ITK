@@ -113,6 +113,11 @@ VariationalRegistrationNCCFunction<TFixedImage, TMovingImage, TDisplacementField
 
   // Get the index at current location
   const IndexType index = it.GetIndex();
+  auto * const    workUnitData = static_cast<GlobalDataStruct *>(gd);
+  if (workUnitData)
+  {
+    workUnitData->m_ReduceKey.SetFromFirstIndex(index);
+  }
 
   // Check if index lies inside mask
   const MaskImageType * mask = this->GetMaskImage();
