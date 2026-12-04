@@ -166,16 +166,12 @@ else()
     if(ITK_BINARY_DIR)
       itk_download_attempt_check(CastXML)
     endif()
-    # Set the CMP0135 policy to NEW: set the timestamps of the
-    # extracted files to their extraction timestamps. Used for
-    # CMake-based projects such as CastXML.
-    cmake_policy(PUSH)
-    cmake_policy(SET CMP0135 NEW)
     ExternalProject_Add(
       castxml
       URL
         ${_castxml_url}
       URL_HASH SHA256=${_castxml_hash}
+      DOWNLOAD_EXTRACT_TIMESTAMP TRUE
       CONFIGURE_COMMAND
         ""
       BUILD_COMMAND
@@ -185,7 +181,6 @@ else()
         "${CMAKE_CURRENT_BINARY_DIR}/castxml-prefix/src/castxml"
         "${CMAKE_CURRENT_BINARY_DIR}/castxml"
     )
-    cmake_policy(POP)
     set(CASTXML_EXECUTABLE ${castxml_ep})
     set(
       CASTXML_EXECUTABLE
