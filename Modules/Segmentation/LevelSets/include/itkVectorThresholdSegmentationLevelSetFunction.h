@@ -29,8 +29,7 @@ namespace itk
  * segment structures in images based on the Mahalanobis distance.
  *
  *   \par CREDITS
- *   This class was contributed to ITK by Stefan Lindenau
- *   https://www.itk.org/pipermail/insight-users/2003-December/005969.html
+ *   This class was contributed to ITK by Stefan Lindenau.
  *
  * \par  SegmentationLevelSetFunction is a subclass of the generic LevelSetFunction.
  * It useful for segmentations based on intensity values in an image.  It works

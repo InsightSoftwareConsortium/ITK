@@ -49,8 +49,8 @@ namespace itk
  * of output images. The input images are passed with the same input number
  * to the input filter - if SetInput( 3, img ) is used on the SliceBySliceImageFilter
  * the corresponding slice will be passed to the input filter with SetInput( 3, img ).
- * See https://www.itk.org/pipermail/insight-users/2008-May/026112.html for an
- * example of usage of that feature with MaskImageFilter.
+ * A 2D mask is applied to every slice of a 3D image by setting as the filter
+ * a MaskImageFilter whose second input is that mask.
  *
  * The input requested region is enlarged to cover whole slices,
  * but not in the slice direction - however, the internal pipeline

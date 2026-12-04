@@ -210,12 +210,9 @@ public:
     m_EdgeCellsContainer->InsertElement(cellId, cellPointer.ReleaseOwnership());
   }
 
-  /** Overloaded to avoid a bug in Mesh that prevents proper inheritance
-   * Refer to
-   * https://public.kitware.com/pipermail/insight-users/2005-March/012459.html
-   * and
-   * https://public.kitware.com/pipermail/insight-users/2005-April/012613.html
-   */
+  /** No-op, because Mesh::CopyInformation() throws when the data object
+   * is a mesh of a different type, such as the input of a mesh-to-mesh
+   * filter whose input and output mesh types differ. */
   void
   CopyInformation(const DataObject * itkNotUsed(data)) override
   {}
