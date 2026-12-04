@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: ObjectToObjectMultiMetricv4::GetValue returns the weighted sum of all component metrics
+
+summary: |
+  `ObjectToObjectMultiMetricv4::GetValue()` and `GetValueAndDerivative()` now
+  return `GetWeightedValue()` instead of the value of component metric 0 alone,
+  preserving `NumericTraits<MeasureType>::max()` when any positively weighted
+  component reports no valid points.
+
+details: |
+  Previously, `GetValue()`, `GetValueAndDerivative()`, and `GetCurrentValue()`
+  reported only `m_MetricValueArray[0]`, causing v4 optimizers
+  (`GradientDescentOptimizerv4`, line-search optimizers, and L-BFGS optimizers)
+  to monitor convergence and line search using only the first component metric.
+  Multi-metric optimization results, convergence iterations, and logged metric
+  values now reflect all weighted component metrics and are invariant to metric
+  ordering.
+
+actions:
+  - |
+    Call `GetValueArray()[0]` if downstream code specifically needs the
+    unweighted value of the first component metric.
+  - |
+    Update test baselines that assert exact multi-metric scalar values or
+    iteration counts from `ObjectToObjectMultiMetricv4`.
+
+categories:
+  - ResultsChange
+
+environment:
+  - cxx
+  - python
+  - data
+
+impact: medium
+
+pr: 7321

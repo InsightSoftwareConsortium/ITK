@@ -39,15 +39,15 @@ namespace itk
  *
  * derivative = Sum_j ( w_j * dM_j / ||dM_j|| ) * ( Sum_j( ||dM_j|| ) / J )
  *
- * \note The metric value is unit-less, and thus it is difficult to compute a combined metric.
- * This metric returns the metric value in three ways:
- *  1) GetValue() returns the computed value of only the *first* component metric. This result
- *     is stored in m_Value and also returned by GetCurrentValue().
+ * \note This metric exposes metric values in three ways:
+ *  1) GetValue() and GetValueAndDerivative() return the weighted sum of all component
+ *     metrics (same as GetWeightedValue()). This result is stored in m_Value and also
+ *     returned by GetCurrentValue().
  *  2) GetValueArray() returns an itkArray of metric values, one for each component metric. It
  *     only has meaning after a call to GetValue(), GetDerivative() or GetValueAndDerivative().
- *  3) GetWeightedValue() returns a combined metric value of all component metrics, using the
- *     assigned weights. It only has meaning after a call to GetValue(), GetDerivative()
- *     or GetValueAndDerivative().
+ *  3) GetWeightedValue() returns the combined weighted metric value of all component metrics
+ *     from the most recent evaluation. It only has meaning after a call to GetValue(),
+ *     GetDerivative() or GetValueAndDerivative().
  *
  * The assigned weights are normalized internally to sum to one before use, and the weights
  * default to 1/N, where N is the number of component metrics.
@@ -175,7 +175,7 @@ public:
   void
   SetFixedTransform(FixedTransformType *) override;
 
-  /** Evaluate the metrics and return the value of only the *first* metric.
+  /** Evaluate the component metrics and return their weighted sum.
    * \sa GetValueArray
    * \sa GetWeightedValue
    */
@@ -186,21 +186,23 @@ public:
   GetDerivative(DerivativeType &) const override;
 
   /** Evaluate the metric value and derivative.
-   * \param firstValue will contain the value of only the *first* metric on return.
+   * \param value will contain the weighted sum of all component metrics on return.
    * \param derivativeResult holds the combined derivative on return.
    *
    * \sa GetValueArray
    * \sa GetWeightedValue */
   void
-  GetValueAndDerivative(MeasureType & firstValue, DerivativeType & derivativeResult) const override;
+  GetValueAndDerivative(MeasureType & value, DerivativeType & derivativeResult) const override;
 
   /** Returns an itkArray of metric values, one for each component metric. It
    *  only has meaning after a call to GetValue(), GetDerivative() or GetValueAndDerivative(). */
   MetricValueArrayType
   GetValueArray() const;
 
-  /**  Returns a combined metric value of all component metrics, using the
-   *   assigned weights. It only has meaning after a call to GetValue(), GetDerivative() or GetValueAndDerivative(). */
+  /** Returns a combined metric value of all component metrics, using the
+   *  assigned weights, or NumericTraits<MeasureType>::max() if any positively
+   *  weighted component returned that no-valid-points sentinel. It only has
+   *  meaning after a call to GetValue(), GetDerivative() or GetValueAndDerivative(). */
   MeasureType
   GetWeightedValue() const;
 
