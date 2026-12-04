@@ -149,12 +149,16 @@ itkObjectToObjectMultiMetricv4TestEvaluate(ObjectToObjectMultiMetricv4TestMultiM
       testStatus = EXIT_FAILURE;
     }
     weightedMetricValue += metricValue * origMetricWeights[i] / weightSum;
-    for (MultiMetricType::NumberOfParametersType p = 0; p < multiVariateMetric->GetNumberOfParameters(); ++p)
+    const MultiMetricType::DerivativeValueType metricMagnitude = metricDerivative.magnitude();
+    if (metricMagnitude > itk::NumericTraits<MultiMetricType::DerivativeValueType>::epsilon())
     {
-      DerivResultOfGetValueAndDerivativeTruth[p] +=
-        metricDerivative[p] * (origMetricWeights[i] / weightSum) / metricDerivative.magnitude();
+      for (MultiMetricType::NumberOfParametersType p = 0; p < multiVariateMetric->GetNumberOfParameters(); ++p)
+      {
+        DerivResultOfGetValueAndDerivativeTruth[p] +=
+          metricDerivative[p] * (origMetricWeights[i] / weightSum) / metricMagnitude;
+      }
     }
-    totalMagnitude += metricDerivative.magnitude();
+    totalMagnitude += metricMagnitude;
   }
   totalMagnitude /= multiVariateMetric->GetNumberOfMetrics();
   for (MultiMetricType::NumberOfParametersType p = 0; p < multiVariateMetric->GetNumberOfParameters(); ++p)
