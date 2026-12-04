@@ -19,7 +19,7 @@
 #define itkSLICImageFilter_h
 
 #include "itkImageToImageFilter.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 
 namespace itk
 {
@@ -233,8 +233,19 @@ private:
 
   bool m_InitializationPerturbation{ true };
 
-  double     m_AverageResidual{};
-  std::mutex m_Mutex{};
+  double m_AverageResidual{};
+
+  struct AppendClusterMaps
+  {
+    void
+    operator()(std::vector<UpdateClusterMap> & into, std::vector<UpdateClusterMap> & from) const
+    {
+      into.insert(into.end(), std::make_move_iterator(from.begin()), std::make_move_iterator(from.end()));
+    }
+  };
+  bridge::
+    ParallelReducer<std::vector<UpdateClusterMap>, bridge::ImageRegionReduceKey<ImageDimension>, AppendClusterMaps>
+      m_UpdateClusterReducer{};
 };
 } // end namespace itk
 

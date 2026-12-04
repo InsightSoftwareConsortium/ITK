@@ -74,10 +74,34 @@ NMinimaMaximaImageCalculator<TInputImage>::InternalCompute()
   m_IndicesOfMaxima.reserve(m_N + 1); // for overflow during insertion
   m_IndicesOfMaxima.resize(m_N);
 
+  // Region order fixes which of several equal values is kept.
+  const auto mergeExtrema = [this](Extrema & into, Extrema & from) {
+    if (m_ComputeMinima)
+    {
+      for (unsigned int i = 0; i < m_N; ++i)
+      {
+        SortedInsert(into.m_Minima, into.m_IndicesOfMinima, from.m_Minima[i], from.m_IndicesOfMinima[i]);
+      }
+    }
+    if (m_ComputeMaxima)
+    {
+      for (unsigned int i = 0; i < m_N; ++i)
+      {
+        SortedInsert(into.m_Maxima,
+                     into.m_IndicesOfMaxima,
+                     from.m_Maxima[i],
+                     from.m_IndicesOfMaxima[i],
+                     std::greater<PixelType>());
+      }
+    }
+  };
+  bridge::ParallelReducer<Extrema, bridge::ImageRegionReduceKey<ImageDimension>, decltype(mergeExtrema)> reducer(
+    mergeExtrema);
+
   typename MultiThreaderBase::Pointer mt = MultiThreaderBase::New();
   mt->template ParallelizeImageRegion<ImageDimension>(
     m_Region,
-    [this](const RegionType & region) {
+    [this, &reducer](const RegionType & region) {
       thread_local ValueVector mins;
       thread_local ValueVector maxs;
       thread_local IndexVector minInd;
@@ -115,24 +139,18 @@ NMinimaMaximaImageCalculator<TInputImage>::InternalCompute()
         }
       }
 
-      // merge
-      std::lock_guard<std::mutex> mutexHolder(m_Mutex);
-      if (m_ComputeMinima)
-      {
-        for (unsigned i = 0; i < m_N; i++)
-        {
-          SortedInsert(m_Minima, m_IndicesOfMinima, mins[i], minInd[i]);
-        }
-      }
-      if (m_ComputeMaxima)
-      {
-        for (unsigned i = 0; i < m_N; i++)
-        {
-          SortedInsert(m_Maxima, m_IndicesOfMaxima, maxs[i], maxInd[i], compGreater);
-        }
-      }
+      reducer.Deposit(bridge::MakeReduceKey(region), Extrema{ mins, minInd, maxs, maxInd });
     },
     nullptr);
+
+  Extrema extrema{
+    std::move(m_Minima), std::move(m_IndicesOfMinima), std::move(m_Maxima), std::move(m_IndicesOfMaxima)
+  };
+  reducer.ReduceInto(extrema);
+  m_Minima = std::move(extrema.m_Minima);
+  m_IndicesOfMinima = std::move(extrema.m_IndicesOfMinima);
+  m_Maxima = std::move(extrema.m_Maxima);
+  m_IndicesOfMaxima = std::move(extrema.m_IndicesOfMaxima);
 }
 
 template <typename TInputImage>

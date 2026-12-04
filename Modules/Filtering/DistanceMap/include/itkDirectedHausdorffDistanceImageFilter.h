@@ -22,7 +22,7 @@
 #include "itkNumericTraits.h"
 #include "itkArray.h"
 #include "itkCompensatedSummation.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 
 namespace itk
 {
@@ -188,7 +188,26 @@ private:
   RealType m_AverageHausdorffDistance{};
   bool     m_UseImageSpacing{ true };
 
-  std::mutex m_Mutex{};
+  struct WorkUnitResult
+  {
+    RealType                 m_MaxDistance{};
+    IdentifierType           m_PixelCount{};
+    CompensatedSummationType m_Sum{};
+  };
+
+  struct MergeWorkUnitResults
+  {
+    void
+    operator()(WorkUnitResult & into, WorkUnitResult & from) const
+    {
+      into.m_MaxDistance = std::max(into.m_MaxDistance, from.m_MaxDistance);
+      into.m_PixelCount += from.m_PixelCount;
+      into.m_Sum += from.m_Sum;
+    }
+  };
+
+  bridge::ParallelReducer<WorkUnitResult, bridge::ImageRegionReduceKey<ImageDimension>, MergeWorkUnitResults>
+    m_Reducer{};
 }; // end of class
 } // end namespace itk
 

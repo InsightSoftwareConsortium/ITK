@@ -23,7 +23,6 @@
 #include "itkImageDuplicator.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
-#include <mutex>
 #include "itkProgressTransformer.h"
 
 namespace itk
@@ -143,6 +142,7 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::GenerateData()
     // Multithread processing to multiply each element of the composed field by 1 / spacing
     this->m_MeanErrorNorm = RealType{};
     this->m_MaxErrorNorm = RealType{};
+    m_ErrorNormReducer.Clear();
 
     float               newProgress = static_cast<float>(2 * iteration - 1) / (2 * m_MaximumNumberOfIterations);
     ProgressTransformer pt(oldProgress, newProgress, this);
@@ -154,7 +154,10 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::GenerateData()
       },
       pt.GetProcessObject());
 
-    this->m_MeanErrorNorm /= static_cast<RealType>(numberOfPixelsInRegion);
+    ErrorNorms errorNorms{};
+    m_ErrorNormReducer.ReduceInto(errorNorms);
+    this->m_MeanErrorNorm = errorNorms.m_Sum / static_cast<RealType>(numberOfPixelsInRegion);
+    this->m_MaxErrorNorm = errorNorms.m_Maximum;
 
     this->m_Epsilon = 0.5;
     if (iteration == 1)
@@ -248,14 +251,7 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::DynamicThreadedGe
       ItS.Set(scaledNorm);
       ItE.Set(-displacement);
     }
-    {
-      const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-      this->m_MeanErrorNorm += localMean;
-      if (this->m_MaxErrorNorm < localMax)
-      {
-        this->m_MaxErrorNorm = localMax;
-      }
-    }
+    m_ErrorNormReducer.Deposit(bridge::MakeReduceKey(region), ErrorNorms{ localMean, localMax });
   }
 }
 

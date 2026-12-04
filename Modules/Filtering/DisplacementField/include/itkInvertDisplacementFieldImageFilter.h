@@ -20,8 +20,9 @@
 
 #include "itkImageToImageFilter.h"
 #include "itkVectorInterpolateImageFunction.h"
+#include "itkBridgeParallelReducer.h"
 #include "itkVectorLinearInterpolateImageFunction.h"
-#include <mutex>
+#include <utility>
 
 namespace itk
 {
@@ -246,7 +247,23 @@ private:
   SpacingType m_DisplacementFieldSpacing{};
   bool        m_DoThreadedEstimateInverse{ false };
   bool        m_EnforceBoundaryCondition{ true };
-  std::mutex  m_Mutex{};
+
+  struct ErrorNorms
+  {
+    RealType m_Sum{};
+    RealType m_Maximum{};
+  };
+  struct MergeErrorNorms
+  {
+    void
+    operator()(ErrorNorms & into, ErrorNorms & from) const
+    {
+      into.m_Sum += from.m_Sum;
+      into.m_Maximum = std::max(into.m_Maximum, from.m_Maximum);
+    }
+  };
+  bridge::ParallelReducer<ErrorNorms, bridge::ImageRegionReduceKey<ImageDimension>, MergeErrorNorms>
+    m_ErrorNormReducer{};
 };
 
 } // end namespace itk

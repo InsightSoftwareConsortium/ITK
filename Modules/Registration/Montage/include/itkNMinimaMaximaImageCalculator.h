@@ -21,7 +21,7 @@
 #include "itkMacro.h"
 #include "itkObject.h"
 #include "itkObjectFactory.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 #include <vector>
 
 namespace itk
@@ -147,7 +147,13 @@ private:
   bool       m_RegionSetByUser{ false };
   bool       m_ComputeMaxima{ true };
   bool       m_ComputeMinima{ true };
-  std::mutex m_Mutex;
+  struct Extrema
+  {
+    ValueVector m_Minima;
+    IndexVector m_IndicesOfMinima;
+    ValueVector m_Maxima;
+    IndexVector m_IndicesOfMaxima;
+  };
 };
 } // end namespace itk
 
