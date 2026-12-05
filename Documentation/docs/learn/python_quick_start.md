@@ -103,6 +103,24 @@ itk_mesh = itk.mesh_from_dict(mesh_dict)
 itk.meshwrite(itk_mesh, output_mesh_filename)
 ```
 
+Use `itk.dict_from_pointset` and `itk.pointset_from_dict` to round-trip an
+`itk.PointSet` through a dictionary. The dictionary stores the coordinates as a
+flat NumPy array and the values associated with the points as a separate array.
+
+```python
+import itk
+import numpy as np
+
+coordinates = np.array([[0.0, 1.0, 2.0], [3.0, 4.0, 5.0]])
+point_values = np.array([10.0, 20.0], dtype=np.float32)
+point_set = itk.PointSet[itk.F, 3].New()
+point_set.SetPointsByCoordinates(coordinates)
+point_set.SetPointData(itk.vector_container_from_array(point_values))
+
+point_set_dict = itk.dict_from_pointset(point_set)
+restored_point_set = itk.pointset_from_dict(point_set_dict)
+```
+
 ITK's `itk.Transform` class also works seamlessly with NumPy:
 
 ```python
