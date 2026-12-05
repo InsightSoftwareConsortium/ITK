@@ -19,6 +19,7 @@
 #define itkAnisotropicDiffusionFunction_h
 
 #include "itkFiniteDifferenceFunction.h"
+#include "itkIntTypes.h"
 
 namespace itk
 {
@@ -208,6 +209,22 @@ public:
     m_AverageGradientMagnitudeSquared = c;
   }
 
+  /** Set/Get the number of work units for CalculateAverageGradientMagnitudeSquared().
+   * AnisotropicDiffusionImageFilter passes its own. Zero, the default, uses the
+   * multithreader's default. */
+  /** @ITKStartGrouping */
+  void
+  SetNumberOfWorkUnits(ThreadIdType numberOfWorkUnits)
+  {
+    m_NumberOfWorkUnits = numberOfWorkUnits;
+  }
+  [[nodiscard]] ThreadIdType
+  GetNumberOfWorkUnits() const
+  {
+    return m_NumberOfWorkUnits;
+  }
+  /** @ITKEndGrouping */
+
   /** Returns the time step supplied by the user.  We don't need to use the
    * global data supplied since we are returning a fixed value.  */
   TimeStepType
@@ -251,6 +268,8 @@ private:
   double       m_AverageGradientMagnitudeSquared{};
   double       m_ConductanceParameter{};
   TimeStepType m_TimeStep{};
+
+  ThreadIdType m_NumberOfWorkUnits{ 0 };
 };
 } // end namespace itk
 
