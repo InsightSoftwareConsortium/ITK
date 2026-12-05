@@ -266,6 +266,23 @@ ImageSink<TInputImage>::StreamedGenerateData(unsigned int inputRequestedRegionNu
     pt.GetProcessObject());
 }
 
+template <typename TInputImage>
+template <typename TPartial, typename TAccumulate, typename TMerge>
+TPartial
+ImageSink<TInputImage>::ParallelReduceCurrentInputRegion(unsigned int     inputRequestedRegionNumber,
+                                                         const TPartial & identity,
+                                                         TAccumulate      accumulate,
+                                                         TMerge           merge)
+{
+  const ThreadIdType  total = this->GetNumberOfInputRequestedRegions();
+  const float         oldProgress = static_cast<float>(inputRequestedRegionNumber) / total;
+  const float         newProgress = static_cast<float>(inputRequestedRegionNumber + 1) / total;
+  ProgressTransformer progressTransformer(oldProgress, newProgress, this);
+
+  return this->GetMultiThreader()->template ParallelReduceImageRegion<InputImageDimension>(
+    m_CurrentInputRegion, identity, std::move(accumulate), std::move(merge), progressTransformer.GetProcessObject());
+}
+
 } // namespace itk
 
 #endif // itkImageSink_hxx
