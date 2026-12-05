@@ -20,8 +20,8 @@
 
 #include "itkImageToImageFilter.h"
 #include "itkNumericTraits.h"
-#include "itkArray.h"
 #include "itkImage.h"
+#include <utility>
 
 namespace itk
 {
@@ -137,24 +137,8 @@ protected:
   void
   AllocateOutputs() override;
 
-  /** Initialize some accumulators before the threads run. */
   void
-  BeforeThreadedGenerateData() override;
-
-  /** Do final mean and variance computation from data accumulated in threads.
-   */
-  void
-  AfterThreadedGenerateData() override;
-
-  /** Multi-thread version GenerateData. */
-  void
-  ThreadedGenerateData(const RegionType & outputRegionForThread, ThreadIdType threadId) override;
-
-  void
-  DynamicThreadedGenerateData(const RegionType &) override
-  {
-    itkExceptionStringMacro("This class requires threadId so it must use classic multi-threading model");
-  }
+  GenerateData() override;
 
   // Override since the filter needs all the data for the algorithm
   void
@@ -169,10 +153,14 @@ private:
 
   typename DistanceMapType::Pointer m_DistanceMap{};
 
-  Array<RealType>       m_MeanDistance{};
-  Array<IdentifierType> m_Count{};
-  RealType              m_ContourDirectedMeanDistance{};
-  bool                  m_UseImageSpacing{ true };
+  // (sum of distances, contour pixel count)
+  using SumAndCountType = std::pair<RealType, IdentifierType>;
+
+  void
+  AccumulateRegion(const RegionType & region, SumAndCountType & sumAndCount) const;
+
+  RealType m_ContourDirectedMeanDistance{};
+  bool     m_UseImageSpacing{ true };
 };
 } // end namespace itk
 

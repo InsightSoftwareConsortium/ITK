@@ -179,15 +179,15 @@ public:
     // need copy constructor because of smart pointer to histogram
     LabelStatistics(const LabelStatistics & l)
       : m_Count(l.m_Count)
-      , m_BoundingBox(l.m_BoundingBox)
-      , m_Histogram(l.m_Histogram)
+      , m_Minimum(l.m_Minimum)
       , m_Maximum(l.m_Maximum)
       , m_Mean(l.m_Mean)
-      , m_Minimum(l.m_Minimum)
-      , m_Sigma(l.m_Sigma)
       , m_Sum(l.m_Sum)
       , m_SumOfSquares(l.m_SumOfSquares)
+      , m_Sigma(l.m_Sigma)
       , m_Variance(l.m_Variance)
+      , m_BoundingBox(l.m_BoundingBox)
+      , m_Histogram(l.m_Histogram)
     {}
 
     LabelStatistics(LabelStatistics &&) = default;
@@ -380,7 +380,11 @@ protected:
   {
     this->AllocateOutputs();
     m_LabelStatistics.clear();
+    m_Histograms.clear();
   }
+
+  void
+  StreamedGenerateData(unsigned int inputRequestedRegionNumber) override;
 
   /** Do final mean and variance computation from data accumulated in threads.
    */
@@ -388,11 +392,20 @@ protected:
   AfterStreamedGenerateData() override;
 
   void
-  ThreadedStreamedGenerateData(const RegionType &) override;
+  ThreadedStreamedGenerateData(const RegionType &) override
+  {}
 
 private:
   void
   MergeMap(MapType &, MapType &) const;
+
+  using HistogramMapType = std::unordered_map<LabelPixelType, HistogramPointer>;
+
+  static void
+  AddHistogram(HistogramType & into, const HistogramType & from);
+
+  static void
+  MergeHistogramMap(HistogramMapType & into, HistogramMapType & from);
 
   MapType                       m_LabelStatistics{};
   ValidLabelValuesContainerType m_ValidLabelValues{};
@@ -404,7 +417,12 @@ private:
   RealType m_LowerBound{};
   RealType m_UpperBound{};
 
-  std::mutex m_Mutex{};
+  void
+  AccumulateRegion(const RegionType & region, MapType & localStatistics);
+
+  // Histogram counts are exact in any order and costly to merge, so work units merge them as they finish.
+  HistogramMapType m_Histograms{};
+  std::mutex       m_HistogramMutex{};
 
 }; // end of class
 } // end namespace itk
