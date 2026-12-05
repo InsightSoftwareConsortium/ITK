@@ -82,8 +82,8 @@ operator<<(std::ostream & out, const DiffusionTensor3DReconstructionImageFilterE
    \endcode
  * Note that this method is used to specify both the reference and gradient images.
  * This is convenient when the DWI images are read in using the
- * <a href="https://wiki.na-mic.org/Wiki/index.php/NAMIC_Wiki:DTI:Nrrd_format">NRRD</a>
- * format. Like the Nrrd format, the reference images are those components of the
+ * NRRD format, whose DWMRI_gradient_NNNN header keys give one gradient
+ * direction per component. Like the Nrrd format, the reference images are those components of the
  * vectorImage whose gradient direction is (0,0,0). If more than one reference image
  * is present, they are averaged prior to applying the Stejskal-Tanner equations.
  *
