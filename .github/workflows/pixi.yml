@@ -213,6 +213,30 @@ jobs:
           if: always()
           run: pixi run -e cxx ccache --show-stats
 
+    System-Eigen:
+      runs-on: ubuntu-24.04
+      steps:
+        - name: Checkout
+          uses: actions/checkout@v5
+
+        - name: Install Eigen 3.4.0 and Ninja
+          run: |
+            sudo apt-get -o Acquire::ForceIPv4=true -o Acquire::Retries=5 update
+            sudo apt-get -o Acquire::ForceIPv4=true -o Acquire::Retries=5 \
+              install -y --no-install-recommends 'libeigen3-dev=3.4.0-*' ninja-build
+
+        - name: Configure
+          run: >-
+            cmake -S . -B build -G Ninja
+            -DCMAKE_BUILD_TYPE:STRING=Release
+            -DBUILD_TESTING:BOOL=OFF
+            -DBUILD_EXAMPLES:BOOL=OFF
+            -DITK_USE_SYSTEM_EIGEN:BOOL=ON
+            -DEigen3_DIR:PATH=/usr/share/eigen3/cmake
+
+        - name: Build
+          run: cmake --build build
+
     prune-superseded-caches:
       # Background housekeeping: removes ccache entries whose SHA-suffixed
       # key has been superseded by a newer build of the same (ref, OS).
