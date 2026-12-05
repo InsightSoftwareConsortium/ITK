@@ -19,7 +19,6 @@
 #define itkRecursiveGaussianImageFilter_hxx
 
 #include "itkObjectFactory.h"
-#include <new>
 
 namespace itk
 {

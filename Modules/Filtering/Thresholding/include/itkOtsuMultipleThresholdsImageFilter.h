@@ -19,7 +19,6 @@
 #define itkOtsuMultipleThresholdsImageFilter_h
 
 #include "itkImageToImageFilter.h"
-#include "itkFixedArray.h"
 #include "itkOtsuMultipleThresholdsCalculator.h"
 #include "itkScalarImageToHistogramGenerator.h"
 

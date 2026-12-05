@@ -22,7 +22,6 @@
 
 #include "itkSobelOperator.h"
 #include "itkNeighborhoodOperatorImageFilter.h"
-#include "itkPoint.h"
 #include "itkCastImageFilter.h"
 #include "itkResampleImageFilter.h"
 

@@ -21,7 +21,6 @@
 #include "itkFlipImageFilter.h"
 #include "itkForwardFFTImageFilter.h"
 #include "itkInverseFFTImageFilter.h"
-#include "itkImageRegionIterator.h"
 #include "itkSquareImageFilter.h"
 #include "itkMultiplyImageFilter.h"
 #include "itkDivideImageFilter.h"

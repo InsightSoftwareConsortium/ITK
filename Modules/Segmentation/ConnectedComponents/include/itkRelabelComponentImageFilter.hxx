@@ -18,10 +18,7 @@
 #ifndef itkRelabelComponentImageFilter_hxx
 #define itkRelabelComponentImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkNumericTraits.h"
-#include "itkProgressReporter.h"
-#include "itkProgressTransformer.h"
 #include "itkImageScanlineIterator.h"
 #include <map>
 #include <utility>

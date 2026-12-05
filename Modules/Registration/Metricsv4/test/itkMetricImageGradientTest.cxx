@@ -18,13 +18,10 @@
 #include "itkImage.h"
 #include "itkMath.h"
 #include "itkIntTypes.h"
-#include "itkTestingMacros.h"
 #include "itkCentralDifferenceImageFunction.h"
 #include "itkResampleImageFilter.h"
 #include "itkAffineTransform.h"
-#include "itkContinuousIndex.h"
 #include <iomanip>
-#include "itkLinearInterpolateImageFunction.h"
 #include "itkImageFileWriter.h"
 #include "itkImageToImageMetricv4.h"
 

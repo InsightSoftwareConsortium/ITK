@@ -21,7 +21,6 @@
 #include "itkIndexRange.h"
 #include "itkIntTypes.h" // For size_t.
 #include "itkMath.h"
-#include "itkObject.h"
 #include <array>
 
 namespace itk

@@ -19,7 +19,6 @@
 #define itkEllipsoidInteriorExteriorSpatialFunction_hxx
 
 #include "itkMath.h"
-#include <cmath>
 
 namespace itk
 {

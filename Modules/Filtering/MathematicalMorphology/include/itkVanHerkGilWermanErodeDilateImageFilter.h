@@ -19,7 +19,6 @@
 #define itkVanHerkGilWermanErodeDilateImageFilter_h
 
 #include "itkKernelImageFilter.h"
-#include "itkProgressReporter.h"
 #include "itkBresenhamLine.h"
 
 namespace itk

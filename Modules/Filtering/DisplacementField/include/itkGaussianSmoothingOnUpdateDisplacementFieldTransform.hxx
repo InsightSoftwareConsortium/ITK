@@ -19,13 +19,11 @@
 #define itkGaussianSmoothingOnUpdateDisplacementFieldTransform_hxx
 
 
-#include "itkAddImageFilter.h"
 #include "itkGaussianOperator.h"
 #include "itkImageAlgorithm.h"
 #include "itkImageDuplicator.h"
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImportImageFilter.h"
-#include "itkMultiplyImageFilter.h"
 #include "itkVectorNeighborhoodOperatorImageFilter.h"
 #include "itkPrintHelper.h"
 

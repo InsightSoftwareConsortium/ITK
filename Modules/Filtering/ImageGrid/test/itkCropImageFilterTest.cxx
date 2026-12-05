@@ -21,7 +21,6 @@
 #include "itkSimpleFilterWatcher.h"
 #include "itkTestingMacros.h"
 
-#include <iostream>
 #include <numeric> // For iota.
 
 int

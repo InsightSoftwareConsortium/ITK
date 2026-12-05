@@ -18,7 +18,6 @@
 
 #include "itkOrImageFilter.h"
 #include "itkImageFileWriter.h"
-#include "itkImageRegionIteratorWithIndex.h"
 #include "itkTestingMacros.h"
 
 

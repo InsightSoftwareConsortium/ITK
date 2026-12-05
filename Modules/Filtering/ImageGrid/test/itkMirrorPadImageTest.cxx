@@ -21,7 +21,6 @@
 #include "itkSimpleFilterWatcher.h"
 #include "itkImageBufferRange.h"
 
-#include <fstream>
 #include <numeric> // For iota.
 
 //

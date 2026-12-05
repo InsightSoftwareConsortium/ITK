@@ -18,7 +18,6 @@
 #ifndef itkGradientVectorFlowImageFilter_h
 #define itkGradientVectorFlowImageFilter_h
 
-#include "vnl/vnl_matrix_fixed.h"
 #include "itkMath.h"
 #include "itkImage.h"
 #include "itkVector.h"

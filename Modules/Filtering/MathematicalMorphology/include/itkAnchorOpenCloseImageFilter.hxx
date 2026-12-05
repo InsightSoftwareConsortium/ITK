@@ -19,9 +19,7 @@
 #define itkAnchorOpenCloseImageFilter_hxx
 
 #include "itkImageAlgorithm.h"
-#include "itkNeighborhoodAlgorithm.h"
 #include "itkAnchorUtilities.h"
-#include "itkImageRegionIterator.h"
 #include "itkIndexRange.h"
 #include "itkPrintHelper.h"
 

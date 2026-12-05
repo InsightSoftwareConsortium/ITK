@@ -19,9 +19,6 @@
 #define itkResourceProbesCollectorBase_h
 
 
-#include "itkResourceProbe.h"
-#include "itkMemoryUsageObserver.h"
-
 namespace itk
 {
 /** \class ResourceProbesCollectorBase

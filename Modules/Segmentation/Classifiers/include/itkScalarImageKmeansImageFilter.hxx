@@ -24,7 +24,6 @@
 
 #include "itkDistanceToCentroidMembershipFunction.h"
 
-#include "itkProgressReporter.h"
 #include "itkPrintHelper.h"
 
 namespace itk

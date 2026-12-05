@@ -18,7 +18,6 @@
 #include "itkNumberToString.h"
 #include "double-conversion/double-to-string.h"
 
-#include <sstream>
 
 namespace
 {

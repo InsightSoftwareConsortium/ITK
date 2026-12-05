@@ -19,10 +19,7 @@
 #ifndef itkFFTPadImageFilter_hxx
 #define itkFFTPadImageFilter_hxx
 
-#include "itkProgressAccumulator.h"
 #include "itkNumericTraits.h"
-#include "itkPadImageFilter.h"
-#include "itkChangeInformationImageFilter.h"
 #include "itkForwardFFTImageFilter.h"
 #include "itkMath.h"
 

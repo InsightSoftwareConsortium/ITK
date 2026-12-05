@@ -18,7 +18,6 @@
 #ifndef itkQuadEdgeMeshPolygonCell_h
 #define itkQuadEdgeMeshPolygonCell_h
 
-#include "itkTriangleCell.h"
 #include "itkQuadEdgeMeshLineCell.h"
 namespace itk
 {

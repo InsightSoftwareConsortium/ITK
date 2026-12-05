@@ -18,7 +18,6 @@
 #ifndef itkStatisticsPositionLabelMapFilter_hxx
 #define itkStatisticsPositionLabelMapFilter_hxx
 
-#include "itkLabelMapUtilities.h"
 #include "itkStatisticsLabelObjectAccessors.h"
 
 

@@ -22,7 +22,6 @@
 #include "itkImportImageContainer.h"
 #include "itkDefaultPixelAccessor.h"
 #include "itkDefaultPixelAccessorFunctor.h"
-#include "itkContinuousIndex.h"
 
 namespace itk
 {

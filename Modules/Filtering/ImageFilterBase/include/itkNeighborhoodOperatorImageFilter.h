@@ -19,7 +19,6 @@
 #define itkNeighborhoodOperatorImageFilter_h
 
 #include "itkImageToImageFilter.h"
-#include "itkNeighborhoodOperator.h"
 #include "itkImage.h"
 #include "itkZeroFluxNeumannBoundaryCondition.h"
 

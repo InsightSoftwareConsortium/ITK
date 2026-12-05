@@ -19,8 +19,6 @@
 #define itkMeanSquaresImageToImageMetric_hxx
 
 #include "itkCovariantVector.h"
-#include "itkImageRegionIterator.h"
-#include "itkImageIterator.h"
 #include "itkMath.h"
 #include "itkMakeUniqueForOverwrite.h"
 

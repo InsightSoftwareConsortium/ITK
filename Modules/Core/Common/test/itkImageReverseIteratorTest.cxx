@@ -19,7 +19,6 @@
 #include <iostream>
 
 #include "itkImageRegionReverseIterator.h"
-#include "itkImageRegionReverseConstIterator.h"
 
 
 // This routine is used to make sure that we call the "const" version

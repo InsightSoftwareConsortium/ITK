@@ -18,7 +18,6 @@
 #ifndef itkGradientMagnitudeRecursiveGaussianImageFilter_h
 #define itkGradientMagnitudeRecursiveGaussianImageFilter_h
 
-#include "itkNthElementImageAdaptor.h"
 #include "itkImage.h"
 #include "itkPixelTraits.h"
 #include "itkRecursiveGaussianImageFilter.h"

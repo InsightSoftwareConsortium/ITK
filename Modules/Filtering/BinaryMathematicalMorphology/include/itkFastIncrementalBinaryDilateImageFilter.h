@@ -19,7 +19,6 @@
 #define itkFastIncrementalBinaryDilateImageFilter_h
 
 #include <vector>
-#include <queue>
 #include "itkBinaryDilateImageFilter.h"
 #include "itkConceptChecking.h"
 

@@ -23,7 +23,6 @@
 #include "itkMacro.h"
 #include "ITKKLMRegionGrowingExport.h"
 #include "itkMath.h"
-#include "vnl/vnl_vector.h"
 
 namespace itk
 {

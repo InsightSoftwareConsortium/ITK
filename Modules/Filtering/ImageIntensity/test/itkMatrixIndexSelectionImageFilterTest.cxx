@@ -22,7 +22,6 @@
 #include "itkTestingMacros.h"
 
 #include <algorithm> // For fill.
-#include <fstream>
 
 int
 itkMatrixIndexSelectionImageFilterTest(int argc, char * argv[])

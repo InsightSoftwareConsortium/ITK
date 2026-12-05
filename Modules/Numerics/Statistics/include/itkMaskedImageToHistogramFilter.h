@@ -20,7 +20,6 @@
 
 #include "itkHistogram.h"
 #include "itkImageToHistogramFilter.h"
-#include "itkSimpleDataObjectDecorator.h"
 
 namespace itk::Statistics
 {

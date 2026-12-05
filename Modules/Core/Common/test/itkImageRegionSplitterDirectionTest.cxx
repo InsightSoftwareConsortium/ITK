@@ -19,7 +19,6 @@
 #include "itkImageRegionSplitterDirection.h"
 #include "itkImageRegion.h"
 #include "itkTestingMacros.h"
-#include <iostream>
 
 int
 itkImageRegionSplitterDirectionTest(int, char *[])

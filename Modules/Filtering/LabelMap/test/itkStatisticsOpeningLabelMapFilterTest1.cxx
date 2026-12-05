@@ -22,7 +22,6 @@
 
 #include "itkLabelImageToStatisticsLabelMapFilter.h"
 #include "itkStatisticsOpeningLabelMapFilter.h"
-#include "itkShapeOpeningLabelMapFilter.h"
 
 #include "itkTestingMacros.h"
 

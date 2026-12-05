@@ -18,7 +18,6 @@
 #ifndef itkGroupSpatialObject_h
 #define itkGroupSpatialObject_h
 
-#include <list>
 
 #include "itkSpatialObject.h"
 

@@ -18,8 +18,6 @@
 #ifndef itkBinomialBlurImageFilter_h
 #define itkBinomialBlurImageFilter_h
 
-#include "itkImageFunction.h"
-#include "itkImageRegionIterator.h"
 #include "itkImageToImageFilter.h"
 #include "itkSize.h"
 

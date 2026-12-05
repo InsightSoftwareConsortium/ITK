@@ -22,7 +22,6 @@
 #include "itkNeighborhoodAllocator.h"
 #include "itkIndent.h"
 #include "itkSliceIterator.h"
-#include "vnl/vnl_vector.h"
 #include "itkOffset.h"
 #include <vector>
 

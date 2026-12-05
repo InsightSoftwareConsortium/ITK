@@ -18,7 +18,6 @@
 #ifndef itkDenseFrequencyContainer2_h
 #define itkDenseFrequencyContainer2_h
 
-#include <map>
 #include "itkValarrayImageContainer.h"
 #include "itkMeasurementVectorTraits.h"
 #include "ITKStatisticsExport.h"

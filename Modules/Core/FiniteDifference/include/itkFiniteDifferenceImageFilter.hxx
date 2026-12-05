@@ -18,7 +18,6 @@
 #ifndef itkFiniteDifferenceImageFilter_hxx
 #define itkFiniteDifferenceImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkMacro.h"
 #include "itkEventObject.h"
 

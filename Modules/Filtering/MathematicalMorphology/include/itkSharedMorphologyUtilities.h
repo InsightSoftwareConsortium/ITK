@@ -18,7 +18,6 @@
 #ifndef itkSharedMorphologyUtilities_h
 #define itkSharedMorphologyUtilities_h
 
-#include <list>
 #include <vector>
 
 namespace itk

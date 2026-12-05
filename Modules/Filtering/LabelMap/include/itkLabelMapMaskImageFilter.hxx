@@ -19,7 +19,6 @@
 #define itkLabelMapMaskImageFilter_hxx
 
 #include "itkNumericTraits.h"
-#include "itkProgressReporter.h"
 #include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageAlgorithm.h"

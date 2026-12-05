@@ -19,8 +19,6 @@
 #include "itkCrossHelper.h"
 #include "itkGTest.h"
 
-#include <iostream>
-
 
 TEST(CrossHelper, ConvertedLegacyTest)
 {

@@ -18,7 +18,6 @@
 
 
 #include "itkTransformFileWriter.h"
-#include "itkTestingMacros.h"
 
 int
 itkTransformFileWriterTest(int, char *[])

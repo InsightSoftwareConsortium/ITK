@@ -19,7 +19,6 @@
 #define itkAnchorErodeDilateImageFilter_h
 
 #include "itkKernelImageFilter.h"
-#include "itkProgressReporter.h"
 #include "itkAnchorErodeDilateLine.h"
 #include "itkBresenhamLine.h"
 

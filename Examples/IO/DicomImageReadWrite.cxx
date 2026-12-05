@@ -39,8 +39,6 @@
 #include "itkGDCMImageIO.h"
 // Software Guide : EndCodeSnippet
 
-#include <list>
-#include <fstream>
 
 int
 main(int argc, char * argv[])

@@ -17,7 +17,6 @@
  *=========================================================================*/
 
 #include "itkHoughTransform2DCirclesImageFilter.h"
-#include "itkThresholdImageFilter.h"
 #include "itkGradientMagnitudeImageFilter.h"
 #include "itkCastImageFilter.h"
 #include "itkMath.h"

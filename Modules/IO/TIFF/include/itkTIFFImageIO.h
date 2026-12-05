@@ -20,7 +20,6 @@
 #include "ITKIOTIFFExport.h"
 
 #include "itkImageIOBase.h"
-#include <fstream>
 
 namespace itk
 {

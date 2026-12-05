@@ -22,8 +22,6 @@
 #include "itkIntTypes.h"
 #include "itkNumericTraits.h"
 
-#include <functional>
-#include <queue>
 #include <vector>
 
 namespace itk

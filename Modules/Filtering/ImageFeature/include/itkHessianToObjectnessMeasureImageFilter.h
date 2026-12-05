@@ -18,7 +18,6 @@
 #ifndef itkHessianToObjectnessMeasureImageFilter_h
 #define itkHessianToObjectnessMeasureImageFilter_h
 
-#include "itkSymmetricSecondRankTensor.h"
 #include "itkImageToImageFilter.h"
 
 namespace itk

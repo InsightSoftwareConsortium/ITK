@@ -18,7 +18,6 @@
 #ifndef itkImageToNeighborhoodSampleAdaptor_h
 #define itkImageToNeighborhoodSampleAdaptor_h
 
-#include <typeinfo>
 #include <vector>
 #include <iostream>
 

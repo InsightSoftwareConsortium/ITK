@@ -18,6 +18,6 @@
 #ifndef itkImageReverseConstIterator_h
 #define itkImageReverseConstIterator_h
 
-#include "itkImageReverseIterator.h"
+#include "itkImageReverseIterator.h" // IWYU pragma: export
 
 #endif

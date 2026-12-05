@@ -19,14 +19,12 @@
 #define itkBinaryMedianImageFilter_hxx
 
 #include "itkConstNeighborhoodIterator.h"
-#include "itkNeighborhoodInnerProduct.h"
 #include "itkImageRegionIterator.h"
 #include "itkNeighborhoodAlgorithm.h"
 #include "itkOffset.h"
 #include "itkTotalProgressReporter.h"
 
 #include <vector>
-#include <algorithm>
 #include "itkMath.h"
 
 namespace itk

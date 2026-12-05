@@ -19,7 +19,6 @@
 #define itkLabelMapOverlayImageFilter_hxx
 
 #include "itkNumericTraits.h"
-#include "itkProgressReporter.h"
 #include "itkImageScanlineIterator.h"
 #include "itkProgressTransformer.h"
 

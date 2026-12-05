@@ -20,7 +20,6 @@
 
 #include "itkImageToImageFilter.h"
 #include "itkNeighborhoodIterator.h"
-#include "itkConstSliceIterator.h"
 #include "itkConstantBoundaryCondition.h"
 #include "itkImageRegionIterator.h"
 

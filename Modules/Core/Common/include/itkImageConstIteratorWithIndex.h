@@ -18,6 +18,6 @@
 #ifndef itkImageConstIteratorWithIndex_h
 #define itkImageConstIteratorWithIndex_h
 
-#include "itkImageIteratorWithIndex.h"
+#include "itkImageIteratorWithIndex.h" // IWYU pragma: export
 
 #endif

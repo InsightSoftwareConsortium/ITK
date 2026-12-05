@@ -19,8 +19,6 @@
 #define itkDeref_h
 
 #include "itkMacro.h"
-#include <string>
-#include <typeinfo>
 
 namespace itk
 {

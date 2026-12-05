@@ -20,7 +20,6 @@
 
 #include "itkNeighborhoodOperatorImageFilter.h"
 #include "itkGaussianDerivativeOperator.h"
-#include "itkImageRegionIterator.h"
 #include "itkProgressAccumulator.h"
 #include "itkStreamingImageFilter.h"
 

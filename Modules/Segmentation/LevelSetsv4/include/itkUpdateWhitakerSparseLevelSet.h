@@ -20,10 +20,8 @@
 #define itkUpdateWhitakerSparseLevelSet_h
 
 #include "itkImage.h"
-#include "itkDiscreteLevelSetImage.h"
 #include "itkWhitakerSparseLevelSetImage.h"
 #include "itkShapedNeighborhoodIterator.h"
-#include "itkNeighborhoodAlgorithm.h"
 #include "itkLabelMapToLabelImageFilter.h"
 #include "itkLabelImageToLabelMapFilter.h"
 

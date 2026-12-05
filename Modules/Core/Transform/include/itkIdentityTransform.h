@@ -18,7 +18,6 @@
 #ifndef itkIdentityTransform_h
 #define itkIdentityTransform_h
 
-#include "itkObject.h"
 #include "itkPoint.h"
 #include "itkCovariantVector.h"
 #include "vnl/vnl_vector_fixed.h"

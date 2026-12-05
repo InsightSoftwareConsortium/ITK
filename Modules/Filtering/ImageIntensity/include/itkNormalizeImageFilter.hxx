@@ -18,7 +18,6 @@
 #ifndef itkNormalizeImageFilter_hxx
 #define itkNormalizeImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkProgressAccumulator.h"
 
 namespace itk

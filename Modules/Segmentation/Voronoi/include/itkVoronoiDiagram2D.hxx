@@ -18,7 +18,6 @@
 #ifndef itkVoronoiDiagram2D_hxx
 #define itkVoronoiDiagram2D_hxx
 
-#include <algorithm>
 
 namespace itk
 {

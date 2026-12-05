@@ -17,7 +17,6 @@
  *=========================================================================*/
 
 #include "itkMinimumImageFilter.h"
-#include "itkImageRegionIteratorWithIndex.h"
 #include "itkTestingMacros.h"
 
 

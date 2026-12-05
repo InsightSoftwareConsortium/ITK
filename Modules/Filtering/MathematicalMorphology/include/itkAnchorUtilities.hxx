@@ -20,7 +20,6 @@
 
 #include "itkImageRegionConstIterator.h"
 #include "itkIndexRange.h"
-#include "itkNeighborhoodAlgorithm.h"
 
 namespace itk
 {

@@ -20,9 +20,7 @@
 #include "itkTxtTransformIO.h"
 #include "itksys/SystemTools.hxx"
 #include "vnl/vnl_matlab_read.h"
-#include "vnl/vnl_matlab_write.h"
 #include "itkTransformFileReader.h"
-#include "itkCompositeTransform.h"
 #include "itkCompositeTransformIOHelper.h"
 #include "itkNumberToString.h"
 #include <sstream>

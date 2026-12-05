@@ -20,7 +20,6 @@
 
 #include "itkSymmetricSecondRankTensor.h"
 #include "itkArray2D.h"
-#include <iomanip>
 #include <array>
 #include <set>
 #include "itkTestingMacros.h"

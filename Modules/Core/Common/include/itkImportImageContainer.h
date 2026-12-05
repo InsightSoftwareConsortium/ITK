@@ -20,7 +20,6 @@
 
 #include "itkObject.h"
 #include "itkObjectFactory.h"
-#include <utility>
 
 namespace itk
 {

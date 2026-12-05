@@ -20,7 +20,6 @@
 
 #include "itkImageLinearConstIteratorWithIndex.h"
 #include "itkImageScanlineConstIterator.h"
-#include "itkTotalProgressReporter.h"
 #include <algorithm> // For min and max.
 #include "itkPrintHelper.h"
 

@@ -18,7 +18,6 @@
 #ifndef itkVanHerkGilWermanErodeDilateImageFilter_hxx
 #define itkVanHerkGilWermanErodeDilateImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkTotalProgressReporter.h"
 #include "itkVanHerkGilWermanUtilities.h"
 

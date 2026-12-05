@@ -18,7 +18,6 @@
 #ifndef itkFFTDiscreteGaussianImageFilter_hxx
 #define itkFFTDiscreteGaussianImageFilter_hxx
 
-#include "itkGaussianOperator.h"
 #include "itkGaussianImageSource.h"
 #include "itkFFTConvolutionImageFilter.h"
 

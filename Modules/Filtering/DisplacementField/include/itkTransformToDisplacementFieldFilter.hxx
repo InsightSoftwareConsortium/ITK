@@ -19,7 +19,6 @@
 #define itkTransformToDisplacementFieldFilter_hxx
 
 
-#include "itkIdentityTransform.h"
 #include "itkTotalProgressReporter.h"
 #include "itkImageScanlineIterator.h"
 

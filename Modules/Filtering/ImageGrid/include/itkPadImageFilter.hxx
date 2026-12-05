@@ -21,7 +21,6 @@
 
 #include "itkImageAlgorithm.h"
 #include "itkObjectFactory.h"
-#include "itkProgressReporter.h"
 
 namespace itk
 {

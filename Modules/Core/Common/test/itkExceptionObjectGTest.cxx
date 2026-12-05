@@ -21,7 +21,6 @@
 #include <gtest/gtest.h>
 #include <sstream>
 #include <string>
-#include <regex>
 #include "itkLightObject.h"
 #include "itkObjectFactory.h"
 

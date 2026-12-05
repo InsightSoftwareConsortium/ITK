@@ -17,7 +17,6 @@
  *=========================================================================*/
 
 #include <iostream>
-#include <cmath>
 #include "itkMath.h"
 #include "itkRealTimeClock.h"
 #include "itkGTest.h"

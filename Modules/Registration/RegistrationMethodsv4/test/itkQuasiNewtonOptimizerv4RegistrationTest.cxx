@@ -31,16 +31,11 @@
 #include "itkRegistrationParameterScalesFromPhysicalShift.h"
 
 #include "itkIdentityTransform.h"
-#include "itkTranslationTransform.h"
 #include "itkAffineTransform.h"
-#include "itkEuler2DTransform.h"
-#include "itkEuler3DTransform.h"
 #include "itkCompositeTransform.h"
 #include "itkGaussianSmoothingOnUpdateDisplacementFieldTransform.h"
-#include "itkRegistrationParameterScalesFromJacobian.h"
 
 #include "itkCastImageFilter.h"
-#include "itkLinearInterpolateImageFunction.h"
 
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

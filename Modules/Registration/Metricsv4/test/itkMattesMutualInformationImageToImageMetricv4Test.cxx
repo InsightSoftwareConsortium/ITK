@@ -21,8 +21,6 @@
 #include "itkLinearInterpolateImageFunction.h"
 #include "itkBSplineInterpolateImageFunction.h"
 #include "itkTextOutput.h"
-#include "itkBSplineSmoothingOnUpdateDisplacementFieldTransform.h"
-#include "itkImageMaskSpatialObject.h"
 #include "itkTimeProbe.h"
 #include "itkTestingMacros.h"
 

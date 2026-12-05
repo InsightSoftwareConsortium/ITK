@@ -23,7 +23,6 @@
 #include "itkRegistrationParameterScalesFromPhysicalShift.h"
 #include "itkCommand.h"
 
-#include <fstream>
 
 template <typename TFilter>
 class itkExpectationBasedPointSetMetricRegistrationTestCommandIterationUpdate : public itk::Command
