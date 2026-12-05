@@ -33,6 +33,7 @@
 #  include "itkPoolMultiThreader.h"
 #endif
 #include "itkNumericTraits.h"
+#include <cerrno>
 #include <cstdlib>
 #include <limits>
 #include <mutex>
@@ -614,6 +615,78 @@ MultiThreaderBase::ParallelizeImageRegionHelper(void * arg)
   }
 
   return ITK_THREAD_RETURN_DEFAULT_VALUE;
+}
+
+namespace
+{
+std::atomic<SizeValueType> &
+GlobalDefaultNumberOfReductionPieces()
+{
+  static std::atomic<SizeValueType> numberOfPieces{ [] {
+    std::string                     value;
+    if (itksys::SystemTools::GetEnv("ITK_GLOBAL_DEFAULT_NUMBER_OF_REDUCTION_PIECES", value))
+    {
+      const bool allDigits =
+        !value.empty() && std::all_of(value.begin(), value.end(), [](unsigned char c) { return std::isdigit(c); });
+      errno = 0;
+      const unsigned long long parsed = allDigits ? std::strtoull(value.c_str(), nullptr, 10) : 0;
+      const bool               fits = errno != ERANGE && parsed <= std::numeric_limits<SizeValueType>::max();
+      return fits ? static_cast<SizeValueType>(parsed) : SizeValueType{};
+    }
+    return SizeValueType{};
+  }() };
+  return numberOfPieces;
+}
+} // namespace
+
+void
+MultiThreaderBase::SetGlobalDefaultNumberOfReductionPieces(SizeValueType numberOfPieces)
+{
+  GlobalDefaultNumberOfReductionPieces() = numberOfPieces;
+}
+
+SizeValueType
+MultiThreaderBase::GetGlobalDefaultNumberOfReductionPieces()
+{
+  return GlobalDefaultNumberOfReductionPieces();
+}
+
+SizeValueType
+MultiThreaderBase::GetNumberOfImageRegionPieces(unsigned int         dimension,
+                                                const IndexValueType index[],
+                                                const SizeValueType  size[]) const
+{
+  const SizeValueType globalDefault = Self::GetGlobalDefaultNumberOfReductionPieces();
+  const SizeValueType maximum = std::numeric_limits<unsigned int>::max();
+  const auto          requested =
+    static_cast<unsigned int>(globalDefault > 0 ? std::min(globalDefault, maximum) : m_NumberOfWorkUnits);
+  const ImageIORegion region(dimension, index, size);
+  return ImageSourceCommon::GetGlobalDefaultSplitter()->GetNumberOfSplits(region, requested);
+}
+
+void
+MultiThreaderBase::ParallelizeImageRegionPieces(unsigned int              dimension,
+                                                const IndexValueType      index[],
+                                                const SizeValueType       size[],
+                                                SizeValueType             numberOfPieces,
+                                                PieceThreadingFunctorType funcP,
+                                                ProcessObject *           filter)
+{
+  const ImageIORegion             region(dimension, index, size);
+  const ImageRegionSplitterBase * splitter = ImageSourceCommon::GetGlobalDefaultSplitter();
+  const SizeValueType             maximum = std::numeric_limits<unsigned int>::max();
+  const auto                      requested = static_cast<unsigned int>(std::min(numberOfPieces, maximum));
+  // The splitter returns the whole region for a piece number at or past its split count.
+  const unsigned int splits = requested > 0 ? splitter->GetNumberOfSplits(region, requested) : 0;
+  this->ParallelizeArray(
+    0,
+    splits,
+    [&funcP, &region, splitter, requested](SizeValueType piece) {
+      ImageIORegion pieceRegion = region;
+      splitter->GetSplit(static_cast<unsigned int>(piece), requested, pieceRegion);
+      funcP(&pieceRegion.GetIndex()[0], &pieceRegion.GetSize()[0], piece);
+    },
+    filter);
 }
 
 // Print method for the multithreader
