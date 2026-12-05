@@ -46,6 +46,7 @@ AnisotropicDiffusionImageFilter<TInputImage, TOutputImage>::InitializeIteration(
 
   f->SetConductanceParameter(m_ConductanceParameter);
   f->SetTimeStep(m_TimeStep);
+  f->SetNumberOfWorkUnits(this->GetNumberOfWorkUnits());
 
   // Check the timestep for stability
   double minSpacing = 1.0;

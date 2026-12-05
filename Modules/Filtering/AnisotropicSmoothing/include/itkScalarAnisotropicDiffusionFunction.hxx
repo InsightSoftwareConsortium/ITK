@@ -19,9 +19,12 @@
 #define itkScalarAnisotropicDiffusionFunction_hxx
 
 #include "itkConstNeighborhoodIterator.h"
-#include "itkNeighborhoodInnerProduct.h"
 #include "itkNeighborhoodAlgorithm.h"
-#include "itkDerivativeOperator.h"
+#include "itkMultiThreaderBase.h"
+#include "itkZeroFluxNeumannBoundaryCondition.h"
+
+#include <numeric>
+#include <vector>
 
 namespace itk
 {
@@ -29,93 +32,64 @@ template <typename TImage>
 void
 ScalarAnisotropicDiffusionFunction<TImage>::CalculateAverageGradientMagnitudeSquared(TImage * ip)
 {
-  using RNI_type = ConstNeighborhoodIterator<TImage>;
-  using SNI_type = ConstNeighborhoodIterator<TImage>;
-  using BFC_type = NeighborhoodAlgorithm::ImageBoundaryFacesCalculator<TImage>;
+  using IteratorType = ConstNeighborhoodIterator<TImage>;
+  using FacesCalculatorType = NeighborhoodAlgorithm::ImageBoundaryFacesCalculator<TImage>;
   using AccumulateType = typename NumericTraits<PixelType>::AccumulateType;
+  using RegionType = typename TImage::RegionType;
 
-  RNI_type                                      iterator_list[ImageDimension];
-  SNI_type                                      face_iterator_list[ImageDimension];
-  DerivativeOperator<PixelType, ImageDimension> operator_list[ImageDimension];
+  constexpr unsigned int slabDirection{ ImageDimension - 1 };
+  const RegionType       region = ip->GetRequestedRegion();
+  const SizeValueType    numberOfSlabs = region.GetSize(slabDirection);
 
-  // Set up the derivative operators, one for each dimension
-  typename RNI_type::RadiusType radius;
-  for (unsigned int i = 0; i < ImageDimension; ++i)
-  {
-    operator_list[i].SetOrder(1);
-    operator_list[i].SetDirection(i);
-    operator_list[i].CreateDirectional();
-    radius[i] = operator_list[i].GetRadius()[i];
-  }
+  // One sum per slab, added in slab order, keeps the result independent of the number of threads.
+  std::vector<AccumulateType> slabSums(numberOfSlabs, AccumulateType{});
 
-  // Get the various region "faces" that are on the data set boundary.
-  BFC_type                        bfc;
-  typename BFC_type::FaceListType faceList = bfc(ip, ip->GetRequestedRegion(), radius);
+  const auto accumulateSlab = [&](SizeValueType slab) {
+    RegionType slabRegion = region;
+    slabRegion.SetIndex(slabDirection, region.GetIndex(slabDirection) + static_cast<IndexValueType>(slab));
+    slabRegion.SetSize(slabDirection, 1);
 
-  // Now do the actual processing
-  auto accumulator = AccumulateType{};
-  auto counter = SizeValueType{};
-
-  // First process the non-boundary region
-
-  // Instead of maintaining a single N-d neighborhood of pointers,
-  // we maintain a list of 1-d neighborhoods along each axial direction.
-  // This is more efficient for higher dimensions.
-  auto          fit = faceList.begin();
-  SizeValueType Stride[ImageDimension];
-  SizeValueType Center[ImageDimension];
-  for (unsigned int i = 0; i < ImageDimension; ++i)
-  {
-    iterator_list[i] = RNI_type(operator_list[i].GetRadius(), ip, *fit);
-    iterator_list[i].GoToBegin();
-    Center[i] = iterator_list[i].Size() / 2;
-    Stride[i] = iterator_list[i].GetStride(i);
-  }
-  while (!iterator_list[0].IsAtEnd())
-  {
-    ++counter;
-    for (unsigned int i = 0; i < ImageDimension; ++i)
+    const auto                               radius = MakeFilled<typename IteratorType::RadiusType>(1);
+    ZeroFluxNeumannBoundaryCondition<TImage> boundaryCondition;
+    AccumulateType                           sum{};
+    FacesCalculatorType                      facesCalculator;
+    for (const auto & face : facesCalculator(ip, slabRegion, radius))
     {
-      PixelRealType val =
-        iterator_list[i].GetPixel(Center[i] + Stride[i]) - iterator_list[i].GetPixel(Center[i] - Stride[i]);
-      const PixelRealType tempval = val / -2.0f;
-      val = tempval * this->m_ScaleCoefficients[i];
-      accumulator += val * val;
-      ++iterator_list[i];
-    }
-  }
-
-  // Go on to the next region(s).  These are on the boundary faces.
-  ++fit;
-  ZeroFluxNeumannBoundaryCondition<TImage> bc;
-  while (fit != faceList.end())
-  {
-    for (unsigned int i = 0; i < ImageDimension; ++i)
-    {
-      face_iterator_list[i] = SNI_type(operator_list[i].GetRadius(), ip, *fit);
-      face_iterator_list[i].OverrideBoundaryCondition(&bc);
-      face_iterator_list[i].GoToBegin();
-      Center[i] = face_iterator_list[i].Size() / 2;
-      Stride[i] = face_iterator_list[i].GetStride(i);
-    }
-
-    while (!face_iterator_list[0].IsAtEnd())
-    {
-      ++counter;
+      // One 1-D neighborhood per axis is cheaper than a single N-d neighborhood.
+      IteratorType iterators[ImageDimension];
       for (unsigned int i = 0; i < ImageDimension; ++i)
       {
-        PixelRealType val =
-          face_iterator_list[i].GetPixel(Center[i] + Stride[i]) - face_iterator_list[i].GetPixel(Center[i] - Stride[i]);
-        const PixelRealType tempval = val / -2.0f;
-        val = tempval * this->m_ScaleCoefficients[i];
-        accumulator += val * val;
-        ++face_iterator_list[i];
+        typename IteratorType::RadiusType axisRadius{};
+        axisRadius[i] = 1;
+        iterators[i] = IteratorType(axisRadius, ip, face);
+        iterators[i].OverrideBoundaryCondition(&boundaryCondition);
+        iterators[i].GoToBegin();
+      }
+      while (!iterators[0].IsAtEnd())
+      {
+        for (unsigned int i = 0; i < ImageDimension; ++i)
+        {
+          // A radius-1 neighborhood along one axis holds { previous, center, next }.
+          PixelRealType       val = iterators[i].GetPixel(2) - iterators[i].GetPixel(0);
+          const PixelRealType tempval = val / -2.0f;
+          val = tempval * this->m_ScaleCoefficients[i];
+          sum += val * val;
+          ++iterators[i];
+        }
       }
     }
-    ++fit;
-  }
+    slabSums[slab] = sum;
+  };
 
-  this->SetAverageGradientMagnitudeSquared(static_cast<double>(accumulator / counter));
+  const auto threader = MultiThreaderBase::New();
+  if (this->GetNumberOfWorkUnits() > 0)
+  {
+    threader->SetNumberOfWorkUnits(this->GetNumberOfWorkUnits());
+  }
+  threader->ParallelizeArray(0, numberOfSlabs, accumulateSlab, nullptr);
+
+  const auto accumulator = std::accumulate(slabSums.cbegin(), slabSums.cend(), AccumulateType{});
+  this->SetAverageGradientMagnitudeSquared(static_cast<double>(accumulator / region.GetNumberOfPixels()));
 }
 } // end namespace itk
 

@@ -14,6 +14,7 @@ itk_module(
     ITKImageGrid
     ITKCurvatureFlow
   TEST_DEPENDS
+    ITKGoogleTest
     ITKTestKernel
   DESCRIPTION "${DOCUMENTATION}"
 )

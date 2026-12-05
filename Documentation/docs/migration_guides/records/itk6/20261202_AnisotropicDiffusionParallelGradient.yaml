@@ -1,0 +1,23 @@
+schema_version: 1
+title: Scalar anisotropic diffusion computes its average gradient in parallel
+summary: |
+  `itk::ScalarAnisotropicDiffusionFunction`, used by the gradient and curvature
+  anisotropic diffusion filters, now computes the average gradient magnitude
+  with multiple threads. Results can differ from earlier versions in the last
+  bits, and do not depend on the number of threads.
+details: |
+  The impact is low because the difference is floating-point rounding from a
+  different summation order. The filter passes its number of work units to the
+  function, so the filter's `SetNumberOfWorkUnits()` also governs this pass. A
+  function used without a filter takes it through
+  `AnisotropicDiffusionFunction::SetNumberOfWorkUnits()`.
+actions:
+  - 'Regenerate baselines that are compared bit for bit.'
+categories:
+  - ResultsChange
+  - Performance
+environment:
+  - cxx
+  - python
+impact: low
+pr: 7292
