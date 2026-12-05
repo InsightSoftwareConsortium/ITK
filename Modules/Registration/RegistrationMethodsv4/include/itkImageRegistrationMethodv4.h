@@ -341,11 +341,13 @@ public:
   MetricSamplingReinitializeSeed(int seed);
   /** @ITKEndGrouping */
 
-  /** Set the metric sampling percentage. Valid values are in (0.0, 1.0] */
+  /** Set the metric sampling percentage for all levels. Valid values are in (0.0, 1.0].
+   * Set the number of levels first. Sampling percentages apply when the strategy is REGULAR or RANDOM. */
   void
   SetMetricSamplingPercentage(const RealType);
 
-  /** Set the metric sampling percentage. Valid values are in (0.0,1.0]. */
+  /** Set a metric sampling percentage in (0.0, 1.0] for each configured level.
+   * Set the number of levels first. Sampling percentages apply when the strategy is REGULAR or RANDOM. */
   /** @ITKStartGrouping */
   virtual void
   SetMetricSamplingPercentagePerLevel(const MetricSamplingPercentageArrayType & samplingPercentages);
@@ -384,11 +386,12 @@ public:
   /** @ITKEndGrouping */
 
   /**
-   * Set/Get the number of multi-resolution levels.  In setting the number of
-   * levels we need to set the following for each level:
+   * Set/Get the number of multi-resolution levels. Changing the number of
+   * levels resets the following settings for each level:
    *   \li shrink factors for the virtual domain
    *   \li sigma smoothing parameter
    *   \li transform adaptor with specific parameters for the specified level
+   *   \li metric sampling percentage
    */
   /** @ITKStartGrouping */
   void
