@@ -16,6 +16,7 @@
  *
  *=========================================================================*/
 #include "itkKLMSegmentationRegion.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -72,7 +73,7 @@ KLMSegmentationRegion::EnergyFunctional(const Self * region)
 
   // Assuming equal weights to all the channels
   // FIXME: For different channel weights modify this part of the code.
-  const double cost = region1_2MeanDiff.squared_magnitude();
+  const double cost = bridge::Math::SquaredNorm(region1_2MeanDiff);
 
   const double region1Area = this->GetRegionArea();
   const double region2Area = region->GetRegionArea();

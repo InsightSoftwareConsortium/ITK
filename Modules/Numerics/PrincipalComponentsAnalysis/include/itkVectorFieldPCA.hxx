@@ -19,9 +19,10 @@
 #ifndef itkVectorFieldPCA_hxx
 #define itkVectorFieldPCA_hxx
 
+#include "itkBridgeMathReductions.h"
 #include "itkBridgeSymmetricEigenDecomposition.h"
-#include "vnl/vnl_c_vector.h"
 #include "itkMath.h"
+#include <algorithm>
 
 namespace itk
 {
@@ -123,11 +124,17 @@ VectorFieldPCA<TVectorFieldElementType,
     basisVector = 0.0;
     for (unsigned int j = 0; j < m_SetSize; j++)
     {
-      vnl_c_vector<TVectorFieldElementType>::saxpy(
-        m_V0(j, k), (m_VectorFieldSet->ElementAt(j)).data_block(), accum.data_block(), accum.size());
+      const auto &                  field = m_VectorFieldSet->ElementAt(j);
+      const TVectorFieldElementType scale = m_V0(j, k);
+      std::transform(
+        field.begin(),
+        field.begin() + accum.size(),
+        accum.begin(),
+        accum.begin(),
+        [scale](const TVectorFieldElementType & x, const TVectorFieldElementType & y) { return y + scale * x; });
     }
 
-    for (unsigned int i = 0; i < accum.size(); ++i)
+    for (size_t i = 0; i < accum.size(); ++i)
       basisVector.begin()[i] = TPCType(accum.begin()[i]);
     m_BasisVectors->SetElement(k, basisVector);
   }
@@ -165,7 +172,7 @@ VectorFieldPCA<TVectorFieldElementType,
 
   m_AveVectorField.set_size(m_VectorDimCount, m_PointDim);
 
-  for (unsigned int i = 0; i < accum.size(); ++i)
+  for (size_t i = 0; i < accum.size(); ++i)
     m_AveVectorField.begin()[i] = TPCType(accum.begin()[i]);
 
 
@@ -197,11 +204,11 @@ VectorFieldPCA<TVectorFieldElementType,
   {
     for (unsigned l = k; l < m_SetSize; l++)
     {
-      for (unsigned int i = 0; i < alphaK.size(); ++i)
+      for (size_t i = 0; i < alphaK.size(); ++i)
       {
         alphaK.begin()[i] = TPCType(m_VectorFieldSet->ElementAt(k).begin()[i]);
       }
-      for (unsigned int i = 0; i < alphaL.size(); ++i)
+      for (size_t i = 0; i < alphaL.size(); ++i)
       {
         alphaL.begin()[i] = TPCType(m_VectorFieldSet->ElementAt(l).begin()[i]);
       }
@@ -216,7 +223,7 @@ VectorFieldPCA<TVectorFieldElementType,
       }
 
       MatrixType tmpB = alphaK - m_AveVectorField;
-      m_K(k, l) = vnl_c_vector<TPCType>::dot_product(tmpA.data_block(), tmpB.data_block(), tmpA.size());
+      m_K(k, l) = bridge::Math::DotProduct(tmpA, tmpB);
       m_K(l, k) = m_K(k, l);
     }
   }
@@ -240,10 +247,10 @@ VectorFieldPCA<TVectorFieldElementType,
 
   for (unsigned int k = 0; k < m_SetSize; k++)
   {
-    rowMeans(k) = m_K.get_row(k).mean();
+    rowMeans(k) = bridge::Math::Mean(m_K[k], m_K[k] + m_K.cols());
   }
 
-  TPCType    meanOfMeans = rowMeans.mean();
+  TPCType    meanOfMeans = bridge::Math::Mean(rowMeans);
   MatrixType K0(m_K - meanOfMeans);
   for (unsigned int k = 0; k < m_SetSize; k++)
   {

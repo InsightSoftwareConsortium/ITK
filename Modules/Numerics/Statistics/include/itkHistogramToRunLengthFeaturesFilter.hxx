@@ -21,6 +21,7 @@
 
 #include "itkNumericTraits.h"
 #include "itkMath.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk::Statistics
 {
@@ -118,8 +119,8 @@ HistogramToRunLengthFeaturesFilter<THistogram>::GenerateData()
     longRunLowGreyLevelEmphasis += (frequency * j2 / i2);
     longRunHighGreyLevelEmphasis += (frequency * i2 * j2);
   }
-  greyLevelNonuniformity = greyLevelNonuniformityVector.squared_magnitude();
-  runLengthNonuniformity = runLengthNonuniformityVector.squared_magnitude();
+  greyLevelNonuniformity = bridge::Math::SquaredNorm(greyLevelNonuniformityVector);
+  runLengthNonuniformity = bridge::Math::SquaredNorm(runLengthNonuniformityVector);
 
   // Normalize all measures by the total number of runs
 

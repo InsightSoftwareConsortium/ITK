@@ -19,6 +19,7 @@
 #define itkKalmanLinearEstimator_h
 
 #include "itkMacro.h"
+#include "itkBridgeMathReductions.h"
 
 #include "vnl/vnl_vector_fixed.h"
 #include "vnl/vnl_matrix_fixed.h"
@@ -151,7 +152,7 @@ void
 KalmanLinearEstimator<T, VEstimatorDimension>::UpdateWithNewMeasure(const ValueType &  newMeasure,
                                                                     const VectorType & newPredictor)
 {
-  const ValueType measurePrediction = dot_product(newPredictor, m_Estimator);
+  const ValueType measurePrediction = bridge::Math::DotProduct(newPredictor, m_Estimator);
 
   const ValueType errorMeasurePrediction = newMeasure - measurePrediction;
 
@@ -171,7 +172,7 @@ KalmanLinearEstimator<T, VEstimatorDimension>::UpdateVariance(const VectorType &
 {
   VectorType aux = m_Variance * newPredictor;
 
-  const ValueType denominator = 1.0 / (1.0 + dot_product(aux, newPredictor));
+  const ValueType denominator = 1.0 / (1.0 + bridge::Math::DotProduct(aux, newPredictor));
 
   for (unsigned int col = 0; col < VEstimatorDimension; ++col)
   {

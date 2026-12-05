@@ -28,6 +28,7 @@
 
 #include <gtest/gtest.h>
 #include <cmath>
+#include "itkBridgeMathReductions.h"
 
 namespace
 {
@@ -67,7 +68,7 @@ TEST(BridgeCholeskySolve, SolveResidual)
 
   const vnl_vector<double> x = itk::bridge::Math::SolveSymmetricPositiveDefinite(A, b);
   const vnl_vector<double> residual = A * x - b;
-  EXPECT_LT(residual.two_norm() / b.two_norm(), 1e-12);
+  EXPECT_LT(itk::bridge::Math::Norm(residual) / itk::bridge::Math::Norm(b), 1e-12);
 }
 
 
@@ -109,7 +110,7 @@ TEST(BridgeCholeskySolve, EquivalentToVnlCholesky)
   const vnl_cholesky       chol(A, vnl_cholesky::quiet);
   const vnl_vector<double> xVnl = chol.solve(b);
 
-  EXPECT_LT((xItk - xVnl).two_norm() / xVnl.two_norm(), 1e-10);
+  EXPECT_LT(itk::bridge::Math::Norm(xItk - xVnl) / itk::bridge::Math::Norm(xVnl), 1e-10);
 }
 #endif
 
@@ -127,7 +128,7 @@ TEST(BridgeCholeskySolve, FloatResidual)
 
   const vnl_vector<float> x = itk::bridge::Math::SolveSymmetricPositiveDefinite(A, b);
   const vnl_vector<float> residual = A * x - b;
-  EXPECT_LT(residual.two_norm() / b.two_norm(), 1e-4f);
+  EXPECT_LT(itk::bridge::Math::Norm(residual) / itk::bridge::Math::Norm(b), 1e-4f);
 }
 
 

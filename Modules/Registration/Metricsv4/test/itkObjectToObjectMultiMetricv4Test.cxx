@@ -31,6 +31,7 @@
 #include "itkEuclideanDistancePointSetToPointSetMetricv4.h"
 #include "itkExpectationBasedPointSetToPointSetMetricv4.h"
 #include "itkRegistrationParameterScalesFromPhysicalShift.h"
+#include "itkBridgeMathReductions.h"
 
 
 /** This test illustrates the use of the MultivariateImageToImageMetric class, which
@@ -152,9 +153,9 @@ itkObjectToObjectMultiMetricv4TestEvaluate(ObjectToObjectMultiMetricv4TestMultiM
     for (MultiMetricType::NumberOfParametersType p = 0; p < multiVariateMetric->GetNumberOfParameters(); ++p)
     {
       DerivResultOfGetValueAndDerivativeTruth[p] +=
-        metricDerivative[p] * (origMetricWeights[i] / weightSum) / metricDerivative.magnitude();
+        metricDerivative[p] * (origMetricWeights[i] / weightSum) / itk::bridge::Math::Norm(metricDerivative);
     }
-    totalMagnitude += metricDerivative.magnitude();
+    totalMagnitude += itk::bridge::Math::Norm(metricDerivative);
   }
   totalMagnitude /= multiVariateMetric->GetNumberOfMetrics();
   for (MultiMetricType::NumberOfParametersType p = 0; p < multiVariateMetric->GetNumberOfParameters(); ++p)

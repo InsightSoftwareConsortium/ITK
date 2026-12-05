@@ -18,6 +18,8 @@
 #ifndef itkConjugateGradientLineSearchOptimizerv4_hxx
 #define itkConjugateGradientLineSearchOptimizerv4_hxx
 
+#include "itkBridgeMathReductions.h"
+
 
 namespace itk
 {
@@ -60,11 +62,12 @@ ConjugateGradientLineSearchOptimizerv4Template<TInternalComputationValueType>::A
     this->EstimateLearningRate();
   }
 
-  TInternalComputationValueType gamma{};
-  TInternalComputationValueType gammaDenom = inner_product(this->m_LastGradient, this->m_LastGradient);
+  TInternalComputationValueType       gamma{};
+  const TInternalComputationValueType gammaDenom = bridge::Math::SquaredNorm(this->m_LastGradient);
   if (gammaDenom > itk::NumericTraits<TInternalComputationValueType>::epsilon())
   {
-    gamma = inner_product(this->m_Gradient - this->m_LastGradient, this->m_Gradient) / gammaDenom;
+    const auto gradientChange = this->m_Gradient - this->m_LastGradient;
+    gamma = bridge::Math::InnerProduct(gradientChange, this->m_Gradient) / gammaDenom;
   }
 
   /** Modified Polak-Ribiere restart conditions */

@@ -1,0 +1,30 @@
+schema_version: 1
+title: Geometry classes that measure vectors need floating-point coordinates
+summary: |
+  `TriangleMeshCurvatureCalculator`, `SimplexMeshAdaptTopologyFilter`,
+  `QuadEdgeMeshDecimationQuadricElementHelper`, `ConformalFlatteningMeshFilter`,
+  `KalmanLinearEstimator`, `VectorGradientMagnitudeImageFilter`, and
+  `VectorFieldPCA` now compute their norms, angles, means, and dot products with
+  ITK's internal reductions, which accept only floating-point (and, for norms
+  and means, complex) elements. Instantiating one of them with integer
+  coordinates or values, and calling a method that measures vectors, no longer
+  compiles; it fails on a `static_assert` naming the reduction. No ITK class,
+  test, wrapping, or known downstream project uses integer coordinates or
+  values with these classes.
+details: |
+  With integer elements, vnl's reductions summed squares and products in a
+  narrow integer type, so counts and norms could silently wrap. A
+  compile-time error replaces that hazard. The v4 optimizers, metrics, and
+  parameter-scale estimators that also use these reductions are templated on a
+  floating-point computation type by design, so they are not listed. For
+  integer counting, such as the overlap of two masks, sum with a wide
+  accumulator, for example
+  `std::transform_reduce(a.begin(), a.end(), b.begin(), std::size_t{ 0 })`.
+actions:
+  - 'Use `float` or `double` coordinate and value types with the classes listed above.'
+categories:
+  - ApiRemoved
+environment:
+  - cxx
+impact: low
+pr: 7262

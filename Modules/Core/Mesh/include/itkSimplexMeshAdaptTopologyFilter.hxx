@@ -30,6 +30,7 @@
 
 
 #include "itkPrintHelper.h"
+#include "itkBridgeMathReductions.h"
 namespace itk
 {
 template <typename TInputMesh, typename TOutputMesh>
@@ -226,7 +227,7 @@ SimplexMeshAdaptTopologyFilter<TInputMesh, TOutputMesh>::ComputeCellParameters()
       CovariantVectorType lineTwoFirstNormal = outputMesh->ComputeNormal(lineTwoFirstIdx);
       CovariantVectorType secondNewNormal = outputMesh->ComputeNormal(secondNewIndex);
 
-      double prod = dot_product(firstNewNormal.GetVnlVector(), lineOneFirstNormal.GetVnlVector());
+      double prod = bridge::Math::DotProduct(firstNewNormal, lineOneFirstNormal);
 
       if (prod < 0)
       {
@@ -234,7 +235,7 @@ SimplexMeshAdaptTopologyFilter<TInputMesh, TOutputMesh>::ComputeCellParameters()
         firstNewNormal = outputMesh->ComputeNormal(firstNewIndex);
       }
 
-      prod = dot_product(secondNewNormal.GetVnlVector(), lineTwoFirstNormal.GetVnlVector());
+      prod = bridge::Math::DotProduct(secondNewNormal, lineTwoFirstNormal);
       if (prod < 0)
       {
         outputMesh->SwapNeighbors(secondNewIndex, lineTwoFirstIdx, lineTwoSecondIdx);

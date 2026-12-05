@@ -22,6 +22,7 @@
 #include "itkContinuousIndex.h"
 #include "itkPointSet.h"
 #include "itkBoundingBox.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -183,7 +184,7 @@ BSplineTransformInitializer<TTransform, TImage>::InitializeTransform() const
       VectorType vector = corner - transformDomainOrigin;
       vector.Normalize();
 
-      const double theta = angle(vectorAxis.GetVnlVector(), vector.GetVnlVector());
+      const double theta = bridge::Math::Angle(vectorAxis, vector);
 
       if (theta < minAngle[d])
       {

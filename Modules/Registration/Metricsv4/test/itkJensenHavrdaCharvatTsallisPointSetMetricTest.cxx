@@ -21,6 +21,7 @@
 #include "itkTestingMacros.h"
 #include "itkMakeFilled.h"
 #include <fstream>
+#include "itkBridgeMathReductions.h"
 
 template <unsigned int Dimension>
 [[nodiscard]] int
@@ -135,8 +136,8 @@ itkJensenHavrdaCharvatTsallisPointSetMetricTestRun()
     typename PointSetMetricType::DerivativeType derivative2;
     metric->GetValueAndDerivative(value2, derivative2);
 
-    derivative /= derivative.magnitude();
-    derivative2 /= derivative2.magnitude();
+    derivative /= itk::bridge::Math::Norm(derivative);
+    derivative2 /= itk::bridge::Math::Norm(derivative2);
 
     std::cout << "value: " << value << std::endl;
     std::cout << "normalized derivative: " << derivative << std::endl;

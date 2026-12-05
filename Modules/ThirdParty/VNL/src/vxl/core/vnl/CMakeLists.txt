@@ -29,6 +29,7 @@ set( vnl_sources
   vnl_c_vector.hxx             vnl_c_vector.h
   vnl_vector.hxx               vnl_vector.h
                                vnl_vector_ref.h
+                               vnl_reduction_deprecation.h
   vnl_vector_fixed.hxx         vnl_vector_fixed.h
   vnl_vector_fixed_ref.hxx     vnl_vector_fixed_ref.h
   vnl_matrix.hxx               vnl_matrix.h

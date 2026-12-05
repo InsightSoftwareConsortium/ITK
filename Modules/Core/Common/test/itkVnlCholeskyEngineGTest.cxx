@@ -22,6 +22,7 @@
 // guards any future change of the underlying Cholesky engine.
 
 #include "itkBridgeCholeskySolve.h"
+#include "itkBridgeMathReductions.h"
 
 // The deprecated VNL engine under test is unavailable under ITK_FUTURE_LEGACY_REMOVE.
 #ifndef ITK_FUTURE_LEGACY_REMOVE
@@ -99,11 +100,11 @@ TEST(VnlCholeskyEngine, SolveRecoversKnownSolution)
 
   const vnl_cholesky       chol(A);
   const vnl_vector<double> x = chol.solve(b);
-  EXPECT_NEAR((x - x0).one_norm(), 0.0, 1e-6);
+  EXPECT_NEAR(itk::bridge::Math::OneNorm(x - x0), 0.0, 1e-6);
 
   vnl_vector<double> xOut(3);
   chol.solve(b, &xOut);
-  EXPECT_NEAR((xOut - x).one_norm(), 0.0, 1e-14);
+  EXPECT_NEAR(itk::bridge::Math::OneNorm(xOut - x), 0.0, 1e-14);
 }
 
 
@@ -183,7 +184,7 @@ TEST(VnlCholeskyEngine, EquivalentToItkCholeskySolve)
   const vnl_cholesky       chol(A, vnl_cholesky::quiet);
   const vnl_vector<double> xVnl = chol.solve(b);
   const vnl_vector<double> xItk = itk::bridge::Math::SolveSymmetricPositiveDefinite(A, b);
-  EXPECT_LT((xItk - xVnl).two_norm() / xVnl.two_norm(), 1e-10);
+  EXPECT_LT(itk::bridge::Math::Norm(xItk - xVnl) / itk::bridge::Math::Norm(xVnl), 1e-10);
 }
 
 #endif // ITK_FUTURE_LEGACY_REMOVE

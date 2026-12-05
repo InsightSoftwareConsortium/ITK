@@ -18,11 +18,11 @@
 
 #include "itkAmoebaOptimizer.h"
 #include "itkTestingMacros.h"
-#include "vnl/vnl_vector_fixed.h"
 #include "vnl/vnl_vector.h"
 #include "vnl/vnl_matrix.h"
 #include "itkMath.h"
 #include <iostream>
+#include "itkBridgeMathReductions.h"
 
 /**
  *  The objective function is the quadratic form:
@@ -91,8 +91,8 @@ public:
       v[i] = parameters[i];
     }
     const VectorType Av = m_A * v;
-    double           val = (inner_product<double>(Av, v)) / 2.0;
-    val -= inner_product<double>(m_B, v);
+    double           val = itk::bridge::Math::InnerProduct(Av, v) / 2.0;
+    val -= itk::bridge::Math::InnerProduct(m_B, v);
     if (m_Negate)
     {
       val *= -1.0;

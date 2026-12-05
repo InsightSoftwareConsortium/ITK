@@ -33,7 +33,7 @@
 #include "itkMakeUniqueForOverwrite.h"
 #include "itkObjectFactory.h"
 #include "itkMath.h"
-#include "vnl/vnl_cross.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -127,13 +127,13 @@ TriangleMeshCurvatureCalculator<TInputMesh>::ComputeGaussCurvature(const InputMe
     e2[1] -= v2[1];
     e2[2] -= v2[2];
 
-    const double alpha0 = itk::Math::pi - angle(e1.GetVnlVector(), e2.GetVnlVector());
-    const double alpha1 = itk::Math::pi - angle(e2.GetVnlVector(), e0.GetVnlVector());
-    const double alpha2 = itk::Math::pi - angle(e0.GetVnlVector(), e1.GetVnlVector());
+    const double alpha0 = Math::pi - bridge::Math::Angle(e1, e2);
+    const double alpha1 = Math::pi - bridge::Math::Angle(e2, e0);
+    const double alpha2 = Math::pi - bridge::Math::Angle(e0, e1);
 
     // Surface area
-    const auto A = static_cast<double>(
-      itk::Math::Absolute(vnl_cross_3d((v1 - v0).GetVnlVector(), (v2 - v0).GetVnlVector()).two_norm() / 2.0));
+    const auto A =
+      static_cast<double>(Math::Absolute(bridge::Math::Norm(bridge::Math::CrossProduct3D(v1 - v0, v2 - v0)) / 2.0));
 
     dA[point_ids[0]] += A;
     dA[point_ids[1]] += A;

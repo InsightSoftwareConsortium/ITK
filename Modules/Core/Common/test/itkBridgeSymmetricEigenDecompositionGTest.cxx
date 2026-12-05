@@ -16,6 +16,7 @@
  *
  *=========================================================================*/
 #include "itkBridgeSymmetricEigenDecomposition.h"
+#include "itkBridgeMathReductions.h"
 #include "itkConfigure.h"
 #ifndef ITK_FUTURE_LEGACY_REMOVE
 #  define ITK_LEGACY_TEST // exercise the deprecated vnl class for equivalence
@@ -85,7 +86,9 @@ TEST(BridgeSymmetricEigenDecomposition, EquivalenceWithVnl)
     EXPECT_NEAR(eigNew.get_eigenvalue(i), eigVnl.get_eigenvalue(i), 1e-12);
 
     // Eigenvector columns match up to sign: |new . vnl| == 1.
-    const double dot = dot_product(eigNew.get_eigenvector(i), eigVnl.get_eigenvector(i));
+    const auto   newVector = eigNew.get_eigenvector(i);
+    const auto   vnlVector = eigVnl.get_eigenvector(i);
+    const double dot = itk::bridge::Math::DotProduct(newVector, vnlVector);
     EXPECT_NEAR(std::abs(dot), 1.0, 1e-12);
   }
 }
@@ -127,7 +130,9 @@ TEST(BridgeSymmetricEigenDecomposition, CanonicalizationIsOptOut)
   for (unsigned int j = 0; j < 3; ++j)
   {
     EXPECT_NEAR(canon.get_eigenvalue(j), raw.get_eigenvalue(j), 1e-12);
-    EXPECT_NEAR(std::abs(dot_product(canon.get_eigenvector(j), raw.get_eigenvector(j))), 1.0, 1e-12);
+    const auto canonVector = canon.get_eigenvector(j);
+    const auto rawVector = raw.get_eigenvector(j);
+    EXPECT_NEAR(std::abs(itk::bridge::Math::DotProduct(canonVector, rawVector)), 1.0, 1e-12);
   }
 }
 
@@ -137,7 +142,9 @@ TEST(BridgeSymmetricEigenDecomposition, NullvectorAndRecompose)
   const itk::bridge::SymmetricEigenDecomposition<double> eig(A);
 
   // nullvector is the smallest-eigenvalue eigenvector (column 0).
-  EXPECT_NEAR(dot_product(eig.nullvector(), eig.get_eigenvector(0)), 1.0, 1e-12);
+  const auto nullVector = eig.nullvector();
+  const auto firstVector = eig.get_eigenvector(0);
+  EXPECT_NEAR(itk::bridge::Math::DotProduct(nullVector, firstVector), 1.0, 1e-12);
 
   // recompose() reconstructs A.
   EXPECT_LT((eig.recompose() - A).fro_norm(), 1e-12);

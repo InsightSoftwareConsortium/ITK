@@ -28,6 +28,7 @@
 #include "itkStringConvert.h"
 #include "itksys/SystemTools.hxx"
 #include "itksys/SystemInformation.hxx"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -1618,7 +1619,7 @@ IsAffine(const mat44 & nifti_mat)
 
   // Make sure we adhere to the conditions of a 4x4 invertible affine transform matrix
   const double     diff_matrix_array_one_norm = (inv4x4Top3x3 - invTop3x3Matrix).array_one_norm();
-  const double     diff_vector_translation_one_norm = (inv4x4Translation - inv3x3Translation).one_norm();
+  const double     diff_vector_translation_one_norm = bridge::Math::OneNorm(inv4x4Translation - inv3x3Translation);
   constexpr double normed_tolerance_matrix_close{ 1e-2 };
   return !((diff_matrix_array_one_norm > normed_tolerance_matrix_close) ||
            (diff_vector_translation_one_norm > normed_tolerance_matrix_close));
@@ -1721,12 +1722,12 @@ NiftiImageIO::SetImageIOOrientationFromNIfTI(unsigned short dims, double spacing
       }
 
       // Second check that the translations are the same with very small tolerance;
-      if ((sto_xyz.get_column(3) - qto_xyz.get_column(3)).one_norm() > 1e-7)
+      if (bridge::Math::OneNorm(sto_xyz.get_column(3) - qto_xyz.get_column(3)) > 1e-7)
       {
         return false;
       }
       // Last check that the bottom rows are the same with very small tolerance
-      if ((sto_xyz.get_row(3) - qto_xyz.get_row(3)).one_norm() > 1e-7)
+      if (bridge::Math::OneNorm(sto_xyz.get_row(3) - qto_xyz.get_row(3)) > 1e-7)
       {
         return false;
       }
@@ -1751,15 +1752,17 @@ NiftiImageIO::SetImageIOOrientationFromNIfTI(unsigned short dims, double spacing
           // Ensure that the scales are approximately the same for spacing directions
           bool            sform_scales_ok{ true };
           constexpr float large_value_tolerance{ 1e-3 }; // Numerical precision of sform is not very good
-          if (itk::Math::Absolute(m_Holder->ptr->dx - rotation.get_column(0).magnitude()) > large_value_tolerance)
+          if (Math::Absolute(m_Holder->ptr->dx - bridge::Math::Norm(rotation.get_column(0))) > large_value_tolerance)
           {
             sform_scales_ok = false;
           }
-          else if (itk::Math::Absolute(m_Holder->ptr->dy - rotation.get_column(1).magnitude()) > large_value_tolerance)
+          else if (Math::Absolute(m_Holder->ptr->dy - bridge::Math::Norm(rotation.get_column(1))) >
+                   large_value_tolerance)
           {
             sform_scales_ok = false;
           }
-          else if (itk::Math::Absolute(m_Holder->ptr->dz - rotation.get_column(2).magnitude()) > large_value_tolerance)
+          else if (Math::Absolute(m_Holder->ptr->dz - bridge::Math::Norm(rotation.get_column(2))) >
+                   large_value_tolerance)
           {
             sform_scales_ok = false;
           }

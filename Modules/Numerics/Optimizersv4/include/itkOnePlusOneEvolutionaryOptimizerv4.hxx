@@ -19,6 +19,7 @@
 #define itkOnePlusOneEvolutionaryOptimizerv4_hxx
 
 #include "itkMath.h"
+#include "itkBridgeMathReductions.h"
 #include "vnl/vnl_matrix.h"
 namespace itk
 {
@@ -246,7 +247,7 @@ OnePlusOneEvolutionaryOptimizerv4<TInternalComputationValueType>::StartOptimizat
     // f_norm, f_norm)
 
     // A = A + (adjust - 1.0) * A;
-    const double alpha = ((adjust - 1.0) / dot_product(f_norm, f_norm));
+    const double alpha = ((adjust - 1.0) / bridge::Math::DotProduct(f_norm, f_norm));
     for (unsigned int c = 0; c < spaceDimension; ++c)
     {
       for (unsigned int r = 0; r < spaceDimension; ++r)
