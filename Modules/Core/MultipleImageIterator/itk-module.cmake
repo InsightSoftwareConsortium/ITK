@@ -7,5 +7,5 @@ itk_module(
     ITKTestKernel
   EXCLUDE_FROM_DEFAULT
   DESCRIPTION
-    "An iterator wrapper that walks multiple co-registered images in lockstep, returning a std::vector of pixel values at each position. https://doi.org/10.54294/e5lmyz"
+    "An iterator wrapper that walks multiple co-registered images in lockstep, returning a std::vector of pixel values at each position. See @cite Schaerer_2014."
 )

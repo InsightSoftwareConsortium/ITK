@@ -11,11 +11,8 @@ maximum saliency values.  Finally, a label images are generated from the merge
 tree.
 
 This module also contains classes related to marker-based watershed
-segmentation. For more information, see the Insight Journal article:
-
-Beare, R. and Lehmann, G. \"The watershed transform in ITK - discussion
-and new developments.\"  The Insight Journal - 2006 January - June.
-https://doi.org/10.54294/lf8u75
+segmentation. For more information, see the Insight Journal article
+@cite Beare_2006.
 "
 )
 
