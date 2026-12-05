@@ -1,0 +1,43 @@
+schema_version: 1
+title: 'MultiThreaderBase::ParallelReduceImageRegion merges work-unit results in piece order; statistics results change in their last bits'
+summary: |
+  `MultiThreaderBase::ParallelReduceImageRegion` divides a region into pieces,
+  accumulates each piece in parallel, and merges the partial results in piece
+  order. `StatisticsImageFilter` and `LabelStatisticsImageFilter` use it, so a
+  run gives the same floating-point result every time.
+details: |
+  Changed results: the sum, mean, sigma, and variance of `StatisticsImageFilter`
+  and `LabelStatisticsImageFilter` can differ from earlier ITK in the last bits.
+  Counts, minima, maxima, bounding boxes, and histograms are unchanged.
+
+  By default one piece is requested per work unit (the splitter can return
+  fewer), so the rounding still changes with the number of threads and with
+  the multi-threader. Set
+  `MultiThreaderBase::SetGlobalDefaultNumberOfReductionPieces(n)`, or the
+  environment variable `ITK_GLOBAL_DEFAULT_NUMBER_OF_REDUCTION_PIECES`, to a
+  positive value for the same result with every thread count and threader.
+  The result also depends on the number of stream divisions. Every piece
+  keeps its partial result until all pieces have run, so a large piece count
+  multiplies the memory of a large partial, such as the label map of
+  `LabelStatisticsImageFilter`.
+
+  New API: `MultiThreaderBase::ParallelReduceImageRegion`,
+  `SetGlobalDefaultNumberOfReductionPieces`,
+  `GetGlobalDefaultNumberOfReductionPieces`, and, for subclasses, the
+  protected `ImageSink::ParallelReduceCurrentInputRegion`,
+  `MultiThreaderBase::GetNumberOfImageRegionPieces`, and
+  `MultiThreaderBase::ParallelizeImageRegionPieces`.
+
+  For subclasses: `StatisticsImageFilter` and `LabelStatisticsImageFilter`
+  override `StreamedGenerateData()` and no longer call
+  `ThreadedStreamedGenerateData()`. A subclass override of
+  `ThreadedStreamedGenerateData()` is not called.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - data
+impact: low
+pr: 7324
+hints:
+  - "Regression baselines compared with a zero tolerance on these outputs need regenerating or a tolerance of a few ULP."
