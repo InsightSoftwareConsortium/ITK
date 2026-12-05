@@ -18,6 +18,6 @@
 #ifndef itkFrequencyFFTLayoutImageRegionConstIteratorWithIndex_h
 #define itkFrequencyFFTLayoutImageRegionConstIteratorWithIndex_h
 
-#include "itkFrequencyFFTLayoutImageRegionIteratorWithIndex.h"
+#include "itkFrequencyFFTLayoutImageRegionIteratorWithIndex.h" // IWYU pragma: export
 
 #endif

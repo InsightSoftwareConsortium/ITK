@@ -25,7 +25,6 @@
 #include "itkMeshIOBase.h"
 #include "itkRGBAPixel.h"
 
-#include <fstream>
 #include <string>
 
 namespace itk

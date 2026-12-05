@@ -20,7 +20,6 @@
 
 #include "itkAffineTransform.h"
 #include "itkMultiTransform.h"
-#include "itkTranslationTransform.h"
 #include "itkTestingMacros.h"
 #include "itkDisplacementFieldTransform.h"
 

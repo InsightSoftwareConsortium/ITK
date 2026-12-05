@@ -21,7 +21,6 @@
 #include "itkListSample.h"
 #include "itkPixelTraits.h"
 #include "itkProcessObject.h"
-#include "itkDataObjectDecorator.h"
 
 namespace itk::Statistics
 {

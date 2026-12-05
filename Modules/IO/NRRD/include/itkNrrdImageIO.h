@@ -21,7 +21,6 @@
 
 
 #include "itkImageIOBase.h"
-#include <fstream>
 
 struct NrrdEncoding_t;
 

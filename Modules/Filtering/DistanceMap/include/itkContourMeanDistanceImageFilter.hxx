@@ -19,7 +19,6 @@
 #define itkContourMeanDistanceImageFilter_hxx
 
 
-#include "itkImageRegionIterator.h"
 #include "itkProgressAccumulator.h"
 #include "itkContourDirectedMeanDistanceImageFilter.h"
 

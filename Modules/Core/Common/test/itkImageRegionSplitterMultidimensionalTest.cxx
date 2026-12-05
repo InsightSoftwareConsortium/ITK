@@ -19,7 +19,6 @@
 #include "itkImageRegionSplitterMultidimensional.h"
 #include "itkImageRegion.h"
 #include "itkTestingMacros.h"
-#include <iostream>
 
 int
 itkImageRegionSplitterMultidimensionalTest(int, char *[])

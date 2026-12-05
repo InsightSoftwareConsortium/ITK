@@ -18,7 +18,6 @@
 
 #include "itkMinimumMaximumImageFilter.h"
 #include "itkSimpleFilterWatcher.h"
-#include "itkMacro.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
 

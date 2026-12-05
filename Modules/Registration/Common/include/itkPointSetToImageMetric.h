@@ -18,7 +18,6 @@
 #ifndef itkPointSetToImageMetric_h
 #define itkPointSetToImageMetric_h
 
-#include "itkImageBase.h"
 #include "itkTransform.h"
 #include "itkInterpolateImageFunction.h"
 #include "itkSingleValuedCostFunction.h"

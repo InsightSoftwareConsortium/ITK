@@ -20,7 +20,6 @@
 #include "ITKIOMeshVTKExport.h"
 
 #include "itkObjectFactoryBase.h"
-#include "itkMeshIOBase.h"
 
 namespace itk
 {

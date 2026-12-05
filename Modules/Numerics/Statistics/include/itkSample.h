@@ -18,7 +18,6 @@
 #ifndef itkSample_h
 #define itkSample_h
 
-#include "itkPoint.h"
 #include "itkDataObject.h"
 #include "itkMeasurementVectorTraits.h"
 #include <vector> // for the size_type declaration

@@ -30,7 +30,6 @@
 #include "ITKIOLSMExport.h"
 
 #include "itkTIFFImageIO.h"
-#include <fstream>
 
 namespace itk
 {

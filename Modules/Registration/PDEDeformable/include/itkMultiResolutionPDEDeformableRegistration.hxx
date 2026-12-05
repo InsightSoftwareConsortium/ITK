@@ -20,7 +20,6 @@
 
 #include "itkRecursiveGaussianImageFilter.h"
 #include "itkRecursiveMultiResolutionPyramidImageFilter.h"
-#include "itkImageRegionIterator.h"
 #include "itkMath.h"
 
 namespace itk

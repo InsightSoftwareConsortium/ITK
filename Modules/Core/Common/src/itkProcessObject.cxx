@@ -28,7 +28,6 @@
 #include "itkProcessObject.h"
 #include <mutex>
 
-#include <cstdio>
 #include <sstream>
 #include <algorithm>
 #include "itkMultiThreaderBase.h"

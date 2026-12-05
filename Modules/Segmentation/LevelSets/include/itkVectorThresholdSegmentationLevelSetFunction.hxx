@@ -19,8 +19,6 @@
 #define itkVectorThresholdSegmentationLevelSetFunction_hxx
 
 #include "itkImageRegionIterator.h"
-#include "itkGradientAnisotropicDiffusionImageFilter.h"
-#include "itkLaplacianImageFilter.h"
 
 namespace itk
 {

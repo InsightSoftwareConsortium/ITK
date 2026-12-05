@@ -19,7 +19,6 @@
 #define itkBSplineBaseTransform_hxx
 
 
-#include "itkContinuousIndex.h"
 #include "itkImageRegionIterator.h"
 
 namespace itk

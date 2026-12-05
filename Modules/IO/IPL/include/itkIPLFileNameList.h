@@ -31,11 +31,8 @@
 
 #include "itkMath.h"
 #include "itkMacro.h"
-#include "itkObject.h"
 
-#include <cstdio>
 #include <string>
-#include <list>
 /** Set built-in type.  Creates member Set"name"() (e.g., SetVisibility()); */
 #define IPLSetMacroDeclaration(name, type) virtual void Set##name(const type _arg)
 

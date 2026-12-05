@@ -19,7 +19,6 @@
 #define itkImageToParametricSpaceFilter_hxx
 
 #include "itkNumericTraits.h"
-#include "itkImageIterator.h"
 #include "itkImageRegionConstIterator.h"
 #include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkProgressReporter.h"

@@ -19,7 +19,6 @@
 #define itkObjectMorphologyImageFilter_hxx
 
 
-#include <climits>
 #include "itkNumericTraits.h"
 #include "itkNeighborhoodAlgorithm.h"
 #include "itkTotalProgressReporter.h"

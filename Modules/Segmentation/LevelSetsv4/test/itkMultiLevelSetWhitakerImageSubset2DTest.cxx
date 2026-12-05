@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include "itkImageFileReader.h"
 #include "itkWhitakerSparseLevelSetImage.h"
 #include "itkLevelSetContainer.h"
 #include "itkLevelSetEquationChanAndVeseInternalTerm.h"
@@ -28,7 +27,6 @@
 #include "itkBinaryImageToLevelSetImageAdaptor.h"
 #include "itkAtanRegularizedHeavisideStepFunction.h"
 #include "itkLevelSetDomainMapImageFilter.h"
-#include "itkTestingMacros.h"
 
 int
 itkMultiLevelSetWhitakerImageSubset2DTest(int, char *[])

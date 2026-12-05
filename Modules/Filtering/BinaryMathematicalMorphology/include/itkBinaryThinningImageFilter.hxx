@@ -18,7 +18,6 @@
 #ifndef itkBinaryThinningImageFilter_hxx
 #define itkBinaryThinningImageFilter_hxx
 
-#include <iostream>
 
 #include "itkImageRegionIterator.h"
 #include <vector>

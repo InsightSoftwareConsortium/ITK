@@ -18,7 +18,6 @@
 #ifndef itkProjectionImageFilter_hxx
 #define itkProjectionImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkTotalProgressReporter.h"
 #include "itkImageLinearConstIteratorWithIndex.h"

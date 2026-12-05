@@ -18,7 +18,6 @@
 #ifndef itkLabelObjectAccessors_h
 #define itkLabelObjectAccessors_h
 
-#include "itkMacro.h"
 
 /*
  *

@@ -18,6 +18,6 @@
 #ifndef itkFrequencyImageRegionConstIteratorWithIndex_h
 #define itkFrequencyImageRegionConstIteratorWithIndex_h
 
-#include "itkFrequencyImageRegionIteratorWithIndex.h"
+#include "itkFrequencyImageRegionIteratorWithIndex.h" // IWYU pragma: export
 
 #endif

@@ -21,7 +21,6 @@
 #include "itkBinaryBallStructuringElement.h"
 #include "itkSimpleFilterWatcher.h"
 #include "itkTestingMacros.h"
-#include <fstream>
 
 int
 itkMorphologicalGradientImageFilterTest2(int argc, char * argv[])

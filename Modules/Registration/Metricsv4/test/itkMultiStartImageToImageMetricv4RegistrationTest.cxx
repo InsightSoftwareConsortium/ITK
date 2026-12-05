@@ -24,14 +24,10 @@
  * No numerical verification is performed. Test passes as long
  * as no exception occurs.
  */
-#include "itkMattesMutualInformationImageToImageMetricv4.h"
-#include "itkJointHistogramMutualInformationImageToImageMetricv4.h"
-#include "itkMeanSquaresImageToImageMetricv4.h"
 #include "itkCorrelationImageToImageMetricv4.h"
 #include "itkGradientDescentOptimizerv4.h"
 #include "itkRegistrationParameterScalesFromPhysicalShift.h"
 #include "itkMultiStartOptimizerv4.h"
-#include "itkGaussianSmoothingOnUpdateDisplacementFieldTransform.h"
 
 #include "itkCastImageFilter.h"
 
@@ -39,7 +35,6 @@
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
 
-#include <iomanip>
 #include "itkTestingMacros.h"
 
 int

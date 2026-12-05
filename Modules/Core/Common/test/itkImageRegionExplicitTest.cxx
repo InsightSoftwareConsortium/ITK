@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <iostream>
 #include "itkImageRegion.h"
 
 extern template class itk::ImageRegion<1u>;

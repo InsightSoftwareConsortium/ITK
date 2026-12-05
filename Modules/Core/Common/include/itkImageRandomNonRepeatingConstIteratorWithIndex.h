@@ -18,6 +18,6 @@
 #ifndef itkImageRandomNonRepeatingConstIteratorWithIndex_h
 #define itkImageRandomNonRepeatingConstIteratorWithIndex_h
 
-#include "itkImageRandomNonRepeatingIteratorWithIndex.h"
+#include "itkImageRandomNonRepeatingIteratorWithIndex.h" // IWYU pragma: export
 
 #endif

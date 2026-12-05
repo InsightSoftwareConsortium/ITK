@@ -20,7 +20,6 @@
 
 #include "itkGradientImageFilter.h"
 #include "itkMultiplyImageFilter.h"
-#include "itkImageRegionIterator.h"
 #include "itkImageAlgorithm.h"
 
 namespace itk

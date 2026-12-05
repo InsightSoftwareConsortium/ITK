@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <fstream>
 #include "itkPasteImageFilter.h"
 #include "itkStreamingImageFilter.h"
 #include "itkImageRegionSplitterMultidimensional.h"

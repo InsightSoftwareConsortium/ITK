@@ -19,7 +19,6 @@
 #include "itkSpecialFunctions.h"
 #include "itkMath.h"
 #include <gtest/gtest.h>
-#include <cmath>
 
 namespace
 {

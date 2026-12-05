@@ -18,7 +18,6 @@
 #ifndef itkMaskedImageToHistogramFilter_hxx
 #define itkMaskedImageToHistogramFilter_hxx
 
-#include "itkProgressReporter.h"
 #include "itkImageRegionConstIterator.h"
 
 namespace itk::Statistics

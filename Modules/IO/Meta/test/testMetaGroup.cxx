@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <fstream>
 #include <cstdlib>
 
 #include <metaGroup.h>

@@ -20,9 +20,6 @@
 
 
 #include "itkImageScanlineIterator.h"
-#include "itkConstShapedNeighborhoodIterator.h"
-#include "itkMaskImageFilter.h"
-#include "itkConnectedComponentAlgorithm.h"
 #include "itkProgressTransformer.h"
 #include "itkMath.h"
 #include "itkPrintHelper.h"

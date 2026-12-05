@@ -38,7 +38,6 @@
 //
 // Software Guide : EndLatex
 
-#include "itkKdTree.h"
 #include "itkKdTreeBasedKmeansEstimator.h"
 #include "itkWeightedCentroidKdTreeGenerator.h"
 #include "itkImageToListSampleAdaptor.h"

@@ -23,7 +23,6 @@
 #include "itkConstantPadImageFilter.h"
 #include "itkCropImageFilter.h"
 #include "itkFlipImageFilter.h"
-#include "itkImageBase.h"
 #include "itkImageKernelOperator.h"
 #include "itkNeighborhoodOperatorImageFilter.h"
 #include "itkNormalizeToConstantImageFilter.h"

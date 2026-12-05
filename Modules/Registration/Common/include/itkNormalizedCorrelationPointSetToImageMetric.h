@@ -20,7 +20,6 @@
 
 #include "itkPointSetToImageMetric.h"
 #include "itkCovariantVector.h"
-#include "itkPoint.h"
 
 namespace itk
 {

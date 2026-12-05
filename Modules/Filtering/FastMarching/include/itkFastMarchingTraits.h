@@ -19,7 +19,6 @@
 #ifndef itkFastMarchingTraits_h
 #define itkFastMarchingTraits_h
 
-#include "itkIntTypes.h"
 #include "itkVectorContainer.h"
 #include "itkConceptChecking.h"
 #include "itkImage.h"

@@ -20,7 +20,6 @@
 
 #include "itkProcessObject.h"
 
-#include "itkVariableSizeMatrix.h"
 #include "itkSimpleDataObjectDecorator.h"
 #include "itkNumericTraitsFixedArrayPixel.h"
 

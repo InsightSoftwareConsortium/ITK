@@ -22,7 +22,6 @@
 #include "itkImageToImageFilter.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
-#include <list>
 #include <utility>
 #include <vector>
 

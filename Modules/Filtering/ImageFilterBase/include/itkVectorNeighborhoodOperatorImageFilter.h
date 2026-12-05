@@ -19,7 +19,6 @@
 #define itkVectorNeighborhoodOperatorImageFilter_h
 
 #include "itkImageToImageFilter.h"
-#include "itkNeighborhoodOperator.h"
 #include "itkImage.h"
 #include "itkImageBoundaryCondition.h"
 

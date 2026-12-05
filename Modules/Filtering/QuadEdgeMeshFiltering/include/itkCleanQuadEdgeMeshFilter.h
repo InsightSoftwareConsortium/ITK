@@ -18,7 +18,6 @@
 #ifndef itkCleanQuadEdgeMeshFilter_h
 #define itkCleanQuadEdgeMeshFilter_h
 
-#include "itkIntTypes.h"
 #include "itkQuadEdgeMeshToQuadEdgeMeshFilter.h"
 #include "itkBoundingBox.h"
 

@@ -21,7 +21,6 @@
 
 #include "itkImageIOBase.h"
 
-#include <fstream>
 
 namespace itk
 {

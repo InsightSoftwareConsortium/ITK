@@ -20,7 +20,6 @@
 
 #include "itkMath.h"
 #include "vnl/vnl_vector.h"
-#include "itkObject.h"
 #include "itkNumericTraitsVectorPixel.h"
 
 namespace itk

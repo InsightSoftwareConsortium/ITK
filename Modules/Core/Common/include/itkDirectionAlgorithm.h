@@ -25,7 +25,6 @@
 #include "itk_eigen.h"
 #include ITK_EIGEN(Core)
 
-#include <cstdint>
 #include <ostream>
 #include <vector>
 

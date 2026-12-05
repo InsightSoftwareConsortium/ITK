@@ -18,15 +18,10 @@
 #ifndef itkVotingBinaryIterativeHoleFillingImageFilter_hxx
 #define itkVotingBinaryIterativeHoleFillingImageFilter_hxx
 
-#include "itkConstNeighborhoodIterator.h"
-#include "itkNeighborhoodInnerProduct.h"
-#include "itkImageRegionIterator.h"
-#include "itkNeighborhoodAlgorithm.h"
 #include "itkOffset.h"
 #include "itkProgressReporter.h"
 
 #include <vector>
-#include <algorithm>
 #include "itkPrintHelper.h"
 
 namespace itk

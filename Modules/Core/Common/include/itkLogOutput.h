@@ -18,7 +18,6 @@
 #ifndef itkLogOutput_h
 #define itkLogOutput_h
 
-#include "itkMacro.h"
 #include "itkObject.h"
 #include "itkObjectFactory.h"
 

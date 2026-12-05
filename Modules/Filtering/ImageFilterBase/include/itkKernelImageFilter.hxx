@@ -18,7 +18,6 @@
 #ifndef itkKernelImageFilter_hxx
 #define itkKernelImageFilter_hxx
 
-#include "itkProgressAccumulator.h"
 
 namespace itk
 {

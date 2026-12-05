@@ -18,11 +18,8 @@
 #ifndef itkMorphologicalWatershedFromMarkersImageFilter_hxx
 #define itkMorphologicalWatershedFromMarkersImageFilter_hxx
 
-#include <algorithm>
 #include <queue>
-#include <list>
 #include "itkProgressReporter.h"
-#include "itkImageRegionIterator.h"
 #include "itkConstShapedNeighborhoodIterator.h"
 #include "itkConstantBoundaryCondition.h"
 #include "itkSize.h"

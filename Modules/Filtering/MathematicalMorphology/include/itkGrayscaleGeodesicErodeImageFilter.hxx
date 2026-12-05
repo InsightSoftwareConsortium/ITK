@@ -18,7 +18,6 @@
 #ifndef itkGrayscaleGeodesicErodeImageFilter_hxx
 #define itkGrayscaleGeodesicErodeImageFilter_hxx
 
-#include <climits>
 
 #include "itkImageAlgorithm.h"
 #include "itkZeroFluxNeumannBoundaryCondition.h"

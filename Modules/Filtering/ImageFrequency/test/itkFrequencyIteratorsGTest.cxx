@@ -26,19 +26,13 @@
 #include "itkHalfHermitianToRealInverseFFTImageFilter.h"
 #include "itkFFTShiftImageFilter.h"
 #include "itkFrequencyBandImageFilter.h" // Simplest of frequency filters for testing
-#include "itkFrequencyImageRegionConstIteratorWithIndex.h"
 #include "itkFrequencyImageRegionIteratorWithIndex.h"
-#include "itkFrequencyFFTLayoutImageRegionConstIteratorWithIndex.h"
 #include "itkFrequencyFFTLayoutImageRegionIteratorWithIndex.h"
-#include "itkFrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex.h"
 #include "itkFrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex.h"
-#include "itkFrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex.h"
 #include "itkFrequencyShiftedFFTLayoutImageRegionIteratorWithIndex.h"
 #include "itkImage.h"
-#include "itkImageFileWriter.h"
 #include "itkTestingComparisonImageFilter.h"
 #include "itkTestingGetBufferPointerCountingImage.h"
-#include "itkTestingMacros.h"
 
 #include "itkTestDriverIncludeRequiredFactories.h"
 #include <type_traits>

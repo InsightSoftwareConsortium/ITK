@@ -18,7 +18,6 @@
 #ifndef itkQuadEdgeMeshDecimationQuadricElementHelper_h
 #define itkQuadEdgeMeshDecimationQuadricElementHelper_h
 
-#include "itkPoint.h"
 #include "itkBridgeMathSVD.h"
 #include "vnl/vnl_vector_fixed.h"
 #include "vnl/vnl_matrix.h"

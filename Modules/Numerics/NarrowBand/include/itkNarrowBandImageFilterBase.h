@@ -22,8 +22,6 @@
 #include "itkFiniteDifferenceImageFilter.h"
 #include "itkMultiThreaderBase.h"
 #include "itkNarrowBand.h"
-#include "itkObjectStore.h"
-#include "itkPlatformMultiThreader.h"
 
 
 namespace itk

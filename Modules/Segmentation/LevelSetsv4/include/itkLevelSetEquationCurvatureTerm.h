@@ -23,7 +23,6 @@
 #include "itkZeroFluxNeumannBoundaryCondition.h"
 #include "itkConstNeighborhoodIterator.h"
 #include "itkVector.h"
-#include "vnl/vnl_matrix_fixed.h"
 
 namespace itk
 {

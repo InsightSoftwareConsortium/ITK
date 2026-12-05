@@ -17,7 +17,6 @@
  *=========================================================================*/
 
 #include "itkMaximumImageFilter.h"
-#include "itkImageRegionIteratorWithIndex.h"
 #include "itkTestingMacros.h"
 
 

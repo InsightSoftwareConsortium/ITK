@@ -19,7 +19,6 @@
 #define itkNormalizedCorrelationImageToImageMetric_h
 
 #include "itkImageToImageMetric.h"
-#include "itkPoint.h"
 
 namespace itk
 {

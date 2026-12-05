@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <fstream>
 #include <iostream>
 #include "itkRandomImageSource.h"
 #include "itkImageFileWriter.h"

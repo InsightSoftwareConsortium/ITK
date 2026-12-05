@@ -19,7 +19,6 @@
 #define itkTriangleMeshToBinaryImageFilter_hxx
 
 #include "itkNumericTraits.h"
-#include <cstdlib>
 #include <algorithm> // For max.
 #include "itkPrintHelper.h"
 

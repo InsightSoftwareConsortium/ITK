@@ -18,7 +18,6 @@
 #ifndef itkNarrowBandLevelSetImageFilter_hxx
 #define itkNarrowBandLevelSetImageFilter_hxx
 
-#include <cstdio>
 #include "itkMath.h"
 
 namespace itk

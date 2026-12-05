@@ -21,8 +21,6 @@
  */
 
 #include <iostream>
-#include <array>
-#include <type_traits>
 
 #include "itkGTest.h"
 #include "itkBuildInformation.h"

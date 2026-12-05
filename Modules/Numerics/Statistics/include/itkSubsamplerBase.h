@@ -19,7 +19,6 @@
 #define itkSubsamplerBase_h
 
 #include "itkObject.h"
-#include "itkSample.h"
 #include "itkSubsample.h"
 
 namespace itk::Statistics

@@ -21,7 +21,6 @@
 #include "itkRGBAPixel.h"
 #include "itkTIFFImageIO.h"
 #include "itkTestingMacros.h"
-#include <fstream>
 
 // Specific ImageIO test
 

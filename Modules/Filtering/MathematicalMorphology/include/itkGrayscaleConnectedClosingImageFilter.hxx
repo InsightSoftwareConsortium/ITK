@@ -18,7 +18,6 @@
 #ifndef itkGrayscaleConnectedClosingImageFilter_hxx
 #define itkGrayscaleConnectedClosingImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkReconstructionByErosionImageFilter.h"
 #include "itkMinimumMaximumImageCalculator.h"
 #include "itkProgressAccumulator.h"

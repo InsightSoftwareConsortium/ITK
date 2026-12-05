@@ -20,7 +20,6 @@
 
 
 #include "itkAddImageFilter.h"
-#include "itkImageDuplicator.h"
 #include "itkImportImageFilter.h"
 #include "itkMultiplyImageFilter.h"
 #include "itkPrintHelper.h"

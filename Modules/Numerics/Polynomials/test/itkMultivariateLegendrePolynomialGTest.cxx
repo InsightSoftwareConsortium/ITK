@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include <iostream>
 #include "itkMultivariateLegendrePolynomial.h"
 #include "itkGTest.h"
 

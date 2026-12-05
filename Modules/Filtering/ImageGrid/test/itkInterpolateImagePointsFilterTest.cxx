@@ -32,7 +32,6 @@
 #include "itkStdStreamStateSave.h"
 
 #include "itkGaussianImageSource.h"
-#include "itkImageToImageFilter.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
 

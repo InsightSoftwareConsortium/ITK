@@ -19,7 +19,6 @@
 #include "itkWatershedImageFilter.h"
 #include "itkImage.h"
 #include "itkImageFileReader.h"
-#include "itkMacro.h"
 #include "itkTestingMacros.h"
 #include <iostream>
 /// Uncovered a heap error or something by putting in bad values to WatershedImageFilter

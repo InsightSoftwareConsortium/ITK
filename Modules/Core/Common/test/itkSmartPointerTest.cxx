@@ -19,7 +19,6 @@
 #include <iostream>
 #include <cstdlib>
 #include "itkSmartPointer.h"
-#include "itkMacro.h"
 
 class itkTestObject
 {

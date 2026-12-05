@@ -21,7 +21,6 @@
 #include "itkImage.h"
 #include "itkVideoSource.h"
 #include "itkVideoStream.h"
-#include "itkTemporalRegion.h"
 #include "itkMacro.h"
 
 namespace itk

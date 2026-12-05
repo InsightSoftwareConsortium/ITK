@@ -28,7 +28,6 @@
 
 #include <iostream>
 #include <string>
-#include <cmath>
 
 // Software Guide : BeginCodeSnippet
 #include "itkRGBGibbsPriorFilter.h"

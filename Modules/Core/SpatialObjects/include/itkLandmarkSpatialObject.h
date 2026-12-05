@@ -18,7 +18,6 @@
 #ifndef itkLandmarkSpatialObject_h
 #define itkLandmarkSpatialObject_h
 
-#include <list>
 
 #include "itkPointBasedSpatialObject.h"
 

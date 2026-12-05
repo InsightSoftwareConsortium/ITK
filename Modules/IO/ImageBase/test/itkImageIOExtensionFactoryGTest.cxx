@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 
-#include "itkImageIOBase.h"
 #include "itkImageIOFactory.h"
 #include "itkMetaImageIO.h"
 #include "itkGTest.h"

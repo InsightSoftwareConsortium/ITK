@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 #include <iostream>
-#include <fstream>
 #include "itkMath.h"
 #include "itkNiftiImageIO.h"
 #include "itkImageFileReader.h"
@@ -27,7 +26,6 @@
 
 #include <filesystem>
 // debug
-#include <map>
 
 /** ReadFile
  * read an image from disk

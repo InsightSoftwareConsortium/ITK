@@ -18,7 +18,6 @@
 #ifndef itkJoinSeriesImageFilter_hxx
 #define itkJoinSeriesImageFilter_hxx
 
-#include "itkProgressReporter.h"
 #include "itkImageAlgorithm.h"
 #include "itkTotalProgressReporter.h"
 

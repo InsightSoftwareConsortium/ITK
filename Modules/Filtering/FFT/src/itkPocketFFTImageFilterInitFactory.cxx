@@ -26,8 +26,6 @@
 #include "itkPocketFFTInverseFFTImageFilter.h"
 #include "itkPocketFFTRealToHalfHermitianForwardFFTImageFilter.h"
 
-#include "itkCreateObjectFunction.h"
-#include "itkVersion.h"
 #include "itkObjectFactoryBase.h"
 
 namespace itk

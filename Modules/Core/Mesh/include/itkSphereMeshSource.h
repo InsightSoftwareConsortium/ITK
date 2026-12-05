@@ -18,7 +18,6 @@
 #ifndef itkSphereMeshSource_h
 #define itkSphereMeshSource_h
 
-#include "vnl/vnl_matrix_fixed.h"
 #include "itkMesh.h"
 #include "itkMeshSource.h"
 #include "itkVector.h"

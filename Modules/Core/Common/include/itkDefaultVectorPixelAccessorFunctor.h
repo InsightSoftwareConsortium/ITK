@@ -18,7 +18,6 @@
 #ifndef itkDefaultVectorPixelAccessorFunctor_h
 #define itkDefaultVectorPixelAccessorFunctor_h
 
-#include "itkMacro.h"
 
 namespace itk
 {

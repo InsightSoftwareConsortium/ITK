@@ -20,8 +20,6 @@
 
 #include "itkNumericTraits.h"
 #include "itkImageScanlineIterator.h"
-#include "itkConstShapedNeighborhoodIterator.h"
-#include "itkConnectedComponentAlgorithm.h"
 #include "itkProgressReporter.h"
 #include "itkProgressTransformer.h"
 #include "itkPrintHelper.h"

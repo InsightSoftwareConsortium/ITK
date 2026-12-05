@@ -19,7 +19,6 @@
 #define itkMinMaxCurvatureFlowFunction_h
 
 #include "itkCurvatureFlowFunction.h"
-#include "itkNeighborhoodOperator.h"
 
 namespace itk
 {

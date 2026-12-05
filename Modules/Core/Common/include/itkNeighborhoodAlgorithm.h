@@ -20,7 +20,6 @@
 
 #include <list>
 #include "itkImage.h"
-#include "itkNeighborhoodOperator.h"
 #include "itkNeighborhoodIterator.h"
 
 namespace itk::NeighborhoodAlgorithm

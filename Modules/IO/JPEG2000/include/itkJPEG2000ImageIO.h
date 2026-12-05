@@ -19,7 +19,6 @@
 #define itkJPEG2000ImageIO_h
 
 
-#include <fstream>
 #include "ITKIOJPEG2000Export.h"
 #include "itkStreamingImageIOBase.h"
 #include "memory"
