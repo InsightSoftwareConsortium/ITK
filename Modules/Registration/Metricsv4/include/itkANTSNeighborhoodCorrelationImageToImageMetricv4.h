@@ -106,6 +106,7 @@ public:
   itkOverrideGetNameOfClassMacro(ANTSNeighborhoodCorrelationImageToImageMetricv4);
 
   /** superclass types */
+  using typename Superclass::InternalComputationValueType;
   using typename Superclass::MeasureType;
   using typename Superclass::DerivativeType;
   using typename Superclass::DerivativeValueType;
@@ -156,6 +157,19 @@ public:
   itkGetMacro(Radius, RadiusType);
   itkGetConstMacro(Radius, RadiusType);
 
+  /** Set/Get the minimum ratio of local neighborhood variance to global image
+   * variance required to evaluate the local correlation and its derivative.
+   * Neighborhoods with variance at or below this relative floor are treated as
+   * constant (local CC = 1, derivative = 0), suppressing derivative spikes in
+   * near-constant regions such as mask or zero-padded borders when using a
+   * recursive Gaussian gradient filter. Set to 0 to fall back to a
+   * scale-invariant machine-epsilon floor. Default is 1e-5. */
+  itkSetClampMacro(RelativeVarianceThreshold,
+                   InternalComputationValueType,
+                   NumericTraits<InternalComputationValueType>::ZeroValue(),
+                   NumericTraits<InternalComputationValueType>::max());
+  itkGetConstMacro(RelativeVarianceThreshold, InternalComputationValueType);
+
   void
   Initialize() override;
 
@@ -186,8 +200,21 @@ protected:
   PrintSelf(std::ostream & os, Indent indent) const override;
 
 private:
+  template <typename TImage, typename TMask>
+  static void
+  ComputeImageStatistics(const TImage * image, const TMask * mask, double & mean, double & variance);
+
   // Radius of the neighborhood window centered at each pixel
-  RadiusType m_Radius{};
+  RadiusType                   m_Radius{};
+  InternalComputationValueType m_RelativeVarianceThreshold{ static_cast<InternalComputationValueType>(1e-5) };
+
+  // Global image intensity mean (used as a shift to avoid catastrophic cancellation)
+  // and global variance (used to form a scale-invariant local variance floor),
+  // computed in double precision during Initialize().
+  double m_FixedIntensityOffset{ 0.0 };
+  double m_MovingIntensityOffset{ 0.0 };
+  double m_FixedGlobalVariance{ 0.0 };
+  double m_MovingGlobalVariance{ 0.0 };
 };
 
 } // end namespace itk
