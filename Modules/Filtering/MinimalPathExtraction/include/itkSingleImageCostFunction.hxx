@@ -124,7 +124,7 @@ SingleImageCostFunction<TImage>::GetDerivative(const ParametersType & parameters
   if (m_GradientImageFunction->IsInsideBuffer(point))
   {
     // Evaluate at point
-    output = m_GradientImageFunction->Evaluate(point);
+    output = m_GradientImageFunction->EvaluateWithInterpolator(point, *m_Interpolator);
   }
 
   // Convert the image function output to the cost function derivative

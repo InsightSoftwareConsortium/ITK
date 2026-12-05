@@ -21,6 +21,7 @@
 #include "itkImageFunction.h"
 #include "itkCovariantVector.h"
 #include "itkImageBase.h"
+#include "itkInterpolateImageFunction.h"
 #include "itkLinearInterpolateImageFunction.h"
 
 namespace itk
@@ -76,8 +77,9 @@ public:
   /** Point type alias support. */
   using PointType = typename Superclass::PointType;
 
-  /** Linear interpolate function type alias. */
+  /** Default and configurable interpolator types. */
   using InterpolateImageFunctionType = LinearInterpolateImageFunction<TInputImage, TCoordRep>;
+  using InterpolatorType = InterpolateImageFunction<TInputImage, TCoordRep>;
 
   /** Set the input image.
    * \warning this method caches BufferedRegion information.
@@ -128,6 +130,10 @@ public:
    *  bounds before calling this method. */
   OutputType
   Evaluate(const PointType & point) const override;
+
+  /** Evaluate using an interpolator initialized with this function's input image. */
+  OutputType
+  EvaluateWithInterpolator(const PointType & point, const InterpolatorType & interpolator) const;
 
 protected:
   PhysicalCentralDifferenceImageFunction();

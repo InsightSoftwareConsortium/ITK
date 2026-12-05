@@ -38,7 +38,7 @@ namespace itk
  * underlying cost function. The user may also provide an image
  * interpolator (if not provided the LinearInterpolateImageFunction
  * is used by default). The gradient is computed using central
- * differences in physical space.
+ * differences in physical space with the same interpolator.
  *
  * The parameters are the physical location (itkPoint) of the current
  * position. Initialize() must be called before using this cost function.
