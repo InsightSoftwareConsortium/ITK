@@ -121,13 +121,24 @@ typename ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, 
   ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::GetNumberOfParameters()
     const
 {
-  const auto numberOfParameters = this->m_MovingTransform->GetNumberOfParameters();
+  const FullNumberOfParametersType numberOfParameters = this->GetFullNumberOfParameters();
   if (numberOfParameters > NumericTraits<NumberOfParametersType>::max())
   {
     itkExceptionMacro("Moving transform has " << numberOfParameters << " parameters, exceeding the metric limit of "
                                               << NumericTraits<NumberOfParametersType>::max());
   }
   return static_cast<NumberOfParametersType>(numberOfParameters);
+}
+
+template <unsigned int TFixedDimension,
+          unsigned int TMovingDimension,
+          typename TVirtualImage,
+          typename TParametersValueType>
+auto
+ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::
+  GetFullNumberOfParameters() const -> FullNumberOfParametersType
+{
+  return this->m_MovingTransform->GetNumberOfParameters();
 }
 
 template <unsigned int TFixedDimension,
@@ -161,7 +172,14 @@ typename ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, 
   ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::
     GetNumberOfLocalParameters() const
 {
-  return this->m_MovingTransform->GetNumberOfLocalParameters();
+  const auto numberOfLocalParameters = this->m_MovingTransform->GetNumberOfLocalParameters();
+  if (numberOfLocalParameters > NumericTraits<NumberOfParametersType>::max())
+  {
+    itkExceptionMacro("Moving transform has " << numberOfLocalParameters
+                                              << " local parameters, exceeding the metric limit of "
+                                              << NumericTraits<NumberOfParametersType>::max());
+  }
+  return static_cast<NumberOfParametersType>(numberOfLocalParameters);
 }
 
 template <unsigned int TFixedDimension,
