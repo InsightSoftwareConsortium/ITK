@@ -114,6 +114,38 @@ donations to NumFOCUS are tax-deductible as allowed by law. As with any
 donation, you should consult with your personal tax adviser or the IRS about
 your particular tax situation.
 
+Acknowledgements
+----------------
+
+The U.S. National Library of Medicine (NLM) created ITK in 1999 through
+six Visible Human Project Image Processing Tools contracts awarded to GE
+Global Research, Kitware, MathSoft (later Insightful Corporation), the
+University of North Carolina at Chapel Hill, the University of
+Pennsylvania, and the University of Tennessee (N01LM093531, N01LM093532,
+N01LM003501, N01LM003502, N01LM003503, and N01LM003504).
+
+NLM later funded the ITK version 4 refactor through contracts to Kitware,
+Harvard Medical School, and Cosmo Software (HHSN276201000489P,
+HHSN276201000490P, HHSN276201000493P, and HHSN276201000579P), and funded
+ITK maintenance and user support at Kitware from 2009 through 2019.
+
+Research grants from across the National Institutes of Health have also
+improved ITK by contributing code developed for their own aims. Classes
+in this repository acknowledge the National Institute of Biomedical
+Imaging and Bioengineering (U54 EB005149, the National Alliance for
+Medical Image Computing, and R01 EB014346), the National Center for
+Research Resources (P41 RR013218 and R01 RR021885), the National
+Institute on Alcohol Abuse and Alcoholism (AA12999), and the National
+Institute on Aging (AG17919). ITK remote modules acknowledge further
+support from the National Cancer Institute, the National Institute of
+Neurological Disorders and Stroke, and the National Institute of General
+Medical Sciences. A DARPA-funded agreement with the U.S. Army
+(W81XWH-05-2-0059) also supported ITK development.
+
+We thank the many institutions, researchers, and volunteers whose
+contributions, recorded in this repository's history, have built and
+sustained ITK.
+
 Professional Services
 ---------------------
 
