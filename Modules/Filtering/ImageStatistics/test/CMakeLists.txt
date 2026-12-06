@@ -471,6 +471,7 @@ set(
   itkLabelOverlapMeasuresImageFilterGTest.cxx
   itkMinimumMaximumImageFilterGTest.cxx
   itkProjectionImageFilterGTest.cxx
+  itkStatisticsReductionGTest.cxx
 )
 
 creategoogletestdriver(ITKImageStatistics "${ITKImageStatistics-Test_LIBRARIES}" "${ITKImageStatisticsGTests}")

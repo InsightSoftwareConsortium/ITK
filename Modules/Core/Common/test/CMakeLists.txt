@@ -1620,6 +1620,7 @@ set(
   itkMetaDataDictionaryGTest.cxx
   itkMinimumMaximumImageCalculatorGTest.cxx
   itkModifiedTimeGTest.cxx
+  itkMultiThreaderParallelReduceGTest.cxx
   itkNeighborhoodAllocatorGTest.cxx
   itkNeighborhoodIteratorsGTest.cxx
   itkNumberToStringGTest.cxx

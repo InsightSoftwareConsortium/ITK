@@ -22,7 +22,6 @@
 #include "itkNumericTraits.h"
 #include "itkArray.h"
 #include "itkSimpleDataObjectDecorator.h"
-#include <mutex>
 #include "itkCompensatedSummation.h"
 
 namespace itk
@@ -148,7 +147,11 @@ protected:
   AfterStreamedGenerateData() override;
 
   void
-  ThreadedStreamedGenerateData(const RegionType &) override;
+  StreamedGenerateData(unsigned int inputRequestedRegionNumber) override;
+
+  void
+  ThreadedStreamedGenerateData(const RegionType &) override
+  {}
 
   itkSetDecoratedOutputMacro(Minimum, PixelType);
   itkSetDecoratedOutputMacro(Maximum, PixelType);
@@ -159,14 +162,22 @@ protected:
   itkSetDecoratedOutputMacro(SumOfSquares, RealType);
 
 private:
-  CompensatedSummation<RealType> m_ThreadSum{ 1 };
-  CompensatedSummation<RealType> m_SumOfSquares{ 1 };
+  struct Accumulator
+  {
+    CompensatedSummation<RealType> m_Sum{};
+    CompensatedSummation<RealType> m_SumOfSquares{};
+    SizeValueType                  m_Count{};
+    PixelType                      m_Minimum{ NumericTraits<PixelType>::max() };
+    PixelType                      m_Maximum{ NumericTraits<PixelType>::NonpositiveMin() };
+  };
 
-  SizeValueType m_Count{ 1 };
-  PixelType     m_ThreadMin{ 1 };
-  PixelType     m_ThreadMax{ 1 };
+  static void
+  MergeAccumulator(Accumulator & into, Accumulator & from);
 
-  std::mutex m_Mutex{};
+  Accumulator m_Accumulator{};
+
+  void
+  AccumulateRegion(const RegionType & region, Accumulator & accumulator) const;
 }; // end of class
 } // end namespace itk
 

@@ -174,6 +174,14 @@ protected:
   virtual void
   ThreadedStreamedGenerateData(const InputImageRegionType & inputRegionForChunk) = 0;
 
+  /** For a StreamedGenerateData override: reduce the current input region with the multi-threader, in place of
+   * calling ThreadedStreamedGenerateData. See MultiThreaderBase::ParallelReduceImageRegion. */
+  template <typename TPartial, typename TAccumulate, typename TMerge>
+  [[nodiscard]] TPartial
+  ParallelReduceCurrentInputRegion(unsigned int     inputRequestedRegionNumber,
+                                   const TPartial & identity,
+                                   TAccumulate      accumulate,
+                                   TMerge           merge);
 
   /** Set the number of pieces to divide the input.  The upstream pipeline
    * will be executed this many times. */

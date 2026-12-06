@@ -25,7 +25,6 @@
 #include "itkOffset.h"
 #include "itkImageRegionIterator.h"
 #include "itkSignedMaurerDistanceMapImageFilter.h"
-#include "itkProgressReporter.h"
 #include "itkMacro.h"
 #include "itkMath.h"
 
@@ -34,13 +33,10 @@ namespace itk
 template <typename TInputImage1, typename TInputImage2>
 ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::ContourDirectedMeanDistanceImageFilter()
   : m_DistanceMap(nullptr)
-  , m_MeanDistance(1)
-  , m_Count(1)
   , m_ContourDirectedMeanDistance(RealType{})
 {
   // this filter requires two input images
   this->SetNumberOfRequiredInputs(2);
-  this->DynamicMultiThreadingOff();
 }
 
 template <typename TInputImage1, typename TInputImage2>
@@ -113,17 +109,9 @@ ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::AllocateOutp
 
 template <typename TInputImage1, typename TInputImage2>
 void
-ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::BeforeThreadedGenerateData()
+ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::GenerateData()
 {
-  const ThreadIdType numberOfWorkUnits = this->GetNumberOfWorkUnits();
-
-  // Resize the thread temporaries
-  m_MeanDistance.SetSize(numberOfWorkUnits);
-  m_Count.SetSize(numberOfWorkUnits);
-
-  // Initialize the temporaries
-  m_MeanDistance.Fill(RealType{});
-  m_Count.Fill(0);
+  this->AllocateOutputs();
 
   // Compute Signed distance from non-zero pixels in the second image
   using FilterType = SignedMaurerDistanceMapImageFilter<InputImage2Type, DistanceMapType>;
@@ -136,23 +124,20 @@ ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::BeforeThread
   filter->Update();
 
   m_DistanceMap = filter->GetOutput();
-}
 
-template <typename TInputImage1, typename TInputImage2>
-void
-ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::AfterThreadedGenerateData()
-{
-  const ThreadIdType numberOfWorkUnits = this->GetNumberOfWorkUnits();
+  this->GetMultiThreader()->SetUpdateProgress(this->GetThreaderUpdateProgress());
+  const SumAndCountType sumAndCount = this->GetMultiThreader()->template ParallelReduceImageRegion<ImageDimension>(
+    this->GetOutput()->GetRequestedRegion(),
+    SumAndCountType{},
+    [this](const RegionType & region, SumAndCountType & partial) { this->AccumulateRegion(region, partial); },
+    [](SumAndCountType & into, SumAndCountType & from) {
+      into.first += from.first;
+      into.second += from.second;
+    },
+    this);
+  const RealType       sum = sumAndCount.first;
+  const IdentifierType count = sumAndCount.second;
 
-  // Find mean over all threads
-  IdentifierType count = 0;
-  RealType       sum{};
-
-  for (ThreadIdType i = 0; i < numberOfWorkUnits; ++i)
-  {
-    sum += m_MeanDistance[i];
-    count += m_Count[i];
-  }
   if (count != 0)
   {
     m_ContourDirectedMeanDistance = sum / static_cast<RealType>(count);
@@ -165,9 +150,9 @@ ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::AfterThreade
 
 template <typename TInputImage1, typename TInputImage2>
 void
-ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::ThreadedGenerateData(
+ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::AccumulateRegion(
   const RegionType & outputRegionForThread,
-  ThreadIdType       threadId)
+  SumAndCountType &  sumAndCount) const
 {
   ZeroFluxNeumannBoundaryCondition<InputImage1Type> nbc;
 
@@ -183,8 +168,8 @@ ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::ThreadedGene
   NeighborhoodAlgorithm::ImageBoundaryFacesCalculator<InputImage1Type> bC;
   const FaceListType faceList = bC(input, outputRegionForThread, radius);
 
-  // Support progress methods/callbacks
-  ProgressReporter progress(this, threadId, outputRegionForThread.GetNumberOfPixels());
+  RealType       sum{};
+  IdentifierType count{};
 
   // Process each of the boundary faces.  These are N-d regions which border
   // the edge of the buffer.
@@ -220,15 +205,15 @@ ContourDirectedMeanDistanceImageFilter<TInputImage1, TInputImage2>::ThreadedGene
         if (bIsOnContour)
         {
           const RealType value = it2.Get();
-          m_MeanDistance[threadId] += itk::Math::Absolute(value);
-          m_Count[threadId]++;
+          sum += itk::Math::Absolute(value);
+          ++count;
         }
       }
       ++bit;
       ++it2;
-      progress.CompletedPixel();
     }
   }
+  sumAndCount = SumAndCountType{ sum, count };
 }
 
 template <typename TInputImage1, typename TInputImage2>

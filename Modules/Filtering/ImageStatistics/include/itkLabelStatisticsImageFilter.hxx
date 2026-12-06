@@ -92,18 +92,64 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::MergeMap(MapType & m1, Map
         labelStats.m_BoundingBox[ii + 1] =
           std::max(labelStats.m_BoundingBox[ii + 1], m2_value.second.m_BoundingBox[ii + 1]);
       }
+    }
+  }
+}
 
-      // if enabled, update the histogram for this label
-      if (m_UseHistograms)
-      {
-        typename HistogramType::IndexType index;
-        index.SetSize(1);
-        for (unsigned int bin = 0; bin < m_NumBins[0]; ++bin)
-        {
-          index[0] = bin;
-          labelStats.m_Histogram->IncreaseFrequency(bin, m2_value.second.m_Histogram->GetFrequency(bin));
-        }
-      }
+template <typename TInputImage, typename TLabelImage>
+void
+LabelStatisticsImageFilter<TInputImage, TLabelImage>::AddHistogram(HistogramType & into, const HistogramType & from)
+{
+  const auto numberOfBins = from.Size();
+  for (typename HistogramType::InstanceIdentifier bin = 0; bin < numberOfBins; ++bin)
+  {
+    into.IncreaseFrequency(bin, from.GetFrequency(bin));
+  }
+}
+
+template <typename TInputImage, typename TLabelImage>
+void
+LabelStatisticsImageFilter<TInputImage, TLabelImage>::MergeHistogramMap(HistogramMapType & into,
+                                                                        HistogramMapType & from)
+{
+  for (auto & labelAndHistogram : from)
+  {
+    const auto found = into.find(labelAndHistogram.first);
+    if (found == into.end())
+    {
+      into.emplace(labelAndHistogram.first, std::move(labelAndHistogram.second));
+    }
+    else
+    {
+      AddHistogram(*found->second, *labelAndHistogram.second);
+    }
+  }
+  from.clear();
+}
+
+template <typename TInputImage, typename TLabelImage>
+void
+LabelStatisticsImageFilter<TInputImage, TLabelImage>::StreamedGenerateData(unsigned int inputRequestedRegionNumber)
+{
+  MapType statistics = this->ParallelReduceCurrentInputRegion(
+    inputRequestedRegionNumber,
+    MapType{},
+    [this](const RegionType & region, MapType & partial) { this->AccumulateRegion(region, partial); },
+    [this](MapType & into, MapType & from) { this->MergeMap(into, from); });
+  this->MergeMap(m_LabelStatistics, statistics);
+
+  HistogramMapType histograms;
+  swap(histograms, m_Histograms);
+  for (auto & labelAndHistogram : histograms)
+  {
+    HistogramPointer & histogram = m_LabelStatistics.at(labelAndHistogram.first).m_Histogram;
+    if (histogram)
+    {
+      AddHistogram(*histogram, *labelAndHistogram.second);
+    }
+    else
+    {
+      histogram = std::move(labelAndHistogram.second);
     }
   }
 }
@@ -157,11 +203,9 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::AfterStreamedGenerateData(
 
 template <typename TInputImage, typename TLabelImage>
 void
-LabelStatisticsImageFilter<TInputImage, TLabelImage>::ThreadedStreamedGenerateData(
-  const RegionType & outputRegionForThread)
+LabelStatisticsImageFilter<TInputImage, TLabelImage>::AccumulateRegion(const RegionType & outputRegionForThread,
+                                                                       MapType &          localStatistics)
 {
-
-  MapType localStatistics;
 
   typename HistogramType::IndexType             histogramIndex(1);
   typename HistogramType::MeasurementVectorType histogramMeasurement(1);
@@ -242,28 +286,28 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::ThreadedStreamedGenerateDa
     it.NextLine();
   }
 
-
-  // Merge localStatistics and m_LabelStatistics concurrently safe in a
-  // local copy, this thread may do multiple merges.
-  while (true)
+  if (m_UseHistograms)
   {
-    MapType tomerge{};
+    HistogramMapType localHistograms;
+    for (auto & labelAndStatistics : localStatistics)
     {
-      const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-
-      if (m_LabelStatistics.empty())
+      localHistograms.emplace(labelAndStatistics.first, labelAndStatistics.second.m_Histogram);
+      labelAndStatistics.second.m_Histogram = nullptr;
+    }
+    while (true)
+    {
+      HistogramMapType toMerge;
       {
-        swap(m_LabelStatistics, localStatistics);
-        break;
+        const std::lock_guard<std::mutex> lockGuard(m_HistogramMutex);
+        if (m_Histograms.empty())
+        {
+          swap(m_Histograms, localHistograms);
+          break;
+        }
+        swap(m_Histograms, toMerge);
       }
-
-      // Move the data of the output map to the local `tomerge` and clear the output map.
-      swap(m_LabelStatistics, tomerge);
-
-    } // release lock, allow other threads to merge data
-
-    // Merge tomerge into localStatistics, locally
-    MergeMap(localStatistics, tomerge);
+      MergeHistogramMap(localHistograms, toMerge);
+    }
   }
 }
 

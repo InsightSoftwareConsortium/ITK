@@ -37,6 +37,8 @@
 #include "itkSingletonMacro.h"
 #include <atomic>
 #include <functional>
+#include <type_traits>
+#include <vector>
 #include <thread>
 #include "itkProgressReporter.h"
 
@@ -442,6 +444,80 @@ ITK_GCC_PRAGMA_DIAG_POP()
         filter);
     }
   }
+
+  /** Set/Get how many pieces ParallelReduceImageRegion divides a region into. Zero, the default, uses the number
+   * of work units. A fixed positive value makes a reduction's result independent of the number of threads.
+   * The initial value comes from the ITK_GLOBAL_DEFAULT_NUMBER_OF_REDUCTION_PIECES environment variable. */
+  /** @ITKStartGrouping */
+  static void
+  SetGlobalDefaultNumberOfReductionPieces(SizeValueType numberOfPieces);
+  static SizeValueType
+  GetGlobalDefaultNumberOfReductionPieces();
+  /** @ITKEndGrouping */
+
+  /** Divide the region into pieces, call `accumulate(pieceRegion, partial)` for each piece on a copy of
+   * `identity`, and return the partials merged by `merge(into, from)` in piece order.
+   * The pieces and the merge order depend only on the region and the number of pieces, never on which thread
+   * ran a piece or when it finished, so the result is reproducible for every multi-threader. */
+  template <unsigned int VDimension, typename TPartial, typename TAccumulate, typename TMerge>
+  [[nodiscard]] TPartial
+  ParallelReduceImageRegion(const ImageRegion<VDimension> & requestedRegion,
+                            const TPartial &                identity,
+                            TAccumulate                     accumulate,
+                            TMerge                          merge,
+                            ProcessObject *                 filter)
+  {
+    const IndexValueType * const requestedIndex = requestedRegion.GetIndex().m_InternalArray;
+    const SizeValueType * const  requestedSize = requestedRegion.GetSize().m_InternalArray;
+    const SizeValueType numberOfPieces = this->GetNumberOfImageRegionPieces(VDimension, requestedIndex, requestedSize);
+
+    // std::vector<bool> packs bits, so two pieces would write to one word.
+    static_assert(!std::is_same_v<TPartial, bool>, "ParallelReduceImageRegion does not support a bool partial.");
+    std::vector<TPartial> partials(numberOfPieces, identity);
+    this->ParallelizeImageRegionPieces(
+      VDimension,
+      requestedIndex,
+      requestedSize,
+      numberOfPieces,
+      [&identity, &accumulate, &partials](
+        const IndexValueType index[], const SizeValueType size[], const SizeValueType piece) {
+        ImageRegion<VDimension> region;
+        for (unsigned int d = 0; d < VDimension; ++d)
+        {
+          region.SetIndex(d, index[d]);
+          region.SetSize(d, size[d]);
+        }
+        // Accumulate on this thread's stack, so neighboring partials never share a cache line while in use.
+        TPartial partial = identity;
+        accumulate(region, partial);
+        partials[piece] = std::move(partial);
+      },
+      filter);
+
+    TPartial result = identity;
+    for (TPartial & partial : partials)
+    {
+      merge(result, partial);
+    }
+    return result;
+  }
+
+  using PieceThreadingFunctorType =
+    std::function<void(const IndexValueType index[], const SizeValueType size[], SizeValueType piece)>;
+
+  /** The number of pieces ParallelizeImageRegionPieces can divide the region into. */
+  [[nodiscard]] SizeValueType
+  GetNumberOfImageRegionPieces(unsigned int dimension, const IndexValueType index[], const SizeValueType size[]) const;
+
+  /** Call `funcP(pieceIndex, pieceSize, piece)` once for each of the `numberOfPieces` pieces of the region.
+   * Pieces are scheduled by ParallelizeArray, which every multi-threader implements. */
+  void
+  ParallelizeImageRegionPieces(unsigned int              dimension,
+                               const IndexValueType      index[],
+                               const SizeValueType       size[],
+                               SizeValueType             numberOfPieces,
+                               PieceThreadingFunctorType funcP,
+                               ProcessObject *           filter);
 
   /** Break up region into smaller chunks, and call the function with chunks as parameters.
    *  This overload does the actual work and should be implemented by derived classes. */
