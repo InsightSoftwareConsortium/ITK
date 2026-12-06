@@ -303,9 +303,9 @@ SLICImageFilter<TInputImage, TOutputImage, TDistancePixel>::ThreadedUpdateCluste
     itOut.NextLine();
   }
 
-  // TODO improve merge algorithm
-  const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-  m_UpdateClusterPerThread.push_back(clusterMap);
+  std::vector<UpdateClusterMap> workUnitClusters;
+  workUnitClusters.push_back(std::move(clusterMap));
+  m_UpdateClusterReducer.Deposit(bridge::MakeReduceKey(updateRegionForThread), std::move(workUnitClusters));
 }
 
 
@@ -599,6 +599,7 @@ SLICImageFilter<TInputImage, TOutputImage, TDistancePixel>::GenerateData()
 
     m_DistanceImage->FillBuffer(NumericTraits<typename DistanceImageType::PixelType>::max());
     m_UpdateClusterPerThread.clear();
+    m_UpdateClusterReducer.Clear();
 
     this->GetMultiThreader()->template ParallelizeImageRegion<ImageDimension>(
       outputImage->GetRequestedRegion(),
@@ -614,6 +615,7 @@ SLICImageFilter<TInputImage, TOutputImage, TDistancePixel>::GenerateData()
         this->ThreadedUpdateClusters(outputRegionForThread);
       },
       this);
+    m_UpdateClusterReducer.ReduceInto(m_UpdateClusterPerThread);
 
     // prepare to update clusters
     swap(m_Clusters, m_OldClusters);

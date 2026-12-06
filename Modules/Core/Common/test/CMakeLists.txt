@@ -1627,6 +1627,7 @@ set(
   itkObjectFactoryBaseGTest.cxx
   itkOffsetGTest.cxx
   itkOptimizerParametersGTest.cxx
+  itkBridgeParallelReducerGTest.cxx
   itkPixelAccessGTest.cxx
   itkPointGTest.cxx
   itkPointSetGTest.cxx

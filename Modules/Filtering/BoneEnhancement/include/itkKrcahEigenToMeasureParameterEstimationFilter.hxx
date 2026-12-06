@@ -42,6 +42,7 @@ KrcahEigenToMeasureParameterEstimationFilter<TInputImage, TOutputImage>::BeforeT
 {
   m_ThreadAccumulatedTrace = NumericTraits<RealType>::ZeroValue();
   m_ThreadCount = NumericTraits<RealType>::ZeroValue();
+  m_Reducer.Clear();
 }
 
 template <typename TInputImage, typename TOutputImage>
@@ -66,6 +67,11 @@ KrcahEigenToMeasureParameterEstimationFilter<TInputImage, TOutputImage>::AfterTh
       itkExceptionMacro(<< "Have bad parameterset enumeration " << static_cast<char>(m_ParameterSet));
       break;
   }
+
+  SumsType sums{};
+  m_Reducer.ReduceInto(sums);
+  m_ThreadCount = sums.first;
+  m_ThreadAccumulatedTrace = sums.second;
 
   /* Do derived measures */
   const RealType accum(m_ThreadAccumulatedTrace);
@@ -164,10 +170,7 @@ KrcahEigenToMeasureParameterEstimationFilter<TInputImage, TOutputImage>::Dynamic
         ++outputIt;
       }
 
-      /* Block and store */
-      std::lock_guard<std::mutex> mutexHolder(m_Mutex);
-      m_ThreadCount += count;
-      m_ThreadAccumulatedTrace += accum;
+      m_Reducer.Deposit(bridge::MakeReduceKey(region), SumsType{ count, accum });
     },
     nullptr);
 }

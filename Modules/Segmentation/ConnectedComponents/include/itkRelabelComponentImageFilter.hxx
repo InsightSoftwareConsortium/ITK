@@ -65,7 +65,8 @@ RelabelComponentImageFilter<TInputImage, TOutputImage>::ParallelComputeLabels(co
   auto                  inputRequestedRegion = this->GetInput()->GetRequestedRegion();
   TotalProgressReporter report(this, inputRequestedRegion.GetNumberOfPixels(), 100, 0.5f);
 
-  MapType localSizeMap;
+  auto      local = m_Reducer.MakeLocal();
+  MapType & localSizeMap = *local;
 
   auto mapIt = localSizeMap.end();
   while (!it.IsAtEnd())
@@ -91,32 +92,6 @@ RelabelComponentImageFilter<TInputImage, TOutputImage>::ParallelComputeLabels(co
     report.Completed(inputRequestedRegion.GetSize(0));
     it.NextLine();
   }
-
-  // Merge localStatistics and m_LabelStatistics concurrently safe in a
-  // local copy, this thread may do multiple merges.
-  while (true)
-  {
-    MapType toMerge{};
-    {
-      const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-
-      if (m_SizeMap.empty())
-      {
-        swap(m_SizeMap, localSizeMap);
-        break;
-      }
-
-      // Move the data of the output map to the local `toMerge` and clear the output map.
-      swap(m_SizeMap, toMerge);
-
-    } // release lock, allow other threads to merge data
-
-    // Merge toMerge into localSizeMap, locally
-    for (auto & sizePair : toMerge)
-    {
-      localSizeMap[sizePair.first] += sizePair.second;
-    }
-  }
 }
 
 
@@ -138,11 +113,12 @@ RelabelComponentImageFilter<TInputImage, TOutputImage>::GenerateData()
   }
 
   // Walk the entire input image and compute used labels and the number of each label.
+  m_Reducer.Clear();
   this->GetMultiThreader()->template ParallelizeImageRegion<ImageDimension>(
     input->GetRequestedRegion(),
     [this](const RegionType & inputRegion) { this->ParallelComputeLabels(inputRegion); },
     nullptr);
-
+  m_Reducer.ReduceInto(m_SizeMap);
 
   // Construct an array of the label, component information pair to sort
   auto sizeVector = std::vector<LabelComponentPairType>(m_SizeMap.begin(), m_SizeMap.end());

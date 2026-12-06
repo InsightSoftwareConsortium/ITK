@@ -32,6 +32,17 @@ ShiftScaleImageFilter<TInputImage, TOutputImage>::BeforeThreadedGenerateData()
   //  reset output variables
   m_UnderflowCount = 0;
   m_OverflowCount = 0;
+  m_Reducer.Clear();
+}
+
+template <typename TInputImage, typename TOutputImage>
+void
+ShiftScaleImageFilter<TInputImage, TOutputImage>::AfterThreadedGenerateData()
+{
+  CountsType counts{};
+  m_Reducer.ReduceInto(counts);
+  m_UnderflowCount = counts.first;
+  m_OverflowCount = counts.second;
 }
 
 
@@ -83,9 +94,7 @@ ShiftScaleImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerateData(
     progress.Completed(outputRegion.GetSize()[0]);
   }
 
-  const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-  m_OverflowCount += overflow;
-  m_UnderflowCount += underflow;
+  m_Reducer.Deposit(CountsType{ underflow, overflow });
 }
 
 template <typename TInputImage, typename TOutputImage>

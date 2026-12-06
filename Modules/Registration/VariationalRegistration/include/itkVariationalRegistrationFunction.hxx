@@ -62,10 +62,13 @@ VariationalRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::
 
   this->WarpMovingImage();
 
+  // Keep the metric of the iteration that just ended.
+  this->ReduceWorkUnitSums();
   // initialize metric computation variables
   m_SumOfMetricValues = 0.0;
   m_NumberOfPixelsProcessed = 0L;
   m_SumOfSquaredChange = 0.0;
+  m_Reducer.Clear();
 }
 
 /**
@@ -130,19 +133,19 @@ VariationalRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::
 {
   auto * globalData = (GlobalDataStruct *)gd;
 
-  std::lock_guard<std::mutex> mutexHolder(m_MetricCalculationLock);
-
-  m_SumOfMetricValues += globalData->m_SumOfMetricValues;
-  m_NumberOfPixelsProcessed += globalData->m_NumberOfPixelsProcessed;
-  m_SumOfSquaredChange += globalData->m_SumOfSquaredChange;
-
-  if (m_NumberOfPixelsProcessed)
-  {
-    m_Metric = m_SumOfMetricValues / static_cast<double>(m_NumberOfPixelsProcessed);
-    m_RMSChange = std::sqrt(m_SumOfSquaredChange / static_cast<double>(m_NumberOfPixelsProcessed));
-  }
+  m_Reducer.Deposit(globalData->m_ReduceKey,
+                    globalData->m_SumOfMetricValues,
+                    globalData->m_NumberOfPixelsProcessed,
+                    globalData->m_SumOfSquaredChange);
 
   delete globalData;
+}
+
+template <typename TFixedImage, typename TMovingImage, typename TDisplacementField>
+void
+VariationalRegistrationFunction<TFixedImage, TMovingImage, TDisplacementField>::ReduceWorkUnitSums() const
+{
+  m_Reducer.ReduceInto(m_SumOfMetricValues, m_NumberOfPixelsProcessed, m_SumOfSquaredChange, m_Metric, m_RMSChange);
 }
 
 /**

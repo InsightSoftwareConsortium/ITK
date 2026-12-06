@@ -21,7 +21,7 @@
 #include "itkFiniteDifferenceFunction.h"
 // #include "itkWarpImageFilter.h"
 #include "itkContinuousBorderWarpImageFilter.h"
-#include <mutex>
+#include "itkBridgeMetricSumsReducer.h"
 
 namespace itk
 {
@@ -227,6 +227,7 @@ public:
   virtual double
   GetMetric() const
   {
+    this->ReduceWorkUnitSums();
     return m_Metric;
   }
 
@@ -234,6 +235,7 @@ public:
   virtual double
   GetRMSChange() const
   {
+    this->ReduceWorkUnitSums();
     return m_RMSChange;
   }
 
@@ -258,9 +260,10 @@ protected:
    * information for computing the metric. */
   struct GlobalDataStruct
   {
-    double        m_SumOfMetricValues;
-    SizeValueType m_NumberOfPixelsProcessed;
-    double        m_SumOfSquaredChange;
+    double                                    m_SumOfMetricValues;
+    SizeValueType                             m_NumberOfPixelsProcessed;
+    double                                    m_SumOfSquaredChange;
+    bridge::WorkUnitReduceKey<ImageDimension> m_ReduceKey{};
   };
 
 private:
@@ -294,8 +297,11 @@ private:
   mutable double        m_RMSChange;
   mutable double        m_SumOfSquaredChange;
 
-  /** Mutex lock to protect modification to metric. */
-  mutable std::mutex m_MetricCalculationLock;
+  /** Merge the sums of the finished work units, in a fixed order, into the metric and RMS change. */
+  void
+  ReduceWorkUnitSums() const;
+
+  mutable bridge::MetricSumsReducer<ImageDimension> m_Reducer{};
 };
 
 } // end namespace itk

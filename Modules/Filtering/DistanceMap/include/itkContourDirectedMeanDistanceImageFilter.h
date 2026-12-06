@@ -20,7 +20,8 @@
 
 #include "itkImageToImageFilter.h"
 #include "itkNumericTraits.h"
-#include "itkArray.h"
+#include "itkBridgeParallelReducer.h"
+#include <utility>
 #include "itkImage.h"
 
 namespace itk
@@ -169,10 +170,11 @@ private:
 
   typename DistanceMapType::Pointer m_DistanceMap{};
 
-  Array<RealType>       m_MeanDistance{};
-  Array<IdentifierType> m_Count{};
-  RealType              m_ContourDirectedMeanDistance{};
-  bool                  m_UseImageSpacing{ true };
+  // (sum of distances, contour pixel count) of one work unit, keyed by its id
+  using SumAndCountType = std::pair<RealType, IdentifierType>;
+  bridge::ParallelReducer<SumAndCountType> m_Reducer{};
+  RealType                                 m_ContourDirectedMeanDistance{};
+  bool                                     m_UseImageSpacing{ true };
 };
 } // end namespace itk
 

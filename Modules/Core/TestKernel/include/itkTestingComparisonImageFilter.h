@@ -21,7 +21,7 @@
 #include "itkArray.h"
 #include "itkNumericTraits.h"
 #include "itkImageToImageFilter.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 
 namespace itk::Testing
 {
@@ -140,7 +140,29 @@ protected:
 private:
   bool m_IgnoreBoundaryPixels{ false };
 
-  std::mutex m_Mutex;
+  struct WorkUnitResult
+  {
+    AccumulateType  m_TotalDifference{};
+    SizeValueType   m_NumberOfPixelsWithDifferences{};
+    OutputPixelType m_MinimumDifference{ NumericTraits<OutputPixelType>::max() };
+    OutputPixelType m_MaximumDifference{ NumericTraits<OutputPixelType>::NonpositiveMin() };
+  };
+
+  struct MergeWorkUnitResults
+  {
+    void
+    operator()(WorkUnitResult & into, WorkUnitResult & from) const
+    {
+      into.m_TotalDifference += from.m_TotalDifference;
+      into.m_NumberOfPixelsWithDifferences += from.m_NumberOfPixelsWithDifferences;
+      into.m_MinimumDifference = std::min(into.m_MinimumDifference, from.m_MinimumDifference);
+      into.m_MaximumDifference = std::max(into.m_MaximumDifference, from.m_MaximumDifference);
+    }
+  };
+
+  bridge::
+    ParallelReducer<WorkUnitResult, bridge::ImageRegionReduceKey<TOutputImage::ImageDimension>, MergeWorkUnitResults>
+      m_Reducer{};
 };
 } // namespace itk::Testing
 

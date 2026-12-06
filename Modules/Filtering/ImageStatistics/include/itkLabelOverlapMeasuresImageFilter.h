@@ -21,7 +21,7 @@
 #include "itkImageSink.h"
 #include "itkNumericTraits.h"
 #include "itkLabelOverlapLabelSetMeasures.h"
-#include <mutex>
+#include "itkBridgeParallelReducer.h"
 #include <unordered_map>
 
 namespace itk
@@ -236,6 +236,9 @@ protected:
   BeforeStreamedGenerateData() override;
 
   void
+  AfterStreamedGenerateData() override;
+
+  void
   ThreadedStreamedGenerateData(const RegionType &) override;
 
   void
@@ -244,7 +247,18 @@ protected:
 private:
   MapType m_LabelSetMeasures{};
 
-  std::mutex m_Mutex{};
+  // The counts are integers, so the merge order cannot change the result.
+  struct MergeMaps
+  {
+    const Self * m_Filter;
+    void
+    operator()(MapType & into, MapType & from) const
+    {
+      m_Filter->MergeMap(into, from);
+    }
+  };
+  bridge::ParallelReducer<MapType, SizeValueType, MergeMaps> m_Reducer{ MergeMaps{ this },
+                                                                        bridge::ReduceOrder::AsDeposited };
 }; // end of class
 
 } // end namespace itk

@@ -20,7 +20,6 @@
 
 
 #include "itkImageScanlineIterator.h"
-#include <mutex>
 #include "itkPrintHelper.h"
 
 namespace itk
@@ -60,12 +59,19 @@ StatisticsImageFilter<TInputImage>::BeforeStreamedGenerateData()
 {
   Superclass::BeforeStreamedGenerateData();
 
-  // Resize the thread temporaries
-  m_Count = SizeValueType{};
-  m_SumOfSquares = RealType{};
-  m_ThreadSum = RealType{};
-  m_ThreadMin = NumericTraits<PixelType>::max();
-  m_ThreadMax = NumericTraits<PixelType>::NonpositiveMin();
+  m_Accumulator = Accumulator{};
+  m_Reducer.Clear();
+}
+
+template <typename TInputImage>
+void
+StatisticsImageFilter<TInputImage>::MergeAccumulator(Accumulator & into, Accumulator & from)
+{
+  into.m_Sum += from.m_Sum;
+  into.m_SumOfSquares += from.m_SumOfSquares;
+  into.m_Count += from.m_Count;
+  into.m_Minimum = std::min(into.m_Minimum, from.m_Minimum);
+  into.m_Maximum = std::max(into.m_Maximum, from.m_Maximum);
 }
 
 template <typename TInputImage>
@@ -74,11 +80,13 @@ StatisticsImageFilter<TInputImage>::AfterStreamedGenerateData()
 {
   Superclass::AfterStreamedGenerateData();
 
-  const SizeValueType count = m_Count;
-  const RealType      sumOfSquares(m_SumOfSquares);
-  const PixelType     minimum = m_ThreadMin;
-  const PixelType     maximum = m_ThreadMax;
-  const RealType      sum(m_ThreadSum);
+  m_Reducer.ReduceInto(m_Accumulator);
+
+  const SizeValueType count = m_Accumulator.m_Count;
+  const RealType      sumOfSquares(m_Accumulator.m_SumOfSquares);
+  const PixelType     minimum = m_Accumulator.m_Minimum;
+  const PixelType     maximum = m_Accumulator.m_Maximum;
+  const RealType      sum(m_Accumulator.m_Sum);
 
   const RealType mean = sum / static_cast<RealType>(count);
   const RealType variance =
@@ -126,12 +134,7 @@ StatisticsImageFilter<TInputImage>::ThreadedStreamedGenerateData(const RegionTyp
     it.NextLine();
   }
 
-  const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-  m_ThreadSum += sum;
-  m_SumOfSquares += sumOfSquares;
-  m_Count += count;
-  m_ThreadMin = std::min(min, m_ThreadMin);
-  m_ThreadMax = std::max(max, m_ThreadMax);
+  m_Reducer.Deposit(bridge::MakeReduceKey(regionForThread), Accumulator{ sum, sumOfSquares, count, min, max });
 }
 
 template <typename TImage>
@@ -140,7 +143,7 @@ StatisticsImageFilter<TImage>::PrintSelf(std::ostream & os, Indent indent) const
 {
   Superclass::PrintSelf(os, indent);
 
-  print_helper::PrintNumericTrait(os, indent, "Count", this->m_Count);
+  print_helper::PrintNumericTrait(os, indent, "Count", this->m_Accumulator.m_Count);
   print_helper::PrintNumericTrait(os, indent, "Minimum", this->GetMinimum());
   print_helper::PrintNumericTrait(os, indent, "Maximum", this->GetMaximum());
   os << indent << "Sum: " << this->GetSum() << std::endl;

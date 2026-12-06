@@ -107,6 +107,11 @@ VariationalRegistrationDemonsFunction<TFixedImage, TMovingImage, TDisplacementFi
   // Note: no need to check the index is within
   // fixed image buffer. This is done by the external filter.
   const IndexType index = it.GetIndex();
+  auto * const    workUnitData = static_cast<GlobalDataStruct *>(gd);
+  if (workUnitData)
+  {
+    workUnitData->m_ReduceKey.SetFromFirstIndex(index);
+  }
 
   // Check if index lies inside mask
   const MaskImageType * mask = this->GetMaskImage();

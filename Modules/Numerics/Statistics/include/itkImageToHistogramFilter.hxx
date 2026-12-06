@@ -105,6 +105,7 @@ ImageToHistogramFilter<TImage>::StreamedGenerateData(unsigned int inputRequested
   if (inputRequestedRegionNumber == 0)
   {
     this->InitializeOutputHistogram();
+    m_Reducer.Clear();
   }
 
   Superclass::StreamedGenerateData(inputRequestedRegionNumber);
@@ -188,6 +189,8 @@ ImageToHistogramFilter<TImage>::AfterStreamedGenerateData()
 {
   Superclass::AfterStreamedGenerateData();
 
+  m_Reducer.ReduceInto(m_MergeHistogram);
+
   HistogramType * outputHistogram = this->GetOutput();
   outputHistogram->Graft(m_MergeHistogram);
   m_MergeHistogram = nullptr;
@@ -260,38 +263,23 @@ template <typename TImage>
 void
 ImageToHistogramFilter<TImage>::ThreadedMergeHistogram(HistogramPointer && histogram)
 {
-  while (true)
+  m_Reducer.Deposit(std::move(histogram));
+}
+
+template <typename TImage>
+void
+ImageToHistogramFilter<TImage>::MergeHistograms(HistogramPointer & into, HistogramPointer & from)
+{
+  if (into.IsNull())
   {
-    HistogramPointer tomergeHistogram{};
-    {
-      const std::lock_guard<std::mutex> lockGuard(m_Mutex);
-
-      if (m_MergeHistogram.IsNull())
-      {
-        m_MergeHistogram = std::move(histogram);
-        return;
-      }
-
-      // merge/reduce the local results with current values in m_MergeHistogram
-
-      // take ownership locally
-      swap(m_MergeHistogram, tomergeHistogram);
-
-    } // release lock, allow other threads to merge data
-
-    using HistogramIterator = typename HistogramType::ConstIterator;
-
-    HistogramIterator       hit = tomergeHistogram->Begin();
-    const HistogramIterator end = tomergeHistogram->End();
-
-    typename HistogramType::IndexType index;
-
-    while (hit != end)
-    {
-      histogram->GetIndex(hit.GetMeasurementVector(), index);
-      histogram->IncreaseFrequencyOfIndex(index, hit.GetFrequency());
-      ++hit;
-    }
+    into = std::move(from);
+    return;
+  }
+  typename HistogramType::IndexType index;
+  for (auto hit = from->Begin(), end = from->End(); hit != end; ++hit)
+  {
+    into->GetIndex(hit.GetMeasurementVector(), index);
+    into->IncreaseFrequencyOfIndex(index, hit.GetFrequency());
   }
 }
 
