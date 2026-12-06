@@ -11,5 +11,5 @@ itk_module(
     ITKSmoothing
   EXCLUDE_FROM_DEFAULT
   DESCRIPTION
-    "Classes performing morphology using parabolic functions. Fast distance transforms and binary erosions/dilations/openings/closings by spheres, sharpenings and grayscale operations. https://doi.org/10.54294/aq68pt"
+    "Classes performing morphology using parabolic functions. Fast distance transforms and binary erosions/dilations/openings/closings by spheres, sharpenings and grayscale operations. See @cite Beare_2008."
 )
