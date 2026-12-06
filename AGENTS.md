@@ -33,6 +33,7 @@ rows labeled **Agent default** bind AI agents only. Agents set
 | Creating a **BUG:** or **ENH:** commit | [git-commits.md](./Documentation/AI/git-commits.md), [compiler-cautions.md](./Documentation/AI/compiler-cautions.md), [testing.md](./Documentation/AI/testing.md) |
 | Creating a **COMP:** commit | [git-commits.md](./Documentation/AI/git-commits.md), [compiler-cautions.md](./Documentation/AI/compiler-cautions.md) |
 | Commit or PR attribution | [attribution.md](./Documentation/AI/attribution.md) |
+| Posting an issue or PR comment as an agent | [attribution.md](./Documentation/AI/attribution.md#agent-comment-attestation) |
 | Changing downstream-visible API, behavior, or requirements | [migration-records.md](./Documentation/AI/migration-records.md) |
 | Backporting a fix, or any change to a `release` or `release-X.X` branch | [release-branches.md](./Documentation/AI/release-branches.md) |
 | Starting work on a GitHub issue, or opening or updating a pull request | [pull-requests.md](./Documentation/AI/pull-requests.md), [attribution.md](./Documentation/AI/attribution.md) |
