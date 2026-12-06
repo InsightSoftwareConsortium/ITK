@@ -253,9 +253,9 @@ ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtualImage, TI
     this->m_MetricValueArray[j] = this->m_MetricQueue[j]->GetValue();
   }
 
-  const MeasureType firstValue = this->m_MetricValueArray[0];
-  this->m_Value = firstValue;
-  return firstValue;
+  const MeasureType weightedValue = this->GetWeightedValue();
+  this->m_Value = weightedValue;
+  return weightedValue;
 }
 
 template <unsigned int TFixedDimension,
@@ -266,8 +266,8 @@ void
 ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtualImage, TInternalComputationValueType>::
   GetDerivative(DerivativeType & derivativeResult) const
 {
-  MeasureType firstValue;
-  this->GetValueAndDerivative(firstValue, derivativeResult);
+  MeasureType value;
+  this->GetValueAndDerivative(value, derivativeResult);
 }
 
 template <unsigned int TFixedDimension,
@@ -276,7 +276,7 @@ template <unsigned int TFixedDimension,
           typename TInternalComputationValueType>
 void
 ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtualImage, TInternalComputationValueType>::
-  GetValueAndDerivative(MeasureType & firstValue, DerivativeType & derivativeResult) const
+  GetValueAndDerivative(MeasureType & value, DerivativeType & derivativeResult) const
 {
   if (derivativeResult.GetSize() != this->GetNumberOfParameters())
   {
@@ -319,8 +319,8 @@ ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtualImage, TI
     derivativeResult[p] *= totalMagnitude;
   }
 
-  firstValue = this->m_MetricValueArray[0];
-  this->m_Value = firstValue;
+  value = this->GetWeightedValue();
+  this->m_Value = value;
 }
 
 template <unsigned int TFixedDimension,
@@ -344,10 +344,15 @@ typename ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtual
   ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtualImage, TInternalComputationValueType>::
     GetWeightedValue() const
 {
-  MeasureType value{};
+  constexpr MeasureType maxMeasure = NumericTraits<MeasureType>::max();
+  MeasureType           value{};
 
   for (SizeValueType j = 0; j < this->GetNumberOfMetrics(); ++j)
   {
+    if (this->m_MetricWeights[j] > WeightValueType{} && this->m_MetricValueArray[j] == maxMeasure)
+    {
+      return maxMeasure;
+    }
     // value = sum_j w_j * M_j
     value += this->m_MetricValueArray[j] * this->m_MetricWeights[j];
   }
