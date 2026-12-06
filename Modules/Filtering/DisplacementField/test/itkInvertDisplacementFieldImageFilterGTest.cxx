@@ -21,6 +21,7 @@
 #include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkVectorNearestNeighborInterpolateImageFunction.h"
 #include "itkGTest.h"
 
 #include <algorithm>
@@ -202,4 +203,115 @@ TEST(InvertDisplacementFieldImageFilter, InitialEstimateInFloat)
   const GlobalReleaseDataFlagGuard releaseData;
   const auto                       released = run(releasedField.GetPointer(), releasedEstimate.GetPointer());
   ASSERT_NO_FATAL_FAILURE(ExpectSameField(inverter->GetOutput(), released->GetOutput()));
+}
+
+TEST(InvertDisplacementFieldImageFilter, StopsOnlyWhenBothMaxAndMeanBelowTolerance)
+{
+  auto field = FieldType::New();
+  field->SetRegions(FieldType::SizeType::Filled(32));
+  field->AllocateInitialized();
+
+  for (itk::ImageRegionIteratorWithIndex<FieldType> it(field, field->GetLargestPossibleRegion()); !it.IsAtEnd(); ++it)
+  {
+    const auto &         idx = it.GetIndex();
+    const double         dx = static_cast<double>(idx[0]) - 16.0;
+    const double         dy = static_cast<double>(idx[1]) - 16.0;
+    const double         dz = static_cast<double>(idx[2]) - 16.0;
+    const double         r2 = dx * dx + dy * dy + dz * dz;
+    FieldType::PixelType v{};
+    v[0] = 1.8 * std::exp(-r2 / 3.0);
+    it.Set(v);
+  }
+
+  auto inverter = itk::InvertDisplacementFieldImageFilter<FieldType>::New();
+  inverter->SetInput(field);
+  inverter->SetMaximumNumberOfIterations(20);
+  inverter->SetMaxErrorToleranceThreshold(0.1);
+  inverter->SetMeanErrorToleranceThreshold(0.001);
+  inverter->Update();
+
+  EXPECT_LE(inverter->GetMaxErrorNorm(), 0.1);
+  EXPECT_LE(inverter->GetMeanErrorNorm(), 0.001);
+}
+
+TEST(InvertDisplacementFieldImageFilter, UsesConfiguredInterpolator)
+{
+  const auto field = MakeField();
+
+  auto linearInverter = MakeInverter(field.GetPointer());
+  linearInverter->Update();
+
+  auto nullInverter = MakeInverter(field.GetPointer());
+  nullInverter->SetInterpolator(nullptr);
+  nullInverter->Update();
+  ASSERT_NO_FATAL_FAILURE(ExpectSameField(linearInverter->GetOutput(), nullInverter->GetOutput()));
+
+  using NearestInterpolatorType = itk::VectorNearestNeighborInterpolateImageFunction<FieldType, double>;
+  auto nnInterpolator = NearestInterpolatorType::New();
+  auto nnInverter = MakeInverter(field.GetPointer());
+  nnInverter->SetInterpolator(nnInterpolator);
+  nnInverter->Update();
+
+  EXPECT_EQ(nnInverter->GetInterpolator()->GetInputImage(), field.GetPointer());
+
+  double                                   maxDiff = 0.0;
+  itk::ImageRegionConstIterator<FieldType> itL(linearInverter->GetOutput(),
+                                               linearInverter->GetOutput()->GetBufferedRegion());
+  itk::ImageRegionConstIterator<FieldType> itN(nnInverter->GetOutput(), nnInverter->GetOutput()->GetBufferedRegion());
+  for (; !itL.IsAtEnd(); ++itL, ++itN)
+  {
+    maxDiff = std::max(maxDiff, static_cast<double>((itL.Get() - itN.Get()).GetNorm()));
+  }
+  EXPECT_GT(maxDiff, 1e-2);
+}
+
+TEST(InvertDisplacementFieldImageFilter, EnforcesBoundaryConditionWithNonZeroStartIndex)
+{
+  FieldType::RegionType region;
+  region.SetIndex(FieldType::IndexType{ { 5, 6, 7 } });
+  region.SetSize(FieldType::SizeType{ { 12, 12, 12 } });
+
+  auto field = FieldType::New();
+  field->SetRegions(region);
+  field->Allocate();
+  for (itk::ImageRegionIteratorWithIndex<FieldType> it(field, region); !it.IsAtEnd(); ++it)
+  {
+    FieldType::PixelType v{};
+    v[0] = 0.5;
+    v[1] = -0.3;
+    v[2] = 0.2;
+    it.Set(v);
+  }
+
+  auto inverter = itk::InvertDisplacementFieldImageFilter<FieldType>::New();
+  inverter->SetInput(field);
+  inverter->SetMaximumNumberOfIterations(10);
+  inverter->SetEnforceBoundaryCondition(true);
+  inverter->Update();
+
+  const FieldType * out = inverter->GetOutput();
+  const auto        startIndex = region.GetIndex();
+  const auto        upperIndex = region.GetUpperIndex();
+
+  for (itk::ImageRegionConstIteratorWithIndex<FieldType> it(out, region); !it.IsAtEnd(); ++it)
+  {
+    const auto & idx = it.GetIndex();
+    bool         onBoundary = false;
+    for (unsigned int d = 0; d < Dimension; ++d)
+    {
+      if (idx[d] == startIndex[d] || idx[d] == upperIndex[d])
+      {
+        onBoundary = true;
+        break;
+      }
+    }
+    if (onBoundary)
+    {
+      EXPECT_EQ(it.Get(), FieldType::PixelType{}) << "boundary voxel " << idx;
+    }
+  }
+
+  // Interior voxel adjacent to the lower boundary remains nonzero.
+  const FieldType::IndexType interiorIdx{ { 6, 11, 12 } };
+  EXPECT_GT(out->GetPixel(interiorIdx).GetNorm(), 0.1);
 }
