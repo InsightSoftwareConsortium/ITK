@@ -18,6 +18,8 @@
 #ifndef itkANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader_hxx
 #define itkANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader_hxx
 
+#include <algorithm>
+#include <limits>
 
 namespace itk
 {
@@ -139,7 +141,7 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
   const SizeValueType numberOfFillZero = scanParameters.numberOfFillZero;
   const SizeValueType hoodlen = scanParameters.windowLength;
 
-  constexpr InternalComputationValueType zero{};
+  constexpr QueueRealType zero{};
   scanMem.QsumFixed2 = SumQueueType(numberOfFillZero, zero);
   scanMem.QsumMoving2 = SumQueueType(numberOfFillZero, zero);
   scanMem.QsumFixed = SumQueueType(numberOfFillZero, zero);
@@ -147,7 +149,9 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
   scanMem.QsumFixedMoving = SumQueueType(numberOfFillZero, zero);
   scanMem.Qcount = SumQueueType(numberOfFillZero, zero);
 
-  using LocalRealType = InternalComputationValueType;
+  using LocalRealType = QueueRealType;
+  const LocalRealType fixedOffset = this->m_ANTSAssociate->m_FixedIntensityOffset;
+  const LocalRealType movingOffset = this->m_ANTSAssociate->m_MovingIntensityOffset;
 
   // Now add the rest of the values from each hyperplane
   const SizeValueType diameter = 2 * scanParameters.radius[0];
@@ -190,11 +194,13 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
 
           if (pointIsValid)
           {
-            sumFixed2 += fixedImageValue * fixedImageValue;
-            sumMoving2 += movingImageValue * movingImageValue;
-            sumFixed += fixedImageValue;
-            sumMoving += movingImageValue;
-            sumFixedMoving += fixedImageValue * movingImageValue;
+            const LocalRealType fixedShifted = static_cast<LocalRealType>(fixedImageValue) - fixedOffset;
+            const LocalRealType movingShifted = static_cast<LocalRealType>(movingImageValue) - movingOffset;
+            sumFixed2 += fixedShifted * fixedShifted;
+            sumMoving2 += movingShifted * movingShifted;
+            sumFixed += fixedShifted;
+            sumMoving += movingShifted;
+            sumFixedMoving += fixedShifted * movingShifted;
             count += NumericTraits<LocalRealType>::OneValue();
           }
         }
@@ -229,7 +235,9 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
 {
   const SizeValueType hoodlen = scanParameters.windowLength;
 
-  using LocalRealType = InternalComputationValueType;
+  using LocalRealType = QueueRealType;
+  const LocalRealType fixedOffset = this->m_ANTSAssociate->m_FixedIntensityOffset;
+  const LocalRealType movingOffset = this->m_ANTSAssociate->m_MovingIntensityOffset;
 
   constexpr LocalRealType localZero{};
 
@@ -269,11 +277,13 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
 
         if (pointIsValid)
         {
-          sumFixed2 += fixedImageValue * fixedImageValue;
-          sumMoving2 += movingImageValue * movingImageValue;
-          sumFixed += fixedImageValue;
-          sumMoving += movingImageValue;
-          sumFixedMoving += fixedImageValue * movingImageValue;
+          const LocalRealType fixedShifted = static_cast<LocalRealType>(fixedImageValue) - fixedOffset;
+          const LocalRealType movingShifted = static_cast<LocalRealType>(movingImageValue) - movingOffset;
+          sumFixed2 += fixedShifted * fixedShifted;
+          sumMoving2 += movingShifted * movingShifted;
+          sumFixed += fixedShifted;
+          sumMoving += movingShifted;
+          sumFixedMoving += fixedShifted * movingShifted;
           count += NumericTraits<LocalRealType>::OneValue();
         }
       }
@@ -336,6 +346,7 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
   scanMem.sFixedMoving = QueueRealType{};
   scanMem.sFixedFixed = QueueRealType{};
   scanMem.sMovingMoving = QueueRealType{};
+  scanMem.count = QueueRealType{};
 
   scanMem.fixedImageGradient.Fill(0.0);
   scanMem.movingImageGradient.Fill(0.0);
@@ -373,7 +384,7 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
                                                                 const ScanParametersType &,
                                                                 const ThreadIdType) const
 {
-  using LocalRealType = InternalComputationValueType;
+  using LocalRealType = QueueRealType;
 
   constexpr LocalRealType localZero{};
 
@@ -422,12 +433,9 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
   const LocalRealType fixedMean = sumFixed / count;
   const LocalRealType movingMean = sumMoving / count;
 
-  const LocalRealType sFixedFixed =
-    sumFixed2 - fixedMean * sumFixed - fixedMean * sumFixed + count * fixedMean * fixedMean;
-  const LocalRealType sMovingMoving =
-    sumMoving2 - movingMean * sumMoving - movingMean * sumMoving + count * movingMean * movingMean;
-  const LocalRealType sFixedMoving =
-    sumFixedMoving - movingMean * sumFixed - fixedMean * sumMoving + count * movingMean * fixedMean;
+  const LocalRealType sFixedFixed = std::max(localZero, sumFixed2 - fixedMean * sumFixed);
+  const LocalRealType sMovingMoving = std::max(localZero, sumMoving2 - movingMean * sumMoving);
+  const LocalRealType sFixedMoving = sumFixedMoving - movingMean * sumFixed;
 
   const typename VirtualImageType::IndexType oindex = scanIt.GetIndex();
 
@@ -463,11 +471,16 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
       }
       if (pointIsValid)
       {
-        scanMem.fixedA = fixedImageValue - fixedMean;
-        scanMem.movingA = movingImageValue - movingMean;
+        const LocalRealType fixedShifted =
+          static_cast<LocalRealType>(fixedImageValue) - this->m_ANTSAssociate->m_FixedIntensityOffset;
+        const LocalRealType movingShifted =
+          static_cast<LocalRealType>(movingImageValue) - this->m_ANTSAssociate->m_MovingIntensityOffset;
+        scanMem.fixedA = fixedShifted - fixedMean;
+        scanMem.movingA = movingShifted - movingMean;
         scanMem.sFixedMoving = sFixedMoving;
         scanMem.sFixedFixed = sFixedFixed;
         scanMem.sMovingMoving = sMovingMoving;
+        scanMem.count = count;
 
         if (this->m_ANTSAssociate->GetComputeDerivative() && this->m_ANTSAssociate->GetGradientSourceIncludesFixed())
         {
@@ -511,36 +524,53 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
   MovingImageGradientType derivWRTImage;
   localCC = NumericTraits<MeasureType>::OneValue();
 
-  using LocalRealType = InternalComputationValueType;
+  using LocalRealType = QueueRealType;
 
   const LocalRealType sFixedFixed = scanMem.sFixedFixed;
   const LocalRealType sMovingMoving = scanMem.sMovingMoving;
   const LocalRealType sFixedMoving = scanMem.sFixedMoving;
   const LocalRealType fixedI = scanMem.fixedA;
   const LocalRealType movingI = scanMem.movingA;
+  const LocalRealType count = scanMem.count;
 
-  const LocalRealType sFixedFixed_sMovingMoving = sFixedFixed * sMovingMoving;
+  const LocalRealType fixedGlobalVariance = this->m_ANTSAssociate->m_FixedGlobalVariance;
+  const LocalRealType movingGlobalVariance = this->m_ANTSAssociate->m_MovingGlobalVariance;
+  const LocalRealType relativeThreshold =
+    static_cast<LocalRealType>(this->m_ANTSAssociate->m_RelativeVarianceThreshold);
+  constexpr LocalRealType machineEps = NumericTraits<LocalRealType>::epsilon();
+  constexpr LocalRealType minPos = std::numeric_limits<LocalRealType>::min();
+  const LocalRealType     scaleFactor = std::max(relativeThreshold, machineEps);
 
-  if (itk::Math::Absolute(sFixedFixed_sMovingMoving) > NumericTraits<LocalRealType>::epsilon())
+  const LocalRealType fixedVarianceFloor =
+    (fixedGlobalVariance > LocalRealType{}) ? std::max(minPos, scaleFactor * count * fixedGlobalVariance) : machineEps;
+  const LocalRealType movingVarianceFloor = (movingGlobalVariance > LocalRealType{})
+                                              ? std::max(minPos, scaleFactor * count * movingGlobalVariance)
+                                              : machineEps;
+
+  const bool varianceValid = (sFixedFixed > fixedVarianceFloor) && (sMovingMoving > movingVarianceFloor);
+  if (varianceValid)
   {
-    localCC = sFixedMoving * sFixedMoving / (sFixedFixed_sMovingMoving);
+    const LocalRealType corrFixed = sFixedMoving / sFixedFixed;
+    const LocalRealType corrMoving = sFixedMoving / sMovingMoving;
+    localCC = static_cast<MeasureType>(corrFixed * corrMoving);
   }
 
   if (this->m_ANTSAssociate->GetComputeDerivative())
   {
-    const MovingImageGradientType movingImageGradient = scanMem.movingImageGradient;
-
-    if (!(sFixedFixed > NumericTraits<LocalRealType>::epsilon() &&
-          sMovingMoving > NumericTraits<LocalRealType>::epsilon()))
+    if (!varianceValid)
     {
       deriv.Fill(DerivativeValueType{});
       return;
     }
 
+    const MovingImageGradientType & movingImageGradient = scanMem.movingImageGradient;
+    const LocalRealType             corrMoving = sFixedMoving / sMovingMoving;
+    const LocalRealType             prefactor = 2.0 * corrMoving / sFixedFixed * (fixedI - corrMoving * movingI);
+
     for (ImageDimensionType qq = 0; qq < TImageToImageMetric::VirtualImageDimension; ++qq)
     {
-      derivWRTImage[qq] = 2.0 * sFixedMoving / (sFixedFixed_sMovingMoving) *
-                          (fixedI - sFixedMoving / sMovingMoving * movingI) * movingImageGradient[qq];
+      derivWRTImage[qq] = static_cast<typename MovingImageGradientType::ValueType>(
+        prefactor * static_cast<LocalRealType>(movingImageGradient[qq]));
     }
 
     /* Use a pre-allocated jacobian object for efficiency */
