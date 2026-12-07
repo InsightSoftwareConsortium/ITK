@@ -70,8 +70,8 @@ POSSIBILITY OF SUCH DAMAGE.
 //
 //       Vidya Rajagopalan, Bioimaging Systems Lab, Virginia Tech
 //
-//   The example was improved during the NAMIC programming week on July 2008
-//   https://wiki.na-mic.org/Wiki/index.php/2008_Summer_Project_Week
+//   The example was improved during the NAMIC Summer Project Week
+//   in July 2008.
 //
 //   National Alliance for Medical Image Computing (NAMIC),
 //   funded by the National Institutes of Health

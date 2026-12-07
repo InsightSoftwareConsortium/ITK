@@ -50,8 +50,8 @@
 // Computing (NAMIC), funded by the National Institutes of Health
 // through the NIH Roadmap for Medical Research, Grant U54 EB005149.
 //
-// Additional documentation: For details on the Nrrd format for DTI, see
-// https://wiki.na-mic.org/Wiki/index.php/NAMIC_Wiki:DTI:Nrrd_format
+// The gradient directions and b-value are read from the DWMRI_gradient_NNNN
+// and DWMRI_b-value key/value pairs of the NRRD header, as shown below.
 //
 
 

@@ -58,11 +58,8 @@ namespace itk
  * This class was mostly based on files that Jeffrey Duda, Torsten Rohlfing and
  * Martin Styner contributed to the ITK users list during a discussion on
  * support for DiffusionTensorImages. The funding for creating this class was
- * largely provided by NAMIC (National Alliance for Medical Image Computing)
- * (https://www.na-mic.org). A discussion on the design of this class can be
- * found in the WIKI pages of NAMIC:
- *
- * https://www.na-mic.org/Wiki/index.php/NAMIC_Wiki:DTI:ITK-DiffusionTensorPixelType
+ * largely provided by NAMIC (National Alliance for Medical Image Computing),
+ * on whose wiki a draft of its header, implementation and test was written.
  *
  * \sa DiffusionTensor3D
  *
