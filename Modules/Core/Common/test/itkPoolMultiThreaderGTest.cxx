@@ -105,6 +105,36 @@ ExpectAllWorkUnitsToFinishBeforeThrowing(const bool throwInCallersShare)
 }
 
 
+// What the functor of a ParallelizeArray call captured must not be used after the call ends with an exception.
+void
+ExpectAllArrayWorkUnitsToFinishBeforeThrowing(const bool throwInCallersShare)
+{
+  const auto threader = itk::PoolMultiThreader::New();
+  threader->SetNumberOfWorkUnits(numberOfWorkUnits);
+
+  const auto        callersThread = std::this_thread::get_id();
+  std::atomic<int>  started{ 0 };
+  std::atomic<int>  finished{ 0 };
+  std::atomic<bool> thrown{ false };
+
+  const auto aFunc = [&](itk::SizeValueType) {
+    ++started;
+    const bool onCallersThread = std::this_thread::get_id() == callersThread;
+    if (onCallersThread == throwInCallersShare && !thrown.exchange(true))
+    {
+      throw std::runtime_error("Expected exception");
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+    ++finished;
+  };
+
+  EXPECT_THROW(threader->ParallelizeArray(0, numberOfWorkUnits, aFunc, nullptr), std::runtime_error);
+
+  EXPECT_EQ(started, static_cast<int>(numberOfWorkUnits));
+  EXPECT_EQ(finished, static_cast<int>(numberOfWorkUnits) - 1); // all but the one that threw
+}
+
+
 // The work units of this source are slow, except the one on the thread that calls Update(). The work unit that is
 // waited for first is the slowest.
 class SlowImageSource : public itk::ImageSource<itk::Image<float, 2>>
@@ -118,6 +148,8 @@ public:
 
   itkNewMacro(Self);
   itkOverrideGetNameOfClassMacro(SlowImageSource);
+
+  itkSetMacro(UseParallelizeArray, bool);
 
   [[nodiscard]] int
   GetNumberOfStartedWorkUnits() const
@@ -142,6 +174,28 @@ protected:
   }
 
   void
+  GenerateData() override
+  {
+    if (!m_UseParallelizeArray)
+    {
+      Superclass::GenerateData();
+      return;
+    }
+    this->GetMultiThreader()->ParallelizeArray(
+      0,
+      numberOfWorkUnits,
+      [this](const itk::SizeValueType i) {
+        ++m_Started;
+        if (std::this_thread::get_id() != m_UpdateThread)
+        {
+          std::this_thread::sleep_for(std::chrono::milliseconds(20 + 20 * (numberOfWorkUnits - i)));
+        }
+        ++m_Finished;
+      },
+      this);
+  }
+
+  void
   DynamicThreadedGenerateData(const OutputImageRegionType & outputRegionForThread) override
   {
     ++m_Started;
@@ -157,6 +211,7 @@ private:
   const std::thread::id m_UpdateThread{ std::this_thread::get_id() };
   std::atomic<int>      m_Started{ 0 };
   std::atomic<int>      m_Finished{ 0 };
+  bool                  m_UseParallelizeArray{};
 };
 
 
@@ -213,6 +268,60 @@ TEST(PoolMultiThreader, ParallelizeImageRegionKeepsWaitingWhenReportingProgressT
   EXPECT_TRUE(observerData.Thrown);
   EXPECT_EQ(source->GetNumberOfFinishedWorkUnits(), source->GetNumberOfStartedWorkUnits());
   EXPECT_EQ(source->GetNumberOfStartedWorkUnits(), static_cast<int>(numberOfWorkUnits));
+}
+
+
+TEST(PoolMultiThreader, ParallelizeArrayWaitsForAllWorkUnitsWhenThisThreadsShareThrows)
+{
+  ExpectAllArrayWorkUnitsToFinishBeforeThrowing(true);
+}
+
+
+TEST(PoolMultiThreader, ParallelizeArrayRethrowsWhatAnotherWorkUnitThrows)
+{
+  ExpectAllArrayWorkUnitsToFinishBeforeThrowing(false);
+}
+
+
+TEST(PoolMultiThreader, ParallelizeArrayKeepsWaitingWhenReportingProgressThrows)
+{
+  const ScopedGlobalDefaultThreader scopedThreader(itk::MultiThreaderBase::ThreaderEnum::Pool);
+
+  const auto source = SlowImageSource::New();
+  source->SetNumberOfWorkUnits(numberOfWorkUnits);
+  source->SetUseParallelizeArray(true);
+
+  ObserverData observerData{ source.GetPointer() };
+  const auto   command = itk::CStyleCommand::New();
+  command->SetCallback(ThrowOnSecondEventWhileWorkUnitsAreRunning);
+  command->SetClientData(&observerData);
+  source->AddObserver(itk::ProgressEvent(), command);
+
+  EXPECT_THROW(source->Update(), std::runtime_error);
+
+  EXPECT_TRUE(observerData.Thrown);
+  EXPECT_EQ(source->GetNumberOfFinishedWorkUnits(), source->GetNumberOfStartedWorkUnits());
+  EXPECT_EQ(source->GetNumberOfStartedWorkUnits(), static_cast<int>(numberOfWorkUnits));
+}
+
+
+TEST(PoolMultiThreader, ParallelizeArrayStartsNoWorkWhenTheFirstProgressReportThrows)
+{
+  const auto threader = itk::PoolMultiThreader::New();
+  threader->SetNumberOfWorkUnits(numberOfWorkUnits);
+
+  const auto filter = SlowImageSource::New();
+  const auto command = itk::CStyleCommand::New();
+  command->SetCallback(
+    [](itk::Object *, const itk::EventObject &, void *) { throw std::runtime_error("Expected exception"); });
+  filter->AddObserver(itk::ProgressEvent(), command);
+
+  std::atomic<int> started{ 0 };
+  EXPECT_THROW(threader->ParallelizeArray(
+                 0, numberOfWorkUnits, [&started](itk::SizeValueType) { ++started; }, filter),
+               std::runtime_error);
+  std::this_thread::sleep_for(std::chrono::milliseconds(30));
+  EXPECT_EQ(started, 0);
 }
 
 
