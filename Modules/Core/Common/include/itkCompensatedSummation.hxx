@@ -18,6 +18,7 @@
 #ifndef itkCompensatedSummation_hxx
 #define itkCompensatedSummation_hxx
 
+#include <cmath>
 
 namespace itk
 {
@@ -78,8 +79,23 @@ template <typename TFloat>
 CompensatedSummation<TFloat> &
 CompensatedSummation<TFloat>::operator+=(const Self & rhs)
 {
-  this->AddElement(rhs.m_Compensation);
-  this->AddElement(rhs.m_Sum);
+  // The represented value is sum - compensation. Compensated summation is only
+  // valid when the running sum is at least as large as the value added to it,
+  // so the accumulator with the smaller sum is added into the larger one. The
+  // operand is copied because rhs may be *this.
+  const Self other = rhs;
+  if (std::abs(other.m_Sum) > std::abs(this->m_Sum))
+  {
+    Self larger = other;
+    larger.AddElement(this->m_Sum);
+    larger.AddElement(-this->m_Compensation);
+    *this = larger;
+  }
+  else
+  {
+    this->AddElement(other.m_Sum);
+    this->AddElement(-other.m_Compensation);
+  }
   return *this;
 }
 
