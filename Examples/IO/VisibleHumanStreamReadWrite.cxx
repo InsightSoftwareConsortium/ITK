@@ -21,11 +21,8 @@
 #include "itkImageSeriesReader.h"
 #include "itkImageFileWriter.h"
 #include "itkSimpleFilterWatcher.h"
-#include "itkShrinkImageFilter.h"
 #include "itkComposeImageFilter.h"
 #include "itkExtractImageFilter.h"
-#include "itkShrinkImageFilter.h"
-#include "itkMeanImageFilter.h"
 
 // The Insight Toolkit was originally motivated by a need for software
 // tools to segment and register the National Library of Medicine’s

@@ -29,7 +29,6 @@
 #include "itkImageFileWriter.h"
 #include "itkLaplacianRecursiveGaussianImageFilter.h"
 
-#include <cstdio>
 #include <iomanip>
 
 int
