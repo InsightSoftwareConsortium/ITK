@@ -397,6 +397,10 @@ itk_add_test(
   DATA{Input/sourceImage.nii.gz}
   DATA{Input/targetImage.nii.gz})
 
-set(ITKImageStatisticsGTests itkLabelOverlapMeasuresImageFilterGTest.cxx itkMinimumMaximumImageFilterGTest.cxx)
+set(
+  ITKImageStatisticsGTests
+  itkLabelOverlapMeasuresImageFilterGTest.cxx
+  itkLabelStatisticsImageFilterGTest.cxx
+  itkMinimumMaximumImageFilterGTest.cxx)
 
 creategoogletestdriver(ITKImageStatistics "${ITKImageStatistics-Test_LIBRARIES}" "${ITKImageStatisticsGTests}")
