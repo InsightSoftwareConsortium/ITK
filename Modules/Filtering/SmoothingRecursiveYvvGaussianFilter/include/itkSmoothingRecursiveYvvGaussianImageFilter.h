@@ -40,8 +40,7 @@ namespace itk
  *  the benchmark tests to establish the size for which this implementation
  *  performs better for your particular hardware configuration.
  *
- *  More information in the Insight Journal publication:
- *  https://hdl.handle.net/10380/3425
+ *  More information in the Insight Journal publication \cite Vidal_Migallon_2013.
  *
  * \ingroup SmoothingRecursiveYvvGaussianFilter
  */

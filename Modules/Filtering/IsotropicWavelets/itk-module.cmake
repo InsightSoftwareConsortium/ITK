@@ -2,11 +2,8 @@ set(
   DOCUMENTATION
   "An ITK-based implementation of Wavelet transforms using isotropic wavelets.
 
-A more detailed description can be found in the Insight Journal article::
-
-Cerdan, P.H. \"ITK Wavelet Module\".
-  https://hdl.handle.net/10380/3558
-  September, 2016.
+A more detailed description can be found in the Insight Journal article
+@cite Hernandez_Cerdan_2016.
 "
 )
 

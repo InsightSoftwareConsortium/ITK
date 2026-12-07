@@ -32,10 +32,7 @@ namespace itk
  * that multiple image copies aren't necessary.
  *
  * This filter is threaded.
- * Core methods described in the InsightJournal article:
- * "Morphology with parabolic structuring elements"
- *
- * https://hdl.handle.net/1926/1370
+ * Core methods described in the Insight Journal article \cite Beare_2008.
  *
  * \sa itkParabolicErodeDilateImageFilter
  *

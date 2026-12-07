@@ -8,11 +8,8 @@ face. The original approach is improved by projecting the vertices of each
 cuberille onto the implicit surface, smoothing the typical block-like
 resultant mesh.
 
-A more detailed description can be found in the Insight Journal article:
-
-  Mueller, D. \"Cuberille Implicit Surface Polygonization for ITK\"
-  https://hdl.handle.net/10380/3186
-  https://www.insight-journal.org/browse/publication/740
+A more detailed description can be found in the Insight Journal article
+@cite Mueller_2010.
   July 20, 2010.
 "
 )
