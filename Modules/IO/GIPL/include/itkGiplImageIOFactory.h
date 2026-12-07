@@ -20,7 +20,6 @@
 #include "ITKIOGIPLExport.h"
 
 #include "itkObjectFactoryBase.h"
-#include "itkImageIOBase.h"
 
 namespace itk
 {

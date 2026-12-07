@@ -20,7 +20,6 @@
 
 
 #include "itkImageAlgorithm.h"
-#include "itkContinuousIndex.h"
 #include "itkImportImageFilter.h"
 #include "itkPrintHelper.h"
 

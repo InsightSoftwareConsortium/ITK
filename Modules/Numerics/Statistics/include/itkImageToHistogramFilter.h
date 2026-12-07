@@ -23,7 +23,6 @@
 #include "itkHistogram.h"
 #include "itkImageSink.h"
 #include "itkSimpleDataObjectDecorator.h"
-#include "itkProgressReporter.h"
 
 namespace itk::Statistics
 {

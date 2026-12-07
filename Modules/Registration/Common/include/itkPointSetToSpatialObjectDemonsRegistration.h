@@ -20,8 +20,6 @@
 
 #include "itkProcessObject.h"
 #include "itkImage.h"
-#include "itkPointSetToImageMetric.h"
-#include "itkSingleValuedNonLinearOptimizer.h"
 
 namespace itk
 {

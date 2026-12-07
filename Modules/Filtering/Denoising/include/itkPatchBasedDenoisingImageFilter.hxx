@@ -26,7 +26,6 @@
 #include "itkGaussianOperator.h"
 #include "itkImageAlgorithm.h"
 #include "itkIntTypes.h"
-#include "itkVectorImageToImageAdaptor.h"
 #include "itkSpatialNeighborSubsampler.h"
 #include "itkMacro.h"
 #include "itkMath.h"

@@ -20,10 +20,8 @@
 #define itkUpdateMalcolmSparseLevelSet_h
 
 #include "itkImage.h"
-#include "itkDiscreteLevelSetImage.h"
 #include "itkMalcolmSparseLevelSetImage.h"
 #include "itkShapedNeighborhoodIterator.h"
-#include "itkNeighborhoodAlgorithm.h"
 #include "itkLabelMapToLabelImageFilter.h"
 #include "itkLabelImageToLabelMapFilter.h"
 

@@ -28,7 +28,6 @@
 #ifndef itkGrayscaleGrindPeakImageFilter_hxx
 #define itkGrayscaleGrindPeakImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkReconstructionByDilationImageFilter.h"
 #include "itkMinimumMaximumImageCalculator.h"
 #include "itkImageRegionExclusionIteratorWithIndex.h"

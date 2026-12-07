@@ -22,7 +22,6 @@
 #include <queue>
 #include "itkKernelImageFilter.h"
 #include "itkNeighborhoodIterator.h"
-#include "itkImageBoundaryCondition.h"
 #include "itkImageRegionIterator.h"
 #include "itkConceptChecking.h"
 

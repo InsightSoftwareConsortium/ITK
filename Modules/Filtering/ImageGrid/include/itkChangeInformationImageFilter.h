@@ -19,7 +19,6 @@
 #define itkChangeInformationImageFilter_h
 
 #include "itkImageToImageFilter.h"
-#include "itkFixedArray.h"
 
 namespace itk
 {

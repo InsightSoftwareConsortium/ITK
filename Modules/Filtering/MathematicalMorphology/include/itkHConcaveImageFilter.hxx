@@ -18,7 +18,6 @@
 #ifndef itkHConcaveImageFilter_hxx
 #define itkHConcaveImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkHMinimaImageFilter.h"
 #include "itkSubtractImageFilter.h"
 #include "itkPrintHelper.h"

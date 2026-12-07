@@ -30,7 +30,6 @@
 
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkMath.h"
-#include "itkContinuousIndex.h"
 #include "itkObjectFactory.h"
 #include "itkTotalProgressReporter.h"
 

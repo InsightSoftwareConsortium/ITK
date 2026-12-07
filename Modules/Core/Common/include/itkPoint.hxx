@@ -19,7 +19,6 @@
 #define itkPoint_hxx
 #include "itkNumericTraitsPointPixel.h"
 #include "itkMath.h"
-#include "itkObject.h"
 
 namespace itk
 {

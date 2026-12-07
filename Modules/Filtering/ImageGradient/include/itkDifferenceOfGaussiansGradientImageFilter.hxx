@@ -18,7 +18,6 @@
 #ifndef itkDifferenceOfGaussiansGradientImageFilter_hxx
 #define itkDifferenceOfGaussiansGradientImageFilter_hxx
 
-#include <cmath>
 #include "itkProgressReporter.h"
 #include "itkImageRegionIteratorWithIndex.h"
 

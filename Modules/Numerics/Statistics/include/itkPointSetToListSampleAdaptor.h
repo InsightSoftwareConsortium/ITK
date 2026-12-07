@@ -18,7 +18,6 @@
 #ifndef itkPointSetToListSampleAdaptor_h
 #define itkPointSetToListSampleAdaptor_h
 
-#include <typeinfo>
 
 #include "itkPointSet.h"
 #include "itkListSample.h"

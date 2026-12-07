@@ -29,7 +29,6 @@
 #define itkImageToImageFilterDetail_h
 
 #include "itkImageRegion.h"
-#include "itkSmartPointer.h"
 
 
 /** ImageToImageFilterDetail namespace to house implementations of

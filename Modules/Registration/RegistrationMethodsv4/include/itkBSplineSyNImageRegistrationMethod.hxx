@@ -21,11 +21,7 @@
 
 #include "itkBSplineSmoothingOnUpdateDisplacementFieldTransformParametersAdaptor.h"
 #include "itkComposeDisplacementFieldsImageFilter.h"
-#include "itkImportImageFilter.h"
-#include "itkInvertDisplacementFieldImageFilter.h"
 #include "itkIterationReporter.h"
-#include "itkMultiplyImageFilter.h"
-#include "itkVectorLinearInterpolateImageFunction.h"
 #include "itkWindowConvergenceMonitoringFunction.h"
 
 namespace itk

@@ -19,7 +19,6 @@
 #define itkVTIImageIO_h
 #include "ITKIOVTKExport.h"
 
-#include <fstream>
 #include "itkImageIOBase.h"
 
 namespace itk

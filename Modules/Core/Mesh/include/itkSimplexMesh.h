@@ -20,9 +20,6 @@
 
 #include "itkMesh.h"
 #include "itkSimplexMeshGeometry.h"
-#include "itkVertexCell.h"
-#include "itkTriangleCell.h"
-#include "itkFixedArray.h"
 #include <vector>
 #include <algorithm>
 #include <set>

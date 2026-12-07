@@ -19,8 +19,6 @@
 #define itkRankImageFilter_h
 
 #include "itkMovingHistogramImageFilter.h"
-#include <list>
-#include <map>
 #include <set>
 #include "itkRankHistogram.h"
 #include "itkFlatStructuringElement.h"

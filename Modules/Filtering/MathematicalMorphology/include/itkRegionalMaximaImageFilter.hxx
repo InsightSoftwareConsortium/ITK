@@ -23,7 +23,6 @@
 #include "itkNumericTraits.h"
 #include "itkBinaryThresholdImageFilter.h"
 #include "itkProgressReporter.h"
-#include "itkImageRegionIterator.h"
 #include "itkPrintHelper.h"
 
 namespace itk

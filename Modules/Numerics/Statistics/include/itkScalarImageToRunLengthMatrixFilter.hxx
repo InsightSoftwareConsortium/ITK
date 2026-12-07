@@ -20,7 +20,6 @@
 
 
 #include "itkConstNeighborhoodIterator.h"
-#include "itkNeighborhood.h"
 #include "itkMacro.h"
 #include "itkMath.h"
 #include "itkPrintHelper.h"

@@ -19,7 +19,6 @@
 #define itkBYUMeshIOFactory_h
 #include "ITKIOMeshBYUExport.h"
 
-#include "itkMeshIOBase.h"
 #include "itkObjectFactoryBase.h"
 
 namespace itk

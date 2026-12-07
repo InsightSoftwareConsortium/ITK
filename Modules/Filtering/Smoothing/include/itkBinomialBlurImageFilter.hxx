@@ -19,11 +19,9 @@
 #define itkBinomialBlurImageFilter_hxx
 
 #include "itkImageAlgorithm.h"
-#include "vnl/vnl_vector_fixed.h"
 #include "itkProgressReporter.h"
 #include "itkImageRegion.h"
 #include "itkImageRegionConstIterator.h"
-#include "itkImageRegionIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageRegionReverseIterator.h"
 #include <algorithm> // For min and max.

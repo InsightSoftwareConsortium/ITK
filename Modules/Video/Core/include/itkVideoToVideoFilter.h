@@ -19,7 +19,6 @@
 #define itkVideoToVideoFilter_h
 
 #include "itkVideoSource.h"
-#include "itkVideoStream.h"
 
 namespace itk
 {

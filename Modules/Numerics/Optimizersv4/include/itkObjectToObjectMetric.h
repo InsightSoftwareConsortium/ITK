@@ -23,7 +23,6 @@
 
 #include "itkDisplacementFieldTransform.h"
 #include "itkImage.h"
-#include "itkObject.h"
 #include "itkPointSet.h"
 #include "itkTransform.h"
 

@@ -18,11 +18,9 @@
 #ifndef itkPointSetToPointSetMetric_h
 #define itkPointSetToPointSetMetric_h
 
-#include "itkImageBase.h"
 #include "itkTransform.h"
 #include "itkMultipleValuedCostFunction.h"
 #include "itkMacro.h"
-#include "itkGradientRecursiveGaussianImageFilter.h"
 
 namespace itk
 {

@@ -20,7 +20,6 @@
 
 #include "itkNumericTraits.h"
 #include "itkProgressAccumulator.h"
-#include <string>
 
 namespace itk
 {

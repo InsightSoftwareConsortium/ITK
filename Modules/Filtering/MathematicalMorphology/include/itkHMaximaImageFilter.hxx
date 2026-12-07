@@ -18,7 +18,6 @@
 #ifndef itkHMaximaImageFilter_hxx
 #define itkHMaximaImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkShiftScaleImageFilter.h"
 #include "itkCastImageFilter.h"
 #include "itkProgressAccumulator.h"

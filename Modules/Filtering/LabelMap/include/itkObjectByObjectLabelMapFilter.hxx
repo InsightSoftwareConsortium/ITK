@@ -20,8 +20,6 @@
 
 #include "itkNumericTraits.h"
 
-#include "itkLabelObject.h"
-#include "itkLabelMap.h"
 #include "itkBinaryImageToLabelMapFilter.h"
 #include "itkLabelImageToLabelMapFilter.h"
 #include "itkLabelMapToBinaryImageFilter.h"

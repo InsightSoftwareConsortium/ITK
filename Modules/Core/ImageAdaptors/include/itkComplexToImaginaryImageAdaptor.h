@@ -19,7 +19,6 @@
 #define itkComplexToImaginaryImageAdaptor_h
 
 #include "itkImageAdaptor.h"
-#include <complex>
 
 namespace itk
 {

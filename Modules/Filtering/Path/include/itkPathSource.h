@@ -19,7 +19,6 @@
 #define itkPathSource_h
 
 #include "itkProcessObject.h"
-#include "itkPath.h"
 
 namespace itk
 {

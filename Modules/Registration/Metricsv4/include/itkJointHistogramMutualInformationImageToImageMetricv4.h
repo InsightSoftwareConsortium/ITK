@@ -21,7 +21,6 @@
 
 #include "itkImageToImageMetricv4.h"
 #include "itkImage.h"
-#include "itkBSplineDerivativeKernelFunction.h"
 
 #include "itkJointHistogramMutualInformationComputeJointPDFThreader.h"
 #include "itkJointHistogramMutualInformationGetValueAndDerivativeThreader.h"

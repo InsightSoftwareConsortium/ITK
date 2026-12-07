@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: Unused includes removed from ITK headers
+
+summary: |
+  ITK headers no longer include headers they do not use. Code that used a
+  class or standard library facility without including its header, relying
+  on an ITK header to include it, may fail to compile.
+
+actions:
+  - Include the header that declares each class or function your code uses,
+    as named in the compiler error.
+
+environment:
+  - cxx
+
+impact: medium
+
+pr: 7315
+
+hints:
+  - clang-tidy --checks=-*,misc-include-cleaner <source> lists the includes a file is missing.

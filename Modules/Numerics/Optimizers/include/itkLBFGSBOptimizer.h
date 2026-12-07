@@ -18,7 +18,6 @@
 #ifndef itkLBFGSBOptimizer_h
 #define itkLBFGSBOptimizer_h
 
-#include "itkIntTypes.h"
 #include "itkSingleValuedNonLinearVnlOptimizer.h"
 #include "ITKOptimizersExport.h"
 #include <memory> // For unique_ptr.

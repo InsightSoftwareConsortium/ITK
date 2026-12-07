@@ -18,7 +18,6 @@
 #ifndef itkKullbackLeiblerCompareHistogramImageToImageMetric_hxx
 #define itkKullbackLeiblerCompareHistogramImageToImageMetric_hxx
 
-#include "itkHistogram.h"
 
 // Todo: need to access Use_Padding in parent. Make in protected
 // need to figure out what to do when "stuff" is not in histogram

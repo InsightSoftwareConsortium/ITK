@@ -22,7 +22,6 @@
 #include "itkCovariantVector.h"
 #include "itkCentralDifferenceImageFunction.h"
 #include "itkGradientRecursiveGaussianImageFilter.h"
-#include "itkObjectToObjectMetricBase.h"
 
 namespace itk
 {

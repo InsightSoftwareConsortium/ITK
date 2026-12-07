@@ -19,7 +19,6 @@
 #define itkNeighborhoodIterator_h
 
 #include <vector>
-#include <cstring>
 #include <iostream>
 #include "itkConstNeighborhoodIterator.h"
 

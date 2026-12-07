@@ -19,7 +19,6 @@
 #define itkRecursiveMultiResolutionPyramidImageFilter_h
 
 #include "itkMultiResolutionPyramidImageFilter.h"
-#include "vnl/vnl_matrix.h"
 
 namespace itk
 {

@@ -20,7 +20,6 @@
 
 #include <vector>
 
-#include "itkSubsample.h"
 #include "itkKdTreeGenerator.h"
 
 namespace itk::Statistics

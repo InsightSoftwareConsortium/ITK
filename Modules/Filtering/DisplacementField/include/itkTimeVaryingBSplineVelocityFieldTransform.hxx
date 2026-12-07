@@ -22,9 +22,7 @@
 #include "itkAddImageFilter.h"
 #include "itkBSplineControlPointImageFilter.h"
 #include "itkImportImageFilter.h"
-#include "itkMultiplyImageFilter.h"
 #include "itkTimeVaryingVelocityFieldIntegrationImageFilter.h"
-#include "itkVectorLinearInterpolateImageFunction.h"
 
 namespace itk
 {

@@ -18,7 +18,6 @@
 #ifndef itkVanHerkGilWermanUtilities_h
 #define itkVanHerkGilWermanUtilities_h
 
-#include <list>
 
 #include "itkSharedMorphologyUtilities.h"
 

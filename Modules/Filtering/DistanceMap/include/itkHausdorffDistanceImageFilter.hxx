@@ -18,7 +18,6 @@
 #ifndef itkHausdorffDistanceImageFilter_hxx
 #define itkHausdorffDistanceImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkProgressAccumulator.h"
 #include "itkDirectedHausdorffDistanceImageFilter.h"
 

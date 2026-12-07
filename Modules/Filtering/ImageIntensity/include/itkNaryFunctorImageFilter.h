@@ -19,7 +19,6 @@
 #define itkNaryFunctorImageFilter_h
 
 #include "itkInPlaceImageFilter.h"
-#include "itkImageIterator.h"
 #include "itkArray.h"
 
 namespace itk

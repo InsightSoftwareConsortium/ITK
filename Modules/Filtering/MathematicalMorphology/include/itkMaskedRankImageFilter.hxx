@@ -19,13 +19,9 @@
 #define itkMaskedRankImageFilter_hxx
 
 #include "itkOffset.h"
-#include "itkProgressReporter.h"
 #include "itkNumericTraits.h"
 
-#include "itkImageRegionIterator.h"
 
-#include <iomanip>
-#include <sstream>
 #include "itkPrintHelper.h"
 
 /*

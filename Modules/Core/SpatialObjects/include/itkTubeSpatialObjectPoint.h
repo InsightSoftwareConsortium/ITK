@@ -20,7 +20,6 @@
 
 #include "itkSpatialObjectPoint.h"
 #include "itkCovariantVector.h"
-#include "vnl/vnl_vector_fixed.h"
 
 namespace itk
 {

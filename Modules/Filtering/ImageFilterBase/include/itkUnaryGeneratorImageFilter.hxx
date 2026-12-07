@@ -19,7 +19,6 @@
 #define itkUnaryGeneratorImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
-#include "itkProgressReporter.h"
 #include "itkTotalProgressReporter.h"
 
 namespace itk

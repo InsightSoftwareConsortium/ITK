@@ -20,7 +20,6 @@
 
 
 #include "itkContinuousIndex.h"
-#include "itkImportImageFilter.h"
 #include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkPrintHelper.h"
 

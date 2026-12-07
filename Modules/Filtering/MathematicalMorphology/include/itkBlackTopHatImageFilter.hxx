@@ -18,7 +18,6 @@
 #ifndef itkBlackTopHatImageFilter_hxx
 #define itkBlackTopHatImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkGrayscaleMorphologicalClosingImageFilter.h"
 #include "itkSubtractImageFilter.h"
 #include "itkProgressAccumulator.h"

@@ -19,7 +19,6 @@
 #define itkVectorGradientNDAnisotropicDiffusionFunction_h
 
 #include "itkVectorAnisotropicDiffusionFunction.h"
-#include "itkNeighborhoodAlgorithm.h"
 #include "itkVectorNeighborhoodInnerProduct.h"
 #include "itkDerivativeOperator.h"
 

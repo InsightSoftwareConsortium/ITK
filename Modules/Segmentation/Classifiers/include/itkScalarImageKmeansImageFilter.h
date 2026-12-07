@@ -19,7 +19,6 @@
 #define itkScalarImageKmeansImageFilter_h
 
 
-#include "itkKdTree.h"
 #include "itkKdTreeBasedKmeansEstimator.h"
 #include "itkWeightedCentroidKdTreeGenerator.h"
 

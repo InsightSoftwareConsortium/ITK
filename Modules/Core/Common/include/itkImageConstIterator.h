@@ -18,6 +18,8 @@
 #ifndef itkImageConstIterator_h
 #define itkImageConstIterator_h
 
-#include "itkImageIterator.h"
+// Compatibility header: the include below provides the class this header is named after.
+// "IWYU pragma: export" keeps include-cleaner from removing it.
+#include "itkImageIterator.h" // IWYU pragma: export
 
 #endif

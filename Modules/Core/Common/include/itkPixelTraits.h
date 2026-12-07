@@ -28,7 +28,6 @@
 #ifndef itkPixelTraits_h
 #define itkPixelTraits_h
 
-#include "itkMacro.h"
 #include <type_traits>
 
 namespace itk

@@ -19,7 +19,6 @@
 #define itkMaximumRatioDecisionRule_h
 
 #include <vector>
-#include "vnl/vnl_matrix.h"
 
 #include "itkNumericTraits.h"
 #include "itkDecisionRule.h"

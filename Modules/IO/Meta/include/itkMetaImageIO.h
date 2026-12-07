@@ -20,7 +20,6 @@
 #include "ITKIOMetaExport.h"
 
 
-#include <fstream>
 #include "itkImageIOBase.h"
 #include "itkNumberToString.h"
 #include "itkSingletonMacro.h"

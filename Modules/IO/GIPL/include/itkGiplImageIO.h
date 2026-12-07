@@ -22,7 +22,6 @@
 
 #include <fstream>
 #include "itkImageIOBase.h"
-#include <cstdio>
 #include <memory> // For unique_ptr.
 
 namespace itk

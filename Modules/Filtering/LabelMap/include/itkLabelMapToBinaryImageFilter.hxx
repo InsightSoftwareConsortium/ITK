@@ -19,7 +19,6 @@
 #define itkLabelMapToBinaryImageFilter_hxx
 
 #include "itkNumericTraits.h"
-#include "itkProgressReporter.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageScanlineIterator.h"
 #include "itkProgressTransformer.h"

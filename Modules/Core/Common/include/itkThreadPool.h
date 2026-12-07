@@ -22,7 +22,6 @@
 #include "itkIntTypes.h"
 
 #include <deque>
-#include <functional>
 #include <future>
 #include <memory>
 #include <condition_variable>

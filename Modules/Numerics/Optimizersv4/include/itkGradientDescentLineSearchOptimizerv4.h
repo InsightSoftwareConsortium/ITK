@@ -19,7 +19,6 @@
 #define itkGradientDescentLineSearchOptimizerv4_h
 
 #include "itkGradientDescentOptimizerv4.h"
-#include "itkOptimizerParameterScalesEstimator.h"
 #include "itkWindowConvergenceMonitoringFunction.h"
 
 namespace itk

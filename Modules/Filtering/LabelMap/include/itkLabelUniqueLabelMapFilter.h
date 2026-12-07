@@ -19,7 +19,6 @@
 #define itkLabelUniqueLabelMapFilter_h
 
 #include "itkAttributeUniqueLabelMapFilter.h"
-#include "itkLabelObject.h"
 #include "itkLabelObjectAccessors.h"
 #include <set>
 

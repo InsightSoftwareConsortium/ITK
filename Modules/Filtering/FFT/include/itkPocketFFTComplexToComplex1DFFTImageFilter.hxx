@@ -22,7 +22,6 @@
 #include "itkComplexToComplex1DFFTImageFilter.hxx"
 #include "itkImageLinearConstIteratorWithIndex.h"
 #include "itkImageLinearIteratorWithIndex.h"
-#include "itkIndent.h"
 #include "itkMetaDataObject.h"
 #include "itkMacro.h"
 #include "itkPocketFFTCommon.h"

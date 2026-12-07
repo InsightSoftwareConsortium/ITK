@@ -18,7 +18,6 @@
 #ifndef itkLineSpatialObject_h
 #define itkLineSpatialObject_h
 
-#include <list>
 
 #include "itkPointBasedSpatialObject.h"
 #include "itkLineSpatialObjectPoint.h"

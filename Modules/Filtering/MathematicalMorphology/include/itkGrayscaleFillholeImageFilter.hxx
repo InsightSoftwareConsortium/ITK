@@ -18,7 +18,6 @@
 #ifndef itkGrayscaleFillholeImageFilter_hxx
 #define itkGrayscaleFillholeImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkReconstructionByErosionImageFilter.h"
 #include "itkMinimumMaximumImageCalculator.h"
 #include "itkImageRegionExclusionIteratorWithIndex.h"

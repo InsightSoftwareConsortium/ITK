@@ -18,7 +18,6 @@
 #ifndef itkConvertPixelBuffer_hxx
 #define itkConvertPixelBuffer_hxx
 
-#include "itkRGBPixel.h"
 #include "itkDefaultConvertPixelTraits.h"
 #include <cstddef>
 
