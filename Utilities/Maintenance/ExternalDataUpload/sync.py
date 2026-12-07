@@ -22,6 +22,7 @@ source-tree ``.cid`` files.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import subprocess
 import sys
 from pathlib import Path
@@ -29,6 +30,7 @@ from pathlib import Path
 import upload as upload_module
 from upload import (
     CIDV1_RE,
+    CONTENT_LINK_EXTS,
     MANIFEST,
     REPO_ROOT,
     update_manifest,
@@ -85,6 +87,70 @@ def find_cid_links() -> dict[str, list[Path]]:
             continue
         mapping.setdefault(value, []).append(path)
     return mapping
+
+
+def first_link_names() -> dict[str, tuple[int, str]]:
+    """Map each content-link value in HEAD's history to its earliest file name.
+
+    Values map to ``(order, name)``; a lower order appeared earlier.
+    """
+    log = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(REPO_ROOT),
+            "log",
+            "--reverse",
+            "--format=",
+            "--raw",
+            "--no-abbrev",
+            "--no-renames",
+            "--diff-filter=AM",
+            "--",
+            *(f"*.{ext}" for ext in CONTENT_LINK_EXTS),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    entries: list[tuple[str, str]] = []
+    for line in log.splitlines():
+        if line.startswith(":"):
+            meta, rel = line.split("\t", 1)
+            entries.append((meta.split()[3], rel))
+    blobs = sorted({blob for blob, _ in entries})
+    contents = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "cat-file", "--batch=@%(objectname)"],
+        input="\n".join(blobs) + "\n",
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    values: dict[str, str] = {}
+    blob = ""
+    for line in contents.splitlines():
+        if line.startswith("@"):
+            blob = line[1:]
+        elif line.strip() and blob not in values:
+            values[blob] = line.strip().lower()
+    names: dict[str, tuple[int, str]] = {}
+    for order, (blob, rel) in enumerate(entries):
+        value = values.get(blob)
+        if value:
+            names.setdefault(value, (order, Path(rel).stem))
+    return names
+
+
+def oldest_file_name(
+    cid: str, cid_file: Path, names: dict[str, tuple[int, str]]
+) -> str | None:
+    """Return the earliest name in git history of a link to ``cid_file``'s bytes."""
+    data = cid_file.read_bytes()
+    keys = [cid] + [
+        hashlib.new(ext, data).hexdigest() for ext in CONTENT_LINK_EXTS if ext != "cid"
+    ]
+    found = [names[key] for key in keys if key in names]
+    return min(found)[1] if found else None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -173,12 +239,14 @@ def main(argv: list[str] | None = None) -> int:
         print("(--dry-run: no Filebase uploads, no manifest changes)")
         return 0
 
+    names = first_link_names()
     fail = 0
     for cid, cid_file, links in candidates:
-        print(f"==> Uploading {cid}")
+        object_name = oldest_file_name(cid, cid_file, names) or links[0].stem
+        print(f"==> Uploading {cid} as {object_name}")
         try:
             returned_cid = upload_file_to_filebase(
-                cid_file, bucket, access_key, secret_key
+                cid_file, bucket, access_key, secret_key, object_name
             )
         except (subprocess.CalledProcessError, RuntimeError) as exc:
             print(f"FAIL  {cid}  upload-failed: {exc}", file=sys.stderr)

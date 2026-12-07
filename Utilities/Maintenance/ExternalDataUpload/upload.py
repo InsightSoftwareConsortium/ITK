@@ -168,9 +168,14 @@ def upload_file_to_filebase(
     bucket: str,
     access_key: str,
     secret_key: str,
+    object_name: str | None = None,
 ) -> str:
-    """End-to-end: build CAR for ``input_path``, upload it, verify, return CID."""
-    object_key = input_path.name + ".car"
+    """End-to-end: build CAR for ``input_path``, upload it, verify, return CID.
+
+    The Filebase object is named ``object_name``, or ``input_path.name`` if
+    not given.
+    """
+    object_key = object_name or input_path.name
     with tempfile.NamedTemporaryFile(suffix=".car", delete=False) as tmp:
         car_path = Path(tmp.name)
     try:

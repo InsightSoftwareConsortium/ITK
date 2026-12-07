@@ -27,8 +27,11 @@ For each upload the helper script:
    the CID is reproducible across implementations and matches what other
    contributors and CI compute for the same content.
 2. PUTs the CAR to the configured Filebase bucket with the
-   `x-amz-meta-import: car` header. Filebase imports the CAR and pins the
-   resulting CID server-side, exposing it via `head_object` metadata.
+   `x-amz-meta-import: car` header, as an object named after the file.
+   Filebase imports the CAR and pins the resulting CID server-side,
+   exposing it via `head_object` metadata. If that name already holds a
+   different CID, the object is stored as `<cid>/<name>` instead, so the
+   older CID stays pinned.
 3. Reads the CID back from `head_object` and verifies it matches the local
    CID. A mismatch aborts the upload.
 4. Writes `<file>.cid`, removes the original file, appends/updates an entry
@@ -197,7 +200,8 @@ For each file under `<ITKTestingData>/CID/`, the script:
    `.cid` link references are skipped silently — the script will not pin
    loose bytes from your local mirror.
 3. Uploads each remaining file to Filebase under the unixfs-v1-2025 profile
-   and verifies the CID Filebase returns matches the filename.
+   and verifies the CID Filebase returns matches the filename. The object
+   is named after the earliest content link to those bytes in git history.
 4. Appends a `<cid> <repo-relative-path>` entry to the manifest for every
    `.cid` content link in the source tree that holds the value.
 
