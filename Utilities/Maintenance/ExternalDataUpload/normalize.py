@@ -20,6 +20,7 @@ chunker is regenerated to match the build pipeline.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import re
 import shutil
@@ -47,8 +48,11 @@ ALGO_UC = {
     "sha256": "SHA256",
     "sha384": "SHA384",
     "sha512": "SHA512",
-    "cid": "cid",
+    "cid": "CID",
 }
+
+# CIDv1, raw codec, sha2-256, 32-byte digest.
+RAW_SHA256_CID_PREFIX = bytes([0x01, 0x55, 0x12, 0x20])
 
 
 def parse_url_templates(cmake_file: Path) -> list[str]:
@@ -112,11 +116,26 @@ def hash_bytes(ext: str, data: bytes) -> str:
     return hashlib.new(ext, data).hexdigest()
 
 
+def raw_cid_sha256(cid: str) -> str | None:
+    """Return the sha256 hex digest a single-block raw CID addresses, else None."""
+    if not cid.startswith("b"):
+        return None
+    b32 = cid[1:].upper()
+    try:
+        raw = base64.b32decode(b32 + "=" * (-len(b32) % 8))
+    except ValueError:
+        return None
+    if len(raw) != 36 or not raw.startswith(RAW_SHA256_CID_PREFIX):
+        return None
+    return raw[4:].hex()
+
+
 def fetch_and_verify(ext: str, value: str, templates: list[str]) -> Path:
     """Download bytes from the first gateway whose response verifies; return tempfile path.
 
     For ``.cid`` links, accept any successful HTTP fetch from a path containing
-    ``/ipfs/`` because IPFS HTTP gateways verify CIDs server-side. For hash
+    ``/ipfs/`` because IPFS HTTP gateways verify CIDs server-side; a raw
+    sha2-256 CID is verified locally, so any gateway may serve it. For hash
     links, recompute the digest locally.
     """
     import requests  # imported lazily so --help works without the env active
@@ -125,6 +144,7 @@ def fetch_and_verify(ext: str, value: str, templates: list[str]) -> Path:
     if algo_uc is None:
         raise RuntimeError(f"Unknown content-link extension: .{ext}")
 
+    raw_digest = raw_cid_sha256(value) if ext == "cid" else None
     last_error: Exception | None = None
     for template in templates:
         rendered = render_url(template, algo_uc, value)
@@ -141,7 +161,15 @@ def fetch_and_verify(ext: str, value: str, templates: list[str]) -> Path:
         if not body:
             continue
 
-        if ext == "cid":
+        if raw_digest is not None:
+            if hashlib.sha256(body).hexdigest() != raw_digest:
+                print(
+                    f"WARN:   content from {rendered} did not verify; "
+                    "trying next gateway",
+                    file=sys.stderr,
+                )
+                continue
+        elif ext == "cid":
             if "/ipfs/" not in urllib.parse.urlparse(rendered).path:
                 # Non-IPFS origin (e.g. GitHub Pages mirror). We can't verify
                 # locally without risking chunker-drift false negatives, so
