@@ -23,7 +23,7 @@ by `ITKGPUCommon`).
 
 ## References
 
-- Bouilhol G., Pop C., Sarrut D.
-  *Recursive Implementation of Vliet/Young/Verbeek Gaussian Smoothing.*
-  The Insight Journal. January-December. 2013.
-  <https://doi.org/10.54294/2pejyl>
+- Vidal-Migallon I., Commowick O., Pennec X., Dauguet J., Vercauteren T.
+  *GPU and CPU implementation of Young - Van Vliet's Recursive Gaussian
+  Smoothing Filter.* The Insight Journal. 2013.
+  <https://doi.org/10.54294/cpyaig>

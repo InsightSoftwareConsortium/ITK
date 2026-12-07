@@ -19,4 +19,4 @@ reachable at the URL above for historical reference.
 ## References
 
 - Herman G.T., Liu H.K. *Three-dimensional display of human organs from computed tomograms.* Computer Graphics and Image Processing. 1979.
-- Mueller D. *Cuberille implicit surface polygonization for ITK.* The Insight Journal. 2010. <https://doi.org/10.54294/p6m37k>
+- Mueller D. *Cuberille implicit surface polygonization for ITK.* The Insight Journal. 2010. <https://doi.org/10.54294/df9mgw>
