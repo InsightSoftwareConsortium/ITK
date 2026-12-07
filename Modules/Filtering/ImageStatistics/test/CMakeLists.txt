@@ -469,6 +469,7 @@ set(
   ITKImageStatisticsGTests
   itkAdaptiveHistogramEqualizationImageFilterGTest.cxx
   itkLabelOverlapMeasuresImageFilterGTest.cxx
+  itkLabelStatisticsImageFilterGTest.cxx
   itkMinimumMaximumImageFilterGTest.cxx
   itkProjectionImageFilterGTest.cxx
 )

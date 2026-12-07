@@ -23,6 +23,7 @@
 #include "itkSimpleDataObjectDecorator.h"
 #include "itkHistogram.h"
 #include "itkPrintHelper.h"
+#include "itkCompensatedSummation.h"
 #include <mutex>
 #include <unordered_map>
 #include <vector>
@@ -51,6 +52,10 @@ namespace itk
  * input when NumberOfStreamDivisions is set to more than
  * 1. Statistics are independently computed for each streamed and
  * threaded region then merged.
+ *
+ * Internally a compensated summation algorithm is used for the
+ * accumulation of intensities to improve accuracy and reduce the
+ * dependence of the result on the order of threaded accumulation.
  *
  * \ingroup ITKImageStatistics
  *
@@ -223,8 +228,10 @@ public:
       os << "Maximum: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Maximum)
          << std::endl;
       os << "Mean: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Mean) << std::endl;
-      os << "Sum: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Sum) << std::endl;
-      os << "SumOfSquares: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_SumOfSquares)
+      os << "Sum: " << static_cast<typename NumericTraits<RealType>::PrintType>(RealType(labelStatistics.m_Sum))
+         << std::endl;
+      os << "SumOfSquares: "
+         << static_cast<typename NumericTraits<RealType>::PrintType>(RealType(labelStatistics.m_SumOfSquares))
          << std::endl;
       os << "Sigma: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Sigma) << std::endl;
       os << "Variance: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Variance)
@@ -248,8 +255,8 @@ public:
     RealType                        m_Minimum;
     RealType                        m_Maximum;
     RealType                        m_Mean;
-    RealType                        m_Sum;
-    RealType                        m_SumOfSquares;
+    CompensatedSummation<RealType>  m_Sum;
+    CompensatedSummation<RealType>  m_SumOfSquares;
     RealType                        m_Sigma;
     RealType                        m_Variance;
     BoundingBoxType                 m_BoundingBox;
