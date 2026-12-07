@@ -1757,6 +1757,7 @@ set(ITKCommonGTests
     itkVectorContainerGTest.cxx
     itkVectorGTest.cxx
     itkWeakPointerGTest.cxx
+    itkCompensatedSummationGTest.cxx
     itkCommonTypeTraitsGTest.cxx
     itkMetaDataDictionaryGTest.cxx
     itkSpatialOrientationAdaptorGTest.cxx
