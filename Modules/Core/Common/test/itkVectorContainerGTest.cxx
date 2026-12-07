@@ -20,7 +20,6 @@
 #include "itkVectorContainer.h"
 
 #include <gtest/gtest.h>
-#include <cstdlib>
 #include <string>
 
 // Test template instantiations for various TElement template arguments:

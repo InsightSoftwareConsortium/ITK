@@ -16,7 +16,6 @@
  *
  *=========================================================================*/
 #include <iostream>
-#include <fstream>
 #include <cstdlib>
 #include "itksys/SystemInformation.hxx"
 

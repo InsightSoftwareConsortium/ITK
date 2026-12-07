@@ -19,7 +19,7 @@
 #include "itkImageFileWriter.h"
 #include "itkTIFFImageIO.h"
 #include "itkTestingMacros.h"
-#include <fstream>
+#include <iostream>
 
 namespace
 {

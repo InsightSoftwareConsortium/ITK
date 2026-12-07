@@ -22,7 +22,6 @@
 #include "itkAddImageFilter.h"
 #include "itkFrequencyShiftedFFTLayoutImageRegionIteratorWithIndex.h"
 #include "itkImage.h"
-#include "itkImageFileWriter.h"
 #include "itkTestingComparisonImageFilter.h"
 #include "itkTestingMacros.h"
 

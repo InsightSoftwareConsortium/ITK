@@ -17,7 +17,7 @@
  *=========================================================================*/
 #include "itkTIFFImageIO.h"
 #include "itkTestingMacros.h"
-#include <fstream>
+#include <iostream>
 
 int
 itkTIFFImageIOIntPixelTest(int argc, char * argv[])

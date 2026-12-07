@@ -16,7 +16,7 @@
  *
  *=========================================================================*/
 
-#include <fstream>
+#include <iostream>
 #include "itkConfidenceConnectedImageFilter.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

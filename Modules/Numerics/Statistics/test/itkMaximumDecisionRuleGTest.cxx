@@ -20,8 +20,6 @@
 
 #include "itkGTest.h"
 
-#include <iostream>
-
 
 TEST(MaximumDecisionRule, ConvertedLegacyTest)
 {

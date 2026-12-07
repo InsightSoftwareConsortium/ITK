@@ -37,9 +37,7 @@
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
 
-#include <iomanip>
 #include <iostream>
-#include <fstream>
 #include "itkTestingMacros.h"
 
 template <typename TFilter>

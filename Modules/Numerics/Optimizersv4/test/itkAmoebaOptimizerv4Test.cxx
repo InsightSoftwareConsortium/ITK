@@ -18,7 +18,6 @@
 
 #include "itkAmoebaOptimizerv4.h"
 #include "itkTestingMacros.h"
-#include "vnl/vnl_vector_fixed.h"
 #include "vnl/vnl_vector.h"
 #include "vnl/vnl_matrix.h"
 #include "itkMath.h"

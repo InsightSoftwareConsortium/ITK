@@ -21,7 +21,6 @@
 #include "itkStreamingImageFilter.h"
 #include "itkGenerateImageSource.h"
 #include "itkImageRegionIteratorWithIndex.h"
-#include "itkImageDuplicator.h"
 #include "itkMath.h"
 
 namespace itk

@@ -16,10 +16,8 @@
  *
  *=========================================================================*/
 
-#include <iostream>
 #include "itkLabelMap.h"
 #include "itkLabelObject.h"
-#include "itkTestingMacros.h"
 
 int
 itkLabelMapTest2(int, char *[])

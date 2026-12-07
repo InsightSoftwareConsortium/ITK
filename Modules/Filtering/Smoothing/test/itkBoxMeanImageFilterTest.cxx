@@ -16,7 +16,7 @@
  *
  *=========================================================================*/
 
-#include <fstream>
+#include <iostream>
 #include "itkBoxMeanImageFilter.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

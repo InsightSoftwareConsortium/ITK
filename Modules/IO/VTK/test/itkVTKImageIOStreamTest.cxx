@@ -21,7 +21,6 @@
 #include "itkVTKImageIO.h"
 #include "itkGenerateImageSource.h"
 
-#include <fstream>
 #include <iostream>
 #include <algorithm>
 #include "itkMath.h"

@@ -17,7 +17,6 @@
  *=========================================================================*/
 
 #include "itkRegularStepGradientDescentOptimizerv4.h"
-#include "itkGradientDescentOptimizerv4.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
 

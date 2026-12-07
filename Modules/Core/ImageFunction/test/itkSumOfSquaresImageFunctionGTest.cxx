@@ -26,8 +26,7 @@
 #include "itkTestingMacros.h"
 
 #include <gtest/gtest.h>
-#include <numeric>     // For std::accumulate.
-#include <type_traits> // For std::is_reference.
+#include <numeric> // For std::accumulate.
 
 // Test template instantiations for various template arguments:
 template class itk::SumOfSquaresImageFunction<itk::Image<short, 1>>;

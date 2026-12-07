@@ -20,7 +20,7 @@
 #include "itkTranslationTransform.h"
 #include "itkTestingMacros.h"
 
-#include <fstream>
+#include <iostream>
 #include "itkMath.h"
 
 /*

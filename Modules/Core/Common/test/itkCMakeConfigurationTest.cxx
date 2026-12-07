@@ -31,9 +31,7 @@
 #include <fstream>
 #include <string>
 #include <cstdlib>
-#include <cstring>
 #include <sys/stat.h>
-#include <ctime>
 #include "itkTestingMacros.h"
 
 void

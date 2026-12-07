@@ -16,7 +16,7 @@
  *
  *=========================================================================*/
 
-#include "itkLevelSetEquationTermBase.h"
+#include "itkLevelSetEquationTermBase.h" // IWYU pragma: keep
 #include "itkTestingMacros.h"
 
 int

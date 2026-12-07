@@ -24,7 +24,7 @@
 #include "itkChangeInformationImageFilter.h"
 #include "itkTestingComparisonImageFilter.h"
 #include "itkTestingMacros.h"
-#include <fstream>
+#include <iostream>
 
 using PixelType = float;
 using myFloatImage = itk::Image<PixelType, 2>;

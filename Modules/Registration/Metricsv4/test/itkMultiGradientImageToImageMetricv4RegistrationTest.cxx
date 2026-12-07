@@ -29,7 +29,6 @@
 #include "itkGradientDescentOptimizerv4.h"
 #include "itkRegistrationParameterScalesFromPhysicalShift.h"
 #include "itkMultiGradientOptimizerv4.h"
-#include "itkGaussianSmoothingOnUpdateDisplacementFieldTransform.h"
 
 #include "itkCastImageFilter.h"
 
@@ -37,7 +36,7 @@
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
 
-#include <iomanip>
+#include <iostream>
 #include "itkTestingMacros.h"
 
 int

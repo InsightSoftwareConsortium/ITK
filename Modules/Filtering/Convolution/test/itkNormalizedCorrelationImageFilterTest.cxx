@@ -16,7 +16,7 @@
  *
  *=========================================================================*/
 
-#include <fstream>
+#include <iostream>
 #include "itkNormalizedCorrelationImageFilter.h"
 #include "itkAnnulusOperator.h"
 #include "itkBinaryThresholdImageFilter.h"

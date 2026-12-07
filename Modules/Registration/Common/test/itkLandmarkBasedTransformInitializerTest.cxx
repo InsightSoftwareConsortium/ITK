@@ -18,7 +18,6 @@
 
 #include "itkLandmarkBasedTransformInitializer.h"
 #include "itkImage.h"
-#include "itkObject.h"
 #include "itkTestingMacros.h"
 
 #include <iostream>

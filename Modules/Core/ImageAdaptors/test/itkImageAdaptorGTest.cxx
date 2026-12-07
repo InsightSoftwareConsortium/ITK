@@ -22,7 +22,6 @@
 #include "itkCovariantVector.h"
 #include "itkDefaultPixelAccessor.h"
 #include "itkImage.h"
-#include "itkImageBase.h"
 #include "itkImageRegionIterator.h"
 #include "itkIndexRange.h"
 #include "itkImageRegionConstIteratorWithIndex.h"

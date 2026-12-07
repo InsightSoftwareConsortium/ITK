@@ -31,7 +31,6 @@
 #include "itkGTest.h"
 
 #include <algorithm>
-#include <array>
 #include <cstdint>
 #include <cstring>
 #include <vector>

@@ -22,7 +22,6 @@
 #include "itkOffset.h"
 #include "itkSize.h"
 
-#include <array>
 #include <vector>
 
 #include <gtest/gtest.h>
