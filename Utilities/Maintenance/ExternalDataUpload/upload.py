@@ -86,6 +86,36 @@ def _cid_from_response(response: dict) -> str:
     return headers.get("x-amz-meta-cid", "") or headers.get("X-Amz-Meta-Cid", "")
 
 
+def _s3_client(access_key: str, secret_key: str):
+    import boto3  # imported lazily so --help works without the env active
+
+    return boto3.client(
+        "s3",
+        endpoint_url=FILEBASE_ENDPOINT,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
+        region_name="us-east-1",
+    )
+
+
+def _free_object_key(s3, bucket: str, object_key: str, cid: str) -> str | None:
+    """Return a key for ``cid`` that leaves objects of other CIDs in place.
+
+    Writing to a key replaces its object and unpins the CID it held, which
+    older ITK revisions may still reference. Returns None when ``object_key``
+    already holds ``cid``.
+    """
+    try:
+        head_response = s3.head_object(Bucket=bucket, Key=object_key)
+    except s3.exceptions.ClientError as exc:
+        if exc.response["Error"]["Code"] in ("404", "NoSuchKey", "NotFound"):
+            return object_key
+        raise
+    if _cid_from_response(head_response) == cid:
+        return None
+    return f"{cid}/{object_key}"
+
+
 def upload_car_to_filebase(
     car_path: Path,
     bucket: str,
@@ -104,15 +134,7 @@ def upload_car_to_filebase(
     response). ``put_object`` is used directly rather than ``upload_file``
     because the latter's multipart code path can strip user metadata.
     """
-    import boto3  # imported lazily so --help works without the env active
-
-    s3 = boto3.client(
-        "s3",
-        endpoint_url=FILEBASE_ENDPOINT,
-        aws_access_key_id=access_key,
-        aws_secret_access_key=secret_key,
-        region_name="us-east-1",
-    )
+    s3 = _s3_client(access_key, secret_key)
     with car_path.open("rb") as f:
         put_response = s3.put_object(
             Bucket=bucket,
@@ -153,6 +175,11 @@ def upload_file_to_filebase(
         car_path = Path(tmp.name)
     try:
         local_cid = build_car(input_path, car_path)
+        object_key = _free_object_key(
+            _s3_client(access_key, secret_key), bucket, object_key, local_cid
+        )
+        if object_key is None:
+            return local_cid
         remote_cid = upload_car_to_filebase(
             car_path, bucket, object_key, access_key, secret_key
         )
