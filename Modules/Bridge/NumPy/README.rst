@@ -80,3 +80,26 @@ back::
   image object must be available to use its NumPy array view. Using an array
   view after its source image has been deleted can results in corrupt values
   or a segfault.
+
+PointSet coordinates
+--------------------
+
+Use one row per point and one column per coordinate. ``SetPointsByCoordinates``
+copies coordinates into the point set, and ``GetPointsByCoordinates`` returns
+an independent array. Use ``array_view_from_vector_container`` to share the
+point set's coordinate buffer::
+
+  import itk
+  import numpy as np
+
+  coordinates = np.array([[0.0, 1.0, 2.0], [3.0, 4.0, 5.0]])
+  point_set = itk.PointSet[itk.F, 3].New()
+  point_set.SetPointsByCoordinates(coordinates)
+
+  coordinates_copy = point_set.GetPointsByCoordinates()
+  points = point_set.GetPoints()
+  coordinates_view = itk.array_view_from_vector_container(points)
+
+Changes to the view update the point set's coordinates. Keep the points
+container alive and avoid resizing it or replacing its storage while using the
+view.
