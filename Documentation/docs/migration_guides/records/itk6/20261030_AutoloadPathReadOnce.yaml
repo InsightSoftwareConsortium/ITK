@@ -17,8 +17,14 @@ details: |
 
   Code that calls `putenv("ITK_AUTOLOAD_PATH=...")` after startup and then
   `ObjectFactoryBase::ReHash()` must build a `std::list<std::string>` of
-  directories and call `ObjectFactoryBase::SetAutoloadPaths(...)` instead. When
-  factories were already initialized, follow it with `ReHash()`.
+  directories and call `ObjectFactoryBase::SetAutoloadPaths(...)` instead.
+  Set the paths before the factory registry is initialized when possible.
+
+  After initialization, `ReHash()` scans the new paths and removes factories
+  registered through `RegisterFactory()`. Release references to dynamically
+  loaded factories and objects they created before calling `ReHash()`. To reuse
+  application-owned factories, keep their smart pointers and re-register them
+  after the call.
 categories:
   - ApiRenamed
 environment:
