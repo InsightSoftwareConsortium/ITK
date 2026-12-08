@@ -15,12 +15,17 @@ option(
 )
 mark_as_advanced(ITK_USE_EIGEN_MPL2_ONLY)
 
-set(_Eigen3_min_version 3.3)
+set(_Eigen3_min_version 3.4.0)
 
 if(ITK_USE_SYSTEM_EIGEN)
   set(_Eigen3_SYSTEM_OR_INTERNAL "Eigen3")
   find_package(${_Eigen3_SYSTEM_OR_INTERNAL} REQUIRED CONFIG)
   set(ITKEigen3_LIBRARIES Eigen3::Eigen)
+  get_target_property(
+    _Eigen3_include_dirs
+    Eigen3::Eigen
+    INTERFACE_INCLUDE_DIRECTORIES
+  )
 
   set(ITKEigen3_NO_SRC 1)
 
@@ -53,6 +58,18 @@ if(ITK_USE_SYSTEM_EIGEN)
     endif()
 "
   )
+  # In-tree compile dependencies use the module include directories.
+  if(_Eigen3_include_dirs)
+    string(
+      APPEND
+      ITKEigen3_EXPORT_CODE_BUILD
+      "
+    if(ITK_BINARY_DIR)
+      list(APPEND ITKEigen3_INCLUDE_DIRS \"${_Eigen3_include_dirs}\")
+    endif()
+"
+    )
+  endif()
 else()
   # Eigen3 is header-only, so no library linking is required.
   # The ITK_EIGEN(X) macro handles header inclusion with the "itkeigen/Eigen/" prefix.

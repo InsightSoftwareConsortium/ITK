@@ -397,6 +397,31 @@ constexpr unsigned int kFixedSVDMaxDim = 16;
 // faster and more accurate for larger n.
 constexpr unsigned int kJacobiMaxDim = 6;
 
+// Eigen 3.4 takes the U/V computation flags at construction time.
+template <typename TMatrix, typename TInput>
+auto
+ComputeFullJacobiSVD(const TInput & input)
+{
+  constexpr int full = Eigen::ComputeFullU | Eigen::ComputeFullV;
+#if EIGEN_VERSION_AT_LEAST(5, 0, 0)
+  constexpr int options = full | Eigen::NoQRPreconditioner;
+  return Eigen::JacobiSVD<TMatrix, options>(input);
+#else
+  return Eigen::JacobiSVD<TMatrix, Eigen::NoQRPreconditioner>(input, full);
+#endif
+}
+
+template <typename TMatrix, int VOptions, typename TInput>
+auto
+ComputeBDCSVD(const TInput & input)
+{
+#if EIGEN_VERSION_AT_LEAST(5, 0, 0)
+  return Eigen::BDCSVD<TMatrix, VOptions>(input);
+#else
+  return Eigen::BDCSVD<TMatrix>(input, VOptions);
+#endif
+}
+
 // Runtime-sized square SVD: JacobiSVD + NoQRPreconditioner for small n, BDCSVD for
 // larger n where Jacobi sweeps scale poorly. Throws on a failed decomposition.
 template <typename TReal>
@@ -426,11 +451,11 @@ DynamicSquareSVDEigen(const TReal * inData, unsigned int n, TReal * uData, TReal
 
   if (n <= kJacobiMaxDim)
   {
-    extract(Eigen::JacobiSVD < ColMajor, full | Eigen::NoQRPreconditioner > (inMap));
+    extract(ComputeFullJacobiSVD<ColMajor>(inMap));
   }
   else
   {
-    extract(Eigen::BDCSVD<ColMajor, full>(inMap));
+    extract(ComputeBDCSVD<ColMajor, full>(inMap));
   }
 }
 
@@ -451,10 +476,9 @@ SquareSVDEigen(const TReal * inData, TReal * uData, TReal * wData, TReal * vData
     // gates only the runtime path, where BDCSVD's allocation pays off for larger n).
     using RowMajor = Eigen::Matrix<TReal, VDim, VDim, Eigen::RowMajor>;
     using ColMajor = Eigen::Matrix<TReal, VDim, VDim>;
-    constexpr int options = Eigen::ComputeFullU | Eigen::ComputeFullV | Eigen::NoQRPreconditioner;
 
-    const Eigen::Map<const RowMajor>          inMap(inData);
-    const Eigen::JacobiSVD<ColMajor, options> svd(inMap);
+    const Eigen::Map<const RowMajor> inMap(inData);
+    const auto                       svd = ComputeFullJacobiSVD<ColMajor>(inMap);
     if (svd.info() != Eigen::Success)
     {
       itkGenericExceptionMacro("itk::bridge::Math::SVD failed; input is likely non-finite (NaN/Inf).");
@@ -488,8 +512,8 @@ RectangularSVDEigen(const TReal * inData,
   constexpr int      thin = Eigen::ComputeThinU | Eigen::ComputeThinV;
   const unsigned int k = (rows < cols) ? rows : cols;
 
-  const Eigen::Map<const RowMajor>    inMap(inData, rows, cols);
-  const Eigen::BDCSVD<ColMajor, thin> svd(inMap);
+  const Eigen::Map<const RowMajor> inMap(inData, rows, cols);
+  const auto                       svd = ComputeBDCSVD<ColMajor, thin>(inMap);
   if (svd.info() != Eigen::Success)
   {
     itkGenericExceptionMacro("itk::bridge::Math::SVD failed; input is likely non-finite (NaN/Inf).");
@@ -527,8 +551,8 @@ ComplexPseudoInverse(const vnl_matrix<TComplex> & A)
   {
     itkGenericExceptionMacro("itk::bridge::Math::PseudoInverse requires a non-empty matrix.");
   }
-  const Eigen::Map<const RowMajor>    inMap(A.data_block(), rows, cols);
-  const Eigen::BDCSVD<ColMajor, thin> svd(inMap);
+  const Eigen::Map<const RowMajor> inMap(A.data_block(), rows, cols);
+  const auto                       svd = ComputeBDCSVD<ColMajor, thin>(inMap);
   if (svd.info() != Eigen::Success)
   {
     itkGenericExceptionMacro("itk::bridge::Math::PseudoInverse failed; input is likely non-finite (NaN/Inf).");
