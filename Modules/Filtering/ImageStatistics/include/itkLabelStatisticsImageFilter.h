@@ -23,6 +23,7 @@
 #include "itkSimpleDataObjectDecorator.h"
 #include "itkHistogram.h"
 #include "itkPrintHelper.h"
+#include "itkCompensatedSummation.h"
 #include <mutex>
 #include <unordered_map>
 #include <vector>
@@ -51,6 +52,10 @@ namespace itk
  * input when NumberOfStreamDivisions is set to more than
  * 1. Statistics are independently computed for each streamed and
  * threaded region then merged.
+ *
+ * Internally a compensated summation algorithm is used for the
+ * accumulation of intensities to improve accuracy and reduce the
+ * dependence of the result on the order of threaded accumulation.
  *
  * \ingroup ITKImageStatistics
  *
@@ -216,19 +221,16 @@ public:
     operator<<(std::ostream & os, const LabelStatistics & labelStatistics)
     {
       using namespace print_helper;
+      using PrintType = typename NumericTraits<RealType>::PrintType;
 
       os << "Count: " << static_cast<NumericTraits<IdentifierType>::PrintType>(labelStatistics.m_Count) << std::endl;
-      os << "Minimum: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Minimum)
-         << std::endl;
-      os << "Maximum: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Maximum)
-         << std::endl;
-      os << "Mean: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Mean) << std::endl;
-      os << "Sum: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Sum) << std::endl;
-      os << "SumOfSquares: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_SumOfSquares)
-         << std::endl;
-      os << "Sigma: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Sigma) << std::endl;
-      os << "Variance: " << static_cast<typename NumericTraits<RealType>::PrintType>(labelStatistics.m_Variance)
-         << std::endl;
+      os << "Minimum: " << static_cast<PrintType>(labelStatistics.m_Minimum) << std::endl;
+      os << "Maximum: " << static_cast<PrintType>(labelStatistics.m_Maximum) << std::endl;
+      os << "Mean: " << static_cast<PrintType>(labelStatistics.m_Mean) << std::endl;
+      os << "Sum: " << static_cast<PrintType>(RealType(labelStatistics.m_Sum)) << std::endl;
+      os << "SumOfSquares: " << static_cast<PrintType>(RealType(labelStatistics.m_SumOfSquares)) << std::endl;
+      os << "Sigma: " << static_cast<PrintType>(labelStatistics.m_Sigma) << std::endl;
+      os << "Variance: " << static_cast<PrintType>(labelStatistics.m_Variance) << std::endl;
       os << "BoundingBox: " << labelStatistics.m_BoundingBox << std::endl;
 
       os << "Histogram: ";
@@ -248,8 +250,8 @@ public:
     RealType                        m_Minimum;
     RealType                        m_Maximum;
     RealType                        m_Mean;
-    RealType                        m_Sum;
-    RealType                        m_SumOfSquares;
+    CompensatedSummation<RealType>  m_Sum;
+    CompensatedSummation<RealType>  m_SumOfSquares;
     RealType                        m_Sigma;
     RealType                        m_Variance;
     BoundingBoxType                 m_BoundingBox;

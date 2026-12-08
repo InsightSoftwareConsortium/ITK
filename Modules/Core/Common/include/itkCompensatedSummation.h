@@ -60,6 +60,11 @@ namespace itk
      double sum = compensatedSummation.GetSum();
    \endcode
  *
+ * Non-finite values are not handled specially, to keep each addition cheap.
+ * Adding an infinity or NaN makes the compensation NaN, so the sum becomes NaN
+ * from then on, whereas plain addition would give an infinity (for example
+ * \c inf + 1.0 is NaN here, and \c inf in plain arithmetic).
+ *
  * \ingroup ITKCommon
  */
 template <typename TFloat>

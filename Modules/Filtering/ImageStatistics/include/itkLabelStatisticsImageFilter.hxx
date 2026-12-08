@@ -119,17 +119,18 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::AfterStreamedGenerateData(
   {
     typename MapType::mapped_type & labelStats = mapValue.second;
 
-    labelStats.m_Mean = labelStats.m_Sum / static_cast<RealType>(labelStats.m_Count);
+    const auto sum = static_cast<RealType>(labelStats.m_Sum);
+    const auto sumOfSquares = static_cast<RealType>(labelStats.m_SumOfSquares);
+
+    labelStats.m_Mean = sum / static_cast<RealType>(labelStats.m_Count);
 
     // variance
     if (labelStats.m_Count > 1)
     {
       // unbiased estimate of variance
-      LabelStatistics & ls = mapValue.second;
-      const RealType    sumSquared = ls.m_Sum * ls.m_Sum;
-      const auto        count = static_cast<RealType>(ls.m_Count);
+      const auto count = static_cast<RealType>(labelStats.m_Count);
 
-      ls.m_Variance = (ls.m_SumOfSquares - sumSquared / count) / (count - 1.0);
+      labelStats.m_Variance = (sumOfSquares - sum * sum / count) / (count - 1.0);
     }
     else
     {
@@ -320,7 +321,7 @@ LabelStatisticsImageFilter<TInputImage, TLabelImage>::GetSum(LabelPixelType labe
     return PixelType{};
   }
 
-  return mapIt->second.m_Sum;
+  return static_cast<RealType>(mapIt->second.m_Sum);
 }
 
 template <typename TInputImage, typename TLabelImage>
