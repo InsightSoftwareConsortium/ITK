@@ -54,8 +54,12 @@ cmake -DITK_WRAP_PYTHON:BOOL=ON \
 ```
 
 then rebuilt and reinstalled. The Python bindings install into
-`PY_SITE_PACKAGES_PATH`, which defaults to the interpreter's own
-`site-packages`; when that directory is not writable, or the bindings should
+`PY_SITE_PACKAGES_PATH`, which can override the Python bindings installation directory.
+The default installs to the interpreter's `platlib` when the prefixes match and
+preserves that layout when `cmake --install --prefix` relocates the installation.
+When the prefixes differ, it uses the interpreter's platform package layout
+relative to its distribution's package prefix under `CMAKE_INSTALL_PREFIX`.
+When that directory is not writable, or the bindings should
 stay inside the prefix, set it explicitly, for example
 `-DPY_SITE_PACKAGES_PATH=<prefix>/lib/python<version>/site-packages`.
 

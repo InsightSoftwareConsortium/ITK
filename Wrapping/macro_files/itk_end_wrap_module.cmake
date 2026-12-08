@@ -599,7 +599,7 @@ ${DO_NOT_WAIT_FOR_THREADS_CALLS}
         set(_component_module "${WRAPPER_LIBRARY_NAME}")
       endif()
     endif()
-    cmake_path(SET _lib_destination NORMALIZE "${PY_SITE_PACKAGES_PATH}/itk")
+    cmake_path(SET _lib_destination NORMALIZE "${ITK_PYTHON_INSTALL_PATH}/itk")
     install(
       TARGETS
         "${lib}"
