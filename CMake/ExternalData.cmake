@@ -565,7 +565,6 @@ set(_ExternalData_REGEX_ALGO "MD5|SHA1|SHA224|SHA256|SHA384|SHA512|SHA3_224|SHA3
 set(_ExternalData_REGEX_EXT "md5|sha1|sha224|sha256|sha384|sha512|sha3-224|sha3-256|sha3-384|sha3-512|cid")
 set(_ExternalData_SELF "${CMAKE_CURRENT_LIST_FILE}")
 get_filename_component(_ExternalData_SELF_DIR "${_ExternalData_SELF}" PATH)
-set(_ExternalData_ipfs_add_flags --cid-version 1 -Q --chunker=size-1048576 --raw-leaves --cid-base=base32)
 
 function(_ExternalData_compute_hash var_hash algo file)
   if("${algo}" STREQUAL "CID")
@@ -595,6 +594,52 @@ function(_ExternalData_compute_hash var_hash algo file)
   else()
     message(FATAL_ERROR "Hash algorithm ${algo} unimplemented.")
   endif()
+endfunction()
+
+# CIDv1 (base32, raw codec, sha2-256) of a file: the form of every
+# single-block ExternalData object.
+function(_ExternalData_raw_cid var file)
+  file(SHA256 "${file}" digest)
+  string(REGEX MATCHALL ".." bytes "01551220${digest}")
+  set(alphabet "abcdefghijklmnopqrstuvwxyz234567")
+  set(cid "b")
+  set(bits 0)
+  set(nbits 0)
+  foreach(byte IN LISTS bytes)
+    math(EXPR bits "(${bits} << 8) | 0x${byte}")
+    math(EXPR nbits "${nbits} + 8")
+    while(nbits GREATER_EQUAL 5)
+      math(EXPR nbits "${nbits} - 5")
+      math(EXPR idx "(${bits} >> ${nbits}) & 31")
+      string(SUBSTRING "${alphabet}" ${idx} 1 c)
+      string(APPEND cid "${c}")
+    endwhile()
+    math(EXPR bits "${bits} & ((1 << ${nbits}) - 1)")
+  endforeach()
+  if(nbits GREATER 0)
+    math(EXPR idx "(${bits} << (5 - ${nbits})) & 31")
+    string(SUBSTRING "${alphabet}" ${idx} 1 c)
+    string(APPEND cid "${c}")
+  endif()
+  set("${var}" "${cid}" PARENT_SCOPE)
+endfunction()
+
+# CID of a file under the unixfs-v1-2025 profile of ITK's .cid links, or
+# empty when no Python 3 interpreter can compute it.
+function(_ExternalData_profile_cid var file)
+  find_program(ExternalData_PYTHON_EXECUTABLE NAMES python3 python)
+  set(cid "")
+  if(ExternalData_PYTHON_EXECUTABLE)
+    execute_process(COMMAND "${ExternalData_PYTHON_EXECUTABLE}" -I "${_ExternalData_SELF_DIR}/ExternalData_cid.py" "${file}"
+      RESULT_VARIABLE result
+      OUTPUT_VARIABLE output
+      ERROR_QUIET
+      OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(result EQUAL 0 AND output MATCHES "^b[a-z2-7]+$")
+      set(cid "${output}")
+    endif()
+  endif()
+  set("${var}" "${cid}" PARENT_SCOPE)
 endfunction()
 
 function(_ExternalData_random var)
@@ -1106,28 +1151,12 @@ function(_ExternalData_download_object name hash algo var_obj var_success var_er
       string(APPEND tried " (${errMsg})")
     else()
       # Verify downloaded object.
-      if("${algo}" STREQUAL "CID")
-        # Skip per flag options with web3.storage
-        # https://github.com/web3-storage/docs/issues/155
-        set(found 1)
-        break()
-        find_program(IPFS_EXECUTABLE
-          NAMES jsipfs
-          DOC "Interplanetary Filesystem (IPFS) executable")
-        if(NOT IPFS_EXECUTABLE)
-          message(STATUS "Skipping ${name} download verification because IPFS_EXECUTABLE is not found.")
-          set(found 1)
-          break()
-        endif()
-        execute_process(COMMAND "${IPFS_EXECUTABLE}" add --only-hash --pin=false ${_ExternalData_ipfs_add_flags} "${tmp}"
-          RESULT_VARIABLE ipfs_add_result
-          ERROR_VARIABLE ipfs_error
-          OUTPUT_STRIP_TRAILING_WHITESPACE
-          OUTPUT_VARIABLE dl_hash)
-        if(NOT ${ipfs_add_result} EQUAL 0)
-          # Todo: Currently does not run in parallel due to the repo lock
-          # Bail for now.
-          # message(FATAL_ERROR "Error while calling 'ipfs add': ${ipfs_error}")
+      if("${algo}" STREQUAL "CID" AND "${hash}" MATCHES "^bafkrei")
+        _ExternalData_raw_cid(dl_hash "${tmp}")
+      elseif("${algo}" STREQUAL "CID")
+        _ExternalData_profile_cid(dl_hash "${tmp}")
+        if(NOT dl_hash)
+          message(STATUS "Skipping download verification of CID ${hash}: no Python 3 found")
           set(found 1)
           break()
         endif()
