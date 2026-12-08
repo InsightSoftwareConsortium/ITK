@@ -1,5 +1,11 @@
 itk_module_test()
 
+creategoogletestdriver(
+  MinimalPathExtraction
+  "${MinimalPathExtraction-Test_LIBRARIES}"
+  itkSingleImageCostFunctionGTest.cxx
+)
+
 #Set output path
 set(TESTING_OUTPUT_PATH "${CMAKE_CURRENT_BINARY_DIR}/Output")
 file(MAKE_DIRECTORY ${TESTING_OUTPUT_PATH})

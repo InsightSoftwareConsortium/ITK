@@ -9,6 +9,7 @@ itk_module(
     ITKPath
     ITKFastMarching
   TEST_DEPENDS
+    ITKGoogleTest
     ITKTestKernel
     ITKIOSpatialObjects
   DESCRIPTION
