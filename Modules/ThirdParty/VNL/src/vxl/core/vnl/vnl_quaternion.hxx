@@ -309,7 +309,7 @@ vnl_quaternion<T>::operator*(const vnl_quaternion<T> & rhs) const
   T r2 = rhs.real();
   const vnl_vector_fixed<T, 3> i1 = this->imaginary();
   const vnl_vector_fixed<T, 3> i2 = rhs.imaginary();
-  T real_v = (r1 * r2) - ::dot_product(i1, i2); // real&img of product q1*q2
+  T real_v = (r1 * r2) - vnl_detail::dot_product(i1.as_ref(), i2.as_ref()); // real&img of product q1*q2
   vnl_vector_fixed<T, 3> img = vnl_cross_3d(i1, i2);
   img += (i2 * r1) + (i1 * r2);
   return vnl_quaternion<T>(img[0], img[1], img[2], real_v);

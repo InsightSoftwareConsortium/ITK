@@ -19,6 +19,7 @@
 #define itkObjectToObjectMultiMetricv4_hxx
 
 #include "itkCompositeTransform.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -294,7 +295,7 @@ ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtualImage, TI
     this->m_MetricQueue[j]->GetValueAndDerivative(metricValue, metricDerivative);
     this->m_MetricValueArray[j] = metricValue;
 
-    const DerivativeValueType magnitude = metricDerivative.magnitude();
+    const DerivativeValueType magnitude = bridge::Math::Norm(metricDerivative);
     DerivativeValueType       weightOverMagnitude{};
     totalMagnitude += magnitude;
 

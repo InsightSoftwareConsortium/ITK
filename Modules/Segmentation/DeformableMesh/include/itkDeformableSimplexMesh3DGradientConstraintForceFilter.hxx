@@ -19,6 +19,7 @@
 #define itkDeformableSimplexMesh3DGradientConstraintForceFilter_hxx
 
 #include "itkNumericTraits.h"
+#include "itkBridgeMathReductions.h"
 #include "itkMath.h"
 #include "itkPrintHelper.h"
 
@@ -381,7 +382,7 @@ DeformableSimplexMesh3DGradientConstraintForceFilter<TInputMesh, TOutputMesh>::C
     vec_for[2] = gradient3[2];
     // check magnitude
 
-    const double mag = std::sqrt(dot_product(vec_for.GetVnlVector(), vec_for.GetVnlVector()));
+    const double mag = std::sqrt(bridge::Math::DotProduct(vec_for, vec_for));
     if (mag > max)
     {
       max = mag;
@@ -398,7 +399,7 @@ DeformableSimplexMesh3DGradientConstraintForceFilter<TInputMesh, TOutputMesh>::C
   vec_for[2] = gradient2[2];
 
   // now check highest gradient magnitude direction
-  const double mag = dot_product(vec_for.GetVnlVector(), data->normal.GetVnlVector());
+  const double mag = bridge::Math::DotProduct(vec_for, data->normal);
   if (mag > 0)
   {
     vec_for[0] -= gradient0[0];

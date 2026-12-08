@@ -19,6 +19,7 @@
 #define itkQuasiNewtonOptimizerv4_hxx
 
 #include "itkQuasiNewtonOptimizerv4EstimateNewtonStepThreader.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -137,7 +138,7 @@ QuasiNewtonOptimizerv4Template<TInternalComputationValueType>::AdvanceOneStep()
   {
     ParametersType lastStep(numPara);
     lastStep = this->m_CurrentPosition - this->m_PreviousPosition;
-    if (lastStep.squared_magnitude() < NumericTraits<TInternalComputationValueType>::epsilon())
+    if (bridge::Math::SquaredNorm(lastStep) < NumericTraits<TInternalComputationValueType>::epsilon())
     {
       this->m_StopCondition = StopConditionObjectToObjectOptimizerEnum::STEP_TOO_SMALL;
       this->m_StopConditionDescription << "Optimization stops after " << this->GetCurrentIteration()
@@ -361,8 +362,8 @@ QuasiNewtonOptimizerv4Template<TInternalComputationValueType>::ComputeHessianAnd
 
   edg = this->m_HessianArray[loc] * dx;
 
-  TInternalComputationValueType dot_dg_dx = inner_product(dg, dx);
-  TInternalComputationValueType dot_edg_dx = inner_product(edg, dx);
+  TInternalComputationValueType dot_dg_dx = bridge::Math::InnerProduct(dg, dx);
+  TInternalComputationValueType dot_edg_dx = bridge::Math::InnerProduct(edg, dx);
 
   if (itk::Math::Absolute(dot_dg_dx) <= NumericTraits<TInternalComputationValueType>::epsilon() ||
       itk::Math::Absolute(dot_edg_dx) <= NumericTraits<TInternalComputationValueType>::epsilon())

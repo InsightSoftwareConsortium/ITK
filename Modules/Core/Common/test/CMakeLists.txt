@@ -1610,6 +1610,7 @@ set(
   itkMathVnlParityGTest.cxx
   itkBridgeMathSVDGTest.cxx
   itkBridgeMathLDLTGTest.cxx
+  itkBridgeMathReductionsGTest.cxx
   itkVnlCholeskyEngineGTest.cxx
   itkVnlMatlabReadGTest.cxx
   itkBridgeMathDeterminantGTest.cxx
@@ -1679,6 +1680,10 @@ set(
   SparseLUSolverTraitsGTest.cxx
   VnlEigenSparseLUEquivalenceGTest.cxx
 )
+# The deprecated forwarders and vnl_detail exist only in ITK's bundled VNL.
+if(NOT ITK_USE_SYSTEM_VXL)
+  list(APPEND ITKCommonGTests itkVnlReductionDeprecationGTest.cxx)
+endif()
 creategoogletestdriver(ITKCommon "${ITKCommon-Test_LIBRARIES}" "${ITKCommonGTests}")
 # If `-static` was passed to CMAKE_EXE_LINKER_FLAGS, compilation fails. No need to
 # test this case.

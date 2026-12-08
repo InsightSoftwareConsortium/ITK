@@ -19,6 +19,7 @@
 #define itkConformalFlatteningMeshFilter_hxx
 
 
+#include "itkBridgeMathReductions.h"
 #include "itkMath.h"
 
 #include <cfloat> // for DBL_MIN
@@ -370,11 +371,11 @@ ConformalFlatteningMeshFilter<TInputMesh, TOutputMesh>::GenerateData()
       VectorCoordType Dyd;
       D.pre_mult(dy, Dyd);
 
-      double dDxd = inner_product(dx, Dxd);
-      double dDyd = inner_product(dy, Dyd);
+      double dDxd = bridge::Math::InnerProduct(dx, Dxd);
+      double dDyd = bridge::Math::InnerProduct(dy, Dyd);
 
-      double zxTrx = inner_product(zx, rx);
-      double zyTry = inner_product(zy, ry);
+      double zxTrx = bridge::Math::InnerProduct(zx, rx);
+      double zyTry = bridge::Math::InnerProduct(zy, ry);
 
       double alphax = zxTrx / (dDxd + DBL_MIN);
       double alphay = zyTry / (dDyd + DBL_MIN);
@@ -385,8 +386,8 @@ ConformalFlatteningMeshFilter<TInputMesh, TOutputMesh>::GenerateData()
       rx -= alphax * Dxd;
       ry -= alphay * Dyd;
 
-      double rxTrx = inner_product(rx, rx);
-      double ryTry = inner_product(ry, ry);
+      double rxTrx = bridge::Math::SquaredNorm(rx);
+      double ryTry = bridge::Math::SquaredNorm(ry);
       if (rxTrx < tol && ryTry < tol)
       {
         //      std::cout<<"out from here when i = "<<i<<std::endl;
@@ -399,8 +400,8 @@ ConformalFlatteningMeshFilter<TInputMesh, TOutputMesh>::GenerateData()
         zy[id] = ry[id] * Dinv[id];
       }
 
-      double betaX = inner_product(zx, rx) / (zxTrx + DBL_MIN);
-      double betaY = inner_product(zy, ry) / (zyTry + DBL_MIN);
+      double betaX = bridge::Math::InnerProduct(zx, rx) / (zxTrx + DBL_MIN);
+      double betaY = bridge::Math::InnerProduct(zy, ry) / (zyTry + DBL_MIN);
 
       dx = zx + betaX * dx;
       dy = zy + betaY * dy;

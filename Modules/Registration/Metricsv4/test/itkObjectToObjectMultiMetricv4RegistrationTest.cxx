@@ -27,6 +27,7 @@
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkObjectToObjectMultiMetricv4.h"
 #include "itkMeanSquaresImageToImageMetricv4.h"
+#include "itkBridgeMathReductions.h"
 
 /* This test performs a simple registration test using
  * a single metric and a multivariate metric containing
@@ -177,8 +178,8 @@ ObjectToObjectMultiMetricv4RegistrationTestRun(typename TMetric::Pointer &      
             << " GetDoEstimateLearningRateAtEachIteration: " << optimizer->GetDoEstimateLearningRateAtEachIteration()
             << std::endl;
   derivativeResult = optimizer->GetCurrentPosition();
-  std::cout << "Transform final parameters: " << derivativeResult << " mag: " << derivativeResult.magnitude()
-            << std::endl;
+  std::cout << "Transform final parameters: " << derivativeResult
+            << " mag: " << itk::bridge::Math::Norm(derivativeResult) << std::endl;
 
   // final metric value
   valueResult = metric->GetValue();

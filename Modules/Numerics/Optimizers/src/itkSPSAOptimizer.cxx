@@ -19,6 +19,7 @@
 
 #include "itkMath.h"
 #include "itkPrintHelper.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -200,7 +201,7 @@ SPSAOptimizer::AdvanceOneStep()
   this->SetCurrentPosition(newPosition);
 
   // Compute the GradientMagnitude (for checking convergence)
-  m_GradientMagnitude = m_Gradient.magnitude();
+  m_GradientMagnitude = bridge::Math::Norm(m_Gradient);
 
   // Update the state of convergence
   m_StateOfConvergence += ak * m_GradientMagnitude;

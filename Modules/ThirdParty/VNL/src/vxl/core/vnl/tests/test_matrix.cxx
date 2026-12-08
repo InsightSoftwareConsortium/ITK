@@ -245,7 +245,7 @@ test_int()
   const vnl_matrix<int> v1(3, 1, 3, v1values);
   const vnl_matrix<int> v2(3, 1, 3, v2values);
   const vnl_matrix<int> v3(3, 1, 3, v3values);
-  TEST("dot_product(v1,v2)", (dot_product(v1, v2) == 0 && dot_product(v1, v3) == 0 && dot_product(v2, v3) == 0), true);
+  TEST("dot_product(v1,v2)", (vnl_detail::dot_product(v1, v2) == 0 && vnl_detail::dot_product(v1, v3) == 0 && vnl_detail::dot_product(v2, v3) == 0), true);
   v = v3;
   TEST("4d-v=3d-v", (v.rows() == 3 && v.columns() == 1 && v == v3), true);
 
@@ -412,7 +412,7 @@ test_float()
   const vnl_matrix<float> v1(3, 1, 3, v1values);
   const vnl_matrix<float> v2(3, 1, 3, v2values);
   const vnl_matrix<float> v3(3, 1, 3, v3values);
-  TEST("dot_product(v1,v2)", (dot_product(v1, v2) == 0 && dot_product(v1, v3) == 0 && dot_product(v2, v3) == 0), true);
+  TEST("dot_product(v1,v2)", (vnl_detail::dot_product(v1, v2) == 0 && vnl_detail::dot_product(v1, v3) == 0 && vnl_detail::dot_product(v2, v3) == 0), true);
   v = v3;
   TEST("4d-v=3d-v", (v.rows() == 3 && v.columns() == 1 && v == v3), true);
 

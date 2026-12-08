@@ -63,6 +63,7 @@
 #include "itkImageFileWriter.h"
 #include "itkImageRegionIterator.h"
 #include <iostream>
+#include "itkBridgeMathReductions.h"
 
 int
 main(int argc, char * argv[])
@@ -244,7 +245,7 @@ main(int argc, char * argv[])
       auto gradientWriter = GradientWriterType::New();
       gradientWriter->SetInput(imageContainer[i]);
       char filename[100];
-      if (DiffusionVectors->ElementAt(i).two_norm() <=
+      if (itk::bridge::Math::Norm(DiffusionVectors->ElementAt(i)) <=
           0.0) // this is a reference image
       {
         snprintf(filename,

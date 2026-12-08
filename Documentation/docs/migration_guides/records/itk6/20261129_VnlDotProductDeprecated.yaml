@@ -1,0 +1,35 @@
+schema_version: 1
+title: vnl `dot_product` free functions are deprecated for `std::inner_product`
+summary: |
+  The `dot_product` overloads for `vnl_vector`, `vnl_matrix`, `vnl_vector_fixed`,
+  and `vnl_vector_fixed_ref` pass the element count to a reduction that takes an
+  `unsigned` length, so inputs with more than 2^32 - 1 elements are measured on
+  a truncated prefix without any error. As with `inner_product`, the public
+  spellings are now `[[deprecated]]` forwarders to `vnl_detail::dot_product`,
+  which vnl uses internally. They warn under `ITK_LEGACY_REMOVE` (not with
+  `ITK_LEGACY_SILENT` or `ITK_LEGACY_TEST`), are silent by default, and are not
+  declared under `ITK_FUTURE_LEGACY_REMOVE`. The exported library symbol is now
+  `vnl_detail::dot_product`, so binaries built against an earlier ITK must be
+  recompiled.
+details: |
+  The four-argument `std::inner_product` adds the products left to right and
+  contracts each multiply-add the same way vnl's `dot_product` loop does, so
+  results match vnl bit for bit with no extra arguments, with clang and MSVC
+  defaults. Keep the accumulator type vnl used, the element type `T`: `0.0`
+  is right for `double` elements but sums a `float` vector in `double`. `dot_product` does not conjugate complex elements, and neither does
+  `std::inner_product`.
+
+  ITK vectors, points, and covariant vectors have `begin()` and `end()`, so
+  `dot_product(a.GetVnlVector(), b.GetVnlVector())` becomes
+  `std::inner_product(a.begin(), a.end(), b.begin(), T{})` without copying
+  either operand.
+actions:
+  - 'Replace `dot_product(a, b)` with `std::inner_product(a.begin(), a.end(), b.begin(), T{})` (include `<numeric>`). Bind a vnl expression such as `a - b`, or a vector returned by value, with `const auto` before taking iterators.'
+  - 'Under `ITK_FUTURE_LEGACY_REMOVE`, a test of the old spelling must `#define ITK_LEGACY_TEST` before including vnl headers.'
+categories:
+  - ApiDeprecated
+environment:
+  - cxx
+impact: low
+pr: 7262
+legacy_guard: ITK_FUTURE_LEGACY_REMOVE

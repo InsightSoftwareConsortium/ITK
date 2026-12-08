@@ -26,6 +26,7 @@
 #include "vnl/vnl_vector.h"
 #include "itkTotalProgressReporter.h"
 #include "itkBridgeMathSVD.h"
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -308,7 +309,7 @@ DiffusionTensor3DReconstructionImageFilter<TReferenceImagePixelType,
          gdcit != this->m_GradientDirectionContainer->End();
          ++gdcit)
     {
-      if (gdcit.Value().one_norm() <= 0.0)
+      if (bridge::Math::OneNorm(gdcit.Value()) <= 0.0)
       {
         baselineind.push_back(gdcit.Index());
       }
@@ -403,7 +404,7 @@ DiffusionTensor3DReconstructionImageFilter<TReferenceImagePixelType,
        gdcit != this->m_GradientDirectionContainer->End();
        ++gdcit)
   {
-    if (gdcit.Value().one_norm() > 0.0)
+    if (bridge::Math::OneNorm(gdcit.Value()) > 0.0)
     {
       gradientind.push_back(gdcit.Index());
     }
@@ -489,7 +490,7 @@ DiffusionTensor3DReconstructionImageFilter<TReferenceImagePixelType,
   }
 
   m_GradientDirectionContainer->InsertElement(m_NumberOfGradientDirections,
-                                              gradientDirection / gradientDirection.two_norm());
+                                              gradientDirection / bridge::Math::Norm(gradientDirection));
   ++m_NumberOfGradientDirections;
   this->ProcessObject::SetNthInput(m_NumberOfGradientDirections + 1, const_cast<GradientImageType *>(gradientImage));
   m_GradientImageTypeEnumeration =
@@ -525,13 +526,13 @@ DiffusionTensor3DReconstructionImageFilter<TReferenceImagePixelType,
        it != this->m_GradientDirectionContainer->End();
        it++)
   {
-    if (it.Value().one_norm() <= 0.0)
+    if (bridge::Math::OneNorm(it.Value()) <= 0.0)
     {
       this->m_NumberOfBaselineImages++;
     }
     else // Normalize non-zero gradient directions
     {
-      it.Value() = it.Value() / it.Value().two_norm();
+      it.Value() = it.Value() / bridge::Math::Norm(it.Value());
     }
   }
 

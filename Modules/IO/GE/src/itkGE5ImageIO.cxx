@@ -16,6 +16,7 @@
  *
  *=========================================================================*/
 #include "itkGE5ImageIO.h"
+#include "itkBridgeMathReductions.h"
 #include "itkByteSwapper.h"
 #include "itksys/SystemTools.hxx"
 #include "itkMakeUniqueForOverwrite.h"
@@ -489,7 +490,7 @@ GE5ImageIO::ModifyImageInformation()
   // the direction in the header, the files have to be read in reverse
   // order.
   const vnl_vector<double> sliceDirection = vnl_cross_3d(dirx, diry);
-  if (dot_product(sliceDirection, dirz) < 0)
+  if (bridge::Math::DotProduct(sliceDirection, dirz) < 0)
   {
     // Use the computed direction
     this->SetDirection(2, sliceDirection);

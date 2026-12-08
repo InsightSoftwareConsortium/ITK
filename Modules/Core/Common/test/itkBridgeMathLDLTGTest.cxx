@@ -29,6 +29,7 @@
 
 #include <gtest/gtest.h>
 #include <cmath>
+#include "itkBridgeMathReductions.h"
 
 namespace
 {
@@ -82,7 +83,7 @@ TEST(BridgeMathLDLT, DynamicMatchesVnlCholeskyOnSPD)
 #endif
     // Residual A x - b is near zero (vnl ops via the base classes).
     const vnl_vector<double> r = A * x - b;
-    EXPECT_LT(r.inf_norm(), 1e-9) << "n=" << n;
+    EXPECT_LT(itk::bridge::Math::InfNorm(r), 1e-9) << "n=" << n;
   }
 }
 
@@ -238,5 +239,5 @@ TEST(BridgeMathLDLT, FloatPrecision)
   }
   const itk::Array<float> x = itk::bridge::Math::SolveSymmetric(A, b);
   const vnl_vector<float> r = A * x - b;
-  EXPECT_LT(r.inf_norm(), 1e-4f);
+  EXPECT_LT(itk::bridge::Math::InfNorm(r), 1e-4f);
 }

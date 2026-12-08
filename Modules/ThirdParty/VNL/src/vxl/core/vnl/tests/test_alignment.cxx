@@ -35,7 +35,7 @@ test_element_product(const vnl_vector<float> & vec, const vnl_vector<float> & ve
 inline bool
 test_dot_product(const vnl_vector<float> & vec, const vnl_vector<float> & vec2)
 {
-  const float val = dot_product(vec, vec2);
+  const float val = vnl_detail::dot_product(vec, vec2);
   const unsigned n = vec.size();
   float correct = 0.f;
   for (unsigned i = 0; i < n; ++i)

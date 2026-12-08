@@ -19,6 +19,7 @@
 #define itkRegistrationParameterScalesFromJacobian_hxx
 
 
+#include "itkBridgeMathReductions.h"
 namespace itk
 {
 
@@ -170,7 +171,7 @@ RegistrationParameterScalesFromJacobian<TMetric>::ComputeSampleStepScales(const 
       dTdt = jacobian * localStep;
     }
 
-    sampleScales[c] = dTdt.two_norm();
+    sampleScales[c] = bridge::Math::Norm(dTdt);
   }
 }
 

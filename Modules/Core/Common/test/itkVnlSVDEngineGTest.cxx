@@ -22,6 +22,7 @@
 // any future change of the underlying SVD engine.
 
 #include "itkConfigure.h"
+#include "itkBridgeMathReductions.h"
 
 // The deprecated engine under test is unavailable under ITK_FUTURE_LEGACY_REMOVE.
 #ifndef ITK_FUTURE_LEGACY_REMOVE
@@ -102,7 +103,7 @@ nullvector(double residualTol, vnl_random & r)
   fillRandom(A, r);
   const vnl_svd<T>    svd(A);
   const vnl_vector<T> x = svd.nullvector();
-  EXPECT_NEAR((A * x).two_norm(), 0.0, residualTol);
+  EXPECT_NEAR(itk::bridge::Math::Norm(A * x), 0.0, residualTol);
 }
 } // namespace
 
@@ -136,7 +137,7 @@ TEST(VnlSVDEngine, LeastSquaresParabola)
   expected[0] = a;
   expected[1] = b;
   expected[2] = c;
-  EXPECT_NEAR((params - expected).squared_magnitude(), 0.0, 0.005);
+  EXPECT_NEAR(itk::bridge::Math::SquaredNorm(params - expected), 0.0, 0.005);
 }
 
 TEST(VnlSVDEngine, RankAndNullspace)
@@ -154,8 +155,8 @@ TEST(VnlSVDEngine, RankAndNullspace)
   EXPECT_EQ(nullSpace.columns(), 2u);
   EXPECT_NEAR((P * nullSpace).fro_norm(), 0.0, 1e-12);
 
-  EXPECT_NEAR((P * svd.nullvector()).magnitude(), 0.0, 1e-12);
-  EXPECT_NEAR((svd.left_nullvector() * P).magnitude(), 0.0, 1e-12);
+  EXPECT_NEAR(itk::bridge::Math::Norm(P * svd.nullvector()), 0.0, 1e-12);
+  EXPECT_NEAR(itk::bridge::Math::Norm(svd.left_nullvector() * P), 0.0, 1e-12);
 }
 
 TEST(VnlSVDEngine, IdentitySingularValues)

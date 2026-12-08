@@ -83,7 +83,7 @@ vnl_sparse_matrix_linear_system<T>::apply_preconditioner(const vnl_vector<double
       const_cast<vnl_vector<double> &>(jacobi_precond_)[i] = 1.0 / double(tmp[i]);
   }
 
-  px = dot_product(x, jacobi_precond_);
+  px = vnl_detail::dot_product(x, jacobi_precond_);
 }
 
 template class vnl_sparse_matrix_linear_system<double>;

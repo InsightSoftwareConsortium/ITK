@@ -25,6 +25,7 @@
 #include "itkPrintHelper.h"
 
 #include <cctype>
+#include "itkBridgeMathReductions.h"
 
 namespace itk
 {
@@ -1065,7 +1066,7 @@ Bruker2dseqImageIO::ReadImageInformation()
           const vnl_vector<double> slice1(&position[0], 3);
           const vnl_vector<double> slice2(&position[3 * positionStride], 3);
           sliceDiff = slice2 - slice1;
-          spacingZ = sliceDiff.magnitude();
+          spacingZ = bridge::Math::Norm(sliceDiff);
         }
       }
       // A step well below the slice thickness lies inside one slice, so its sign is noise
@@ -1120,8 +1121,9 @@ Bruker2dseqImageIO::ReadImageInformation()
     this->SetDirection(0, dirMatrix.get_row(0));
     this->SetDirection(1, dirMatrix.get_row(1));
     // 2D slices are sometimes stored against the orientation's slice axis; flip to match
-    const double reverseZ = (dot_product(sliceDiff, dirMatrix.get_row(2)) < 0) ? -1 : 1;
-    this->SetDirection(2, reverseZ * dirMatrix.get_row(2));
+    const auto   sliceAxis = dirMatrix.get_row(2);
+    const double reverseZ = (bridge::Math::DotProduct(sliceDiff, sliceAxis) < 0) ? -1 : 1;
+    this->SetDirection(2, reverseZ * sliceAxis);
 
     // Now work out the correct ITK origin including the half-voxel offset
     const vnl_vector<double> corner(&position[0], 3);

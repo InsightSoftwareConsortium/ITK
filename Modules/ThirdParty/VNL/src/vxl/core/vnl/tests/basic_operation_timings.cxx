@@ -72,7 +72,7 @@ dot_product(const std::vector<vnl_vector<T>> & s1,
     for (int l = 0; l < n_loops; ++l)
     {
       for (unsigned i = 0; i < d.size(); ++i)
-        d[i] = dot_product(s1[i], s2[i]);
+        d[i] = vnl_detail::dot_product(s1[i], s2[i]);
     }
     const std::clock_t t1 = std::clock();
     stats[st] = (1e9 * ((double(t1) - double(t0))) / ((double)n_loops * (double)CLOCKS_PER_SEC));

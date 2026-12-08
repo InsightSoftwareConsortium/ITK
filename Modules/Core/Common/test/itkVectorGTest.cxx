@@ -26,6 +26,7 @@
 #include <numeric>  // For iota.
 #include <random>
 #include <type_traits> // For is_same.
+#include "itkBridgeMathReductions.h"
 
 namespace
 {
@@ -88,7 +89,7 @@ TEST(Vector, Make)
 }
 
 
-// Tests that for an itk::Vector `v`, `v.GetNorm()` is equal to `v.GetVnlVector().magnitude()`.
+// Tests that for an itk::Vector `v`, `v.GetNorm()` is equal to `itk::bridge::Math::Norm(v)`.
 TEST(Vector, NormEqualsVnlVectorMagnitude)
 {
   std::mt19937 randomEngine{};
@@ -102,6 +103,6 @@ TEST(Vector, NormEqualsVnlVectorMagnitude)
                                   itk::MakeFilled<VectorType>(getRandomNumber()),
                                   itk::MakeVector(getRandomNumber(), getRandomNumber(), getRandomNumber()) })
   {
-    EXPECT_EQ(itkVector.GetNorm(), itkVector.GetVnlVector().magnitude());
+    EXPECT_EQ(itkVector.GetNorm(), itk::bridge::Math::Norm(itkVector));
   }
 }

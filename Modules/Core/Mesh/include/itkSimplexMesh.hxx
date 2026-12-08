@@ -22,8 +22,7 @@
 #include "itkProcessObject.h"
 #include <algorithm>
 
-#include "vxl_version.h"
-#include "vnl/vnl_cross.h"
+#include "itkBridgeMathReductions.h"
 #include "itkPrintHelper.h"
 
 namespace itk
@@ -402,7 +401,7 @@ SimplexMesh<TPixelType, VDimension, TMeshTraits>::ComputeNormal(PointIdentifier 
   // compute normals
   CovariantVectorType normal{};
   CovariantVectorType z;
-  z.SetVnlVector(vnl_cross_3d((n2 - n1).GetVnlVector(), (n3 - n1).GetVnlVector()));
+  z = CovariantVectorType(bridge::Math::CrossProduct3D(n2 - n1, n3 - n1).data());
   z.Normalize();
   normal += z;
 

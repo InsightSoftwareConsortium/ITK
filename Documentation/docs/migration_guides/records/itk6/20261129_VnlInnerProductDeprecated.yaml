@@ -1,0 +1,41 @@
+schema_version: 1
+title: vnl `inner_product` free functions are deprecated for `std::inner_product`
+summary: |
+  `inner_product(const vnl_vector<T> &, const vnl_vector<T> &)` and
+  `inner_product(const vnl_matrix<T> &, const vnl_matrix<T> &)` pass the
+  element count to a reduction that takes an `unsigned` length, so inputs with
+  more than 2^32 - 1 elements are measured on a truncated prefix without any
+  error. As with the `vnl_math::` functions, the public spellings are now
+  `[[deprecated]]` forwarders to `vnl_detail::inner_product`, which vnl uses
+  internally. They warn under `ITK_LEGACY_REMOVE` (not with
+  `ITK_LEGACY_SILENT` or `ITK_LEGACY_TEST`), are silent by default, and are not
+  declared under `ITK_FUTURE_LEGACY_REMOVE`. The exported library symbol is now
+  `vnl_detail::inner_product`, so binaries built against an earlier ITK must
+  be recompiled.
+details: |
+  `std::inner_product` adds the products left to right, as vnl does. vnl's
+  `inner_product` computes each product in a separate function, so the
+  compiler never fuses it into the sum, while the four-argument
+  `std::inner_product` lets an FMA target (`-ffp-contract=on`, the clang
+  default) fuse them, which changes the last bits. Pass `std::plus<T>{}` and
+  `std::multiplies<T>{}` to keep results bit for bit identical with clang and
+  MSVC defaults; GCC's C++ default, `-ffp-contract=fast`, also fuses across
+  statements on FMA targets, so there the last bits may differ. Keep the
+  accumulator type vnl used, the element type `T`: `0.0` is right for
+  `double` elements but sums a `float` vector in `double`.
+
+  For complex element types, vnl's `inner_product` conjugates its second
+  argument. Pass that as the product operation, and dispatch with
+  `if constexpr` in templates that accept both real and complex types,
+  because `std::conj(double)` returns `std::complex<double>`.
+actions:
+  - 'Replace `inner_product(a, b)` with `std::inner_product(a.begin(), a.end(), b.begin(), T{}, std::plus<T>{}, std::multiplies<T>{})` (include `<numeric>` and `<functional>`). A binary vnl expression such as `a - b` returns `vnl_vector<T>`; bind it with `const auto` before taking iterators.'
+  - 'For complex `T`, use `std::inner_product(a.begin(), a.end(), b.begin(), T{}, std::plus<T>{}, [](const T & x, const T & y) { return x * std::conj(y); })`.'
+  - 'Under `ITK_FUTURE_LEGACY_REMOVE`, a test of the old spelling must `#define ITK_LEGACY_TEST` before including vnl headers.'
+categories:
+  - ApiDeprecated
+environment:
+  - cxx
+impact: low
+pr: 7262
+legacy_guard: ITK_FUTURE_LEGACY_REMOVE
