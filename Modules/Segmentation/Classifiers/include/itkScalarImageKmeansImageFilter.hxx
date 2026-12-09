@@ -21,6 +21,7 @@
 #include "itkImageRegionExclusionIteratorWithIndex.h"
 
 #include <cstdint>
+#include "itkIntTypes.h"
 
 #include "itkDistanceToCentroidMembershipFunction.h"
 

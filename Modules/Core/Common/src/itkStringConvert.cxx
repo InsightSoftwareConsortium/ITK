@@ -21,6 +21,7 @@
 #include <cerrno>
 #include <cmath>
 #include <cstddef>
+#include "itkIntTypes.h"
 #include <cstdlib>
 #include <limits>
 #include <stdexcept>

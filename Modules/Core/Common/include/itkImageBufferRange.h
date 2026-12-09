@@ -20,8 +20,8 @@
 #define itkImageBufferRange_h
 
 #include <cassert>
-#include <cstddef>  // For ptrdiff_t.
-#include <iterator> // For random_access_iterator_tag.
+#include "itkIntTypes.h" // For ptrdiff_t.
+#include <iterator>      // For random_access_iterator_tag.
 #include <limits>
 #include <type_traits> // For conditional, enable_if, is_same, and is_const.
 

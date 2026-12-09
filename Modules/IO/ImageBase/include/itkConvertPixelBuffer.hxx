@@ -19,7 +19,7 @@
 #define itkConvertPixelBuffer_hxx
 
 #include "itkDefaultConvertPixelTraits.h"
-#include <cstddef>
+#include "itkIntTypes.h"
 
 
 namespace itk

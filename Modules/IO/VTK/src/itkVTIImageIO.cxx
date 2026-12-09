@@ -25,7 +25,7 @@
 
 #include <algorithm>
 #include <cctype>
-#include <cstdint>
+#include "itkIntTypes.h"
 #include <cstring>
 #include <fstream>
 #include <sstream>

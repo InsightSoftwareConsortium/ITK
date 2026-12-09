@@ -20,9 +20,9 @@
 #define itkIndexRange_h
 
 #include <cassert>
-#include <cstddef>     // For ptrdiff_t.
-#include <iterator>    // For bidirectional_iterator_tag and reverse_iterator.
-#include <type_traits> // For conditional and enable_if.
+#include "itkIntTypes.h" // For ptrdiff_t.
+#include <iterator>      // For bidirectional_iterator_tag and reverse_iterator.
+#include <type_traits>   // For conditional and enable_if.
 
 #include "itkImageRegion.h"
 #include "itkIndex.h"

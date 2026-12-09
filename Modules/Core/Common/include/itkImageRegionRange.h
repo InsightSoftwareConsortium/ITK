@@ -21,10 +21,10 @@
 
 #include <algorithm> // For any_of and copy_n.
 #include <cassert>
-#include <cstddef>     // For ptrdiff_t.
-#include <iterator>    // For bidirectional_iterator_tag.
-#include <functional>  // For multiplies.
-#include <type_traits> // For conditional, enable_if, and is_const.
+#include "itkIntTypes.h" // For ptrdiff_t.
+#include <iterator>      // For bidirectional_iterator_tag.
+#include <functional>    // For multiplies.
+#include <type_traits>   // For conditional, enable_if, and is_const.
 
 #include "itkImageHelper.h"
 #include "itkImageRegion.h"

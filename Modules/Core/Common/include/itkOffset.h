@@ -21,7 +21,7 @@
 #include "itkSize.h"
 #include "itkMath.h"
 
-#include <cstddef> // For ptrdiff_t.
+#include "itkIntTypes.h" // For ptrdiff_t.
 
 namespace itk
 {

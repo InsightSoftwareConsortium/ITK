@@ -25,7 +25,7 @@
 #include "itkBSplineDerivativeKernelFunction.h"
 #include "itkArray2D.h"
 #include "itkThreadedIndexedContainerPartitioner.h"
-#include <cstdint>
+#include "itkIntTypes.h"
 
 namespace itk
 {
