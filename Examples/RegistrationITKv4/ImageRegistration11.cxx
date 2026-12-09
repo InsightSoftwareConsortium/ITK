@@ -172,13 +172,12 @@ main(int argc, char * argv[])
   //  define the sampling percentage and the way that sampling operation is
   //  managed by the registration framework as follows. Sampling strategy can
   //  can be defined as \code{REGULAR} or \code{RANDOM}, while the default
-  //  value is \code{NONE}.
+  //  value is \code{NONE}. The percentage is stored per level, so it is set
+  //  after the number of levels, further below.
   //
   //  Software Guide : EndLatex
 
   // Software Guide : BeginCodeSnippet
-  registration->SetMetricSamplingPercentage(samplingPercentage);
-
   constexpr RegistrationType::MetricSamplingStrategyEnum samplingStrategy =
     RegistrationType::MetricSamplingStrategyEnum::RANDOM;
   registration->SetMetricSamplingStrategy(samplingStrategy);
@@ -271,6 +270,7 @@ main(int argc, char * argv[])
   registration->SetNumberOfLevels(numberOfLevels);
   registration->SetSmoothingSigmasPerLevel(smoothingSigmasPerLevel);
   registration->SetShrinkFactorsPerLevel(shrinkFactorsPerLevel);
+  registration->SetMetricSamplingPercentage(samplingPercentage);
 
   // Create the Command observer and register it with the optimizer.
   //

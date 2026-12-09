@@ -341,11 +341,23 @@ public:
   MetricSamplingReinitializeSeed(int seed);
   /** @ITKEndGrouping */
 
-  /** Set the metric sampling percentage. Valid values are in (0.0, 1.0] */
+  /** Set the metric sampling percentage. Valid values are in (0.0, 1.0].
+   *
+   * The percentage is only used by the REGULAR and RANDOM sampling
+   * strategies. With the default NONE strategy every voxel of the virtual
+   * domain is used, whatever percentage was requested.
+   *
+   * The value is stored per level, in an array sized from the current number
+   * of levels, and SetNumberOfLevels() resets that array. Call this method
+   * after SetNumberOfLevels(). */
   void
   SetMetricSamplingPercentage(const RealType);
 
-  /** Set the metric sampling percentage. Valid values are in (0.0,1.0]. */
+  /** Set the metric sampling percentage. Valid values are in (0.0,1.0].
+   *
+   * As for SetMetricSamplingPercentage(), the values are only used by the
+   * REGULAR and RANDOM sampling strategies, and SetNumberOfLevels() resets
+   * them. Call this method after SetNumberOfLevels(). */
   /** @ITKStartGrouping */
   virtual void
   SetMetricSamplingPercentagePerLevel(const MetricSamplingPercentageArrayType & samplingPercentages);
@@ -389,6 +401,10 @@ public:
    *   \li shrink factors for the virtual domain
    *   \li sigma smoothing parameter
    *   \li transform adaptor with specific parameters for the specified level
+   *
+   * Changing the number of levels also resets the shrink factors, the
+   * smoothing sigmas and the metric sampling percentages to their defaults.
+   * Call this method before the per-level setters above.
    */
   /** @ITKStartGrouping */
   void
