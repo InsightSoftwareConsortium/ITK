@@ -134,7 +134,7 @@ MakeRegistration()
 TEST(ImageRegistrationMethodv4SamplingWarning, SetNumberOfLevelsReportsDiscardedSamplingPercentage)
 {
   const ScopedWarningRecorder recorder;
-  const auto                 registration = MakeRegistration();
+  const auto                  registration = MakeRegistration();
 
   registration->SetMetricSamplingPercentage(0.25);
   ASSERT_TRUE(recorder.GetWarnings().empty());
@@ -149,7 +149,7 @@ TEST(ImageRegistrationMethodv4SamplingWarning, SetNumberOfLevelsReportsDiscarded
 TEST(ImageRegistrationMethodv4SamplingWarning, SetNumberOfLevelsKeepsSamplingPercentageAtOneQuiet)
 {
   const ScopedWarningRecorder recorder;
-  const auto                 registration = MakeRegistration();
+  const auto                  registration = MakeRegistration();
 
   registration->SetMetricSamplingPercentage(1.0);
   registration->SetNumberOfLevels(2);
@@ -160,7 +160,7 @@ TEST(ImageRegistrationMethodv4SamplingWarning, SetNumberOfLevelsKeepsSamplingPer
 TEST(ImageRegistrationMethodv4SamplingWarning, SamplingAfterSetNumberOfLevelsSurvives)
 {
   const ScopedWarningRecorder recorder;
-  const auto                 registration = MakeRegistration();
+  const auto                  registration = MakeRegistration();
 
   registration->SetNumberOfLevels(2);
   registration->SetMetricSamplingPercentage(0.5);
@@ -173,7 +173,7 @@ TEST(ImageRegistrationMethodv4SamplingWarning, SamplingAfterSetNumberOfLevelsSur
 TEST(ImageRegistrationMethodv4SamplingWarning, SamplingPercentageWithoutSamplingStrategyReports)
 {
   const ScopedWarningRecorder recorder;
-  const auto                 registration = MakeRegistration();
+  const auto                  registration = MakeRegistration();
 
   registration->SetNumberOfLevels(1);
   registration->SetMetricSamplingPercentage(0.5);
@@ -188,7 +188,7 @@ TEST(ImageRegistrationMethodv4SamplingWarning, SamplingPercentageWithoutSampling
 TEST(ImageRegistrationMethodv4SamplingWarning, NoReportWithSamplingStrategy)
 {
   const ScopedWarningRecorder recorder;
-  const auto                 registration = MakeRegistration();
+  const auto                  registration = MakeRegistration();
 
   registration->SetNumberOfLevels(1);
   registration->SetMetricSamplingStrategy(RegistrationType::MetricSamplingStrategyEnum::REGULAR);
