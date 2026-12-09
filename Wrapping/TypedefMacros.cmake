@@ -162,6 +162,13 @@ macro(itk_wrap_module library_name)
   # define symbols used by this wrapper library.
   intersection(WRAPPER_LIBRARY_DEPENDS "${ITK_MODULE_${library_name}_DEPENDS}" "${WRAP_ITK_MODULES}")
 
+  # WRAPPER_LIBRARY_RUNTIME_DEPENDS. List of names of other wrapper libraries
+  # that must be loaded in Python with this wrapper library although it does
+  # not use their types, e.g., ITKBridgeNumPy. The Python dependencies are
+  # these modules, the modules providing the types used by this wrapper
+  # library and the modules of WRAPPER_LIBRARY_DEPENDS registering factories.
+  unset(WRAPPER_LIBRARY_RUNTIME_DEPENDS)
+
   # WRAPPER_LIBRARY_LINK_LIBRARIES. List of other libraries that should
   # be linked to the wrapper library.
   set(
