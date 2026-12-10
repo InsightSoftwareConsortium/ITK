@@ -18,7 +18,6 @@
 #include "itkGEAdwImageIO.h"
 #include "itksys/SystemTools.hxx"
 
-#include <iostream>
 #include <fstream>
 
 // From uiig library "The University of Iowa Imaging Group-UIIG"

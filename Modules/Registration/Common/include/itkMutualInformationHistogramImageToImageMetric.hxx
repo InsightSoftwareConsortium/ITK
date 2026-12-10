@@ -18,7 +18,6 @@
 #ifndef itkMutualInformationHistogramImageToImageMetric_hxx
 #define itkMutualInformationHistogramImageToImageMetric_hxx
 
-#include "itkHistogram.h"
 
 namespace itk
 {

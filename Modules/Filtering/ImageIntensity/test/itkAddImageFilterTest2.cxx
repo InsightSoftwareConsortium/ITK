@@ -19,7 +19,6 @@
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
 #include "itkAddImageFilter.h"
-#include "itkImageRegionIteratorWithIndex.h"
 #include "itkPipelineMonitorImageFilter.h"
 #include "itkTestingMacros.h"
 

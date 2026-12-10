@@ -32,7 +32,6 @@
 #include <iomanip>
 #include <sstream>
 #include <algorithm>
-#include <functional>
 #include <utility>
 #include <type_traits>
 

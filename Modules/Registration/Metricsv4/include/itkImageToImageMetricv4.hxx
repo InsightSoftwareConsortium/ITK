@@ -19,8 +19,6 @@
 #define itkImageToImageMetricv4_hxx
 
 #include "itkPixelTraits.h"
-#include "itkDisplacementFieldTransform.h"
-#include "itkCompositeTransform.h"
 #include "itkLinearInterpolateImageFunction.h"
 #include "itkIdentityTransform.h"
 

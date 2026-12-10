@@ -19,13 +19,11 @@
 #define itkVotingBinaryHoleFillingImageFilter_hxx
 
 #include "itkConstNeighborhoodIterator.h"
-#include "itkNeighborhoodInnerProduct.h"
 #include "itkImageRegionIterator.h"
 #include "itkNeighborhoodAlgorithm.h"
 #include "itkProgressReporter.h"
 
 #include <vector>
-#include <algorithm>
 
 namespace itk
 {

@@ -18,6 +18,8 @@
 #ifndef itkImageRegionConstIterator_h
 #define itkImageRegionConstIterator_h
 
-#include "itkImageRegionIterator.h"
+// Compatibility header: the include below provides the class this header is named after.
+// "IWYU pragma: export" keeps include-cleaner from removing it.
+#include "itkImageRegionIterator.h" // IWYU pragma: export
 
 #endif

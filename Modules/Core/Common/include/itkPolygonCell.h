@@ -29,7 +29,6 @@
 #define itkPolygonCell_h
 
 #include "itkLineCell.h"
-#include "itkPoint.h"
 #include <vector>
 #include <deque>
 

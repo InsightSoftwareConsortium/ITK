@@ -37,7 +37,7 @@
 #include "itkImageFileWriter.h"
 #include "itkTestingMacros.h"
 
-#include <iomanip>
+#include <iostream>
 
 int
 itkMeanSquaresImageToImageMetricv4RegistrationTest2(int argc, char * argv[])

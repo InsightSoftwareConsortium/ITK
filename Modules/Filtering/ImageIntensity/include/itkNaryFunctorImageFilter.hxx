@@ -19,7 +19,6 @@
 #define itkNaryFunctorImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
-#include "itkProgressReporter.h"
 
 namespace itk
 {

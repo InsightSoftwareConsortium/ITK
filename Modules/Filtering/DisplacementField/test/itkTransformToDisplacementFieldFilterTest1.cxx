@@ -22,7 +22,7 @@
  * 0008930https://public.kitware.com/Bug/view.php?id=8930
  */
 
-#include <fstream>
+#include <iostream>
 #include "itkTransformToDisplacementFieldFilter.h"
 #include "itkImageFileWriter.h"
 #include "itkEuler3DTransform.h"

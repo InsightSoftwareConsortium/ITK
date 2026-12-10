@@ -18,7 +18,7 @@
 #ifndef itkFloatingPointExceptions_h
 #define itkFloatingPointExceptions_h
 
-#include <cstdint>
+#include "itkIntTypes.h"
 
 #include "itkMacro.h" // for ITKCommon_EXPORT
 #include "itkSingletonMacro.h"

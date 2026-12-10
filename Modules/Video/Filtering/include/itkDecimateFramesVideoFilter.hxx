@@ -20,7 +20,6 @@
 
 #include "itkImageAlgorithm.h"
 #include "itkImageRegionConstIterator.h"
-#include "itkImageRegionIterator.h"
 
 namespace itk
 {

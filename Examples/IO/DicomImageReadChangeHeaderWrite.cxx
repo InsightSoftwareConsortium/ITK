@@ -55,8 +55,7 @@
 #include "itkGDCMImageIO.h"
 // Software Guide : EndCodeSnippet
 
-#include <list>
-#include <fstream>
+#include <iostream>
 
 int
 main(int argc, char * argv[])

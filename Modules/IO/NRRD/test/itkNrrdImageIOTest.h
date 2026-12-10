@@ -18,7 +18,7 @@
 #ifndef itkNrrdImageIOTest_h
 #define itkNrrdImageIOTest_h
 
-#include <fstream>
+#include <iostream>
 #include <string>
 #include "itkImageRegionIterator.h"
 #include "itkImageFileReader.h"

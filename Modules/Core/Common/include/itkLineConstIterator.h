@@ -18,6 +18,8 @@
 #ifndef itkLineConstIterator_h
 #define itkLineConstIterator_h
 
-#include "itkLineIterator.h"
+// Compatibility header: the include below provides the class this header is named after.
+// "IWYU pragma: export" keeps include-cleaner from removing it.
+#include "itkLineIterator.h" // IWYU pragma: export
 
 #endif

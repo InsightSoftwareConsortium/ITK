@@ -19,10 +19,7 @@
 #include "itkImageAlgorithm.h"
 #include "itkGTest.h"
 
-#include "itkExtractImageFilter.h"
-#include "itkTestingComparisonImageFilter.h"
 
-#include "itkImageAdaptor.h"
 #include "itkImageBufferRange.h"
 #include "itkAbsImageAdaptor.h"
 #include "itkMath.h"

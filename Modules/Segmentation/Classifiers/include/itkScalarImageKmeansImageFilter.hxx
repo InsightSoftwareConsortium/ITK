@@ -21,10 +21,10 @@
 #include "itkImageRegionExclusionIteratorWithIndex.h"
 
 #include <cstdint>
+#include "itkIntTypes.h"
 
 #include "itkDistanceToCentroidMembershipFunction.h"
 
-#include "itkProgressReporter.h"
 #include "itkPrintHelper.h"
 
 namespace itk

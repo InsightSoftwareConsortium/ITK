@@ -21,7 +21,6 @@
 
 #include <algorithm>
 #include <iterator> // For std::begin, std::end, and reverse_iterator.
-#include "itkMacro.h"
 
 
 /*

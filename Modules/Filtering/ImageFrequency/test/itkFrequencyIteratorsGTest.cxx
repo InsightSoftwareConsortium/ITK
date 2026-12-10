@@ -35,10 +35,8 @@
 #include "itkFrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex.h"
 #include "itkFrequencyShiftedFFTLayoutImageRegionIteratorWithIndex.h"
 #include "itkImage.h"
-#include "itkImageFileWriter.h"
 #include "itkTestingComparisonImageFilter.h"
 #include "itkTestingGetBufferPointerCountingImage.h"
-#include "itkTestingMacros.h"
 
 #include "itkTestDriverIncludeRequiredFactories.h"
 #include <type_traits>

@@ -22,7 +22,6 @@
 
 #include "itkImageAlgorithm.h"
 #include "itkNeighborhoodIterator.h"
-#include "itkImageRegionIterator.h"
 #include "itkMakeUniqueForOverwrite.h"
 
 namespace itk

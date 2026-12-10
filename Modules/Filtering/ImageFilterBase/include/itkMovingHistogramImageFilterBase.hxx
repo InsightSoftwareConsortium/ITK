@@ -20,9 +20,7 @@
 
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkOffset.h"
-#include "itkProgressReporter.h"
 #include "itkNumericTraits.h"
-#include "itkImageRegionIterator.h"
 #include "itkImageLinearConstIteratorWithIndex.h"
 
 namespace itk

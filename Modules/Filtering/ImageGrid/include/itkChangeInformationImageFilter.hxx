@@ -18,7 +18,6 @@
 #ifndef itkChangeInformationImageFilter_hxx
 #define itkChangeInformationImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkContinuousIndex.h"
 #include "itkObjectFactory.h"
 #include "itkPrintHelper.h"

@@ -20,7 +20,6 @@
 #include "itkImageFileWriter.h"
 #include "itkDiscreteHessianGaussianImageFunction.h"
 #include "itkMath.h"
-#include "itkRescaleIntensityImageFilter.h"
 #include "itkTestingMacros.h"
 
 

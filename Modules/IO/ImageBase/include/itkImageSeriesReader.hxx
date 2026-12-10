@@ -25,8 +25,7 @@
 #include "itkMath.h"
 #include "itkProgressReporter.h"
 #include "itkMetaDataObject.h"
-#include <cstddef> // For ptrdiff_t.
-#include <iomanip>
+#include "itkIntTypes.h" // For ptrdiff_t.
 
 namespace itk
 {

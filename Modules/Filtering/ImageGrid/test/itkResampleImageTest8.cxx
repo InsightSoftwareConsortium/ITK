@@ -19,10 +19,8 @@
 #include <iostream>
 
 #include "itkResampleImageFilter.h"
-#include "itkImageFileWriter.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
-#include "itkIdentityTransform.h"
 
 class ProjectTransform : public itk::Transform<double, 3, 2>
 {

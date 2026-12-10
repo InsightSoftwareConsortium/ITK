@@ -19,7 +19,6 @@
 #define itkStdStreamStateSave_h
 
 #include <iostream>
-#include <string>
 #include "itkMacro.h"
 
 namespace itk

@@ -18,9 +18,6 @@
 #ifndef itkAttributePositionLabelMapFilter_hxx
 #define itkAttributePositionLabelMapFilter_hxx
 
-#include "itkProgressReporter.h"
-#include "itkLabelMapUtilities.h"
-
 
 namespace itk
 {

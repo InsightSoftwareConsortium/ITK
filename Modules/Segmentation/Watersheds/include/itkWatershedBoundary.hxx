@@ -19,8 +19,6 @@
 #define itkWatershedBoundary_hxx
 
 
-#include "itkImageRegionIterator.h"
-
 namespace itk::watershed
 {
 template <typename TScalar, unsigned int TDimension>

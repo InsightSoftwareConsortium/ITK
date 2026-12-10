@@ -19,7 +19,6 @@
 #define itkConstNeighborhoodIteratorWithOnlyIndex_h
 
 #include <vector>
-#include <cstring>
 #include <iostream>
 #include <type_traits> // For remove_const_t.
 

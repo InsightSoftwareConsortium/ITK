@@ -22,7 +22,6 @@
 
 #include <fstream>
 #include "itkImageIOBase.h"
-#include <cstdio>
 #include "itkRGBPixel.h"
 
 namespace itk

@@ -30,6 +30,7 @@
 #include "itkMakeUniqueForOverwrite.h"
 #include <algorithm> // For for_each_n and swap.
 #include <cstddef>   // For byte.
+#include "itkIntTypes.h"
 #include <memory>
 #include <cstring>
 

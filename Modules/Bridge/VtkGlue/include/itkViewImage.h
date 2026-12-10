@@ -17,7 +17,7 @@
  *=========================================================================*/
 #ifndef itkViewImage_h
 #define itkViewImage_h
-#include <cstddef>
+#include "itkIntTypes.h"
 #include <string>
 namespace itk
 {

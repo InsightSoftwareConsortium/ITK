@@ -17,7 +17,6 @@
  *=========================================================================*/
 
 #include "itkBSplineControlPointImageFilter.h"
-#include "itkImageToImageFilter.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
 #include "itkTestingMacros.h"

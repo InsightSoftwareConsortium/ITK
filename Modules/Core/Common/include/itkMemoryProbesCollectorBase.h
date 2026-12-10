@@ -18,7 +18,6 @@
 #ifndef itkMemoryProbesCollectorBase_h
 #define itkMemoryProbesCollectorBase_h
 
-#include "itkMacro.h"
 #include "itkMemoryProbe.h"
 #include "itkResourceProbesCollectorBase.h"
 

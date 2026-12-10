@@ -16,9 +16,7 @@
  *
  *=========================================================================*/
 
-#include "itkWin32Header.h"
-
-#include <fstream>
+#include <iostream>
 
 #include "itkImageToNeighborhoodSampleAdaptor.h"
 #include "itkSubsample.h"

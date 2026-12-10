@@ -17,7 +17,6 @@
  *=========================================================================*/
 #ifndef itkStatisticsLabelObjectAccessors_h
 #define itkStatisticsLabelObjectAccessors_h
-#include "itkShapeLabelObjectAccessors.h"
 
 /*
  *

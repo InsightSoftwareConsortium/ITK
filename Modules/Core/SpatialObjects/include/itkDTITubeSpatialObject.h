@@ -18,7 +18,6 @@
 #ifndef itkDTITubeSpatialObject_h
 #define itkDTITubeSpatialObject_h
 
-#include <list>
 
 #include "itkTubeSpatialObject.h"
 #include "itkDTITubeSpatialObjectPoint.h"

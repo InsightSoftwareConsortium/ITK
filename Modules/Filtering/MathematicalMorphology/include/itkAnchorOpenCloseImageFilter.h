@@ -19,7 +19,6 @@
 #define itkAnchorOpenCloseImageFilter_h
 
 #include "itkKernelImageFilter.h"
-#include "itkProgressReporter.h"
 #include "itkAnchorOpenCloseLine.h"
 #include "itkAnchorErodeDilateLine.h"
 #include "itkBresenhamLine.h"

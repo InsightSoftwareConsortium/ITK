@@ -21,7 +21,6 @@
 #include "itkConvolutionImageFilterBase.h"
 
 #include "itkProgressAccumulator.h"
-#include "itkZeroFluxNeumannBoundaryCondition.h"
 
 namespace itk
 {

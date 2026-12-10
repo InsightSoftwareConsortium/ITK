@@ -20,7 +20,6 @@
 
 
 #include "itkImageRegionConstIterator.h"
-#include "itkImageRegionIterator.h"
 #include "itkImageScanlineIterator.h"
 #include "itkNumericTraits.h"
 

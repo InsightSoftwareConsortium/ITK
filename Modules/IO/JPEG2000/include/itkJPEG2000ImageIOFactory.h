@@ -21,7 +21,6 @@
 
 #include "ITKIOJPEG2000Export.h"
 #include "itkObjectFactoryBase.h"
-#include "itkImageIOBase.h"
 
 namespace itk
 {

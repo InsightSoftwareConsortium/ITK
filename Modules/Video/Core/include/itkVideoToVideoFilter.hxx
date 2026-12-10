@@ -18,8 +18,6 @@
 #ifndef itkVideoToVideoFilter_hxx
 #define itkVideoToVideoFilter_hxx
 
-#include "itkImageToImageFilter.h"
-
 
 namespace itk
 {

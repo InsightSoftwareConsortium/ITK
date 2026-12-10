@@ -18,15 +18,12 @@
 #ifndef itkKdTree_h
 #define itkKdTree_h
 
-#include <queue>
 #include <vector>
 
-#include "itkPoint.h"
 #include "itkSize.h"
 #include "itkObject.h"
 #include "itkArray.h"
 
-#include "itkSubsample.h"
 
 #include "itkEuclideanDistanceMetric.h"
 

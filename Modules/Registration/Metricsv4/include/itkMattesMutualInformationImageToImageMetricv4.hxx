@@ -20,7 +20,7 @@
 
 #include "itkCompensatedSummation.h"
 #include <algorithm>
-#include <cstdint>
+#include "itkIntTypes.h"
 #include <limits>
 
 namespace itk

@@ -16,7 +16,7 @@
  *
  *=========================================================================*/
 
-#include <fstream>
+#include <iostream>
 #include "itkGrayscaleDilateImageFilter.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

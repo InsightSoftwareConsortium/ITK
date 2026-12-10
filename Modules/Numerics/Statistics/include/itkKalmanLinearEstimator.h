@@ -18,7 +18,6 @@
 #ifndef itkKalmanLinearEstimator_h
 #define itkKalmanLinearEstimator_h
 
-#include "itkMacro.h"
 #include "itkBridgeMathReductions.h"
 
 #include "vnl/vnl_vector_fixed.h"

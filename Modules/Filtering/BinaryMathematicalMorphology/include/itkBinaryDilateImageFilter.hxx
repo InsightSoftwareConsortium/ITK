@@ -19,12 +19,9 @@
 #define itkBinaryDilateImageFilter_hxx
 
 #include "itkImageRegionIteratorWithIndex.h"
-#include "itkNeighborhoodInnerProduct.h"
 #include "itkImageRegionIterator.h"
-#include "itkNeighborhoodAlgorithm.h"
 #include "itkConstantBoundaryCondition.h"
 #include "itkOffset.h"
-#include "itkProgressReporter.h"
 #include "itkTotalProgressReporter.h"
 #include "itkMath.h"
 #include "itkPrintHelper.h"

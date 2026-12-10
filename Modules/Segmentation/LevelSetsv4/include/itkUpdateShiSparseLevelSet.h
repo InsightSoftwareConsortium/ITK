@@ -20,10 +20,8 @@
 #define itkUpdateShiSparseLevelSet_h
 
 #include "itkImage.h"
-#include "itkDiscreteLevelSetImage.h"
 #include "itkShiSparseLevelSetImage.h"
 #include "itkShapedNeighborhoodIterator.h"
-#include "itkNeighborhoodAlgorithm.h"
 #include "itkLabelMapToLabelImageFilter.h"
 #include "itkLabelImageToLabelMapFilter.h"
 

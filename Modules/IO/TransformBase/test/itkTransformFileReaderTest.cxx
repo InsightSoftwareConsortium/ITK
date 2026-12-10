@@ -18,7 +18,6 @@
 
 
 #include "itkTransformFileReader.h"
-#include "itkTestingMacros.h"
 
 int
 itkTransformFileReaderTest(int, char *[])

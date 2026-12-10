@@ -18,6 +18,8 @@
 #ifndef itkPathConstIterator_h
 #define itkPathConstIterator_h
 
-#include "itkPathIterator.h"
+// Compatibility header: the include below provides the class this header is named after.
+// "IWYU pragma: export" keeps include-cleaner from removing it.
+#include "itkPathIterator.h" // IWYU pragma: export
 
 #endif

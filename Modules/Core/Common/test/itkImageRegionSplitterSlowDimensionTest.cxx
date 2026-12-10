@@ -19,7 +19,6 @@
 #include "itkImageRegionSplitterSlowDimension.h"
 #include "itkImageRegion.h"
 #include "itkTestingMacros.h"
-#include <iostream>
 
 int
 itkImageRegionSplitterSlowDimensionTest(int, char *[])

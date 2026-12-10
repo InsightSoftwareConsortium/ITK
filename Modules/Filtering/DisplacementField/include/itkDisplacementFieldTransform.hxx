@@ -19,7 +19,6 @@
 #define itkDisplacementFieldTransform_hxx
 
 #include "itkVectorLinearInterpolateImageFunction.h"
-#include "itkImageToImageFilter.h"
 
 #include "itkBridgeMathSVD.h"
 #include "itkCastImageFilter.h"

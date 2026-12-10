@@ -21,8 +21,7 @@
 #include "itkImageFileWriter.h"
 #include "itkTestingMacros.h"
 
-#include <fstream>
-
+#include <iostream>
 
 int
 itkIsolatedWatershedImageFilterTest(int argc, char * argv[])

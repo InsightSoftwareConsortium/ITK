@@ -94,7 +94,6 @@ POSSIBILITY OF SUCH DAMAGE.
 
 // ITK Registration includes
 #include "itkMultiResolutionPDEDeformableRegistration.h"
-#include "itkMultiResolutionImageRegistrationMethod.h"
 #include "itkSymmetricForcesDemonsRegistrationFilter.h"
 #include "itkHistogramMatchingImageFilter.h"
 #include "itkCastImageFilter.h"

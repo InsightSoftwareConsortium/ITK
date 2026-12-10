@@ -20,7 +20,6 @@
 #define itkLogicTestSupport_h
 
 #include "itkImageRegionIteratorWithIndex.h"
-#include <functional>
 
 
 // templates for explicit checking of image results in logic

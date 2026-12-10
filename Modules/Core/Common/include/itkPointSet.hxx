@@ -29,7 +29,6 @@
 #define itkPointSet_hxx
 
 #include "itkProcessObject.h"
-#include <algorithm>
 
 namespace itk
 {

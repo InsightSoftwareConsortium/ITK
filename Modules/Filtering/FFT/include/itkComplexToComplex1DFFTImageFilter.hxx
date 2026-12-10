@@ -19,7 +19,6 @@
 #define itkComplexToComplex1DFFTImageFilter_hxx
 
 
-#include "itkMetaDataDictionary.h"
 #include "itkMetaDataObject.h"
 
 namespace itk

@@ -19,7 +19,6 @@
 #define itkMixtureModelComponentBase_h
 
 #include "vnl/vnl_vector.h"
-#include "vnl/vnl_matrix.h"
 
 #include "itkArray.h"
 #include "itkObject.h"

@@ -19,10 +19,8 @@
 #include "itkOctree.h"
 #include "itkNumericTraits.h"
 #include "itkImageRegionIterator.h"
-#include "itkTestingMacros.h"
 #include <cstdlib>
 #include <ctime>
-#include <cmath>
 
 template <typename TPixel, unsigned int TableSize>
 class IdentityMap

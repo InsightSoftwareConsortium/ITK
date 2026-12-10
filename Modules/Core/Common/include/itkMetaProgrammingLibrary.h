@@ -18,7 +18,6 @@
 #ifndef itkMetaProgrammingLibrary_h
 #define itkMetaProgrammingLibrary_h
 
-#include "itkMacro.h"
 #include "itkSmartPointer.h"
 
 namespace itk

@@ -21,7 +21,7 @@
 #include "itkJPEG2000ImageIOFactory.h"
 #include "itkTestingMacros.h"
 
-#include <fstream>
+#include <iostream>
 
 int
 itkJPEG2000ImageIOTest05(int argc, char * argv[])

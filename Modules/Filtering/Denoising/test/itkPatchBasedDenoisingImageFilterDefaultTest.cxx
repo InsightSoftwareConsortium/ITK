@@ -19,7 +19,6 @@
 #include "itkImage.h"
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
-#include "itkStdStreamLogOutput.h"
 #include "itkPatchBasedDenoisingImageFilter.h"
 #include "itkTestingMacros.h"
 

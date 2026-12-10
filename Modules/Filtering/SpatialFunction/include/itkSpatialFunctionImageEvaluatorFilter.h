@@ -18,11 +18,8 @@
 #ifndef itkSpatialFunctionImageEvaluatorFilter_h
 #define itkSpatialFunctionImageEvaluatorFilter_h
 
-#include "itkImageFunction.h"
-#include "itkImageRegionIterator.h"
 #include "itkImageToImageFilter.h"
 #include "itkSize.h"
-#include "itkSpatialFunction.h"
 
 namespace itk
 {

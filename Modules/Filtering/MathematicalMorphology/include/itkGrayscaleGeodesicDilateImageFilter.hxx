@@ -18,14 +18,12 @@
 #ifndef itkGrayscaleGeodesicDilateImageFilter_hxx
 #define itkGrayscaleGeodesicDilateImageFilter_hxx
 
-#include <climits>
 
 #include "itkImageAlgorithm.h"
 #include "itkZeroFluxNeumannBoundaryCondition.h"
 #include "itkNumericTraits.h"
 #include "itkNeighborhoodAlgorithm.h"
 #include "itkProgressAccumulator.h"
-#include "itkProgressReporter.h"
 #include "itkIterationReporter.h"
 #include "itkImageRegionIterator.h"
 #include "itkConstShapedNeighborhoodIterator.h"

@@ -22,7 +22,6 @@
 #include "itkRealTimeStamp.h"
 #include "itkRealTimeInterval.h"
 #include "itkNumericTraits.h"
-#include <climits>
 #include "ITKVideoCoreExport.h"
 
 /** Define representations of infinite duration for frames and real time */

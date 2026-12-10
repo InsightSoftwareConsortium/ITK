@@ -22,7 +22,6 @@
 #include "itkJointHistogramMutualInformationImageToImageMetricv4.h"
 #include "itkANTSNeighborhoodCorrelationImageToImageMetricv4.h"
 #include "itkTranslationTransform.h"
-#include "itkLinearInterpolateImageFunction.h"
 #include "itkImage.h"
 #include "itkGaussianImageSource.h"
 #include "itkShiftScaleImageFilter.h"

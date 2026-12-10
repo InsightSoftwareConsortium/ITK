@@ -18,6 +18,8 @@
 #ifndef itkImageScanlineConstIterator_h
 #define itkImageScanlineConstIterator_h
 
-#include "itkImageScanlineIterator.h"
+// Compatibility header: the include below provides the class this header is named after.
+// "IWYU pragma: export" keeps include-cleaner from removing it.
+#include "itkImageScanlineIterator.h" // IWYU pragma: export
 
 #endif

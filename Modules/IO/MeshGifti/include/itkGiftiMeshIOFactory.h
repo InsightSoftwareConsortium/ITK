@@ -19,7 +19,6 @@
 #define itkGiftiMeshIOFactory_h
 #include "ITKIOMeshGiftiExport.h"
 
-#include "itkMeshIOBase.h"
 #include "itkObjectFactoryBase.h"
 
 namespace itk

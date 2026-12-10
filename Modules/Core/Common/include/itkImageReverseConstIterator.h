@@ -18,6 +18,8 @@
 #ifndef itkImageReverseConstIterator_h
 #define itkImageReverseConstIterator_h
 
-#include "itkImageReverseIterator.h"
+// Compatibility header: the include below provides the class this header is named after.
+// "IWYU pragma: export" keeps include-cleaner from removing it.
+#include "itkImageReverseIterator.h" // IWYU pragma: export
 
 #endif

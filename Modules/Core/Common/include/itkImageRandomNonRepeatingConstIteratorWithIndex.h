@@ -18,6 +18,8 @@
 #ifndef itkImageRandomNonRepeatingConstIteratorWithIndex_h
 #define itkImageRandomNonRepeatingConstIteratorWithIndex_h
 
-#include "itkImageRandomNonRepeatingIteratorWithIndex.h"
+// Compatibility header: the include below provides the class this header is named after.
+// "IWYU pragma: export" keeps include-cleaner from removing it.
+#include "itkImageRandomNonRepeatingIteratorWithIndex.h" // IWYU pragma: export
 
 #endif

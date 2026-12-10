@@ -21,6 +21,7 @@
 #ifndef itkTestDriverIncludeRequiredIOFactories_h
 #define itkTestDriverIncludeRequiredIOFactories_h
 
-#include "itkTestDriverIncludeRequiredFactories.h"
+// "IWYU pragma: export" keeps include-cleaner from removing the include below.
+#include "itkTestDriverIncludeRequiredFactories.h" // IWYU pragma: export
 
 #endif

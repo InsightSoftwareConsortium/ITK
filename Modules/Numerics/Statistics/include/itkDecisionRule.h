@@ -19,7 +19,6 @@
 #define itkDecisionRule_h
 
 #include <vector>
-#include "vnl/vnl_matrix.h"
 #include "itkObject.h"
 #include "itkObjectFactory.h"
 #include "itkArray.h"

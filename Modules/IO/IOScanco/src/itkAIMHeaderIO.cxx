@@ -16,7 +16,7 @@
  *
  *=========================================================================*/
 #include "itkAIMHeaderIO.h"
-#include <cstdint>
+#include "itkIntTypes.h"
 #include <sstream>
 #include <cstdio>
 #include <cstring>

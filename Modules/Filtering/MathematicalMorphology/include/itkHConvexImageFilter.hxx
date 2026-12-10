@@ -18,7 +18,6 @@
 #ifndef itkHConvexImageFilter_hxx
 #define itkHConvexImageFilter_hxx
 
-#include "itkImageRegionIterator.h"
 #include "itkHMaximaImageFilter.h"
 #include "itkSubtractImageFilter.h"
 #include "itkPrintHelper.h"

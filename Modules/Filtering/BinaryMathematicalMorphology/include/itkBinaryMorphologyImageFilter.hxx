@@ -19,12 +19,9 @@
 #define itkBinaryMorphologyImageFilter_hxx
 
 #include "itkImageRegionIteratorWithIndex.h"
-#include "itkNeighborhoodInnerProduct.h"
 #include "itkImageRegionConstIterator.h"
-#include "itkNeighborhoodAlgorithm.h"
 #include "itkConstantBoundaryCondition.h"
 #include "itkOffset.h"
-#include "itkProgressReporter.h"
 #include "itkPrintHelper.h"
 
 namespace itk

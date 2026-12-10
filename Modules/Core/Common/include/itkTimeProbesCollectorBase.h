@@ -18,7 +18,6 @@
 #ifndef itkTimeProbesCollectorBase_h
 #define itkTimeProbesCollectorBase_h
 
-#include "itkMacro.h"
 #include "itkTimeProbe.h"
 #include "itkResourceProbesCollectorBase.h"
 

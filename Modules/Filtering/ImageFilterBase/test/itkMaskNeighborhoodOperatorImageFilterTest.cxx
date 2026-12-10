@@ -16,7 +16,7 @@
  *
  *=========================================================================*/
 
-#include <fstream>
+#include <iostream>
 #include "itkMaskNeighborhoodOperatorImageFilter.h"
 #include "itkRescaleIntensityImageFilter.h"
 #include "itkImageFileReader.h"

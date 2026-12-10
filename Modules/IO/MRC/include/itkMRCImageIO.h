@@ -20,7 +20,6 @@
 #include "ITKIOMRCExport.h"
 #include "itkStreamingImageIOBase.h"
 #include "itkMRCHeaderObject.h"
-#include <numeric>
 
 namespace itk
 {
