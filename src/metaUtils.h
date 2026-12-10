@@ -283,7 +283,8 @@ MET_StringStripEnd(MET_ASCII_CHAR_TYPE * str)
   // note the post-decrement in the condition
   for (size_t j = strlen(str); j-- > 0;)
   {
-    if (isprint(str[j]) && !isspace(str[j]))
+    const auto c = static_cast<unsigned char>(str[j]);
+    if (c >= 0x80 || (isprint(c) && !isspace(c)))
     {
       break;
     }

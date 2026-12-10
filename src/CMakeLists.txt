@@ -132,6 +132,7 @@ else ()
     ${sources}
     ${headers}
   )
+  set_target_properties(${METAIO_TARGET} PROPERTIES DEFINE_SYMBOL metaio_EXPORTS)
   if (METAIO_FOR_ITK)
     target_link_libraries(${METAIO_TARGET} PUBLIC
       itksys

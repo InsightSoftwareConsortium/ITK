@@ -1597,6 +1597,11 @@ MetaObject::M_Read()
   mF = MET_GetFieldRecord("CompressedDataSize", &m_Fields);
   if (mF && mF->defined)
   {
+    if (mF->value[0] < 0)
+    {
+      std::cerr << "MetaObject: Read: CompressedDataSize is negative" << '\n';
+      return false;
+    }
     m_CompressedDataSize = static_cast<std::streamoff>(mF->value[0]);
   }
 
