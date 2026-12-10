@@ -130,6 +130,7 @@ jobs:
         ccache --zero-stats
         ccache --evict-older-than 7d
         ccache --show-config
+        python3 "$(Build.SourcesDirectory)/Wrapping/Generators/Python/swig_cache.py" --ccache ccache --zero-stats --evict-older-than 7
       displayName: 'ccache config and maintenance'
 
     - bash: |
@@ -166,15 +167,19 @@ jobs:
         ctest_rc=$?
         if [ $ctest_rc -eq 0 ]; then
           ccache --evict-older-than 3d || true
+          python3 "$(Build.SourcesDirectory)/Wrapping/Generators/Python/swig_cache.py" --ccache ccache --evict-older-than 3 || true
         else
           ccache --evict-older-than 14d || true
+          python3 "$(Build.SourcesDirectory)/Wrapping/Generators/Python/swig_cache.py" --ccache ccache --evict-older-than 14 || true
         fi
         exit $ctest_rc
       displayName: 'Build and test'
       env:
         CTEST_OUTPUT_ON_FAILURE: 1
 
-    - bash: ccache --show-stats
+    - bash: |
+        ccache --show-stats
+        python3 "$(Build.SourcesDirectory)/Wrapping/Generators/Python/swig_cache.py" --ccache ccache --show-stats
       condition: always()
       displayName: 'ccache stats'
 
