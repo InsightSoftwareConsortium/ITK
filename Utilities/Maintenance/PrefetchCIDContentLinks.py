@@ -32,8 +32,8 @@ from urllib.parse import urlsplit
 GATEWAYS = (
     "https://insightsoftwareconsortium.github.io/ITKTestingData/CID/{cid}",
     "https://ipfs.io/ipfs/{cid}",
+    "https://ipfs.filebase.io/ipfs/{cid}",
     "https://gateway.pinata.cloud/ipfs/{cid}",
-    "https://cloudflare-ipfs.com/ipfs/{cid}",
     "https://dweb.link/ipfs/{cid}",
 )
 
