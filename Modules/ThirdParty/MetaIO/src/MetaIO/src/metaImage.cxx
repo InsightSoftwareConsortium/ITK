@@ -1223,8 +1223,6 @@ MetaImage::CanRead(const char * _headerName)
     return false;
   }
 
-  std::string elementDataFileName = M_GetTagValue(header, "ElementDataFile");
-
   return true;
 }
 
@@ -1355,11 +1353,8 @@ MetaImage::ReadStream(int _nDims, METAIO_STREAM::ifstream * _stream, bool _readE
         std::getline(*_stream, s);
         if (!_stream->eof())
         {
-          j = s.length() - 1;
-          while (j > 0 && (isspace(s[j]) || !isprint(s[j])))
-          {
-            s[j--] = '\0';
-          }
+          MET_StringStripEnd(&s[0]);
+          s.resize(strlen(s.c_str()));
           if (usePath && !FileIsFullPath(s.c_str()))
           {
             fName = pathName + s;
@@ -1449,8 +1444,8 @@ MetaImage::ReadStream(int _nDims, METAIO_STREAM::ifstream * _stream, bool _readE
         minV = static_cast<int>(atof(wrds[nWrds - 3]));
         for (i = 1; i < nWrds - 3; i++)
         {
-          std::strncat(wrds[0], " ", METAIO_MAX_WORD_SIZE);
-          std::strncat(wrds[0], wrds[i], METAIO_MAX_WORD_SIZE);
+          std::strncat(wrds[0], " ", METAIO_MAX_WORD_SIZE - strlen(wrds[0]) - 1);
+          std::strncat(wrds[0], wrds[i], METAIO_MAX_WORD_SIZE - strlen(wrds[0]) - 1);
         }
       }
       // If the specified size of the third dimension is less than the size
@@ -1484,6 +1479,7 @@ MetaImage::ReadStream(int _nDims, METAIO_STREAM::ifstream * _stream, bool _readE
           {
             delete[] wrds[i];
           }
+          delete[] wrds;
           return false;
         }
 
@@ -1497,6 +1493,7 @@ MetaImage::ReadStream(int _nDims, METAIO_STREAM::ifstream * _stream, bool _readE
           {
             delete[] wrds[i];
           }
+          delete[] wrds;
           return false;
         }
 
@@ -2705,7 +2702,7 @@ MetaImage::M_WriteElements(METAIO_STREAM::ofstream * _fstream, const void * _dat
       dataFileName = m_ElementDataFileName;
     }
 
-    if (dataFileName.find('%') != std::string::npos) // write slice by slice
+    if (m_ElementDataFileName.find('%') != std::string::npos) // write slice by slice
     {
       int         i;
       std::string fName;
@@ -2717,7 +2714,11 @@ MetaImage::M_WriteElements(METAIO_STREAM::ofstream * _fstream, const void * _dat
       auto * writeStreamTemp = new METAIO_STREAM::ofstream;
       for (i = 1; i <= m_DimSize[m_NDims - 1]; i++)
       {
-        fName = string_format(dataFileName, i);
+        fName = string_format(m_ElementDataFileName, i);
+        if (usePath && !FileIsFullPath(fName.c_str()))
+        {
+          fName = pathName + fName;
+        }
 
         openWriteStream(*writeStreamTemp, fName, false);
 
@@ -2972,11 +2973,7 @@ MetaImage::ReadROIStream(int *           _indexMin,
         _stream->getline(s, 1024);
         if (!_stream->eof())
         {
-          j = strlen(s) - 1;
-          while (j > 0 && (isspace(s[j]) || !isprint(s[j])))
-          {
-            s[j--] = '\0';
-          }
+          MET_StringStripEnd(s);
           if (usePath && !FileIsFullPath(s))
           {
             fName = pathName + s;
@@ -3075,8 +3072,8 @@ MetaImage::ReadROIStream(int *           _indexMin,
         minV = static_cast<int>(atof(wrds[nWrds - 3]));
         for (i = 1; i < nWrds - 3; i++)
         {
-          std::strncat(wrds[0], " ", METAIO_MAX_WORD_SIZE);
-          std::strncat(wrds[0], wrds[i], METAIO_MAX_WORD_SIZE);
+          std::strncat(wrds[0], " ", METAIO_MAX_WORD_SIZE - strlen(wrds[0]) - 1);
+          std::strncat(wrds[0], wrds[i], METAIO_MAX_WORD_SIZE - strlen(wrds[0]) - 1);
         }
       }
       int cnt = 0;

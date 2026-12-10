@@ -1002,7 +1002,11 @@ MET_StringToWordArray(const char * s, int * n, char *** val)
     ptrdiff_t j = 0;
     while (p < l && s[p] != ' ')
     {
-      (*val)[i][j++] = s[p++];
+      if (j < METAIO_MAX_WORD_SIZE - 1)
+      {
+        (*val)[i][j++] = s[p];
+      }
+      p++;
     }
     (*val)[i][j] = '\0';
   }
@@ -1192,6 +1196,18 @@ readFloatValue(std::istream & fp,
   return true;
 }
 
+static bool
+MET_CheckFieldLength(const MET_FieldRecordType * field, double length, bool isMatrix)
+{
+  const double count = isMatrix ? length * length : length;
+  if (length >= 0 && count <= static_cast<double>(MET_MAX_NUMBER_OF_FIELD_VALUES))
+  {
+    return true;
+  }
+  std::cerr << field->name << ": array length out of range" << '\n';
+  return false;
+}
+
 //
 bool
 MET_Read(std::istream &                       fp,
@@ -1334,6 +1350,10 @@ MET_Read(std::istream &                       fp,
             }
             if ((*fieldIter)->dependsOn >= 0)
             {
+              if (!MET_CheckFieldLength(*fieldIter, (*fields)[(*fieldIter)->dependsOn]->value[0], false))
+              {
+                return false;
+              }
               (*fieldIter)->length = static_cast<int>((*fields)[(*fieldIter)->dependsOn]->value[0]);
               for (j = 0; j < static_cast<size_t>((*fieldIter)->length); j++)
               {
@@ -1345,6 +1365,10 @@ MET_Read(std::istream &                       fp,
               if ((*fieldIter)->length <= 0)
               {
                 std::cerr << "Arrays must have dependency or pre-specified lengths" << '\n';
+                return false;
+              }
+              if (!MET_CheckFieldLength(*fieldIter, (*fieldIter)->length, false))
+              {
                 return false;
               }
               for (j = 0; j < static_cast<size_t>((*fieldIter)->length); j++)
@@ -1365,6 +1389,10 @@ MET_Read(std::istream &                       fp,
             }
             if ((*fieldIter)->dependsOn >= 0)
             {
+              if (!MET_CheckFieldLength(*fieldIter, (*fields)[(*fieldIter)->dependsOn]->value[0], false))
+              {
+                return false;
+              }
               (*fieldIter)->length = static_cast<int>((*fields)[(*fieldIter)->dependsOn]->value[0]);
               for (j = 0; j < static_cast<size_t>((*fieldIter)->length); j++)
               {
@@ -1379,6 +1407,10 @@ MET_Read(std::istream &                       fp,
               if ((*fieldIter)->length <= 0)
               {
                 std::cerr << "Arrays must have dependency or pre-specified lengths" << '\n';
+                return false;
+              }
+              if (!MET_CheckFieldLength(*fieldIter, (*fieldIter)->length, false))
+              {
                 return false;
               }
               for (j = 0; j < static_cast<size_t>((*fieldIter)->length); j++)
@@ -1401,6 +1433,10 @@ MET_Read(std::istream &                       fp,
             }
             if ((*fieldIter)->dependsOn >= 0)
             {
+              if (!MET_CheckFieldLength(*fieldIter, (*fields)[(*fieldIter)->dependsOn]->value[0], true))
+              {
+                return false;
+              }
               (*fieldIter)->length = static_cast<int>((*fields)[(*fieldIter)->dependsOn]->value[0]);
               for (j = 0; j < static_cast<size_t>((*fieldIter)->length) * (*fieldIter)->length; j++)
               {
@@ -1415,6 +1451,10 @@ MET_Read(std::istream &                       fp,
               if ((*fieldIter)->length <= 0)
               {
                 std::cerr << "Arrays must have dependency or pre-specified lengths" << '\n';
+                return false;
+              }
+              if (!MET_CheckFieldLength(*fieldIter, (*fieldIter)->length, true))
+              {
                 return false;
               }
               for (j = 0; j < static_cast<size_t>((*fieldIter)->length) * (*fieldIter)->length; j++)

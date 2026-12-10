@@ -815,6 +815,10 @@ MetaCommand::WriteXMLOptionToCout(const std::string& optionName, unsigned int & 
     }
     ++it;
   }
+  if (it == m_OptionVector.end())
+  {
+    return;
+  }
 
   auto itField = (*it).fields.begin();
 

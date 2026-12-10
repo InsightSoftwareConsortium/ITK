@@ -54,7 +54,7 @@ MetaTransform::MetaTransform(unsigned int dim)
 //
 MetaTransform::~MetaTransform()
 {
-  delete parameters;
+  delete[] parameters;
   MetaObject::M_Destroy();
 }
 
@@ -81,7 +81,7 @@ MetaTransform::Clear()
 
   strcpy(m_ObjectTypeName, "Transform");
 
-  delete parameters;
+  delete[] parameters;
   parameters = nullptr;
   parametersDimension = 0;
   transformOrder = 0;
@@ -408,7 +408,7 @@ MetaTransform::Parameters(unsigned int dimension, const double * _parameters)
 {
   parametersDimension = dimension;
 
-  delete parameters;
+  delete[] parameters;
 
   parameters = new double[parametersDimension];
 
@@ -484,7 +484,7 @@ MetaTransform::M_Read()
     transformOrder = static_cast<unsigned int>(mF->value[0]);
   }
 
-  delete parameters;
+  delete[] parameters;
 
   parameters = new double[parametersDimension];
 
