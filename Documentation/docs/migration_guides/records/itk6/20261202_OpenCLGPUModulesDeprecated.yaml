@@ -1,0 +1,33 @@
+schema_version: 1
+title: In-tree OpenCL GPU modules and ITK_USE_GPU deprecated
+summary: |
+  The eight OpenCL GPU modules (`ITKGPUCommon`, `ITKGPUFiniteDifference`,
+  `ITKGPUImageFilterBase`, `ITKGPUAnisotropicSmoothing`, `ITKGPUSmoothing`,
+  `ITKGPUThresholding`, `ITKGPURegistrationCommon`, and
+  `ITKGPUPDEDeformableRegistration`), the `ITK_USE_GPU` option, and
+  `itk::GPUSmoothingRecursiveYvvGaussianImageFilter` are deprecated and
+  targeted for removal in ITKv7.
+details: |
+  | Configuration that selects the OpenCL code | Result |
+  |---|---|
+  | `ITK_LEGACY_REMOVE=OFF` (the default without wrapping) | CMake warning; the code builds. `ITK_LEGACY_SILENT=ON` hides the warning. |
+  | `ITK_LEGACY_REMOVE=ON` or `ITK_FUTURE_LEGACY_REMOVE=ON` | CMake error |
+  | `ITK_VERSION_MAJOR` of 7 or later | CMake error |
+
+  Enabling wrapping, including Python, forces `ITK_LEGACY_REMOVE=ON`, so the
+  OpenCL modules can no longer be wrapped. The modules are not part of the
+  default build; request each one with its `Module_<name>` option.
+actions:
+  - 'Remove `ITK_USE_GPU` and the `Module_ITKGPU*` options from builds that set `ITK_LEGACY_REMOVE=ON` or enable wrapping.'
+  - 'Remove the GPU modules from `find_package(ITK COMPONENTS ...)` lists before moving to ITKv7.'
+  - 'For GPU acceleration, use RTK''s CUDA support or the ITKVkFFTBackend remote module.'
+categories:
+  - ApiDeprecated
+  - Dependency
+environment:
+  - cxx
+  - cmake
+  - python
+  - wrapping
+impact: medium
+pr: 7284
