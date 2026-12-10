@@ -17,11 +17,11 @@
  *=========================================================================*/
 #include "itkStringConvert.h"
 #include "itkConfigurePrivate.h"
+#include "itkIntTypes.h"
 
 #include <cerrno>
 #include <cmath>
 #include <cstddef>
-#include "itkIntTypes.h"
 #include <cstdlib>
 #include <limits>
 #include <stdexcept>

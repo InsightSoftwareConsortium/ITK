@@ -19,16 +19,16 @@
 #ifndef itkImageRegionRange_h
 #define itkImageRegionRange_h
 
-#include <algorithm> // For any_of and copy_n.
-#include <cassert>
 #include "itkIntTypes.h" // For ptrdiff_t.
-#include <iterator>      // For bidirectional_iterator_tag.
-#include <functional>    // For multiplies.
-#include <type_traits>   // For conditional, enable_if, and is_const.
-
 #include "itkImageHelper.h"
 #include "itkImageRegion.h"
 #include "itkImageBufferRange.h"
+
+#include <algorithm> // For any_of and copy_n.
+#include <cassert>
+#include <iterator>    // For bidirectional_iterator_tag.
+#include <functional>  // For multiplies.
+#include <type_traits> // For conditional, enable_if, and is_const.
 
 namespace itk
 {

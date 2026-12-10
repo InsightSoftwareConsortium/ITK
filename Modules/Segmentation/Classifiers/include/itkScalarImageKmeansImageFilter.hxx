@@ -19,13 +19,11 @@
 #define itkScalarImageKmeansImageFilter_hxx
 
 #include "itkImageRegionExclusionIteratorWithIndex.h"
+#include "itkIntTypes.h"
+#include "itkDistanceToCentroidMembershipFunction.h"
+#include "itkPrintHelper.h"
 
 #include <cstdint>
-#include "itkIntTypes.h"
-
-#include "itkDistanceToCentroidMembershipFunction.h"
-
-#include "itkPrintHelper.h"
 
 namespace itk
 {
