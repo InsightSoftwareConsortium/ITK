@@ -84,6 +84,8 @@ See [attribution.md](./attribution.md) for the full policy. Key points:
   trailers in commit messages.
 - **AI disclosure goes in the PR description** — inside a collapsed
   `<details>` block so it doesn't clutter the reviewer's first read.
+- **Issue and PR comments need a usage attestation** — use the form in
+  [attribution.md](./attribution.md#agent-comment-attestation).
 - **No disclosure needed** for mechanical changes (reformat, rename,
   boilerplate).
 
