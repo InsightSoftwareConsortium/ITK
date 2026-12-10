@@ -22,7 +22,10 @@ mkdir -p "$git_dir/hooks" &&
 cd "$git_dir/hooks" &&
 pixi_exe=$git_dir/hooks/pixi/bin/pixi$exe_ext &&
 if [[ -f "$pixi_exe" ]]; then
-    $pixi_exe run pre-commit-install
+    # An outdated pixi may not read the current pixi.lock.
+    "$pixi_exe" run pre-commit-install ||
+    { "$pixi_exe" self-update --no-release-note &&
+      "$pixi_exe" run pre-commit-install; }
     exit $?
 fi &&
 curl -fsSL https://pixi.sh/install.sh | PIXI_HOME=$git_dir/hooks/pixi PIXI_NO_PATH_UPDATE=1 bash &&
