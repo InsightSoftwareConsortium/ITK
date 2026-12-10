@@ -97,6 +97,7 @@ jobs:
         ccache --zero-stats
         ccache --evict-older-than 7d
         ccache --show-config
+        python "$(Build.SourcesDirectory)/Wrapping/Generators/Python/swig_cache.py" --ccache ccache --zero-stats --evict-older-than 7
       displayName: 'ccache config and maintenance'
 
 # Note, UsePythonVersion sets PATH to the specified version, so we have to explicitly disable the Windows Registry search in FindPython3
@@ -137,7 +138,9 @@ jobs:
       env:
         CTEST_OUTPUT_ON_FAILURE: 1
 
-    - bash: ccache --show-stats
+    - bash: |
+        ccache --show-stats
+        python "$(Build.SourcesDirectory)/Wrapping/Generators/Python/swig_cache.py" --ccache ccache --show-stats
       condition: always()
       displayName: 'ccache stats'
 
@@ -162,8 +165,10 @@ jobs:
         set -x
         if [ "$AGENT_JOBSTATUS" = "Succeeded" ]; then
           ccache --evict-older-than 3d || true
+          python "$(Build.SourcesDirectory)/Wrapping/Generators/Python/swig_cache.py" --ccache ccache --evict-older-than 3 || true
         else
           ccache --evict-older-than 14d || true
+          python "$(Build.SourcesDirectory)/Wrapping/Generators/Python/swig_cache.py" --ccache ccache --evict-older-than 14 || true
         fi
         ccache -c || true
         rm -rf "$(Build.SourcesDirectory)-build" || true
