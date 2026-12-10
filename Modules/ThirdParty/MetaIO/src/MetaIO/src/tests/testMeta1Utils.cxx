@@ -370,5 +370,18 @@ main(int, char *[])
     }
   }
 
+  {
+    MET_FieldRecordType utf8Field;
+    MET_InitReadField(&utf8Field, "Utf8Value", MET_STRING);
+    std::vector<MET_FieldRecordType *> utf8Fields{ &utf8Field };
+    std::stringstream utf8Stream("Utf8Value = sp\xC3\xA9" "ci\xC3\xB6 \r\n");
+    if (!MET_Read(utf8Stream, &utf8Fields) ||
+        strcmp(reinterpret_cast<char *>(utf8Field.value), "sp\xC3\xA9" "ci\xC3\xB6") != 0)
+    {
+      std::cout << "MET_Read UTF-8 string: FAILED" << '\n';
+      exitCode = EXIT_FAILURE;
+    }
+  }
+
   return exitCode;
 }
