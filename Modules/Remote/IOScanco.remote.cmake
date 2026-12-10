@@ -46,5 +46,5 @@ itk_fetch_module(
   "An ITK module to read and write Scanco microCT .isq files."
   MODULE_COMPLIANCE_LEVEL 2
   GIT_REPOSITORY https://github.com/KitwareMedical/ITKIOScanco.git
-  GIT_TAG c7b6ea5a78c55b84a1573dd124e779d8fbb2d481
+  GIT_TAG a82762eea57a474c1ce8b0e266a91ecd0300a311
   )
