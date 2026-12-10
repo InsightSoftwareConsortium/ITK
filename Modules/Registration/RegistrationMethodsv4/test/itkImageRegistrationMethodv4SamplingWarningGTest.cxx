@@ -48,6 +48,10 @@ public:
   itkNewMacro(Self);
   itkOverrideGetNameOfClassMacro(WarningRecorder);
 
+  // Keep the other OutputWindow overload visible; hiding it triggers
+  // -Woverloaded-virtual in the CI warning build.
+  using Superclass::DisplayWarningText;
+
   void
   DisplayWarningText(const char * text) override
   {
