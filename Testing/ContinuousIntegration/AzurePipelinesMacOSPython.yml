@@ -109,10 +109,18 @@ jobs:
         path: $(ExternalData_OBJECT_STORES)
       displayName: 'Restore ExternalData object store'
 
+    - bash: |
+        scope="${SYSTEM_PULLREQUEST_PULLREQUESTNUMBER:+pr$SYSTEM_PULLREQUEST_PULLREQUESTNUMBER}"
+        echo "##vso[task.setvariable variable=ccacheKeyScope]${scope:-branch}"
+      displayName: 'Select ccache key scope'
+
     - task: Cache@2
       inputs:
-        key: '"ccache-v4" | "$(Agent.OS)" | "macOSPython" | "$(Build.SourceVersion)"'
+        key: '"ccache-v4" | "$(Agent.OS)" | "macOSPython" | "$(ccacheKeyScope)" | "$(Build.SourceVersion)"'
+        # A pull request restores its own latest cache before the target branch's.
         restoreKeys: |
+          "ccache-v4" | "$(Agent.OS)" | "macOSPython" | "$(ccacheKeyScope)"
+          "ccache-v4" | "$(Agent.OS)" | "macOSPython" | "branch"
           "ccache-v4" | "$(Agent.OS)" | "macOSPython"
         path: $(CCACHE_DIR)
       displayName: 'Restore ccache'

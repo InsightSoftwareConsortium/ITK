@@ -94,10 +94,18 @@ jobs:
         path: $(ExternalData_OBJECT_STORES)
       displayName: 'Restore ExternalData object store'
 
+    - bash: |
+        scope="${SYSTEM_PULLREQUEST_PULLREQUESTNUMBER:+pr$SYSTEM_PULLREQUEST_PULLREQUESTNUMBER}"
+        echo "##vso[task.setvariable variable=ccacheKeyScope]${scope:-branch}"
+      displayName: 'Select ccache key scope'
+
     - task: Cache@2
       inputs:
-        key: '"ccache-v5" | "$(Agent.OS)" | "LinuxLegacyRemovedDebugCxx20" | "$(Build.SourceVersion)"'
+        key: '"ccache-v5" | "$(Agent.OS)" | "LinuxLegacyRemovedDebugCxx20" | "$(ccacheKeyScope)" | "$(Build.SourceVersion)"'
+        # A pull request restores its own latest cache before the target branch's.
         restoreKeys: |
+          "ccache-v5" | "$(Agent.OS)" | "LinuxLegacyRemovedDebugCxx20" | "$(ccacheKeyScope)"
+          "ccache-v5" | "$(Agent.OS)" | "LinuxLegacyRemovedDebugCxx20" | "branch"
           "ccache-v5" | "$(Agent.OS)" | "LinuxLegacyRemovedDebugCxx20"
         path: $(CCACHE_DIR)
       displayName: 'Restore ccache'
