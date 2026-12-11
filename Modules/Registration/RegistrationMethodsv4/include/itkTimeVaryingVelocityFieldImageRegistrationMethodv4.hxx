@@ -262,6 +262,10 @@ TimeVaryingVelocityFieldImageRegistrationMethodv4<TFixedImage,
 
       metricDerivative.Fill(typename MetricDerivativeType::ValueType{});
       this->m_Metric->GetValueAndDerivative(value, metricDerivative);
+      if (multiMetric)
+      {
+        value = multiMetric->GetWeightedValue();
+      }
 
       // Ensure that the size of the optimizer weights is the same as the
       // number of local transform parameters (=ImageDimension)
