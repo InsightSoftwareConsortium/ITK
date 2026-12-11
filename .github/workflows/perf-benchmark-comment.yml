@@ -1,0 +1,62 @@
+name: ITK.Performance.Comment
+
+on:
+  workflow_run:
+    workflows: [ITK.Performance]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    name: Post benchmark comparison to the PR
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+
+    steps:
+      - name: Create or update the benchmark comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          MARKER: '<!-- itk-performance-benchmark -->'
+        run: |
+          set -euo pipefail
+          if ! gh run download "${RUN_ID}" --name perf-comment --dir perf-comment; then
+            echo "No perf-comment artifact in run ${RUN_ID}; nothing to post."
+            exit 0
+          fi
+
+          # The artifact comes from untrusted PR code: accept only a number
+          # naming a PR whose head is the commit that was benchmarked.
+          PR_NUMBER=$(head -c 16 perf-comment/pr-number | tr -d '[:space:]')
+          if ! [[ "${PR_NUMBER}" =~ ^[0-9]+$ ]]; then
+            echo "Invalid PR number in artifact." >&2
+            exit 1
+          fi
+          PR_HEAD=$(gh pr view "${PR_NUMBER}" --json headRefOid --jq .headRefOid)
+          if [ "${PR_HEAD}" != "${HEAD_SHA}" ]; then
+            echo "PR #${PR_NUMBER} head is ${PR_HEAD}, run benchmarked ${HEAD_SHA}; skipping."
+            exit 0
+          fi
+
+          {
+            echo "${MARKER}"
+            head -c 60000 perf-comment/report.md
+            echo
+            echo "[Workflow run](${RUN_URL})"
+          } > body.md
+
+          COMMENT_ID=$(gh api --paginate "repos/${GH_REPO}/issues/${PR_NUMBER}/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${MARKER}\"))) | .id" \
+            | head -n 1)
+          if [ -n "${COMMENT_ID}" ]; then
+            gh api --method PATCH "repos/${GH_REPO}/issues/comments/${COMMENT_ID}" -F body=@body.md > /dev/null
+          else
+            gh pr comment "${PR_NUMBER}" --body-file body.md
+          fi

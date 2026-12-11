@@ -162,6 +162,39 @@ jobs:
             --machine gha-ubuntu-24.04 \
             | tee asv-compare.txt
 
+      - name: Write comparison report
+        if: always() && steps.harness.outputs.harness != ''
+        working-directory: ${{ steps.harness.outputs.harness }}
+        env:
+          BASE_SHA: ${{ steps.sha.outputs.merge_base }}
+          HEAD_SHA: ${{ steps.sha.outputs.head }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p perf-comment
+          {
+            echo "### Benchmark timings: merge-base ${BASE_SHA:0:10} vs. PR head ${HEAD_SHA:0:10}"
+            echo
+            if [ -s asv-compare.txt ]; then
+              cat asv-compare.txt
+            else
+              echo "No comparison was produced; see the job log."
+            fi
+            echo
+            echo "\`+\`/\`-\` mark significant changes beyond a ratio of 1.10; \`~\` marks larger ratios that are not significant."
+          } > perf-comment/report.md
+          echo "${PR_NUMBER}" > perf-comment/pr-number
+          cat perf-comment/report.md >> "${GITHUB_STEP_SUMMARY}"
+
+      # Fork PRs get a read-only token here, so perf-benchmark-comment.yml posts the comment.
+      - name: Upload comparison report
+        if: always() && github.event_name == 'pull_request' && steps.harness.outputs.harness != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-comment
+          path: ${{ steps.harness.outputs.harness }}/perf-comment/
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Upload ASV results
         if: always()
         uses: actions/upload-artifact@v7
