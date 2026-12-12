@@ -13,8 +13,26 @@ function(generate_castxml_commandline_flags)
   endif()
 
   unset(_ccache_cmd)
+  unset(_build_env_vars)
+  set(_castxml_cxx_compiler "${CMAKE_CXX_COMPILER}")
   if(ITK_USE_CCACHE)
     set(_ccache_cmd ${CCACHE_EXECUTABLE})
+    # ccache rejects a command naming an existing file besides the source.
+    get_filename_component(_compiler_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    get_filename_component(_castxml_cxx_compiler "${CMAKE_CXX_COMPILER}" NAME)
+    # castxml writes the include paths it is given into the XML, which
+    # igenerator.py reads from another directory, so they stay absolute.
+    list(
+      APPEND
+      _build_env_vars
+      --modify
+      "PATH=path_list_prepend:${_compiler_dir}"
+      --modify
+      "CCACHE_EXTRAFILES=path_list_append:${CMAKE_CXX_COMPILER}"
+      --modify
+      "CCACHE_BASEDIR=unset:"
+    )
+    unset(_compiler_dir)
   endif()
 
   # Avoid missing omp.h include
@@ -51,7 +69,7 @@ function(generate_castxml_commandline_flags)
       _castxml_cc
       --castxml-cc-msvc
       (
-        "${CMAKE_CXX_COMPILER}"
+        "${_castxml_cxx_compiler}"
         ${_castxml_cc_flags}
       )
       -fexceptions
@@ -69,7 +87,7 @@ function(generate_castxml_commandline_flags)
       _castxml_cc
       --castxml-cc-gnu
       (
-        "${CMAKE_CXX_COMPILER}"
+        "${_castxml_cxx_compiler}"
         ${_castxml_cc_flags}
       )
     )
@@ -95,10 +113,18 @@ function(generate_castxml_commandline_flags)
     # from one version of OS X from being used when building for another version.
     list(
       APPEND
-      _build_env
-      env
+      _build_env_vars
       "SDKROOT=${CMAKE_OSX_SYSROOT}"
       "MACOSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET}"
+    )
+  endif()
+  if(_build_env_vars)
+    set(
+      _build_env
+      "${CMAKE_COMMAND}"
+      -E
+      env
+      ${_build_env_vars}
     )
   endif()
   ## ============================
@@ -213,6 +239,7 @@ function(generate_castxml_commandline_flags)
     COMMAND
       ${_build_env} ${_ccache_cmd} ${CASTXML_EXECUTABLE} -o ${xml_file}
       --castxml-output=1 ${_target} --castxml-start _wrapping_ ${_castxml_cc} -w
+      -Xclang -skip-function-bodies
       -c # needed for ccache to think we are not calling for link
       @${castxml_inc_file} ${cxx_file}
     VERBATIM
@@ -225,6 +252,8 @@ function(generate_castxml_commandline_flags)
   unset(cxx_file)
   unset(castxml_inc_file)
   unset(_build_env)
+  unset(_build_env_vars)
+  unset(_castxml_cxx_compiler)
   unset(_target)
   unset(_castxml_cc)
   unset(_castxml_cc_flags)

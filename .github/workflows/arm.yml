@@ -149,6 +149,10 @@ jobs:
           ccache --evict-older-than 7d
           ccache --show-config
 
+      - name: SWIG cache maintenance
+        if: matrix.python-version != ''
+        run: python3 Wrapping/Generators/Python/swig_cache.py --ccache ccache --zero-stats --evict-older-than 7
+
       - name: Set up Python
         if: matrix.python-version != ''
         uses: actions/setup-python@v5
@@ -225,6 +229,10 @@ jobs:
       - name: ccache stats
         if: always()
         run: ccache --show-stats
+
+      - name: SWIG cache stats
+        if: always() && matrix.python-version != ''
+        run: python3 Wrapping/Generators/Python/swig_cache.py --ccache ccache --show-stats
 
   prune-superseded-caches:
     # Background housekeeping: removes ccache entries whose SHA-suffixed

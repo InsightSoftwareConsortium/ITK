@@ -9,10 +9,7 @@ namespace _wrapping_
     @CASTXML_TYPEDEFS@
   }
 
-  void force_instantiate()
-  {
-    using namespace _wrapping_::wrappers;
-    @CASTXML_FORCE_INSTANTIATE@
-  }
+  // Namespace scope, because castxml runs with -skip-function-bodies.
+  @CASTXML_FORCE_INSTANTIATE@
 }
 #endif
