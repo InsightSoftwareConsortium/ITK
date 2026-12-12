@@ -31,10 +31,8 @@ from urllib.parse import urlsplit
 # not rate-limit CI.
 GATEWAYS = (
     "https://insightsoftwareconsortium.github.io/ITKTestingData/CID/{cid}",
-    "https://ipfs.io/ipfs/{cid}",
     "https://ipfs.filebase.io/ipfs/{cid}",
     "https://gateway.pinata.cloud/ipfs/{cid}",
-    "https://dweb.link/ipfs/{cid}",
 )
 
 PER_URL_TIMEOUT_SECONDS = 60

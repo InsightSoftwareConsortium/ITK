@@ -15,9 +15,8 @@
 #%
 #%     Gateways are tried in this order, with a one-byte ranged request:
 #%         https://itk.mypinata.cloud/ipfs/<cid>
+#%         https://ipfs.filebase.io/ipfs/<cid>
 #%         https://w3s.link/ipfs/<cid>
-#%         https://ipfs.io/ipfs/<cid>
-#%         https://<cid>.ipfs.dweb.link/
 #%
 #%     Each link prints one line on stdout: "OK" with the gateway used or
 #%     "(cached)", "FAIL" with the link path, or "EMPTY" for a file with no
@@ -108,9 +107,9 @@ done
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/itk-verify-cid"
 $USE_CACHE && mkdir -p "$CACHE_DIR"
 
-# Gateway order: pinned/fast first, CID-subdomain (slow DNS) last.
+# Gateway order: pinned/fast first.
 # %s is the CID; expanded by the worker via printf.
-export GATEWAYS_CSV="https://itk.mypinata.cloud/ipfs/%s,https://w3s.link/ipfs/%s,https://ipfs.io/ipfs/%s,https://%s.ipfs.dweb.link/"
+export GATEWAYS_CSV="https://itk.mypinata.cloud/ipfs/%s,https://ipfs.filebase.io/ipfs/%s,https://w3s.link/ipfs/%s"
 export CACHE_DIR USE_CACHE QUIET
 
 # Per-stub worker. Prints one line:

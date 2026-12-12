@@ -53,14 +53,10 @@ if(NOT ITK_FORBID_DOWNLOADS)
     "https://insightsoftwareconsortium.github.io/ITKTestingData/%(algo)/%(hash)"
     # Local IPFS gateway
     "http://127.0.0.1:8080/ipfs/%(hash)"
-    # Protocol Labs gateway
-    "https://ipfs.io/ipfs/%(hash)"
     # Filebase gateway
     "https://ipfs.filebase.io/ipfs/%(hash)"
     # Gateway for data pinned on pinata
     "https://gateway.pinata.cloud/ipfs/%(hash)"
-    # Additional gateway (modern but has redirect)
-    "https://dweb.link/ipfs/%(hash)"
     # Data published on Girder
     "https://data.kitware.com:443/api/v1/file/hashsum/%(algo)/%(hash)/download"
     # Data published by developers using git-gerrit-push.
