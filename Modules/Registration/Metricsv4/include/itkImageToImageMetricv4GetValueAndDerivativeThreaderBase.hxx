@@ -62,6 +62,17 @@ ImageToImageMetricv4GetValueAndDerivativeThreaderBase<TDomainPartitioner,
 
   if (this->m_Associate->GetComputeDerivative())
   {
+    // Global support adds one LocalDerivatives entry per parameter, so the two counts must agree.
+    if (this->m_Associate->m_MovingTransform->GetTransformCategory() !=
+          MovingTransformType::TransformCategoryEnum::DisplacementField &&
+        this->m_CachedNumberOfLocalParameters != this->m_CachedNumberOfParameters)
+    {
+      itkExceptionMacro("The moving transform has "
+                        << this->m_CachedNumberOfLocalParameters << " local parameters but "
+                        << this->m_CachedNumberOfParameters
+                        << " parameters, and it is not a displacement field. For example, a composite transform "
+                           "must not optimize a dense field together with a transform of another kind.");
+    }
     for (ThreadIdType i = 0; i < numWorkUnitsUsed; ++i)
     {
       /* Allocate intermediary per-thread storage used to get results from
