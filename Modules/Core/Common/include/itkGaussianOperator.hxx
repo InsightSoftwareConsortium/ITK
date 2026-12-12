@@ -18,6 +18,7 @@
 #ifndef itkGaussianOperator_hxx
 #define itkGaussianOperator_hxx
 #include "itkMacro.h"
+#include "itkObject.h" // IWYU pragma: keep
 namespace itk
 {
 template <typename TPixel, unsigned int VDimension, typename TAllocator>
