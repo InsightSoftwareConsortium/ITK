@@ -18,6 +18,7 @@
 
 #include <iostream>
 
+#include "itkImageConstIterator.h"
 #include "itkImageIterator.h"
 
 
