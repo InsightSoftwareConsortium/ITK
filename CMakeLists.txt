@@ -936,6 +936,7 @@ install(
     CMake/FindFFTW.cmake
     CMake/ExternalData.cmake
     CMake/ExternalData_config.cmake.in
+    CMake/ExternalData_cid.py
     CMake/WrappingConfigCommon.cmake
     CMake/itkRemoveTestFiles.cmake
     CMake/ITKModuleDoxygen.cmake
