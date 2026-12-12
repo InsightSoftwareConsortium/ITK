@@ -18,14 +18,13 @@
 #include "itkVTIImageIO.h"
 #include "itkByteSwapper.h"
 #include "itkMakeUniqueForOverwrite.h"
-
 #include "itk_expat.h"
 #include "itk_zlib.h"
 #include "itksys/Base64.h"
+#include "itkIntTypes.h"
 
 #include <algorithm>
 #include <cctype>
-#include "itkIntTypes.h"
 #include <cstring>
 #include <fstream>
 #include <sstream>

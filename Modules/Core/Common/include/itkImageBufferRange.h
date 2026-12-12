@@ -19,18 +19,18 @@
 #ifndef itkImageBufferRange_h
 #define itkImageBufferRange_h
 
-#include <cassert>
 #include "itkIntTypes.h" // For ptrdiff_t.
-#include <iterator>      // For random_access_iterator_tag.
-#include <limits>
-#include <type_traits> // For conditional, enable_if, is_same, and is_const.
-
-#include "itkMacro.h" // For itkNotUsed.
+#include "itkMacro.h"    // For itkNotUsed.
 #include "itkDefaultPixelAccessor.h"
 #include "itkDefaultPixelAccessorFunctor.h"
 #include "itkDefaultVectorPixelAccessor.h"
 #include "itkDefaultVectorPixelAccessorFunctor.h"
 #include "itkImageRegion.h"
+
+#include <cassert>
+#include <iterator> // For random_access_iterator_tag.
+#include <limits>
+#include <type_traits> // For conditional, enable_if, is_same, and is_const.
 
 namespace itk
 {

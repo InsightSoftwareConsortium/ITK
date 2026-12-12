@@ -25,7 +25,6 @@
 #include "itksys/SystemInformation.hxx"
 
 #include <filesystem>
-// debug
 
 /** ReadFile
  * read an image from disk

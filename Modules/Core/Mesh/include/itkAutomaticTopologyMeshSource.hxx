@@ -18,7 +18,6 @@
 #ifndef itkAutomaticTopologyMeshSource_hxx
 #define itkAutomaticTopologyMeshSource_hxx
 
-// For debugging.
 #include <algorithm>
 
 #include "itkNumericTraits.h"

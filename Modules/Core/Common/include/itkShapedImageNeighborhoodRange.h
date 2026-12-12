@@ -19,16 +19,16 @@
 #ifndef itkShapedImageNeighborhoodRange_h
 #define itkShapedImageNeighborhoodRange_h
 
-#include <algorithm> // For copy_n.
-#include <cassert>
 #include "itkIntTypes.h" // For ptrdiff_t.
-#include <iterator>      // For random_access_iterator_tag.
-#include <limits>
-#include <type_traits> // For conditional and is_const.
-
 #include "itkIndex.h"
 #include "itkSize.h"
 #include "itkZeroFluxNeumannImageNeighborhoodPixelAccessPolicy.h"
+
+#include <algorithm> // For copy_n.
+#include <cassert>
+#include <iterator> // For random_access_iterator_tag.
+#include <limits>
+#include <type_traits> // For conditional and is_const.
 
 namespace itk
 {

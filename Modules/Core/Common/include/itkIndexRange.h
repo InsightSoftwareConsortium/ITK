@@ -19,14 +19,14 @@
 #ifndef itkIndexRange_h
 #define itkIndexRange_h
 
-#include <cassert>
 #include "itkIntTypes.h" // For ptrdiff_t.
-#include <iterator>      // For bidirectional_iterator_tag and reverse_iterator.
-#include <type_traits>   // For conditional and enable_if.
-
 #include "itkImageRegion.h"
 #include "itkIndex.h"
 #include "itkSize.h"
+
+#include <cassert>
+#include <iterator>    // For bidirectional_iterator_tag and reverse_iterator.
+#include <type_traits> // For conditional and enable_if.
 
 namespace itk
 {

@@ -19,8 +19,9 @@
 #define itkMattesMutualInformationImageToImageMetricv4_hxx
 
 #include "itkCompensatedSummation.h"
-#include <algorithm>
 #include "itkIntTypes.h"
+
+#include <algorithm>
 #include <limits>
 
 namespace itk
