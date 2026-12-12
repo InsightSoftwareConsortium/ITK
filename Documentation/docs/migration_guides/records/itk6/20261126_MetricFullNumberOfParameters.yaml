@@ -1,0 +1,68 @@
+schema_version: 1
+title: v4 metrics report parameter counts above 2^32 through GetFullNumberOfParameters()
+summary: |
+  `ObjectToObjectMetricBaseTemplate` gains `GetFullNumberOfParameters()`, which
+  returns `FullNumberOfParametersType` (`IdentifierType`). The v4 metric
+  threaders, the multi-metric, and the RegularStepGradientDescent,
+  ConjugateGradientLineSearch, and QuasiNewton v4 optimizers use it to size
+  derivatives, so dense displacement fields with more than 2^32 - 1
+  parameters can be registered. `GetNumberOfParameters()` is unchanged and
+  still returns `unsigned int`; existing overrides and callers compile as
+  before.
+details: |
+  With a dense displacement field of more than 2^32 - 1 parameters (about 1.43
+  billion voxels in 3-D), `GetNumberOfParameters()` cannot represent the count.
+  The v4 metrics throw from it in that case, and now carry the full count
+  through `GetFullNumberOfParameters()` instead.
+
+  `GetFullNumberOfParameters()` defaults to `GetNumberOfParameters()`, so a
+  metric that overrides only `GetNumberOfParameters()` reports the same count
+  through both. `ObjectToObjectMetric` overrides it to return the moving
+  transform's count, and the v4 threaders and optimizers ask it for the count,
+  so a class derived from `ObjectToObjectMetric` that overrides only
+  `GetNumberOfParameters()` no longer changes the count they see.
+
+  `GetNumberOfLocalParameters()` stays `unsigned int` and throws when the
+  transform's local count does not fit. A dense displacement field has a small
+  local count and is unaffected; a transform whose local count equals its total
+  count, such as a `BSplineTransform` above 2^32 - 1 parameters, is still
+  rejected with an exception.
+
+  The v4 image metrics now throw when computing a derivative for a moving
+  transform that is not a displacement field and whose local and total
+  parameter counts differ, such as a `CompositeTransform` that optimizes a
+  dense field together with a global transform. That configuration previously
+  read and could write past a per-thread buffer.
+
+  The Amoeba, LBFGS, LBFGSB, OnePlusOne, and Powell v4 optimizers still call
+  `GetNumberOfParameters()` and throw for counts above 2^32 - 1.
+
+  The v3 metrics in `Registration/Common` now throw `itk::RangeError` when the
+  transform's count does not fit in `unsigned int`, where they previously
+  truncated it.
+actions:
+  - No action is needed for code that overrides or calls
+    `GetNumberOfParameters()`.
+  - Code that sizes a buffer from a v4 metric's parameter count and must handle
+    dense fields above 2^32 - 1 parameters should call
+    `GetFullNumberOfParameters()` and store the result as
+    `FullNumberOfParametersType`.
+  - A v4 metric whose count can exceed 2^32 - 1 should override
+    `GetFullNumberOfParameters()`.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+impact: low
+pr: 7248
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/issues/6949
+  - https://github.com/InsightSoftwareConsortium/ITK/pull/6991
+  - https://github.com/InsightSoftwareConsortium/ITK/pull/7216
+examples:
+  - language: cpp
+    before: |
+      derivative.SetSize(metric->GetNumberOfParameters());
+    after: |
+      derivative.SetSize(metric->GetFullNumberOfParameters());
+    note: Sizing a derivative for a dense displacement field.
