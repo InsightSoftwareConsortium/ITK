@@ -289,11 +289,31 @@ macro(
 
   set(swig_command ${SWIG_EXECUTABLE})
   if(ITK_USE_CCACHE)
+    set(_swig_cache_base_dirs)
+    foreach(_dir ${CMAKE_SOURCE_DIR} ${CMAKE_BINARY_DIR} ${ITK_DIR})
+      list(
+        APPEND
+        _swig_cache_base_dirs
+        --base-dir
+        "${_dir}"
+      )
+    endforeach()
     set(
       swig_command
-      ${CCACHE_EXECUTABLE}
+      "${Python3_EXECUTABLE}"
+      "${ITK_WRAP_PYTHON_SOURCE_DIR}/swig_cache.py"
+      --ccache
+      "${CCACHE_EXECUTABLE}"
+      ${_swig_cache_base_dirs}
+      --output
+      "${cpp_file}"
+      --output
+      "${python_file}"
+      --
       ${swig_command}
     )
+    unset(_swig_cache_base_dirs)
+    unset(_dir)
   endif()
 
   set(_swig_depend)

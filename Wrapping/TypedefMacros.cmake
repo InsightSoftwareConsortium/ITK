@@ -475,7 +475,7 @@ macro(itk_wrap_simple_type wrap_class swig_name)
   )
   set(
     CASTXML_FORCE_INSTANTIATE
-    "${CASTXML_FORCE_INSTANTIATE}    (void)sizeof(${swig_name});\n"
+    "${CASTXML_FORCE_INSTANTIATE}  static_assert(sizeof(wrappers::${swig_name}) != 0);\n"
   )
 
   # split the class name and the template parameters
