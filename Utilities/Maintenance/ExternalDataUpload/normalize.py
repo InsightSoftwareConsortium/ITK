@@ -262,8 +262,11 @@ def main(argv: list[str] | None = None) -> int:
     if not CMAKE_FILE.exists():
         sys.exit(f"ERROR: cannot find {CMAKE_FILE}")
 
-    upload_module._check_node_available()
-    access_key, secret_key, bucket = upload_module._credentials(args)
+    if args.dry_run:
+        access_key = secret_key = bucket = ""
+    else:
+        upload_module._check_node_available()
+        access_key, secret_key, bucket = upload_module._credentials(args)
 
     testing_data_repo: Path | None = None
     if args.testing_data_repo:
