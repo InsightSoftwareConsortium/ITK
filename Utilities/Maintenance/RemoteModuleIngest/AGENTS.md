@@ -115,11 +115,11 @@ content-links)?
 If `test/` contains `.png`, `.nrrd`, `.mha`, `.vtk`, etc., directly
 (without a sibling `.md5` / `.cid`), those are raw binaries that
 should either (a) be moved to the ExternalData fetch path (uploaded
-to web3.storage, replaced with a `.cid` stub) or (b) be stripped
-entirely.
+with `Utilities/Maintenance/ExternalDataUpload/upload.py`, replaced
+with a `.cid` stub) or (b) be stripped entirely.
 
 **Do not merge an ingest that ships raw binary test assets.**
-Either upload them via `w3 up` per
+Either upload them per
 `Documentation/docs/contributing/upload_binary_data.md` and commit
 the resulting `.cid` stubs, or escalate to the human.
 
@@ -144,29 +144,28 @@ as a warning; treat it as a blocking pre-push gate.
 
 The conversion workflow:
 
-1. **If the agent has network access to web3.storage + the data
-   mirrors:** run `Utilities/Maintenance/RemoteModuleIngest/cid-normalize.sh`
+1. **If the agent has network access and Filebase credentials:** run
+   `Utilities/Maintenance/RemoteModuleIngest/cid-normalize.sh`
    on the ingested module path.  It reads each `.md5` / `.shaNNN`
-   file, resolves the content via the ExternalData mirror, uploads
-   the bytes via `w3 up` if not already pinned, writes the resulting
-   `.cid` stub, and deletes the old hash file.  Commit as a
-   single `STYLE: Convert content-links to .cid` commit.
+   file, resolves the content via the ExternalData mirror, checks
+   it against that hash, uploads it to Filebase, writes the `.cid`
+   stub with its unixfs-v1-2025 CID, deletes the old hash file, and
+   lists the CID in `Testing/Data/content-links.manifest`.  Commit
+   the module and the manifest as a single
+   `STYLE: Convert content-links to .cid` commit.
 
-2. **If the agent lacks network access** (common in sandboxed
+2. **If the agent lacks network access or the credentials** (common in sandboxed
    environments): do not push.  Instead, walk the human through the
    manual flow:
-   - Install `@web3-storage/w3cli` per
-     `Documentation/docs/contributing/upload_binary_data.md`.
-   - Run `w3 login <email>` and `w3 up <file>` for each content
-     referenced by the `.md5` / `.shaNNN` stubs.
-   - Write each returned CID to the sibling `.cid` file; delete the
-     old hash file.
+   - Run `cid-normalize.sh` on the module path from a machine with
+     network access and the Filebase credentials of
+     `Utilities/Maintenance/ExternalDataUpload/README.md`.
    - Re-invoke the driver's post-merge verification to confirm all
      content-links are now `.cid`.
 
 3. **Before pushing the PR**, the agent must run
    `verify-cid-access.sh` (in this directory) which fetches each
-   `.cid` through an IPFS gateway to confirm the content is
+   `.cid` through a mirror or gateway to confirm the content is
    actually retrievable.  A local build + test cycle must also
    succeed — the ingested module's test targets must fetch and
    pass using the new `.cid` stubs.  No shortcuts here; a passing
@@ -333,7 +332,7 @@ Hand back to the human immediately if:
 - `INGESTION_STRATEGY.md` in this directory — policy document.
 - `AUDIT_DESIGN.md` in this directory — what the audit reports.
 - `CLEANUP_CHECKLIST.md` in this directory — what to strip.
-- `Documentation/docs/contributing/upload_binary_data.md` — the
-  `@web3-storage/w3cli` workflow for CID normalization.
+- `Documentation/docs/contributing/upload_binary_data.md` — how
+  test data is uploaded and published under its CID.
 - ITK commit [`f3899ce8c6`](https://github.com/InsightSoftwareConsortium/ITK/commit/f3899ce8c6)
   — `.md5`/`.sha512` → `.cid` migration precedent.

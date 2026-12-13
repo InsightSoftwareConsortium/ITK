@@ -47,10 +47,11 @@ developer setup and full workflow.
 Data referenced from the ITK Git repository is stored across redundant
 locations so it can be retrieved from any of the following at build time:
 
-- [Filebase] IPFS gateway (where uploads land)
 - [ITKTestingData] GitHub Pages mirror
-- Public IPFS HTTP gateway `gateway.pinata.cloud`
+- [ITKData dataset] on Hugging Face (updated at each release)
 - Local [Kubo] gateway (typically `127.0.0.1:8080`) when present
+- [Filebase] IPFS gateway (where uploads land)
+- `itk.mypinata.cloud` IPFS gateway (data pinned at each release)
 - Kitware's Apache HTTP Server
 - Local `ExternalData_OBJECT_STORES` cache
 - Archive tarballs from GitHub Releases
@@ -228,6 +229,7 @@ reachable gateway in [`CMake/ITKExternalData.cmake`].
 [ITK Sphinx Examples]: https://itk.org/ITKExamples/index.html
 [ITK Software Guide]: https://itk.org/ItkSoftwareGuide.pdf
 [ITKData DataLad repository]: https://gin.g-node.org/InsightSoftwareConsortium/ITKData/src/main
+[ITKData dataset]: https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData
 [ITKTestingData]: https://github.com/InsightSoftwareConsortium/ITKTestingData
 [Kubo]: https://github.com/ipfs/kubo
 [multiformats]: https://multiformats.io/

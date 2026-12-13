@@ -12,7 +12,8 @@ test may require, if any.
 
 If you just want to browse and download the ITK testing images, browse the
 [ITKTestingData repository]. Historical snapshots are also archived in
-the [ITKData DataLad repository].
+the [ITKData DataLad repository], which the [ITKData dataset] on Hugging Face
+mirrors under the file names of the ITK source tree.
 
 Setup
 -----
@@ -170,6 +171,7 @@ the [InterPlanetary File System (IPFS)].
 [content-link-upload]: https://content-link-upload.itk.org
 [InterPlanetary File System (IPFS)]: https://ipfs.tech/
 [ITKData DataLad repository]: https://gin.g-node.org/InsightSoftwareConsortium/ITKData/src/main
+[ITKData dataset]: https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData
 [ITKTestingData repository]: https://github.com/InsightSoftwareConsortium/ITKTestingData
 [Upload Binary Data]: upload_binary_data.md
 [`Utilities/Maintenance/ExternalDataUpload/README.md`]: https://github.com/InsightSoftwareConsortium/ITK/blob/main/Utilities/Maintenance/ExternalDataUpload/README.md

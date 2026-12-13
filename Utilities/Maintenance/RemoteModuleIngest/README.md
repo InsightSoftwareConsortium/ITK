@@ -22,8 +22,6 @@ Prerequisites:
 
 ```bash
 pixi global install git-filter-repo
-# w3cli is only needed for CID normalization (step 4 below):
-npm install -g @web3-storage/w3cli
 ```
 
 Typical ingest:
@@ -52,11 +50,12 @@ git add pyproject.toml
 git commit -m "ENH: Enable <Module> in CI via configure-ci"
 
 # 5. CID-normalize EVERY remaining content-link.  Mandatory before
-#    push: the PR cannot ship with .md5 or .shaNNN stubs.  Use the
-#    helper (guides you through `w3 login` + `w3 up` if needed):
+#    push: the PR cannot ship with .md5 or .shaNNN stubs.  The
+#    helper uploads the data to Filebase, so it needs the credentials
+#    of Utilities/Maintenance/ExternalDataUpload/README.md:
 Utilities/Maintenance/RemoteModuleIngest/cid-normalize.sh \
     Modules/<Group>/<Module>
-git add Modules/<Group>/<Module>
+git add Modules/<Group>/<Module> Testing/Data/content-links.manifest
 git commit -m "STYLE: Convert <Module> content-links to .cid"
 
 # 6. Verify every .cid content-link actually resolves via the
@@ -142,9 +141,3 @@ Reviewing these is then a matter of:
   PR, not ingested inline.  This directory does not yet include a
   relocator script; for the handful of modules that have meaningful
   examples, the relocation can be manual.
-- **`cid-normalize.sh` automation depth.**  The current script walks
-  the operator through `w3 login` + `w3 up` interactively for each
-  `.md5`/`.shaNNN` content-link.  A future pass could (a) hash-
-  check against already-pinned CIDs on web3.storage before
-  uploading, and (b) batch the uploads rather than one-at-a-time.
-  Not critical for the first wave of ingests.
