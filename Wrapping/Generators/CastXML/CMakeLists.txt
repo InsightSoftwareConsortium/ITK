@@ -22,8 +22,9 @@ if(ITK_USE_SYSTEM_CASTXML)
       "Could NOT find castxml. Turn ITK_USE_SYSTEM_CASTXML to OFF to build it with ITK."
     )
   endif()
-  # Version of the castxml revision ITK builds (_castxml_git_tag below).
-  set(_castxml_minimum_version 0.6.20260105)
+  # castxml 0.8.0 is the first to write the usings data that igenerator.py
+  # needs to wrap members exposed by using declarations.
+  set(_castxml_minimum_version 0.8.0)
   execute_process(
     COMMAND
       "${CASTXML_EXECUTABLE}" --version
@@ -55,8 +56,8 @@ else()
   set(_download_castxml_binaries 0)
   set(_castxml_url)
   set(_castxml_hash)
-  set(_castxml_version 2026.01.30)
-  set(_castxml_git_tag 9864b1ee75ff08bda40dee12b8a339237fbac97d)
+  set(_castxml_version 0.8.0)
+  set(_castxml_git_tag 6ebb3df6e88ae562ca54aa09c8eb5ef679b5f2cb)
   # If 64 bit Linux build host, use the CastXML binary
   if(
     CMAKE_HOST_SYSTEM_NAME
@@ -69,7 +70,7 @@ else()
   )
     set(
       _castxml_hash
-      3aec9aa812c7a15b650f51bf0704da9503fc55309819bd4b2a296378f7b14f2b
+      22ad41592eeb52538e7c78e6d10870d7ec3cc8b079256f49ab3ad225ded7fb0f
     )
     set(
       _castxml_url
@@ -87,7 +88,7 @@ else()
   )
     set(
       _castxml_hash
-      3f2bb32f852ee9bcc4b29ef9b0a1239649883108f64061bc8b6a97caf1e17469
+      de0be6ed87ef1e0510bd3a26322142206c1e2055136c3a61b28bb032ced1b58a
     )
     set(
       _castxml_url
@@ -107,7 +108,7 @@ else()
   )
     set(
       _castxml_hash
-      5ed409aba73247c7efd7599ebebd345982d78c7815d32464ac4eca1f5a8121b0
+      ba33faa7a34442b2981415670cc1219d92b416f977449488976f06ac59fd2882
     )
     set(
       _castxml_url
@@ -134,7 +135,7 @@ else()
   )
     set(
       _castxml_hash
-      a457bb99240be90d66513d961803dc8e361338b95a530199e0afdab32ea1bbcf
+      05c78ae5437b10411b62219be32c9b5de171a761d8945290b705ae1375249839
     )
     set(
       _castxml_url
@@ -152,7 +153,7 @@ else()
   )
     set(
       _castxml_hash
-      c30861b8e10941818e76187a546203e0cdc105671d98d1764525b254fb5ab644
+      c33e30a875d5f3a5e25511e089a55ae4bd976c81a84058bd5bb77845daa71b93
     )
     set(
       _castxml_url

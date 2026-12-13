@@ -1,0 +1,19 @@
+schema_version: 1
+title: Python wrapping requires CastXML 0.8.0
+summary: |
+  Building ITK's Python wrapping now requires CastXML 0.8.0 or newer; the previous minimum was 0.6.20260105. CastXML 0.8.0 is the first to report class-scope `using` declarations, which ITK uses to wrap base-class members that a `using` makes public or brings back into scope. Builds that let ITK download CastXML (the default) are not affected.
+details: |
+  **What you need to do**
+
+  With `ITK_USE_SYSTEM_CASTXML=ON`, install CastXML 0.8.0 or newer (`pip install "castxml>=0.8.0"`, or a binary from [CastXMLSuperbuild](https://github.com/CastXML/CastXMLSuperbuild/releases)), or turn the option off to use the CastXML that ITK downloads.
+
+  **New Python methods**
+
+  Base-class overloads restored by a `using` declaration are now wrapped, for example `itk.BSplineTransform.TransformPoint(point)` and `SetInput(key, input)` on image-to-image filters. Existing calls are unchanged.
+categories:
+  - Dependency
+environment:
+  - wrapping
+  - python
+impact: low
+pr: 7351
