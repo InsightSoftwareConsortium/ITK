@@ -26,13 +26,15 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-# Same ordered list as CMake/ITKExternalData.cmake. The GitHub Pages mirror
-# comes first because it is the lowest-latency bulk-hosted option and does
-# not rate-limit CI.
+# A subset of the CMake/ITKExternalData.cmake entries, in the same order: the
+# local gateway, the Pinata entry (it holds a release-specific root CID),
+# data.kitware.com and itk.org are left out. The GitHub Pages mirror comes
+# first because it is the lowest-latency bulk-hosted option and does not
+# rate-limit CI.
 GATEWAYS = (
     "https://insightsoftwareconsortium.github.io/ITKTestingData/CID/{cid}",
+    "https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/CID/{cid}",
     "https://ipfs.filebase.io/ipfs/{cid}",
-    "https://gateway.pinata.cloud/ipfs/{cid}",
 )
 
 PER_URL_TIMEOUT_SECONDS = 60

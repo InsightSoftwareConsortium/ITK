@@ -9,14 +9,14 @@
 #%
 #% DESCRIPTION
 #%     Find every .cid content link under <path> and check that each one
-#%     can be downloaded from at least one IPFS gateway. ITK CI fetches the
+#%     can be downloaded from at least one mirror or gateway. ITK CI fetches the
 #%     same data, so a link that fails here will also fail in CI. Run it
 #%     before pushing a remote-module ingest.
 #%
 #%     Gateways are tried in this order, with a one-byte ranged request:
-#%         https://itk.mypinata.cloud/ipfs/<cid>
+#%         https://insightsoftwareconsortium.github.io/ITKTestingData/CID/<cid>
+#%         https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/CID/<cid>
 #%         https://ipfs.filebase.io/ipfs/<cid>
-#%         https://w3s.link/ipfs/<cid>
 #%
 #%     Each link prints one line on stdout: "OK" with the gateway used or
 #%     "(cached)", "FAIL" with the link path, or "EMPTY" for a file with no
@@ -107,9 +107,9 @@ done
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/itk-verify-cid"
 $USE_CACHE && mkdir -p "$CACHE_DIR"
 
-# Gateway order: pinned/fast first.
+# Gateway order follows CMake/ITKExternalData.cmake.
 # %s is the CID; expanded by the worker via printf.
-export GATEWAYS_CSV="https://itk.mypinata.cloud/ipfs/%s,https://ipfs.filebase.io/ipfs/%s,https://w3s.link/ipfs/%s"
+export GATEWAYS_CSV="https://insightsoftwareconsortium.github.io/ITKTestingData/CID/%s,https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/CID/%s,https://ipfs.filebase.io/ipfs/%s"
 export CACHE_DIR USE_CACHE QUIET
 
 # Per-stub worker. Prints one line:
@@ -137,7 +137,7 @@ check_one() {
     # 1-byte ranged GET: faster & more reliable than HEAD across IPFS gateways.
     # shellcheck disable=SC2059
     g_url=$(printf "$g_fmt" "$cid")
-    if curl -sf -r 0-0 --connect-timeout 5 --max-time 10 -o /dev/null "$g_url"; then
+    if curl -sfL -r 0-0 --connect-timeout 5 --max-time 10 -o /dev/null "$g_url"; then
       [[ "$QUIET" == "true" ]] || printf 'OK   %s  via %s\n' "$cid" "$g_url"
       [[ "$USE_CACHE" == "true" ]] && : > "$CACHE_DIR/$cid.ok"
       return 0
