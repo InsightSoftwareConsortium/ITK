@@ -27,6 +27,11 @@ this page states the rules and the checks. Tiers follow
 A cherry-picked fix appears twice in history after the merge forward. That is
 expected.
 
+When the same change goes to several branches in separate pull requests, the
+one against the newest branch is primary and the others are backports with
+distinct titles, each linking to it and describing only its differences
+([contributing/index.md](../docs/contributing/index.md#open-paired-pull-requests)).
+
 ## Merge forward
 
 Every change on a maintenance branch reaches `main` by merge, never by
