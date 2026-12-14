@@ -25,9 +25,7 @@
 #%         Print this help and exit.
 #%
 #% IMPLEMENTATION
-#%     Requires git and BSD or macOS sed: the script passes an empty suffix
-#%     to sed -i as a separate argument, which GNU sed rejects without
-#%     changing any file.
+#%     Requires git and sed (GNU or BSD).
 #%
 #%     Only calls preceded by a space are replaced. The file-type filter is
 #%     an unanchored regular expression in which each period matches any
@@ -42,6 +40,9 @@
 #%     Documentation/docs/contributing/script_documentation.md:
 #%         How these help sections are written.
 
+sed_inplace=(-i)
+sed --version >/dev/null 2>&1 || sed_inplace=(-i '')
+
 usage() {
   sed -n 's/^#% \{0,1\}//p' "${BASH_SOURCE[0]}"
 }
@@ -55,12 +56,12 @@ esac
 
 git grep  -l "\<atoi\> *(" |grep -E "(.cxx|.cpp|.cc|.h|.hxx|.hpp|.txx)" > /tmp/atoi_files.list
 for ff in $(cat /tmp/atoi_files.list); do
-  sed -i "" 's/ atoi *(/ std::stoi(/g' $ff
+  sed "${sed_inplace[@]}" 's/ atoi *(/ std::stoi(/g' $ff
 done
 
 git grep  -l "\<atof\> *(" |grep -E "(.cxx|.cpp|.cc|.h|.hxx|.hpp|.txx)" > /tmp/atof_files.list
 for ff in $(cat /tmp/atof_files.list); do
-  sed -i "" 's/ atof *(/ std::stod(/g' $ff
+  sed "${sed_inplace[@]}" 's/ atof *(/ std::stod(/g' $ff
 done
 
 cat > /tmp/COMMIT_MESSAGE_atoi <<EOF
