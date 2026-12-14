@@ -321,13 +321,11 @@ def main(argv: list[str] | None = None) -> int:
         # shutil.move, not Path.rename: tmp_bytes is in /tmp (tmpfs) and
         # os.rename rejects cross-fs moves with EXDEV.
         shutil.move(str(tmp_bytes), real_file)
-        link.unlink()
 
         try:
             cid = upload_file_to_filebase(real_file, bucket, access_key, secret_key)
-        except (subprocess.CalledProcessError, RuntimeError) as exc:
+        except Exception as exc:  # boto3 raises its own credential and network errors
             print(f"FAIL     {link}  upload-failed: {exc}", file=sys.stderr)
-            link.write_text(value + "\n")
             real_file.unlink(missing_ok=True)
             fail += 1
             continue
@@ -345,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
 
         cid_path = real_file.with_name(real_file.name + ".cid")
         cid_path.write_text(cid + "\n")
+        if link != cid_path:
+            link.unlink()
         real_file.unlink()
         # resolve() so a user-relative target ("Modules") becomes absolute.
         rel_path = real_file.resolve().relative_to(REPO_ROOT).as_posix()
