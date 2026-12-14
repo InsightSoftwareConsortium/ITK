@@ -43,7 +43,7 @@
 #%
 #% IMPLEMENTATION
 #%     Edits every .h, .c, .cpp, .hxx, and .cxx file under the current
-#%     directory in place. Needs GNU sed. Nothing is committed.
+#%     directory in place. Needs perl. Nothing is committed.
 #%
 #% EXAMPLES
 #%     cd ITKFoo && ../ITK/Utilities/Maintenance/UpdateTestingMacrosNames.sh
@@ -94,5 +94,5 @@ declare -a old_strings=("EXERCISE_BASIC_OBJECT_METHODS" "TRY_EXPECT_EXCEPTION" \
 for old_str in "${old_strings[@]}"; do
   find . -type f \( -name '*.h' -o -name '*.c' -o -name '*.cpp' \
   -o -name '*.hxx' -o -name '*.cxx' \) \
-  -exec sed -i -e "s/\b$old_str\b/$prefix$old_str/g" {} \;
+  -exec perl -pi -e "s/\b$old_str\b/$prefix$old_str/g" {} +
 done
