@@ -624,20 +624,37 @@ function(_ExternalData_raw_cid var file)
   set("${var}" "${cid}" PARENT_SCOPE)
 endfunction()
 
+function(_ExternalData_python3_validator result_var item)
+  execute_process(COMMAND "${item}" -c "import sys; sys.exit(sys.version_info[0] != 3)"
+    RESULT_VARIABLE result
+    OUTPUT_QUIET
+    ERROR_QUIET)
+  if(NOT result EQUAL 0)
+    set("${result_var}" FALSE PARENT_SCOPE)
+  endif()
+endfunction()
+
 # CID of a file under the unixfs-v1-2025 profile of ITK's .cid links, or
-# empty when no Python 3 interpreter can compute it.
+# empty when no Python 3 interpreter is found.  With REMOVE_ON_ERROR, the
+# file is deleted before reporting a helper failure.
 function(_ExternalData_profile_cid var file)
-  find_program(ExternalData_PYTHON_EXECUTABLE NAMES python3 python)
+  find_program(ExternalData_PYTHON_EXECUTABLE NAMES python3 python
+    VALIDATOR _ExternalData_python3_validator)
   set(cid "")
   if(ExternalData_PYTHON_EXECUTABLE)
     execute_process(COMMAND "${ExternalData_PYTHON_EXECUTABLE}" -I "${_ExternalData_SELF_DIR}/ExternalData_cid.py" "${file}"
       RESULT_VARIABLE result
       OUTPUT_VARIABLE output
-      ERROR_QUIET
+      ERROR_VARIABLE error
       OUTPUT_STRIP_TRAILING_WHITESPACE)
-    if(result EQUAL 0 AND output MATCHES "^b[a-z2-7]+$")
-      set(cid "${output}")
+    if(NOT result EQUAL 0 OR NOT output MATCHES "^b[a-z2-7]+$")
+      list(FIND ARGN REMOVE_ON_ERROR remove)
+      if(remove GREATER -1)
+        file(REMOVE "${file}")
+      endif()
+      message(FATAL_ERROR "Computing the CID of\n  ${file}\nwith ${ExternalData_PYTHON_EXECUTABLE} failed:\n${error}")
     endif()
+    set(cid "${output}")
   endif()
   set("${var}" "${cid}" PARENT_SCOPE)
 endfunction()
@@ -1154,7 +1171,7 @@ function(_ExternalData_download_object name hash algo var_obj var_success var_er
       if("${algo}" STREQUAL "CID" AND "${hash}" MATCHES "^bafkrei")
         _ExternalData_raw_cid(dl_hash "${tmp}")
       elseif("${algo}" STREQUAL "CID")
-        _ExternalData_profile_cid(dl_hash "${tmp}")
+        _ExternalData_profile_cid(dl_hash "${tmp}" REMOVE_ON_ERROR)
         if(NOT dl_hash)
           message(STATUS "Skipping download verification of CID ${hash}: no Python 3 found")
           set(found 1)
