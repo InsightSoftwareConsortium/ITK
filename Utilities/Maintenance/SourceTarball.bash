@@ -36,7 +36,7 @@ return_pipe_status() {
 
 find_data_objects() {
   git ls-tree --full-tree -r "$1" |
-  egrep '\.(cid)$' |
+  grep -E '\.(cid)$' |
   while read mode type obj path; do
     case "$path" in
       *.cid)  echo CID/$(git cat-file blob $obj) ;;
