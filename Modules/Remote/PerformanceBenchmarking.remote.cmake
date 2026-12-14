@@ -59,5 +59,5 @@ For more information, see::
 "
   MODULE_COMPLIANCE_LEVEL 2
   GIT_REPOSITORY https://github.com/InsightSoftwareConsortium/ITKPerformanceBenchmarking.git
-  GIT_TAG bcf9c92ec4e8fc1af323658231f81e008eb671e2
+  GIT_TAG 932bf8be67ceea2378262ce127acedc6ee50a8a2
   )

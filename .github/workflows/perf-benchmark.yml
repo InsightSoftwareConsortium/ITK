@@ -76,14 +76,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build
-          python -m pip install "asv>=0.6,<0.7"
+          python -m pip install "asv>=0.6,<0.7" virtualenv
 
       - name: Configure + build merge-base benchmark targets
         env:
           ITK_SRC: ${{ github.workspace }}/itk-base
-          ITK_BUILD: ${{ runner.temp }}/ITK-build-base
+          ITK_BUILD: ${{ runner.temp }}/ITK-build-${{ steps.sha.outputs.merge_base }}
         run: |
           set -e
+          # Both builds must time the same benchmark code, so use the PR's pin.
+          cp "${GITHUB_WORKSPACE}/itk-head/Modules/Remote/PerformanceBenchmarking.remote.cmake" \
+            "${ITK_SRC}/Modules/Remote/PerformanceBenchmarking.remote.cmake"
           cmake -S "${ITK_SRC}" -B "${ITK_BUILD}" -GNinja \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_SHARED_LIBS=OFF \
@@ -97,7 +100,7 @@ jobs:
       - name: Configure + build PR HEAD benchmark targets
         env:
           ITK_SRC: ${{ github.workspace }}/itk-head
-          ITK_BUILD: ${{ runner.temp }}/ITK-build-head
+          ITK_BUILD: ${{ runner.temp }}/ITK-build-${{ steps.sha.outputs.head }}
         run: |
           set -e
           cmake -S "${ITK_SRC}" -B "${ITK_BUILD}" -GNinja \
@@ -122,38 +125,32 @@ jobs:
             exit 1
           fi
           ln -sfn "${GITHUB_WORKSPACE}/itk-head" "${HARNESS}/itk-repo"
-          python -m pip install -e "${HARNESS}/python"
           echo "harness=${HARNESS}" >> "$GITHUB_OUTPUT"
 
       - name: Register ASV machine
         working-directory: ${{ steps.harness.outputs.harness }}
         run: asv machine --yes --machine gha-ubuntu-24.04
 
-      - name: Run ASV at merge-base
-        working-directory: ${{ steps.harness.outputs.harness }}
-        continue-on-error: true
-        env:
-          ITK_BENCHMARK_BIN: ${{ runner.temp }}/ITK-build-base/bin
-          ITK_BENCHMARK_DATA: ${{ runner.temp }}/ITK-build-base/ExternalData/Modules/Remote/PerformanceBenchmarking/examples/Data/Input
-          ITK_BENCHMARK_SCRATCH: ${{ runner.temp }}/asv-scratch-base
-        run: |
-          mkdir -p "${ITK_BENCHMARK_SCRATCH}"
-          # asv 0.6.x does not accept --min-runs on `asv run` (only on
-          # `asv continuous`); rely on per-benchmark repeat/number defaults
-          # to collect multiple samples.  See greptile review on PR #612.
-          asv run --machine gha-ubuntu-24.04 \
-            --set-commit-hash "${{ steps.sha.outputs.merge_base }}"
-
-      - name: Run ASV at PR HEAD
+      - name: Run ASV continuous (merge-base and PR HEAD, interleaved)
         working-directory: ${{ steps.harness.outputs.harness }}
         env:
-          ITK_BENCHMARK_BIN: ${{ runner.temp }}/ITK-build-head/bin
-          ITK_BENCHMARK_DATA: ${{ runner.temp }}/ITK-build-head/ExternalData/Modules/Remote/PerformanceBenchmarking/examples/Data/Input
-          ITK_BENCHMARK_SCRATCH: ${{ runner.temp }}/asv-scratch-head
+          ITK_BENCHMARK_BIN: ${{ runner.temp }}/ITK-build-{commit}/bin
+          ITK_BENCHMARK_DATA: ${{ runner.temp }}/ITK-build-{commit}/ExternalData/Modules/Remote/PerformanceBenchmarking/examples/Data/Input
+          ITK_BENCHMARK_SCRATCH: ${{ runner.temp }}/asv-scratch
         run: |
           mkdir -p "${ITK_BENCHMARK_SCRATCH}"
-          asv run --machine gha-ubuntu-24.04 \
-            --set-commit-hash "${{ steps.sha.outputs.head }}"
+          asv continuous --interleave-rounds --show-stderr \
+            --machine gha-ubuntu-24.04 \
+            "${{ steps.sha.outputs.merge_base }}" \
+            "${{ steps.sha.outputs.head }}" \
+            | tee asv-continuous.log
+          rc=${PIPESTATUS[0]}
+          # asv exits 1 for errors too, so pass only a reported regression.
+          if [ "${rc}" -eq 1 ] && grep -q 'PERFORMANCE DECREASED' asv-continuous.log; then
+            echo "::warning::Some benchmarks regressed; see the comparison report."
+            exit 0
+          fi
+          exit "${rc}"
 
       - name: Compare base vs HEAD
         working-directory: ${{ steps.harness.outputs.harness }}
@@ -164,6 +161,39 @@ jobs:
             "${{ steps.sha.outputs.head }}" \
             --machine gha-ubuntu-24.04 \
             | tee asv-compare.txt
+
+      - name: Write comparison report
+        if: always() && steps.harness.outputs.harness != ''
+        working-directory: ${{ steps.harness.outputs.harness }}
+        env:
+          BASE_SHA: ${{ steps.sha.outputs.merge_base }}
+          HEAD_SHA: ${{ steps.sha.outputs.head }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p perf-comment
+          {
+            echo "### Benchmark timings: merge-base ${BASE_SHA:0:10} vs. PR head ${HEAD_SHA:0:10}"
+            echo
+            if [ -s asv-compare.txt ]; then
+              cat asv-compare.txt
+            else
+              echo "No comparison was produced; see the job log."
+            fi
+            echo
+            echo "\`+\`/\`-\` mark significant changes beyond a ratio of 1.10; \`~\` marks larger ratios that are not significant."
+          } > perf-comment/report.md
+          echo "${PR_NUMBER}" > perf-comment/pr-number
+          cat perf-comment/report.md >> "${GITHUB_STEP_SUMMARY}"
+
+      # Fork PRs get a read-only token here, so perf-benchmark-comment.yml posts the comment.
+      - name: Upload comparison report
+        if: always() && github.event_name == 'pull_request' && steps.harness.outputs.harness != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-comment
+          path: ${{ steps.harness.outputs.harness }}/perf-comment/
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Upload ASV results
         if: always()
