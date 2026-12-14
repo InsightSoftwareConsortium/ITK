@@ -278,6 +278,25 @@ behavior before merging.
 
 Optionally, discuss the change by opening a topic on [ITK's Discourse].
 
+(paired-pull-requests)=
+### Open paired pull requests
+
+When the same change is proposed to more than one branch in separate pull
+requests, for example to `main` and to `release-5.4`, one of them is the
+primary pull request and each other one is its backport. The primary pull
+request is the one against the newest branch, usually `main`.
+
+- **Titles differ.** The backport's title is the primary's title followed by
+  the target series and the primary pull request, for example
+  `STYLE: Replace obsolescent egrep with grep -E (5.4 backport of #NNNN)`.
+- **The primary pull request carries the description**: what changed, why,
+  and how it was tested.
+- **The backport links to the primary pull request and states only how it
+  differs**: files or commits added or dropped for that branch, conflict
+  resolutions, branch-specific testing, and any merge-forward conflict to
+  expect. It does not repeat the background and reasoning. A backport
+  identical to its primary pull request needs only the link.
+
 (test-a-topic)=
 Test a Topic
 ------------

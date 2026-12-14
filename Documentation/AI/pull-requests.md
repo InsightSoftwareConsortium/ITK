@@ -5,6 +5,10 @@
 **Agent default:** AI-agent-assisted PRs are opened in **Draft mode**
 and stay there until every item below is satisfied.
 
+A change proposed to several branches in separate PRs has one primary PR
+and backports that link to it, with distinct titles; see
+[contributing/index.md](../docs/contributing/index.md#open-paired-pull-requests).
+
 ## Keeping the issue current
 
 An issue being worked on shows it, so two contributors do not fix it in
