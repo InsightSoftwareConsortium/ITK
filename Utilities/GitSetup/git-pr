@@ -5,7 +5,7 @@ usage() {
 }
 
 egrep-q() {
-  egrep "$@" >/dev/null 2>/dev/null
+  grep -E "$@" >/dev/null 2>/dev/null
 }
 
 if [[ "$1" = "-h" || "$1" = "--help" ]] ; then
