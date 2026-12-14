@@ -18,7 +18,7 @@
 #==========================================================================*/
 
 egrep-q() {
-  egrep "$@" >/dev/null 2>/dev/null
+  grep -E "$@" >/dev/null 2>/dev/null
 }
 
 # First argument is file containing commit message.
