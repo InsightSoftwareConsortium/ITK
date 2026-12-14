@@ -47,7 +47,7 @@
 #% IMPLEMENTATION
 #%     Edits .cxx, .h, and .hxx files in place under the directory named by
 #%     the environment variable dir, or under the current directory when
-#%     dir is unset. Needs GNU find, GNU grep (for -P), and perl.
+#%     dir is unset. Needs perl.
 #%
 #% EXAMPLES
 #%     cd Modules && ../Utilities/Maintenance/ReplaceBooleanPrintMacro.sh
@@ -73,7 +73,8 @@ function adopt_boolean_macro_pattern() {
   local _pattern="$1"
 
   # Find relevant filenames
-  fnames=($(find ${dir} -type f \( -name "*.cxx" -o -name "*.h" -o -name "*.hxx" \) -exec grep -lzP "(?m)\s*${_pattern}\s*" {} + | sort))
+  fnames=($(find "${dir:-.}" -type f \( -name "*.cxx" -o -name "*.h" -o -name "*.hxx" \) \
+    -exec env PATTERN="${_pattern}" perl -0777 -ne 'print "$ARGV\n" if /(?m)\s*$ENV{PATTERN}\s*/' {} + | sort))
 
   echo "Files identified containing the regex pattern:"
   echo ${_pattern}
