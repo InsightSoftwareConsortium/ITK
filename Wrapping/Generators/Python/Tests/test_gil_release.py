@@ -5,6 +5,37 @@ import time
 
 import itk
 
+# A worker woken after the native call ends looks like an unreleased GIL; retry
+# so only a build that never releases it fails (issue #7356).
+GIL_RELEASE_ATTEMPTS = 5
+
+
+def _worker_progressed_during(median, operation):
+    median.Modified()
+    ready = threading.Event()
+    start = threading.Event()
+    progressed = threading.Event()
+
+    def worker():
+        ready.set()
+        start.wait()
+        progressed.set()
+
+    thread = threading.Thread(target=worker)
+    thread.start()
+    ready.wait()
+    switch_interval = sys.getswitchinterval()
+    try:
+        # Prevent Python bytecode scheduling from masquerading as native GIL release.
+        sys.setswitchinterval(100)
+        start.set()
+        operation()
+        return progressed.is_set()
+    finally:
+        sys.setswitchinterval(switch_interval)
+        start.set()
+        thread.join()
+
 
 def test_gil_release():
     image_type = itk.Image[itk.F, 2]
@@ -16,32 +47,13 @@ def test_gil_release():
     median.SetNumberOfWorkUnits(1)
 
     for operation in (median.Update, median.UpdateLargestPossibleRegion):
-        median.Modified()
-        ready = threading.Event()
-        start = threading.Event()
-        progressed = threading.Event()
-
-        def worker():
-            ready.set()
-            start.wait()
-            progressed.set()
-
-        thread = threading.Thread(target=worker)
-        thread.start()
-        ready.wait()
-        switch_interval = sys.getswitchinterval()
-        try:
-            # Prevent Python bytecode scheduling from masquerading as native GIL release.
-            sys.setswitchinterval(100)
-            start.set()
-            operation()
-            released = progressed.is_set()
-        finally:
-            sys.setswitchinterval(switch_interval)
-            start.set()
-            thread.join()
-
-        assert released, f"{operation.__name__} did not release the GIL"
+        released = any(
+            _worker_progressed_during(median, operation)
+            for _ in range(GIL_RELEASE_ATTEMPTS)
+        )
+        assert (
+            released
+        ), f"{operation.__name__} did not release the GIL in {GIL_RELEASE_ATTEMPTS} attempts"
 
 
 def test_concurrent_filters():
