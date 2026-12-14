@@ -45,14 +45,15 @@ jobs:
             exit 0
           fi
 
-          # PR code can rewrite the report, so say so and defuse @mentions.
+          # PR code can rewrite the report, so say so, defuse @mentions, and stop
+          # it from opening an HTML comment that would hide the note below.
           {
             echo "${MARKER}"
-            echo "_Produced by this PR's own workflow run, so the PR's changes can alter it._"
+            head -c 60000 perf-comment/report.md | sed -e 's/@/@\&#8203;/g' -e 's/<!--/\&lt;!--/g'
             echo
-            head -c 60000 perf-comment/report.md | sed 's/@/@\&#8203;/g'
+            echo "Produced by this PR's own [workflow run](${RUN_URL}), so the PR's changes can alter it."
             echo
-            echo "[Workflow run](${RUN_URL})"
+            echo "</details>"
           } > body.md
 
           COMMENT_ID=$(gh api --paginate "repos/${GH_REPO}/issues/${PR_NUMBER}/comments" \
