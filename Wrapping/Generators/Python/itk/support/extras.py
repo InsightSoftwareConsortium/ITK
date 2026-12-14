@@ -2622,16 +2622,18 @@ Supported input types:
         TypeError.__init__(self, msg)
 
 
-# install progress callback and custom completer if we are in ipython
-# interpreter
+# Install the completer only in a running IPython shell; importing IPython here is costly.
 try:
     import itkConfig
-    import IPython
+    import sys
 
-    if IPython.get_ipython():
-        IPython.get_ipython().Completer.matchers.insert(0, ipython_kw_matches)
+    _ipython_shell = (
+        sys.modules["IPython"].get_ipython() if "IPython" in sys.modules else None
+    )
+    if _ipython_shell:
+        _ipython_shell.Completer.matchers.insert(0, ipython_kw_matches)
     # some cleanup
-    del itkConfig, IPython
+    del itkConfig, sys, _ipython_shell
 except (ImportError, AttributeError):
     # fail silently
     pass
