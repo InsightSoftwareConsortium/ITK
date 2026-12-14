@@ -106,7 +106,7 @@ fi
 # Get the latest ITK git tag
 latest_git_tag=$(git ls-remote --tags \
 https://github.com/InsightSoftwareConsortium/ITK.git | \
-awk -F/ '{ print $3 }' | grep -E -v 'a0|b0|rc|}' | \
+awk -F/ '{ print $3 }' | grep -E -v 'a0|b0|rc|\^\{\}' | \
 sort -n - | tail -n1)
 
 # Azure pipeline CI file
@@ -124,7 +124,7 @@ rm "${azure_pipelines_ci_filename}.bak"
 # Get the latest ITK Python git tag
 latest_git_tag=$(git ls-remote --tags \
 https://github.com/InsightSoftwareConsortium/ITKPythonBuilds.git | \
-awk -F/ '{ print $3 }' | grep -E -v 'a0|b0|rc|}' | \
+awk -F/ '{ print $3 }' | grep -E -v 'a0|b0|rc|\^\{\}' | \
 sort -n - | tail -n1)
 
 python_git_tag_label='ITKPythonGitTag: '
