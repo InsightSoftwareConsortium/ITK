@@ -55,21 +55,25 @@ def file_node(children):
     return cid_bytes(DAG_PB, block), tsize, filesize
 
 
-def file_cid(path: str) -> str:
+def stream_cid(stream) -> str:
     level = []
-    with open(path, "rb") as f:
-        while True:
-            chunk = f.read(CHUNK_SIZE)
-            if not chunk and level:
-                break
-            level.append((cid_bytes(RAW, chunk), len(chunk), len(chunk)))
-            if not chunk:
-                break
+    while True:
+        chunk = stream.read(CHUNK_SIZE)
+        if not chunk and level:
+            break
+        level.append((cid_bytes(RAW, chunk), len(chunk), len(chunk)))
+        if not chunk:
+            break
     while len(level) > 1:
         level = [
             file_node(level[i : i + MAX_LINKS]) for i in range(0, len(level), MAX_LINKS)
         ]
     return "b" + base64.b32encode(level[0][0]).decode("ascii").lower().rstrip("=")
+
+
+def file_cid(path: str) -> str:
+    with open(path, "rb") as f:
+        return stream_cid(f)
 
 
 if __name__ == "__main__":
