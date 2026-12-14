@@ -953,14 +953,6 @@ This should include
 2. Python packages
 3. Python builds
 
-Update the testing data cache used for CI testing
--------------------------------------------------
-
-In the *ITK/Testing/ContinuousIntegration* Azure Pipelines continuous
-integration testing configuration script. Update the `ExternalDataVersion` to
-point to data archive for the most recently created release. Commit and create
-a PR.
-
 Update the Website
 ------------------
 
