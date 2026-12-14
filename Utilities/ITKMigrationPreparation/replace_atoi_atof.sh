@@ -58,7 +58,7 @@ for ff in $(cat /tmp/atoi_files.list); do
   sed -i "" 's/ atoi *(/ std::stoi(/g' $ff
 done
 
-git grep  -l "\<atof\> *(" |grep -E "(.cxx|.cpp|.cc|.h|.hxx|.hpp|.txx)" > /tmp/atoi_files.list
+git grep  -l "\<atof\> *(" |grep -E "(.cxx|.cpp|.cc|.h|.hxx|.hpp|.txx)" > /tmp/atof_files.list
 for ff in $(cat /tmp/atof_files.list); do
   sed -i "" 's/ atof *(/ std::stod(/g' $ff
 done
