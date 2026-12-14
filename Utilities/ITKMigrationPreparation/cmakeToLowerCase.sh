@@ -26,7 +26,7 @@
 #%         Print this help and exit.
 #%
 #% IMPLEMENTATION
-#%     Requires git, cmake, and GNU sed installed as gsed. The list of
+#%     Requires git, cmake, and GNU sed (gsed on macOS). The list of
 #%     command names comes from the cmake found on PATH. Run from the top of
 #%     the git work tree to cover every file.
 #%
@@ -50,6 +50,12 @@
 #%         A manual vim-based method for the same conversion.
 #%     Utilities/ITKMigrationPreparation/cmakeRemoveBlockEndCruft.sh:
 #%         Empty the arguments of CMake block-end commands.
+
+if [ "$(uname -s)" = "Darwin" ]; then
+  SEDBIN=gsed
+else
+  SEDBIN=sed
+fi
 
 usage() {
   sed -n 's/^#% \{0,1\}//p' "${BASH_SOURCE[0]}"
@@ -80,7 +86,7 @@ cmake --help-command-list \
     echo 's/\b'"$(echo $c | tr '[:lower:]' '[:upper:]')"'\(\s*\)(/'"$c"'\1(/g'
   done >convert.sed \
 && git ls-files -z -- bootstrap '*.cmake' '*.cmake.in' '*CMakeLists.txt' '*.wrap' \
-   | xargs -0 gsed -i -f convert.sed \
+   | xargs -0 "${SEDBIN}" -i -f convert.sed \
 && rm convert.sed
 
 git add -A && git commit --file ${CMTMSG}

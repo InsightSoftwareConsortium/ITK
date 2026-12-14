@@ -53,8 +53,8 @@
 #%
 #% IMPLEMENTATION
 #%     Needs network access to github.com (git ls-remote of the ITK and
-#%     ITKPythonBuilds repositories), GNU grep (for -P), and bash 4.2 or
-#%     later. Nothing is committed.
+#%     ITKPythonBuilds repositories) and bash 4.2 or later. Nothing is
+#%     committed.
 #%
 #% EXAMPLES
 #%     UpdateRequiredITKVersionInRemoteModules.sh azure-pipelines.yml \
@@ -142,10 +142,10 @@ rm "${azure_pipelines_ci_filename}.bak"
 # Strip the "v" prefix
 latest_git_tag=${latest_git_tag:1}
 
-git_install_req_tag_label='\install_requires=\['
+git_install_req_tag_label='install_requires=\['
 
 # Read the ITK install requirement git tag information
-git_install_req_tag_str=($(grep -A1 -P ${git_install_req_tag_label}$ $python_setup_filename))
+git_install_req_tag_str=($(grep -A1 -E ${git_install_req_tag_label}$ $python_setup_filename))
 git_install_req_tag=${git_install_req_tag_str[1]}
 
 git_install_req_tag_arr=($(echo $git_install_req_tag | tr "=" " "))
@@ -158,7 +158,7 @@ rm "${python_setup_filename}.bak"
 pckg_version_label='version'
 
 # Read the module Python package version tag information
-pckg_version_tag_str=($(grep -A1 -P ${pckg_version_label} $python_setup_filename))
+pckg_version_tag_str=($(grep -A1 -E ${pckg_version_label} $python_setup_filename))
 
 # Strip the ending comma
 pckg_version_tag_str=${pckg_version_tag_str::-1}

@@ -47,8 +47,8 @@
 #%
 #% IMPLEMENTATION
 #%     Run from the root of the remote module checkout. The search includes
-#%     hidden directories such as .git and .github. The script needs GNU
-#%     sed, because it calls sed -i -r without a backup suffix.
+#%     hidden directories such as .git and .github. The script works with
+#%     GNU sed and BSD (macOS) sed.
 #%
 #% EXAMPLES
 #%     cd ITKMyModule && ../ITK/Utilities/Maintenance/BumpITKVersionInCI.sh
@@ -83,9 +83,12 @@ echo $itkWheelTag
 # - Deprecate all python versions less than 3.11
 # - make packages for python 3.11 and python 3.12 (no sabi) to be compatible with VTKGlue module
 # - Bug fix for PATH string in Windows builds
+sed_inplace=(-i)
+sed --version >/dev/null 2>&1 || sed_inplace=(-i '')
+
 find . -type f | \
-    fgrep ".yml" | \
-    tr \\n \\0 | xargs -0 sed -i -r \
+    grep -F ".yml" | \
+    tr \\n \\0 | LC_ALL=C xargs -0 sed "${sed_inplace[@]}" -E \
 	-e "s#itk-git-tag: .*#itk-git-tag: \"$itkGitTag\"#g" \
 	-e "s#- itk-python-git-tag: .*#- itk-python-git-tag: \"$itkWheelTag\"#g" \
 	-e "s#itk-wheel-tag: .*#itk-wheel-tag: \"$itkWheelTag\"#g" \

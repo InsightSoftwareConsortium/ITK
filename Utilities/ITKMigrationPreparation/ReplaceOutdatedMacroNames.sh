@@ -25,9 +25,7 @@
 #%         Print this help and exit.
 #%
 #% IMPLEMENTATION
-#%     Requires git and sed. The script calls sed -i with an empty argument
-#%     in the BSD style; GNU sed still edits the files but reports that it
-#%     cannot read a file with an empty name.
+#%     Requires git and sed (GNU or BSD).
 #%
 #%     Replacement is plain text with no word boundaries, so longer names
 #%     that contain a macro name are changed too. Because ITK_NOEXCEPT is
@@ -45,6 +43,9 @@
 #% SEE ALSO
 #%     Documentation/docs/contributing/script_documentation.md:
 #%         How these help sections are written.
+
+sed_inplace=(-i)
+sed --version >/dev/null 2>&1 || sed_inplace=(-i '')
 
 usage() {
   sed -n 's/^#% \{0,1\}//p' "${BASH_SOURCE[0]}"
@@ -65,17 +66,17 @@ newstring="$2"
 # NOTE: Skip processing this file
 # NOTE: Skip processing the Migration directory in ITK
 git grep -l "${oldstring}" | \
-  fgrep -v ReplaceOutdatedMacroNames.sh | \
-  fgrep -v Migration | \
-  fgrep -v itk_compiler_detection.h | fgrep -v CMakeLists.txt |fgrep -v .cmake | \
-  xargs sed -i '' -e "s/${oldstring}/${newstring}/g"
+  grep -F -v ReplaceOutdatedMacroNames.sh | \
+  grep -F -v Migration | \
+  grep -F -v itk_compiler_detection.h | grep -F -v CMakeLists.txt |grep -F -v .cmake | \
+  xargs sed "${sed_inplace[@]}" -e "s/${oldstring}/${newstring}/g"
 
 git add -A
 git commit -m"COMP:  Use C++11 ${newstring} directly
 
 git grep -l \"${oldstring}\" | \
-  fgrep -v itk_compiler_detection.h | fgrep -v CMakeLists.txt |fgrep -v .cmake | \
-  xargs sed -i '' -e \"s/${oldstring}/${newstring}/g\"
+  grep -F -v itk_compiler_detection.h | grep -F -v CMakeLists.txt |grep -F -v .cmake | \
+  xargs sed -i -e \"s/${oldstring}/${newstring}/g\"
 "
 
 echo "WARNING:  This script is not intended to be bullet-proof."

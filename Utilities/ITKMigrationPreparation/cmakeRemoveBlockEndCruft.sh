@@ -26,7 +26,7 @@
 #%         Print this help and exit.
 #%
 #% IMPLEMENTATION
-#%     Requires git and GNU sed installed as gsed. Run from the top of the
+#%     Requires git and GNU sed (gsed on macOS). Run from the top of the
 #%     git work tree to cover every file.
 #%
 #%     The match runs to the last closing parenthesis on the line, so a
@@ -48,6 +48,12 @@
 #%         How these help sections are written.
 #%     Utilities/ITKMigrationPreparation/cmakeToLowerCase.sh:
 #%         Convert CMake commands to lower case.
+
+if [ "$(uname -s)" = "Darwin" ]; then
+  SEDBIN=gsed
+else
+  SEDBIN=sed
+fi
 
 usage() {
   sed -n 's/^#% \{0,1\}//p' "${BASH_SOURCE[0]}"
@@ -78,10 +84,10 @@ for c in else endif endforeach endfunction endmacro endwhile; do
     echo 's/\b'"$c"'\(\s*\)(.\+)/'"$c"'\1()/'
 done >convert.sed \
 && git ls-files -z -- bootstrap '*.cmake' '*.cmake.in' '*CMakeLists.txt' '*.wrap' \
-   | xargs -0 gsed -i -f convert.sed \
+   | xargs -0 "${SEDBIN}" -i -f convert.sed \
 && rm convert.sed
 
-#   | fgrep  -V '^(thirdparty|Utilities/cm|Source/kwsys/)' \
-#   | fgrep  -V 'Tests/CMakeTests/While-Endwhile-' \
+#   | grep -E -v '^(thirdparty|Utilities/cm|Source/kwsys/)' \
+#   | grep -F -v 'Tests/CMakeTests/While-Endwhile-' \
 
 git add -A && git commit --file ${CMTMSG}

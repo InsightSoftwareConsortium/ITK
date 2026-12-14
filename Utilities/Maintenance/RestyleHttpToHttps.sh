@@ -39,8 +39,8 @@
 #%         Print this help and exit.
 #%
 #% IMPLEMENTATION
-#%     Needs GNU sed (for sed -i -r). Every regular file is passed to sed,
-#%     binary files included. File names containing newlines are not
+#%     Works with GNU sed and BSD (macOS) sed. Every regular file is passed
+#%     to sed, binary files included. File names containing newlines are not
 #%     handled.
 #%
 #% EXAMPLES
@@ -64,9 +64,12 @@ case "${1-}" in
     ;;
 esac
 
+sed_inplace=(-i)
+sed --version >/dev/null 2>&1 || sed_inplace=(-i '')
+
 find . -type f | \
-    fgrep -v sed-commands | fgrep -v .git/ | fgrep -v ThirdParty | \
-    tr \\n \\0 | xargs -0 sed -i -r \
+    grep -F -v sed-commands | grep -F -v .git/ | grep -F -v ThirdParty | \
+    tr \\n \\0 | LC_ALL=C xargs -0 sed "${sed_inplace[@]}" -E \
     -e 's#http://a11yproject.com#https://a11yproject.com#g' \
     -e 's#http://about.gitlab.com#https://about.gitlab.com#g' \
     -e 's#http://akrzemi1.wordpress.com#https://akrzemi1.wordpress.com#g' \

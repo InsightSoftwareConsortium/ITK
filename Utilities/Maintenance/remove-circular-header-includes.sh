@@ -20,7 +20,8 @@
 #%         Print this help and exit.
 #%
 #% IMPLEMENTATION
-#%     Requires GNU sed. Edits are not staged or committed.
+#%     Works with GNU sed and BSD (macOS) sed. Edits are not staged or
+#%     committed.
 #%
 #%     The match is loose: a deleted line is any line containing #include
 #%     followed later by the header name and one more character, and the
@@ -58,8 +59,11 @@ if [ ! -d "${SRC_DIR}" ]; then
 fi
 
 
+sed_inplace=(-i)
+sed --version >/dev/null 2>&1 || sed_inplace=(-i '')
+
 for hdr_imp in $(find "${SRC_DIR}" -name "*.hxx" |grep -F -v ThirdParty ); do
   hdr_imp_base=$(basename "${hdr_imp}")
   hdr_base=${hdr_imp_base//.hxx/.h}
-  sed -i "/ *#include.*${hdr_base}./d" "${hdr_imp}"
+  sed "${sed_inplace[@]}" "/ *#include.*${hdr_base}./d" "${hdr_imp}"
 done

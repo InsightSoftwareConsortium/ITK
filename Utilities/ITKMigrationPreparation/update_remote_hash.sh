@@ -33,7 +33,7 @@
 #%         Print this help and exit.
 #%
 #% IMPLEMENTATION
-#%     Requires git, GNU sed, network access to the module's repository, push
+#%     Requires git, sed (GNU or BSD), network access to the module's repository, push
 #%     rights to its origin, and the hub command authenticated with GitHub.
 #%
 #%     Run from the directory that holds REMOTE_FILE and pass the bare file
@@ -58,6 +58,9 @@
 #%     Utilities/Maintenance/UpdateRemoteModules.sh:
 #%         Update the GIT_TAG of every remote module, or with -ongreen, of
 #%         each remote module whose CI passes.
+
+sed_inplace=(-i)
+sed --version >/dev/null 2>&1 || sed_inplace=(-i '')
 
 usage() {
   sed -n 's/^#% \{0,1\}//p' "${BASH_SOURCE[0]}"
@@ -103,7 +106,7 @@ pushd ${remoteCache}
 git fetch origin
 git rebase origin/main
 HEAD_HASH=$(git rev-parse --verify HEAD)
-sed -i"" "s/GIT_TAG .*/GIT_TAG ${HEAD_HASH}/g" ../${remoteFile}
+sed "${sed_inplace[@]}" "s/GIT_TAG .*/GIT_TAG ${HEAD_HASH}/g" ../${remoteFile}
 MASTER_HASH=$(git rev-parse --verify origin/main)
 if [[ "${HEAD_HASH}" != "${MASTER_HASH}" ]]; then
     CURR_BRANCH=$(git rev-parse --abbrev-ref HEAD)
