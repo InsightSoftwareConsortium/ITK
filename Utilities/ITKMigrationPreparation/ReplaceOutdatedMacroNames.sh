@@ -65,16 +65,16 @@ newstring="$2"
 # NOTE: Skip processing this file
 # NOTE: Skip processing the Migration directory in ITK
 git grep -l "${oldstring}" | \
-  fgrep -v ReplaceOutdatedMacroNames.sh | \
-  fgrep -v Migration | \
-  fgrep -v itk_compiler_detection.h | fgrep -v CMakeLists.txt |fgrep -v .cmake | \
+  grep -F -v ReplaceOutdatedMacroNames.sh | \
+  grep -F -v Migration | \
+  grep -F -v itk_compiler_detection.h | grep -F -v CMakeLists.txt |grep -F -v .cmake | \
   xargs sed -i '' -e "s/${oldstring}/${newstring}/g"
 
 git add -A
 git commit -m"COMP:  Use C++11 ${newstring} directly
 
 git grep -l \"${oldstring}\" | \
-  fgrep -v itk_compiler_detection.h | fgrep -v CMakeLists.txt |fgrep -v .cmake | \
+  grep -F -v itk_compiler_detection.h | grep -F -v CMakeLists.txt |grep -F -v .cmake | \
   xargs sed -i '' -e \"s/${oldstring}/${newstring}/g\"
 "
 

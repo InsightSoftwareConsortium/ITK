@@ -56,9 +56,9 @@ for i in $(find ${MODULES_DIR} -type f -name "*[.hxx|.h|.cxx]" ); do
   if [ $? -ne 0 ]; then
     echo "$i" ;
   fi;
-done|fgrep -v ThirdParty
+done|grep -F -v ThirdParty
 
 ##
-## for i in $(ls -d $(pwd)/Modules/* |fgrep -v ThirdParty) ; do
+## for i in $(ls -d $(pwd)/Modules/* |grep -F -v ThirdParty) ; do
 ##  python Utilities/Maintenance/UpdateCopyrightStatementsInITK.py $i;
 ## done

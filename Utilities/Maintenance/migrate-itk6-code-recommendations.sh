@@ -255,8 +255,8 @@ and 'ImagePointCoordRepType', respectively.
 gh pr create
 fi
 
-git branch -v |fgrep use-new-dissallow-copy-and-move:use-new-dissallow-copy-and-move && git push -f --set-upstream origin use-new-dissallow-copy-and-move:use-new-dissallow-copy-and-move
-git branch -v |fgrep update-to-new-macros:update-to-new-macros                       && git push -f --set-upstream origin update-to-new-macros:update-to-new-macros
-git branch -v |fgrep replace-itkstaticconstmacro-with-constexpr                      && git push -f --set-upstream origin replace-itkstaticconstmacro-with-constexpr
-git branch -v |fgrep replace_ITKv5_CONST-with-const                                  && git push -f --set-upstream origin replace_ITKv5_CONST-with-const
-git branch -v |fgrep use-CoordinateType                                              && git push -f --set-upstream origin use-CoordinateType
+git branch -v |grep -F use-new-dissallow-copy-and-move:use-new-dissallow-copy-and-move && git push -f --set-upstream origin use-new-dissallow-copy-and-move:use-new-dissallow-copy-and-move
+git branch -v |grep -F update-to-new-macros:update-to-new-macros                       && git push -f --set-upstream origin update-to-new-macros:update-to-new-macros
+git branch -v |grep -F replace-itkstaticconstmacro-with-constexpr                      && git push -f --set-upstream origin replace-itkstaticconstmacro-with-constexpr
+git branch -v |grep -F replace_ITKv5_CONST-with-const                                  && git push -f --set-upstream origin replace_ITKv5_CONST-with-const
+git branch -v |grep -F use-CoordinateType                                              && git push -f --set-upstream origin use-CoordinateType

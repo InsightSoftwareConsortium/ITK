@@ -65,7 +65,7 @@ case "${1-}" in
 esac
 
 find . -type f | \
-    fgrep -v sed-commands | fgrep -v .git/ | fgrep -v ThirdParty | \
+    grep -F -v sed-commands | grep -F -v .git/ | grep -F -v ThirdParty | \
     tr \\n \\0 | xargs -0 sed -i -r \
     -e 's#http://a11yproject.com#https://a11yproject.com#g' \
     -e 's#http://about.gitlab.com#https://about.gitlab.com#g' \

@@ -81,7 +81,7 @@ done >convert.sed \
    | xargs -0 gsed -i -f convert.sed \
 && rm convert.sed
 
-#   | fgrep  -V '^(thirdparty|Utilities/cm|Source/kwsys/)' \
-#   | fgrep  -V 'Tests/CMakeTests/While-Endwhile-' \
+#   | grep -E -v '^(thirdparty|Utilities/cm|Source/kwsys/)' \
+#   | grep -F -v 'Tests/CMakeTests/While-Endwhile-' \
 
 git add -A && git commit --file ${CMTMSG}

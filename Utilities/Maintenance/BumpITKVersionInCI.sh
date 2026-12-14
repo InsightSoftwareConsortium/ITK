@@ -84,7 +84,7 @@ echo $itkWheelTag
 # - make packages for python 3.11 and python 3.12 (no sabi) to be compatible with VTKGlue module
 # - Bug fix for PATH string in Windows builds
 find . -type f | \
-    fgrep ".yml" | \
+    grep -F ".yml" | \
     tr \\n \\0 | xargs -0 sed -i -r \
 	-e "s#itk-git-tag: .*#itk-git-tag: \"$itkGitTag\"#g" \
 	-e "s#- itk-python-git-tag: .*#- itk-python-git-tag: \"$itkWheelTag\"#g" \
