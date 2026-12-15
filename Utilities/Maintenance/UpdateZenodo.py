@@ -46,7 +46,7 @@ if __name__ == "__main__":
         decommify(creator["name"]): creator for creator in zenodo.get("creators", [])
     }
 
-    shortlog = run(["git", "shortlog", "-ns"], stdout=PIPE)
+    shortlog = run(["git", "shortlog", "-ns", "HEAD"], stdout=PIPE)
     commit_counts = dict(
         line.split("\t", 1)[::-1]
         for line in shortlog.stdout.decode().split("\n")
