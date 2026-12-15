@@ -142,7 +142,17 @@ macro(itk_end_wrap_module)
 
   set(WRAPPING_CONFIG_WORKING_DIR "${ITK_DIR}/Wrapping/WorkingDirectory")
   list(LENGTH i_files number_interface_files)
+  # igenerator.py lists in this file the other modules providing the types used
+  # by the wrapping of this module. They replace WRAPPER_LIBRARY_DEPENDS in the
+  # Python dependencies of the module. A module without interface files keeps
+  # WRAPPER_LIBRARY_DEPENDS.
+  set(
+    _used_modules_file
+    "${WRAPPER_MASTER_INDEX_OUTPUT_DIR}/${WRAPPER_LIBRARY_NAME}.used_modules"
+  )
+  set(_minimal_python_depends OFF)
   if(number_interface_files GREATER 0)
+    set(_minimal_python_depends ON)
     file(MAKE_DIRECTORY "${WRAPPING_CONFIG_WORKING_DIR}")
 
     # NOTE:  snake_case_config_file is both an input and an output to this command.
@@ -166,6 +176,7 @@ macro(itk_end_wrap_module)
     list(APPEND igenerator_outputs "${typedef_files}") # Typedefs/<class>SwigInterface.h
     list(APPEND igenerator_outputs "${idx_files}") # Typedefs/<class>.idx
     list(APPEND igenerator_outputs "${snake_case_config_file}") # Generators/Python/itk/Configuration/<module>_snake_case.py
+    list(APPEND igenerator_outputs "${_used_modules_file}") # Typedefs/<module>.used_modules
     if(CMAKE_GENERATOR STREQUAL "Ninja")
       # Ninja generator requires byproduct for correct dependency handling
       # See https://cmake.org/cmake/help/latest/policy/CMP0058.html
@@ -184,8 +195,9 @@ macro(itk_end_wrap_module)
         ${Python3_EXECUTABLE} ${IGENERATOR} ${mdx_opts} ${swig_libs} -w1 -w3
         -w51 -w52 -w53 -w54 -A protected -A private -p ${PYGCCXML_DIR} -g
         ${CASTXML_EXECUTABLE} --snake-case-file "${snake_case_config_file}"
-        --interface-output-dir "${WRAPPER_MASTER_INDEX_OUTPUT_DIR}"
-        --library-output-dir "${WRAPPER_LIBRARY_OUTPUT_DIR}" --submodule-order
+        --used-modules-file "${_used_modules_file}" --interface-output-dir
+        "${WRAPPER_MASTER_INDEX_OUTPUT_DIR}" --library-output-dir
+        "${WRAPPER_LIBRARY_OUTPUT_DIR}" --submodule-order
         "${THIS_MODULE_SUBMODULE_ORDER}" --pyi_index_list
         "${ITK_PYI_INDEX_FILES}" --pyi_dir "${ITK_STUB_DIR}" --pkl_dir
         "${ITK_PKL_DIR}"
@@ -287,19 +299,105 @@ macro(itk_end_wrap_module)
   # first build the dependency list
   set(ITK_WRAP_PYTHON_CONFIGURATION_DEPENDS "")
 
-  foreach(dep ${WRAPPER_LIBRARY_DEPENDS})
-    string(PREPEND ITK_WRAP_PYTHON_CONFIGURATION_DEPENDS "'${dep}', ")
-    string(PREPEND ITK_WRAP_PYTHON_LIBRARY_IMPORTS "import itk.${dep}Python\n")
-  endforeach()
+  # Transitive DEPENDS of the module, from ITK_MODULE_<module>_DEPENDS in ITK
+  # and from the exported <module>_DEPENDS in external projects.
+  set(_module_depends_closure "")
+  set(_modules_to_visit ${ITK_MODULE_${WRAPPER_LIBRARY_NAME}_DEPENDS})
+  while(_modules_to_visit)
+    list(POP_FRONT _modules_to_visit _module)
+    if(NOT _module IN_LIST _module_depends_closure)
+      list(APPEND _module_depends_closure ${_module})
+      if(DEFINED ITK_MODULE_${_module}_DEPENDS)
+        list(APPEND _modules_to_visit ${ITK_MODULE_${_module}_DEPENDS})
+      else()
+        list(APPEND _modules_to_visit ${${_module}_DEPENDS})
+      endif()
+    endif()
+  endwhile()
 
-  # ITKPyBase is always included, excepted ITKPyBase itself
-  if(NOT "${WRAPPER_LIBRARY_NAME}" STREQUAL "ITKPyBase")
-    string(PREPEND ITK_WRAP_PYTHON_CONFIGURATION_DEPENDS "'ITKPyBase', ")
+  # Restricting WRAPPER_LIBRARY_RUNTIME_DEPENDS to the dependencies of the
+  # module keeps the Python dependency graph acyclic, which
+  # itk_load_swig_module requires.
+  foreach(dep IN LISTS WRAPPER_LIBRARY_RUNTIME_DEPENDS)
+    if(NOT dep IN_LIST _module_depends_closure)
+      message(
+        FATAL_ERROR
+        "WRAPPER_LIBRARY_RUNTIME_DEPENDS of ${WRAPPER_LIBRARY_NAME} lists ${dep}, "
+        "which is not in the DEPENDS of ${WRAPPER_LIBRARY_NAME} or of its dependencies."
+      )
+    endif()
+  endforeach()
+  intersection(
+    _wrapped_runtime_depends
+    "${WRAPPER_LIBRARY_RUNTIME_DEPENDS}"
+    "${WRAP_ITK_MODULES}"
+  )
+
+  if(_minimal_python_depends)
+    # Placeholders replaced at build time by configure_module_depends.py, once
+    # igenerator.py has listed the modules used by the wrapping. ITKPyBase is
+    # added by the script.
+    set(
+      ITK_WRAP_PYTHON_CONFIGURATION_DEPENDS
+      "__ITK_WRAP_PYTHON_CONFIGURATION_DEPENDS__"
+    )
     string(
       PREPEND
       ITK_WRAP_PYTHON_LIBRARY_IMPORTS
-      "import itk.ITKPyBasePython\n"
+      "__ITK_WRAP_PYTHON_DEPENDS_IMPORTS__\n"
     )
+
+    # Dependencies required at run time and not by the types of the wrapping:
+    # those listed by the module and, among its transitive DEPENDS, those whose
+    # factories the C++ code may rely on. The latter are the modules declaring
+    # FACTORY_NAMES and the modules whose loading registers factories in Python
+    # (needed_factories in itk/support/base.py).
+    set(
+      _factory_base_modules
+      ITKIOImageBase
+      ITKIOMeshBase
+      ITKIOTransformBase
+      ITKFFT
+    )
+    set(_factory_modules "")
+    foreach(dep IN LISTS _module_depends_closure)
+      if(dep IN_LIST _factory_base_modules)
+        list(APPEND _factory_modules ${dep})
+      elseif(ITK_MODULE_${dep}_FACTORY_NAMES OR ${dep}_FACTORY_NAMES)
+        list(APPEND _factory_modules ${dep})
+      endif()
+    endforeach()
+    intersection(
+      _wrapped_factory_modules
+      "${_factory_modules}"
+      "${WRAP_ITK_MODULES}"
+    )
+    set(
+      _runtime_python_depends
+      ${_wrapped_runtime_depends}
+      ${_wrapped_factory_modules}
+    )
+  else()
+    foreach(dep ${WRAPPER_LIBRARY_DEPENDS} ${_wrapped_runtime_depends})
+      string(PREPEND ITK_WRAP_PYTHON_CONFIGURATION_DEPENDS "'${dep}', ")
+      string(
+        PREPEND
+        ITK_WRAP_PYTHON_LIBRARY_IMPORTS
+        "import itk.${dep}Python\n"
+      )
+    endforeach()
+  endif()
+
+  # ITKPyBase is always included, excepted ITKPyBase itself
+  if(NOT "${WRAPPER_LIBRARY_NAME}" STREQUAL "ITKPyBase")
+    if(NOT _minimal_python_depends)
+      string(PREPEND ITK_WRAP_PYTHON_CONFIGURATION_DEPENDS "'ITKPyBase', ")
+      string(
+        PREPEND
+        ITK_WRAP_PYTHON_LIBRARY_IMPORTS
+        "import itk.ITKPyBasePython\n"
+      )
+    endif()
     set(
       ITK_WRAP_PYTHON_SNAKE_CASE
       "${ITK_WRAP_PYTHON_ROOT_BINARY_DIR}/itk/Configuration/${WRAPPER_LIBRARY_NAME}_snake_case.py"
@@ -325,9 +423,24 @@ macro(itk_end_wrap_module)
 
   # and create the file, with the var ITK_WRAP_PYTHON_CONFIGURATION_TEMPLATES and
   # ITK_WRAP_PYTHON_CONFIGURATION_DEPENDS created earlier
+  set(
+    _python_ext_file
+    "${WRAPPER_MASTER_INDEX_OUTPUT_DIR}/python/${WRAPPER_LIBRARY_NAME}_ext.i"
+  )
+  if(_minimal_python_depends)
+    set(_python_config_file "${ITK_WRAP_PYTHON_LIBRARY_CONFIG_FILE}")
+    set(
+      _python_config_configured_file
+      "${WRAPPER_MASTER_INDEX_OUTPUT_DIR}/python/${WRAPPER_LIBRARY_NAME}Config.py.in"
+    )
+    set(_python_ext_configured_file "${_python_ext_file}.in")
+  else()
+    set(_python_config_configured_file "${ITK_WRAP_PYTHON_LIBRARY_CONFIG_FILE}")
+    set(_python_ext_configured_file "${_python_ext_file}")
+  endif()
   configure_file(
     "${ITK_WRAP_PYTHON_SOURCE_DIR}/itk/support/ModuleConfig.py.in"
-    "${ITK_WRAP_PYTHON_LIBRARY_CONFIG_FILE}"
+    "${_python_config_configured_file}"
     @ONLY
   )
   unset(ITK_WRAP_PYTHON_CONFIGURATION_PREAMBLE)
@@ -431,9 +544,62 @@ ${DO_NOT_WAIT_FOR_THREADS_CALLS}
   # ITK_WRAP_PYTHON_GLOBAL_TIMESTAMP_CALLS, ITK_WRAP_PYTHON_GLOBAL_TIMESTAMP_DECLS
   configure_file(
     "${ITK_WRAP_PYTHON_SOURCE_DIR}/main_module_ext.i.in"
-    "${WRAPPER_MASTER_INDEX_OUTPUT_DIR}/python/${WRAPPER_LIBRARY_NAME}_ext.i"
+    "${_python_ext_configured_file}"
     @ONLY
   )
+
+  if(_minimal_python_depends)
+    # Makefile generators rerun a command when an input changes, not its command
+    # line: this file, rewritten only on a change, carries the run-time list.
+    set(
+      _runtime_depends_file
+      "${CMAKE_CURRENT_BINARY_DIR}/${WRAPPER_LIBRARY_NAME}.runtime_depends"
+    )
+    file(
+      CONFIGURE
+      OUTPUT "${_runtime_depends_file}"
+      CONTENT "@_runtime_python_depends@\n"
+      @ONLY
+    )
+    # Write the Python dependencies of the module in its configuration file and
+    # in its SWIG extension file, which the SWIG command of the module depends on.
+    add_custom_command(
+      OUTPUT
+        "${_python_config_file}"
+        "${_python_ext_file}"
+      COMMAND
+        ${Python3_EXECUTABLE}
+        "${ITK_WRAP_PYTHON_SOURCE_DIR}/configure_module_depends.py" --module
+        "${WRAPPER_LIBRARY_NAME}" --used-modules-file "${_used_modules_file}"
+        "--runtime-depends=${_runtime_python_depends}" --config-in
+        "${_python_config_configured_file}" --config-out
+        "${_python_config_file}" --ext-in "${_python_ext_configured_file}"
+        --ext-out "${_python_ext_file}"
+      DEPENDS
+        "${ITK_WRAP_PYTHON_SOURCE_DIR}/configure_module_depends.py"
+        "${_used_modules_file}"
+        "${_runtime_depends_file}"
+        "${_python_config_configured_file}"
+        "${_python_ext_configured_file}"
+      COMMENT "Write the Python dependencies of ${WRAPPER_LIBRARY_NAME}"
+      VERBATIM
+    )
+  endif()
+  unset(_python_config_file)
+  unset(_python_config_configured_file)
+  unset(_python_ext_file)
+  unset(_python_ext_configured_file)
+  unset(_runtime_python_depends)
+  unset(_runtime_depends_file)
+  unset(_module_depends_closure)
+  unset(_modules_to_visit)
+  unset(_module)
+  unset(_wrapped_runtime_depends)
+  unset(_factory_base_modules)
+  unset(_factory_modules)
+  unset(_wrapped_factory_modules)
+  unset(_used_modules_file)
+  unset(_minimal_python_depends)
 
   unset(ITK_WRAP_PYTHON_LIBRARY_DECLS)
   unset(ITK_WRAP_PYTHON_LIBRARY_CALLS)

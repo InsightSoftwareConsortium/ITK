@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: Python loads only the modules used by the wrapping of a module
+
+summary: |
+  A wrapped module now loads in Python only the modules providing the types
+  of its wrapping and the modules registering factories among its
+  dependencies, instead of every wrapped module of its `DEPENDS`. Code
+  accessing classes through `itk.<Class>` is unaffected.
+
+details: |
+  The `depends` tuple of `<Module>Config.py` and the imports of
+  `itk.<Module>Python` are computed at build time from the types used by the
+  wrapping of the module, plus the modules of its transitive `DEPENDS` that
+  declare `FACTORY_NAMES` or whose loading registers factories in Python
+  (`ITKIOImageBase`, `ITKIOMeshBase`, `ITKIOTransformBase` and `ITKFFT`).
+  Lazy loading still loads the module of a class on first access to
+  `itk.<Class>`, so most code sees no change. Python code that imports
+  `itk.<Module>Python` directly and then uses classes of modules this module
+  used to load transitively finds them missing. Remote modules that need such
+  a module loaded with theirs, although their wrapping does not use its
+  types, list it in the new `WRAPPER_LIBRARY_RUNTIME_DEPENDS` variable. It
+  must be in the transitive `DEPENDS` of the module.
+
+actions:
+  - Access ITK classes through `itk.<Class>` rather than through the module
+    namespace of another module.
+  - In the wrapping of a remote module, set `WRAPPER_LIBRARY_RUNTIME_DEPENDS`
+    after `itk_wrap_module()` to the modules its Python code needs loaded
+    without using their types.
+
+categories:
+  - Performance
+
+environment:
+  - python
+  - wrapping
+
+impact: low
+
+pr: 7338
+
+examples:
+  - language: cmake
+    before: |
+      itk_wrap_module(MyModule)
+    after: |
+      itk_wrap_module(MyModule)
+      set(WRAPPER_LIBRARY_RUNTIME_DEPENDS ITKBridgeNumPy)
