@@ -51,12 +51,14 @@ if(NOT ITK_FORBID_DOWNLOADS)
     ExternalData_URL_TEMPLATES
     # Data published on GitHub Pages
     "https://insightsoftwareconsortium.github.io/ITKTestingData/%(algo)/%(hash)"
+    # Data published in the Hugging Face ITKData dataset
+    "https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/%(algo)/%(hash)"
     # Local IPFS gateway
     "http://127.0.0.1:8080/ipfs/%(hash)"
     # Filebase gateway
     "https://ipfs.filebase.io/ipfs/%(hash)"
-    # Gateway for data pinned on pinata
-    "https://gateway.pinata.cloud/ipfs/%(hash)"
+    # ITKData root pinned on Pinata, whose gateway serves only paths under a pinned root
+    "https://itk.mypinata.cloud/ipfs/bafybeif6yrnc3iyafs2bog7k7msng5g2e6qaavqnhcrydzftl5bweo4efy/Objects/%(algo)/%(hash)"
     # Data published on Girder
     "https://data.kitware.com:443/api/v1/file/hashsum/%(algo)/%(hash)/download"
     # Data published by developers using git-gerrit-push.

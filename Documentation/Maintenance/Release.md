@@ -216,10 +216,18 @@ Archive ExternalData
 More background on the testing data can be found in the
 [Contributing Upload Binary Data](../docs/contributing/upload_binary_data.md) documentation.
 
-The following steps archive data for release on various resources. Both
-[datalad] and [@web3-storage/w3cli] should be installed locally. And the [kubo]
-`ipfs` cli. It is recommended to install and run [ipfs-desktop] and symlink
+The following steps archive data for release on various resources. [datalad],
+the [kubo] `ipfs` cli, and the Hugging Face [hf] cli should be installed
+locally. It is recommended to install and run [ipfs-desktop] and symlink
 the `ipfs` cli it comes with into your PATH.
+
+A `.cid` content link holds the CID of its file under the [unixfs-v1-2025]
+profile, so the local IPFS node must import with that profile. Apply it once
+and restart the daemon:
+
+```bash
+ipfs config profile apply unixfs-v1-2025
+```
 
 ### Fetch the latest ITKData datalad repository
 
@@ -247,11 +255,14 @@ cd ~/src/ITK
 git checkout <version>
 ```
 
-And fetch new data into the datalad repository.
+And fetch new data into the datalad repository. An object is copied from
+`ExternalData_OBJECT_STORES`, here an up-to-date clone of [ITKTestingData],
+and fetched from IPFS when it is not there.
 
 ```bash
+git -C ~/data/ITKTestingData pull
 cd ~/data/ITKData
-./ContentLinkSynchronization.sh --create ~/src/ITK
+ExternalData_OBJECT_STORES=~/data/ITKTestingData ./ContentLinkSynchronization.sh --create ~/src/ITK
 datalad status
 ```
 
@@ -261,19 +272,15 @@ If there is new content, commit it with:
 datalad save -m "ENH: Pre-updates for ITK-v<itk-release-version>"
 ```
 
-Upload the tree to archival storage with:
+Add the tree to the local IPFS node. The command prints the root CID.
 
 ```bash
-rm -rf ~/data/pre-archive && rm -f ~/data/pre-archive.tar.gz
-datalad export-archive ~/data/pre-archive
-tar -xf ~/data/pre-archive.tar.gz -C ~/data/
-cd ~/data/pre-archive
-w3 put . --no-wrap -n ITKData-pre-verify -H
-cd -
+ipfs add -r -Q --cid-version=1 --dereference-symlinks .
 ```
 
-Verify and possibly update CID's in the ITK repository with the CID output
-from the previous step.
+Verify the CIDs in the ITK repository against that root CID, and copy the
+data files into their location in the tree. The script stops at a content
+link that is not the unixfs-v1-2025 CID of its file.
 
 ```bash
 ./ContentLinkSynchronization.sh --root-cid bafy<rest-of-the-cid> ~/src/ITK
@@ -286,29 +293,14 @@ If there is new content, commit it with:
 datalad save -m "ENH: Updates for ITK-v<itk-release-version>"
 ```
 
-The first time uploading to web3.storage, you will need to create an account,
-[install the w3 cli], and create a space, e.g. with `w3 space create itk` or
-add your DID, obtained with `w3 whoami`, to the shared space.
-
-Upload the repository update to web3.storage:
+Add the tree again. This prints the root CID of the release and pins it
+locally:
 
 ```bash
-rm -rf ~/data/itk-archive && rm -f ~/data/itk-archive.tar.gz
-tar -xf ~/data/itk-archive.tar.gz -C ~/data/
-datalad export-archive ~/data/itk-archive
-cd ~/data/itk-archive
-w3 put . --no-wrap -n ITKData-v<itk-release-version> -H
-cd -
+ipfs add -r -Q --cid-version=1 --dereference-symlinks --pin-name=ITKData-ITK-v<itk-release-version> .
 ```
 
-Edit the *README.md* file with the new root CID and push.
-
-```bash
-datalad save -m "DOC: Update root CID for ITK-v<itk-release-version>"
-datalad push
-```
-
-### Pin the CID on locally and on Pinata
+### Pin the CID on Pinata
 
 If the [pinata] pinning service is not already available, create it:
 
@@ -318,11 +310,32 @@ ipfs pin remote service add pinata https://api.pinata.cloud/psa/ PINATA_JWT
 Where `PINATA_JWT` is the secret key associated to an API key at the
 InsightSoftwareConsortium workspace in pinata.
 
-Then pin the root CID locally and on Pinata:
+Then pin the root CID on Pinata:
 
 ```bash
-ipfs pin add /ipfs/bafy<rest-of-cid> --progress
 ipfs pin remote add --service=pinata --name=ITKData-ITK-v<itk-release-version> /ipfs/bafy<rest-of-cid>
+```
+
+The `itk.mypinata.cloud` gateway serves only paths under a pinned root CID.
+Check that it serves the new root:
+
+```bash
+curl -sfI https://itk.mypinata.cloud/ipfs/bafy<rest-of-cid>/README.md
+```
+
+Edit the *README.md* file with the new root CID and push.
+
+```bash
+datalad save -m "DOC: Update root CID for ITK-v<itk-release-version>"
+datalad push
+```
+
+In the ITK repository, set the root CID in the `itk.mypinata.cloud` entry of
+`ExternalData_URL_TEMPLATES` in *CMake/ITKExternalData.cmake* and commit:
+
+```bash
+cd ~/src/ITK
+git commit -m "ENH: Update ITKData root CID for ITK-v<itk-release-version>" -- CMake/ITKExternalData.cmake
 ```
 
 ### Push the data to GitHub Pages
@@ -331,12 +344,31 @@ Push the data to the [ITKTestingData] `gh-pages` branch. GitHub restricts size
 of files.
 
 ```
+cd ~/data/ITKData
 rsync -vrtL --max-size=45m ./Objects/CID ~/data/ITKTestingData/
 cd ~/data/ITKTestingData
 git add .
 git commit -m "ENH: Updates for ITK <version>"
 git push
 ```
+
+### Push the data to Hugging Face
+
+Upload the tree to the [ITKData Hugging Face dataset], which the build tries
+after GitHub Pages. The first time, log in with `hf auth login`, using a
+token that can write to the *InsightSoftwareConsortium* organization.
+
+```bash
+cd ~/data/ITKData
+hf upload InsightSoftwareConsortium/ITKData . . --type dataset \
+  --exclude ".*" --exclude "*/.*" \
+  --commit-message "ENH: Updates for ITK-v<itk-release-version>"
+```
+
+The *.gitattributes* file of the dataset is kept on Hugging Face only. It
+stores every file under *Examples*, *Modules*, *Objects*, *Testing*, and
+*Wrapping* with Xet. The Hub rejects a binary file that no rule there covers,
+so a new top-level directory needs a rule of its own.
 
 Tag the ITK repository
 ----------------------
@@ -921,14 +953,6 @@ This should include
 2. Python packages
 3. Python builds
 
-Update the testing data cache used for CI testing
--------------------------------------------------
-
-In the *ITK/Testing/ContinuousIntegration* Azure Pipelines continuous
-integration testing configuration script. Update the `ExternalDataVersion` to
-point to data archive for the most recently created release. Commit and create
-a PR.
-
 Update the Website
 ------------------
 
@@ -1003,8 +1027,10 @@ excellent packaging.
 [documentation page]: https://docs.itk.org/
 [download page]: https://docs.itk.org/en/latest/download.html
 [GitHub]: https://github.com/InsightSoftwareConsortium/ITK
+[hf]: https://huggingface.co/docs/huggingface_hub/guides/cli
 [IPFS]: https://ipfs.tech/
 [ipfs-desktop]: https://github.com/ipfs/ipfs-desktop/releases
+[ITKData Hugging Face dataset]: https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData
 [ITKDoxygen Release]: https://github.com/InsightSoftwareConsortium/ITKDoxygen/releases
 [ITKPythonPackage]: https://itkpythonpackage.readthedocs.io/en/latest/index.html
 [ITKTestingData]: https://github.com/InsightSoftwareConsortium/ITKTestingData
@@ -1022,8 +1048,7 @@ excellent packaging.
 [release schedule]: https://insightsoftwareconsortium.github.io/ITKWikiArchive/Wiki/ITK/Release_Schedule
 [signed release]: https://github.com/ossf/scorecard/blob/49c0eed3a423f00c872b5c3c9f1bbca9e8aae799/docs/checks.md#signed-releases
 [Software Guide]: https://itk.org/ItkSoftwareGuide.pdf
-[@web3-storage/w3cli]: https://www.npmjs.com/package/@web3-storage/w3cli
-[install the w3cli]: https://web3.storage/docs/w3cli/
+[unixfs-v1-2025]: https://specs.ipfs.tech/ipips/ipip-0499/
 
 [kitware]: https://www.kitware.com/
 [public.kitware.com]: public.kitware.com

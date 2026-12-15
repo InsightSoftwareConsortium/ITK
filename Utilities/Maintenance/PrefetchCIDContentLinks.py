@@ -10,10 +10,9 @@ This script walks the whole source tree, reads every ``.cid`` file, and fills
 in any missing object at ``<store>/CID/<cid>`` via the same gateway list used
 by ``CMake/ITKExternalData.cmake``.
 
-Integrity: the IPFS gateways serve content-addressed bytes, so a correctly
-configured gateway cannot return the wrong bytes for a given CID — the CID
-*is* the content hash. CMake's ExternalData verifies the hash again at
-consumer time, so any bad prefetch is self-healing.
+Integrity: each download is checked against its CID with
+``CMake/ExternalData_cid.py`` before it enters the store, because CMake's
+ExternalData trusts an object that is already there.
 """
 from __future__ import annotations
 
@@ -26,13 +25,18 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-# Same ordered list as CMake/ITKExternalData.cmake. The GitHub Pages mirror
-# comes first because it is the lowest-latency bulk-hosted option and does
-# not rate-limit CI.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "CMake"))
+from ExternalData_cid import file_cid
+
+# A subset of the CMake/ITKExternalData.cmake entries, in the same order: the
+# local gateway, the Pinata entry (it holds a release-specific root CID),
+# data.kitware.com and itk.org are left out. The GitHub Pages mirror comes
+# first because it is the lowest-latency bulk-hosted option and does not
+# rate-limit CI.
 GATEWAYS = (
     "https://insightsoftwareconsortium.github.io/ITKTestingData/CID/{cid}",
+    "https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/CID/{cid}",
     "https://ipfs.filebase.io/ipfs/{cid}",
-    "https://gateway.pinata.cloud/ipfs/{cid}",
 )
 
 PER_URL_TIMEOUT_SECONDS = 60
@@ -115,6 +119,9 @@ def fetch_one(cid: str, dest: Path) -> tuple[str, str, int]:
             continue
         if nbytes == 0:
             last_err = f"empty body from {url}"
+            continue
+        if file_cid(str(tmp)) != cid:
+            last_err = f"wrong CID from {url}"
             continue
         tmp.replace(dest)
         return cid, "ok", nbytes

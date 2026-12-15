@@ -209,15 +209,15 @@ Conversion pipeline, applied as a `git filter-repo --blob-callback`:
 
 1. **Existing hash content-link** (`.md5` / `.shaNNN`) — resolve against
    the current ExternalData fetch mirrors to retrieve the referenced
-   blob, compute the IPFS CIDv1 (base32, raw codec), write a new
+   blob, compute the IPFS CIDv1 (base32, unixfs-v1-2025 profile), write a new
    `<path>.cid` content-link beside (or in place of) the old one,
    and delete the old hash file.  Content is byte-identical; only
    the pointer format changes.
-2. **Raw binary test asset with no content-link** — upload to IPFS via
-   `npm install -g @web3-storage/w3cli && w3 up <file>` (the "npm way"
-   referenced in @dzenanz's comment on #6093 and documented in
-   `Documentation/docs/contributing/upload_binary_data.md`); write
-   the resulting CID to `<path>.cid`; delete the raw binary.
+2. **Raw binary test asset with no content-link** — upload with
+   `Utilities/Maintenance/ExternalDataUpload/upload.py <file>`
+   (documented in
+   `Documentation/docs/contributing/upload_binary_data.md`), which
+   writes `<path>.cid` and removes the raw binary.
 3. **Already `.cid`** — verify the CID resolves and carry it forward
    unchanged.
 
@@ -245,9 +245,9 @@ targets must actually resolve their data through the converted
 `.cid` stubs.  Pushing a PR that CI will go green on only because
 the data-fetch step gets skipped is worse than pushing a red PR.
 
-If `cid-normalize.sh` would need to upload a file > 100 MiB
-(web3.storage free-tier ceiling), it stops and asks the human to
-upload out-of-band and paste the resulting CID.
+`cid-normalize.sh` uploads a file of any size to Filebase, but
+leaves a file > 50 MB out of the ITKTestingData mirror, which GitHub
+would reject.
 
 ## Upstream archival PR (mandatory final step)
 

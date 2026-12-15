@@ -156,10 +156,11 @@ Commit the ITK changes with an appropriate prefix per
 
 A `.cid` file is one line of plain text: a CIDv1, base32-encoded. ITK's
 `CMake/ITKExternalData.cmake` recognises the `.cid` extension and fetches
-through the gateway list declared there (local Kubo, `ipfs.io`,
-`gateway.pinata.cloud`, `dweb.link`, plus the
-`ITKTestingData` GitHub Pages mirror at
-`insightsoftwareconsortium.github.io/ITKTestingData/CID/<cid>`).
+through the gateway list declared there (the `ITKTestingData` GitHub
+Pages mirror at
+`insightsoftwareconsortium.github.io/ITKTestingData/CID/<cid>`, the
+`ITKData` dataset on Hugging Face, local Kubo, `ipfs.filebase.io`,
+and `itk.mypinata.cloud`).
 
 Because CIDs are content-addressed, integrity is verified automatically at
 fetch time.

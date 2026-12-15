@@ -568,26 +568,11 @@ get_filename_component(_ExternalData_SELF_DIR "${_ExternalData_SELF}" PATH)
 
 function(_ExternalData_compute_hash var_hash algo file)
   if("${algo}" STREQUAL "CID")
-    find_program(W3_EXECUTABLE
-      NAMES w3
-      DOC "web3.storage CLI executable"
-      REQUIRED)
-    if(NOT W3_EXECUTABLE)
-      message(FATAL_ERROR "Please set W3_EXECUTABLE to the path for the w3 CLI to add ExternalData. Install with `npm i -g w3`")
+    _ExternalData_profile_cid(cid "${file}")
+    if(NOT cid)
+      message(FATAL_ERROR "Failed to compute the CID of ${file}: it requires a working Python 3.")
     endif()
-    get_filename_component(file_name "${file}" NAME)
-    execute_process(COMMAND "${W3_EXECUTABLE}" put "${file}" --no-wrap --hidden --name "${file_name}"
-      RESULT_VARIABLE w3_put_result
-      ERROR_VARIABLE w3_put_error
-      OUTPUT_STRIP_TRAILING_WHITESPACE
-      OUTPUT_VARIABLE w3_put_output)
-    if(NOT ${w3_put_result} EQUAL 0)
-      message(FATAL_ERROR "Error while calling 'w3 put': ${w3_put_error}")
-    endif()
-    string(FIND "${w3_put_output}" "https://w3s.link/ipfs/" w3s_loc)
-    math(EXPR cid_loc "${w3s_loc} + 22")
-    string(SUBSTRING "${w3_put_output}" ${cid_loc} -1 w3_cid)
-    set("${var_hash}" "${w3_cid}" PARENT_SCOPE)
+    set("${var_hash}" "${cid}" PARENT_SCOPE)
   elseif("${algo}" MATCHES "^${_ExternalData_REGEX_ALGO}$")
     file("${algo}" "${file}" hash)
     set("${var_hash}" "${hash}" PARENT_SCOPE)

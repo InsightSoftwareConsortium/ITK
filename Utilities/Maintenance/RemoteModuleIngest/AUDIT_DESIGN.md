@@ -10,7 +10,7 @@ feedback rounds on PR #6093:
   `itk-module.cmake`, `*.cmake` transfer), mandatory CID
   normalization of every test-data content-link
   (`.md5` / `.shaNNN` → `.cid`; raw binaries uploaded via
-  `@web3-storage/w3cli`), `examples/` routed to top-level `Examples/`
+  `ExternalDataUpload/upload.py`), `examples/` routed to top-level `Examples/`
   in a separate follow-up PR.
 
 The audit is implemented as a phase inside `ingest-module-v4.sh`
@@ -44,7 +44,7 @@ upstream repo (read-only clone, shallow-unshallowed)
   │   → counts by algorithm: md5, sha1..sha512, cid, raw-binary
   │   → for each, estimate the CID-normalization cost:
   │       * existing hash: resolve + recompute CID (no upload needed)
-  │       * raw binary:   must upload (w3 up) -- flag if > 100 MiB
+  │       * raw binary:   must upload (upload.py) -- flag if > 50 MB
   │
   ├── git log --format=... --numstat       → commit count, authors, line-churn
   │                                          (pre- and post-whitelist)
