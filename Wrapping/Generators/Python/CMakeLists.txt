@@ -654,7 +654,16 @@ macro(ADD_PYTHON_POINTER_TYPEMAP typemap_name)
 endmacro()
 
 ###############################################################################
-# Add the Python tests
-if(BUILD_TESTING AND ITK_SOURCE_DIR AND NOT EXTERNAL_WRAP_ITK_PROJECT)
+# Add the Python tests; these integration tests use classes from many default modules.
+if(
+  BUILD_TESTING
+  AND
+    ITK_SOURCE_DIR
+  AND
+    NOT
+      EXTERNAL_WRAP_ITK_PROJECT
+  AND
+    ITK_BUILD_DEFAULT_MODULES
+)
   add_subdirectory(Tests)
 endif()
