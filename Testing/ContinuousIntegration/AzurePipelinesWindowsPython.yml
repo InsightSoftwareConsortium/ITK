@@ -14,6 +14,9 @@ trigger:
     - Utilities/Debugger/*
     - Utilities/ITKv5Preparation/*
     - Utilities/Maintenance/*
+    - .zenodo.json
+    - .mailmap
+    - CITATION.cff
     - Modules/Remote/*.remote.cmake
 pr:
   # Validate draft PRs (Azure default) so contributors see all gating results while iterating.
@@ -27,6 +30,9 @@ pr:
     - Utilities/Debugger/*
     - Utilities/ITKv5Preparation/*
     - Utilities/Maintenance/*
+    - .zenodo.json
+    - .mailmap
+    - CITATION.cff
     - Modules/Remote/*.remote.cmake
 variables:
   ExternalData_OBJECT_STORES: $(Pipeline.Workspace)/ExternalData

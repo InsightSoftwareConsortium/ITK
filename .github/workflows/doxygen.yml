@@ -16,6 +16,9 @@ on:
             - 'Utilities/Debugger/**'
             - 'Utilities/ITKv5Preparation/**'
             - 'Utilities/Maintenance/**'
+            - '.zenodo.json'
+            - '.mailmap'
+            - 'CITATION.cff'
     pull_request:
 
 concurrency:
