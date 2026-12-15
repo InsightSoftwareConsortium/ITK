@@ -171,7 +171,21 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           mkdir -p perf-comment
+          touch asv-compare.txt
+          # asv's Ratio column is head time over base time; a speedup is its inverse.
+          SUMMARY=$(awk -F'|' '
+            { r = $5; gsub(/ /, "", r) }
+            r ~ /^[0-9]+(\.[0-9]+)?$/ && r > 0 { s += log(r); n++ }
+            END {
+              if (n == 0) { print "No performance comparison was produced; see the job log."; exit }
+              printf "Performance benchmarks ran and approximate speedup is %.2f across %d benchmarks.\n", exp(-s / n), n
+            }' asv-compare.txt)
           {
+            echo "${SUMMARY}"
+            echo
+            echo "<details>"
+            echo "<summary>Details</summary>"
+            echo
             echo "### Benchmark timings: merge-base ${BASE_SHA:0:10} vs. PR head ${HEAD_SHA:0:10}"
             echo
             if [ -s asv-compare.txt ]; then
@@ -183,7 +197,8 @@ jobs:
             echo "\`+\`/\`-\` mark significant changes beyond a ratio of 1.10; \`~\` marks larger ratios that are not significant."
           } > perf-comment/report.md
           echo "${PR_NUMBER}" > perf-comment/pr-number
-          cat perf-comment/report.md >> "${GITHUB_STEP_SUMMARY}"
+          # Details stays open so perf-benchmark-comment.yml can add to it.
+          { cat perf-comment/report.md; echo; echo "</details>"; } >> "${GITHUB_STEP_SUMMARY}"
 
       # Fork PRs get a read-only token here, so perf-benchmark-comment.yml posts the comment.
       - name: Upload comparison report
