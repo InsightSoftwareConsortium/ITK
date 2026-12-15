@@ -28,5 +28,6 @@ itk_module(
   TEST_DEPENDS
     ITKTestKernel
     ITKImageFusion
+    ITKAnisotropicSmoothing
   DESCRIPTION "${DOCUMENTATION}"
 )
