@@ -56,6 +56,7 @@ Also appears to be affected by the itk_end_wrap_submodule_swig_interface
 """
 # -*- coding: utf-8 -*-
 import collections
+import mmap
 import pickle
 import sys
 import os
@@ -66,6 +67,7 @@ from os.path import exists
 from pathlib import Path
 from keyword import iskeyword
 from typing import Any
+from xml.etree import ElementTree
 import logging
 
 
@@ -465,6 +467,120 @@ def get_type(return_type):
     return return_type
 
 
+# Per class, the members that class-scope using declarations make public, from
+# the usings attribute of CastXML output format 1.4.1; older output leaves this
+# empty.
+USING_PUBLIC: dict[tuple, set[tuple]] = {}
+
+
+def declaration_key(name: str, file_name: str | None, line) -> tuple:
+    # Built as pygccxml builds location: normalized file path, line as text.
+    return (name, os.path.normpath(file_name) if file_name else None, str(line))
+
+
+def location_key(declaration) -> tuple | None:
+    location = declaration.location
+    if location is None:
+        return None
+    return declaration_key(declaration.name, location.file_name, location.line)
+
+
+def xml_line(element) -> str | None:
+    # The line pygccxml puts in location.line: begin_line when present.
+    return element.get("begin_line", element.get("line"))
+
+
+def register_using_access(xml_file_path: str) -> None:
+    with (
+        open(xml_file_path, "rb") as xml_file,
+        mmap.mmap(xml_file.fileno(), 0, access=mmap.ACCESS_READ) as content,
+    ):
+        if content.find(b' usings="') < 0:
+            return
+
+    file_names: dict[str, str] = {}
+    targets: dict[str, tuple] = {}
+    classes: list[tuple] = []
+    for _, element in ElementTree.iterparse(xml_file_path):
+        tag = element.tag
+        if tag == "File":
+            file_names[element.get("id")] = element.get("name")
+        elif tag in ("Method", "OperatorMethod"):
+            targets[element.get("id")] = (
+                tag,
+                element.get("name"),
+                element.get("access", "public"),
+                element.get("file"),
+                xml_line(element),
+            )
+        elif tag in ("Class", "Struct", "Union") and element.get("usings"):
+            classes.append(
+                (
+                    element.get("name"),
+                    element.get("file"),
+                    xml_line(element),
+                    element.get("usings"),
+                )
+            )
+        element.clear()
+
+    for class_name, class_file, class_line, usings in classes:
+        made_public: set[tuple] = set()
+        for token in usings.split():
+            access, _, target_id = token.rpartition(":")
+            target = targets.get(target_id)
+            if target is None:
+                continue
+            tag, name, declared_access, file_id, line = target
+            if (access or "public") != "public":
+                continue
+            if tag == "OperatorMethod":
+                # Same spelling pygccxml gives member operators.
+                separator = " " if "new" in name or "delete" in name else ""
+                name = f"operator{separator}{name}"
+            made_public.add(declaration_key(name, file_names.get(file_id), line))
+        if made_public:
+            class_key = declaration_key(
+                class_name, file_names.get(class_file), class_line
+            )
+            USING_PUBLIC[class_key] = made_public
+
+
+def member_signature(member) -> tuple:
+    arguments = tuple(str(argument.decl_type) for argument in member.arguments)
+    return (member.name, arguments, getattr(member, "has_const", False))
+
+
+def get_members_by_access(class_type, access) -> list:
+    members = list(class_type.get_members(access=access))
+    made_public = USING_PUBLIC.get(location_key(class_type))
+    if not made_public or access != pygccxml.declarations.ACCESS_TYPES.PUBLIC:
+        return members
+    # A using declaration restores base overloads hidden by the class's own
+    # members of the same name, and can make protected base members public.
+    own = {
+        member_signature(member)
+        for declared_access in pygccxml.declarations.ACCESS_TYPES.ALL
+        for member in class_type.get_members(access=declared_access)
+        if isinstance(member, pygccxml.declarations.calldef_t)
+    }
+    own_names = {signature[0] for signature in own}
+    for base in class_type.recursive_bases:
+        for declared_access in pygccxml.declarations.ACCESS_TYPES.ALL:
+            for member in base.related_class.get_members(access=declared_access):
+                if location_key(member) not in made_public:
+                    continue
+                if member_signature(member) in own:
+                    continue
+                if (
+                    declared_access == pygccxml.declarations.ACCESS_TYPES.PUBLIC
+                    and member.name not in own_names
+                ):
+                    continue
+                members.append(member)
+    return members
+
+
 class IdxGenerator:
     """Generates the .idx file for an ITK wrapping submodule (which usually
     corresponds to a class)."""
@@ -699,6 +815,7 @@ class SwigInputGenerator:
         # A dict of sets containing the .pyi python equivalent for all class methods and params
         self.classes: dict[str, ITKClass] = dict()
         self.current_class = ""
+        self.class_type: Any = None
 
         # a dict to let us use the alias name instead of the full c++ name. Without
         # that, in many cases, swig don't know that's the same type
@@ -1073,7 +1190,8 @@ class SwigInputGenerator:
                 w = access not in self.options.access_warnings
 
                 # iterate over the members
-                all_members = list(get_type(typedef).get_members(access=access))
+                self.class_type = get_type(typedef)
+                all_members = get_members_by_access(self.class_type, access)
                 for member in all_members:
                     if isinstance(member, decls.typedef.typedef_t):
                         self.warn(
@@ -1123,7 +1241,7 @@ class SwigInputGenerator:
             # end else for non stdcomplex types
 
     def _extract_kwargs_from_class(self, class_type, decls, kwargs_of_interest):
-        for member in class_type.get_members(access=decls.ACCESS_TYPES.PUBLIC):
+        for member in get_members_by_access(class_type, decls.ACCESS_TYPES.PUBLIC):
             if isinstance(member, decls.member_function_t) and self.kwarg_of_interest(
                 member.name
             ):
@@ -1350,6 +1468,10 @@ def {snake_case}_init_docstring():
             python_enum_names = [f"{enum.name}_{name.strip()}" for name in content]
             self.classes[self.current_class].enums += python_enum_names
 
+    def is_public_method(self, method) -> bool:
+        made_public = USING_PUBLIC.get(location_key(self.class_type), set())
+        return method.access_type == "public" or location_key(method) in made_public
+
     def generate_method(self, typedef, method, indent, w, is_operator):
         self.info(f"Generating interface for method  '{typedef.name}::{method.name}'.")
         # avoid the apply method for the class vnl_c_vector: the signature is
@@ -1408,7 +1530,7 @@ def {snake_case}_init_docstring():
                 self.current_class is not None
                 and not is_operator
                 and method.name not in self.notWrappedMethods
-                and method.access_type == "public"
+                and self.is_public_method(method)
             ):
                 decls = pygccxml.declarations
                 python_arg_type = get_arg_type(
@@ -1474,7 +1596,7 @@ def {snake_case}_init_docstring():
             self.current_class is not None
             and not is_operator
             and method.name not in self.notWrappedMethods
-            and method.access_type == "public"
+            and self.is_public_method(method)
         ):
             # declare return type and save header changes to the class
             decls = pygccxml.declarations
@@ -1868,6 +1990,7 @@ def generate_wrapping_namespace(
     )
     pygccxml_reader = pygccxml.parser.source_reader.source_reader_t(pygccxml_config)
     abstract_syntax_tree = pygccxml_reader.read_xml_file(xml_file_path)
+    register_using_access(xml_file_path)
     global_namespace = pygccxml.declarations.get_global_namespace(abstract_syntax_tree)
     wrapping_namespace = global_namespace.namespace("_wrapping_")
     return wrapping_namespace.namespace("wrappers")

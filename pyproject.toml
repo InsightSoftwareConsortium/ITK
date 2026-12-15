@@ -40,7 +40,7 @@ numpy = ">=2.3.4,<3"
 libopenblas = ">=0.3.30,<0.4"
 libgfortran5 = ">=15.2.0,<16"
 swig = ">=4.4.1"
-castxml = ">=0.7.0,<0.8"
+castxml = ">=0.8.0,<0.9"
 
 [tool.pixi.feature.cxx.tasks.configure]
 cmd = '''cmake \

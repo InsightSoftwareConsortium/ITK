@@ -324,6 +324,12 @@ if(ITK_WRAP_float)
     COMMAND
       ${CMAKE_CURRENT_SOURCE_DIR}/test_gil_release_safety.py
   )
+
+  itk_python_add_test(
+    NAME PythonUsingDeclarationMembersTest
+    COMMAND
+      ${CMAKE_CURRENT_SOURCE_DIR}/test_using_declaration_members.py
+  )
 endif()
 
 itk_python_add_test(
