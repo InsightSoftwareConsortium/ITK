@@ -38,11 +38,13 @@
     },
     {
       "affiliation": "Université de Sherbrooke",
-      "name": "Legarreta, Jon Haitz",
+      "name": "Legarreta Gorroño, Jon Haitz",
       "orcid": "0000-0002-9661-1396"
     },
     {
-      "name": "Dekker, Niels"
+      "affiliation": "LKEB, Leiden University Medical Center",
+      "name": "Dekker, Niels",
+      "orcid": "0000-0003-1977-6733"
     },
     {
       "affiliation": "Kitware SAS, Kitware Inc",
@@ -132,6 +134,11 @@
     },
     {
       "name": "Gouaillard, Alexandre"
+    },
+    {
+      "affiliation": "NVIDIA",
+      "name": "Birdsong, Tom",
+      "orcid": "0009-0001-7007-684X"
     },
     {
       "name": "Stauffer, Michael"
@@ -236,6 +243,11 @@
       "name": "Tasdizen, Tolga"
     },
     {
+      "affiliation": "Douglas Mental Health University Institute, McGill University",
+      "name": "Devenyi, Gabriel A.",
+      "orcid": "0000-0002-7766-1187"
+    },
+    {
       "name": "Duda, Jeffrey"
     },
     {
@@ -252,6 +264,11 @@
       "name": "BARRE, Sebastien"
     },
     {
+      "affiliation": "Philips Research",
+      "name": "Schmidt-Richberg, Alexander",
+      "orcid": "0000-0002-0633-4832"
+    },
+    {
       "name": "Jaume, Sylvain"
     },
     {
@@ -261,7 +278,9 @@
       "name": "Chandra, Parag"
     },
     {
-      "name": "Ghayoor, Ali"
+      "affiliation": "University of Iowa",
+      "name": "Ghayoor, Ali",
+      "orcid": "0000-0002-8858-1254"
     },
     {
       "name": "Mackelfresh, Andrew"
@@ -301,6 +320,11 @@
       "name": "Botha, Charl"
     },
     {
+      "affiliation": "Institute of Medical Informatics, University of Lübeck",
+      "name": "Ehrhardt, Jan",
+      "orcid": "0009-0004-6804-5587"
+    },
+    {
       "name": "Baghdadi, Leila"
     },
     {
@@ -334,10 +358,19 @@
       "name": "Davis, Brad"
     },
     {
+      "affiliation": "National Institute of Allergy and Infectious Diseases",
+      "name": "Chen, Dave",
+      "orcid": "0009-0002-8386-7840"
+    },
+    {
       "name": "Antiga, Luca"
     },
     {
       "name": "Coursolle, Mathieu"
+    },
+    {
+      "affiliation": "Kitware Inc",
+      "name": "Andruejol, Johan"
     },
     {
       "name": "Roden, Mark"
@@ -352,6 +385,10 @@
       "name": "Cheung, Ho"
     },
     {
+      "affiliation": "University of Iowa",
+      "name": "Weimer, Kian"
+    },
+    {
       "name": "Aaron Cois, C."
     },
     {
@@ -361,7 +398,9 @@
       "name": "D. Hanwell, Marcus"
     },
     {
-      "name": "Magnotta, Vincent"
+      "affiliation": "University of Iowa",
+      "name": "Magnotta, Vincent",
+      "orcid": "0000-0001-8639-5354"
     },
     {
       "name": "Bertel, François"
@@ -380,7 +419,19 @@
       "name": "C. Bigler, Don"
     },
     {
-      "name": "Styner, Martin"
+      "affiliation": "University of Pennsylvania",
+      "name": "Cook, Philip",
+      "orcid": "0000-0002-1985-8475"
+    },
+    {
+      "affiliation": "PerkLab, Queen's University",
+      "name": "Lasso, Andras",
+      "orcid": "0000-0002-4220-7064"
+    },
+    {
+      "affiliation": "University of North Carolina at Chapel Hill",
+      "name": "Styner, Martin",
+      "orcid": "0000-0002-8747-5118"
     },
     {
       "name": "Robbins, Steven"
