@@ -141,8 +141,17 @@ jobs:
             pixi run -e cxx ccache --evict-older-than 7d
             pixi run -e cxx ccache --show-config
 
+        - name: Select changed modules
+          if: github.event_name == 'pull_request'
+          shell: bash
+          run: |
+            # HEAD is the PR merge commit, so HEAD^1 is the base branch tip.
+            args=$(pixi run -e cxx python Testing/ContinuousIntegration/changed_modules.py HEAD^1 | sed 's/^/-D/' | tr -s '\r\n' ' ')
+            echo "ITK_MODULE_ARGS=${args}" >> "$GITHUB_ENV"
+
         - name: Configure
-          run: pixi run configure-ci
+          shell: bash
+          run: pixi run configure-ci $ITK_MODULE_ARGS
 
         - name: Fetch ExternalData
           shell: bash

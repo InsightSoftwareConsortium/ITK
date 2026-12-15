@@ -181,6 +181,16 @@ jobs:
         run: |
           echo "ExternalData_OBJECT_STORES=${{ github.workspace }}/.ExternalData" >> "$GITHUB_ENV"
 
+      - name: Select changed modules
+        if: github.event_name == 'pull_request'
+        run: |
+          # HEAD is the PR merge commit, so HEAD^1 is the base branch tip.
+          {
+            echo "ITK_MODULE_CACHE<<EOF"
+            python3 Testing/ContinuousIntegration/changed_modules.py HEAD^1
+            echo EOF
+          } >> "$GITHUB_ENV"
+
       - name: Configure CTest script
         run: |
           cat > ITK-dashboard/dashboard.cmake << EOF
@@ -190,6 +200,7 @@ jobs:
               ${{ matrix.ctest-cache }}
               CMAKE_C_COMPILER_LAUNCHER:STRING=ccache
               CMAKE_CXX_COMPILER_LAUNCHER:STRING=ccache
+              ${ITK_MODULE_CACHE}
           ")
           include(${{ github.workspace }}/ITK-dashboard/github_actions_dashboard.cmake)
           EOF
