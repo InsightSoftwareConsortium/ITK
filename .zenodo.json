@@ -130,6 +130,9 @@
       "name": "Beare, Richard"
     },
     {
+      "name": "Sahu, Pranjal"
+    },
+    {
       "name": "Sundaram, Tessa"
     },
     {
@@ -190,6 +193,12 @@
       "name": "Audette, Michel"
     },
     {
+      "name": "Besler, Bryce"
+    },
+    {
+      "name": "Vimort, Jean-Baptiste"
+    },
+    {
       "affiliation": "Kitware Inc",
       "name": "Fillion-Robin, Jean-Christophe",
       "orcid": "0000-0002-9688-8950"
@@ -212,6 +221,9 @@
       "name": "Kindlmann, Gordon"
     },
     {
+      "name": "Seng, Mathew"
+    },
+    {
       "name": "S. FONOV, Vladimir"
     },
     {
@@ -219,14 +231,17 @@
       "name": "Cole, David"
     },
     {
+      "affiliation": "University of Lyon, CREATIS",
+      "name": "Rit, Simon",
+      "orcid": "0000-0003-2530-1013"
+    },
+    {
       "affiliation": "Tufts University School of Medicine",
       "name": "Vigneault, Davis",
       "orcid": "0000-0003-3798-9812"
     },
     {
-      "affiliation": "University of Lyon, CREATIS",
-      "name": "Rit, Simon",
-      "orcid": "0000-0003-2530-1013"
+      "name": "Kim, Sang Woo"
     },
     {
       "affiliation": "Kitware Inc",
@@ -346,6 +361,14 @@
       "name": "Venkatram, Raghu"
     },
     {
+      "affiliation": "National Institute of Allergy and Infectious Diseases",
+      "name": "Chen, Dave",
+      "orcid": "0009-0002-8386-7840"
+    },
+    {
+      "name": "Vidal Migallon, Irina"
+    },
+    {
       "name": "Zygmunt, Kris"
     },
     {
@@ -355,12 +378,10 @@
       "name": "Williamson, Zach"
     },
     {
-      "name": "Davis, Brad"
+      "name": "Sandor, Andrei"
     },
     {
-      "affiliation": "National Institute of Allergy and Infectious Diseases",
-      "name": "Chen, Dave",
-      "orcid": "0009-0002-8386-7840"
+      "name": "Davis, Brad"
     },
     {
       "name": "Antiga, Luca"
@@ -409,14 +430,26 @@
       "name": "Hipwell, John"
     },
     {
+      "name": "Grothausmann, Roman"
+    },
+    {
       "affiliation": "Kitware Inc",
       "name": "Gerber, Samuel"
+    },
+    {
+      "name": "Robbins, Steven"
+    },
+    {
+      "name": "C. Bigler, Don"
+    },
+    {
+      "name": "Pozo, Jose M"
     },
     {
       "name": "Chandrashekara, Raghavendra"
     },
     {
-      "name": "C. Bigler, Don"
+      "name": "Partyka, Dave"
     },
     {
       "affiliation": "University of Pennsylvania",
@@ -432,9 +465,6 @@
       "affiliation": "University of North Carolina at Chapel Hill",
       "name": "Styner, Martin",
       "orcid": "0000-0002-8747-5118"
-    },
-    {
-      "name": "Robbins, Steven"
     },
     {
       "name": "Chalana, Vikram"
@@ -453,6 +483,9 @@
     },
     {
       "name": "Wasem, Andrew"
+    },
+    {
+      "name": "Baldesarra, Erica"
     },
     {
       "name": "Rannou, Nicolas"
