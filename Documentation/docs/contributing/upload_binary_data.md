@@ -36,7 +36,7 @@ adopting Web3, we gain:
 Contributors upload their data by running a small Python helper that packs
 the file into a [CARv1] using `npx ipfs-car`, uploads the CAR to a [Filebase]
 IPFS bucket through Filebase's S3-compatible REST API, records the resulting
-CID in a manifest, and (optionally) mirrors the bytes into the [ITKTestingData]
+CID in a manifest, and (optionally) mirrors the bytes into the [ITKTestingDataCID]
 GitHub Pages repository. A local [Kubo] daemon, IPFS Desktop, or any
 `ipfs pin remote` PSA service is **not** required. See
 [`Utilities/Maintenance/ExternalDataUpload/README.md`] for the one-time
@@ -47,7 +47,7 @@ developer setup and full workflow.
 Data referenced from the ITK Git repository is stored across redundant
 locations so it can be retrieved from any of the following at build time:
 
-- [ITKTestingData] GitHub Pages mirror
+- [ITKTestingDataCID] and [ITKTestingData] GitHub Pages mirrors
 - [ITKData dataset] on Hugging Face (updated at each release)
 - Local [Kubo] gateway (typically `127.0.0.1:8080`) when present
 - [Filebase] IPFS gateway (where uploads land)
@@ -68,7 +68,7 @@ S3-compatible API. The CID Filebase reports back from `head_object` is
 verified against the locally computed CID, written as a `.cid` content
 link in the ITK source tree, and recorded in
 `Testing/Data/content-links.manifest`. Files ≤ 50 MB can additionally be
-mirrored into [ITKTestingData] for GitHub Pages CDN delivery. At test
+mirrored into [ITKTestingDataCID] for GitHub Pages CDN delivery. At test
 time an ITK build can fetch the data from a local cache, archive tarball,
 the Apache HTTP server, the GitHub Pages mirror, or any of several public
 IPFS HTTP gateways.*
@@ -154,22 +154,22 @@ The helper will:
    `Testing/Data/content-links.manifest`.
 5. Print the `git rm` / `git add` commands needed to stage the change.
 
-### Mirror to ITKTestingData (optional but recommended)
+### Mirror to ITKTestingDataCID (optional but recommended)
 
 Pass `--testing-data-repo <path>` to additionally copy the file into a
-local clone of [ITKTestingData] at `CID/<cid>`:
+local clone of [ITKTestingDataCID] at `CID/<cid>`:
 
 ```bash
 pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/upload.py \
-    --testing-data-repo ~/src/ITKTestingData \
+    --testing-data-repo ~/src/ITKTestingDataCID \
     Modules/.../test/Baseline/MyTest.png
 ```
 
 This populates the GitHub Pages mirror gateway
-(`https://insightsoftwareconsortium.github.io/ITKTestingData/CID/<cid>`)
+(`https://insightsoftwareconsortium.github.io/ITKTestingDataCID/CID/<cid>`)
 already listed in [`CMake/ITKExternalData.cmake`]. Commit and push in
-the `ITKTestingData` repo to publish. Files larger than **50 MB** are
+the `ITKTestingDataCID` repo to publish. Files larger than **50 MB** are
 skipped for the mirror step only (GitHub rejects pushes containing
 files over 50 MB per file) — the Filebase upload still proceeds for
 those files.
@@ -180,7 +180,7 @@ Contributors who prefer not to run any local tooling can upload a file
 through the [Content Link Upload] web app ([Alt Link]). The app pins the
 file and returns the corresponding `.cid` content link to download. The
 resulting CID is usable anywhere the helper-produced CID would be — but
-the manifest entry and the optional [ITKTestingData] mirror must then be
+the manifest entry and the optional [ITKTestingDataCID] mirror must then be
 added by hand. The helper above is preferred when available because it
 also updates `Testing/Data/content-links.manifest` in one step.
 
@@ -230,6 +230,7 @@ reachable gateway in [`CMake/ITKExternalData.cmake`].
 [ITK Software Guide]: https://itk.org/ItkSoftwareGuide.pdf
 [ITKData DataLad repository]: https://gin.g-node.org/InsightSoftwareConsortium/ITKData/src/main
 [ITKData dataset]: https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData
+[ITKTestingDataCID]: https://github.com/InsightSoftwareConsortium/ITKTestingDataCID
 [ITKTestingData]: https://github.com/InsightSoftwareConsortium/ITKTestingData
 [Kubo]: https://github.com/ipfs/kubo
 [multiformats]: https://multiformats.io/

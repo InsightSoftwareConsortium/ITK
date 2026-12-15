@@ -27,5 +27,5 @@ pixi run -e external-data-upload python \
 The script packs the file into a CARv1, uploads it to Filebase IPFS storage,
 replaces the original with a `.cid` content-link, and records the CID in
 `Testing/Data/content-links.manifest`. See the skill's `README.md` for
-one-time setup and the full workflow, including the optional `ITKTestingData`
+one-time setup and the full workflow, including the optional `ITKTestingDataCID`
 GitHub Pages mirror step.

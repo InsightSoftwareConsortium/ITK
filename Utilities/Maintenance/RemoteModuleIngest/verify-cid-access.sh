@@ -14,6 +14,7 @@
 #%     before pushing a remote-module ingest.
 #%
 #%     Gateways are tried in this order, with a one-byte ranged request:
+#%         https://insightsoftwareconsortium.github.io/ITKTestingDataCID/CID/<cid>
 #%         https://insightsoftwareconsortium.github.io/ITKTestingData/CID/<cid>
 #%         https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/CID/<cid>
 #%         https://ipfs.filebase.io/ipfs/<cid>
@@ -109,7 +110,7 @@ $USE_CACHE && mkdir -p "$CACHE_DIR"
 
 # Gateway order follows CMake/ITKExternalData.cmake.
 # %s is the CID; expanded by the worker via printf.
-export GATEWAYS_CSV="https://insightsoftwareconsortium.github.io/ITKTestingData/CID/%s,https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/CID/%s,https://ipfs.filebase.io/ipfs/%s"
+export GATEWAYS_CSV="https://insightsoftwareconsortium.github.io/ITKTestingDataCID/CID/%s,https://insightsoftwareconsortium.github.io/ITKTestingData/CID/%s,https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/CID/%s,https://ipfs.filebase.io/ipfs/%s"
 export CACHE_DIR USE_CACHE QUIET
 
 # Per-stub worker. Prints one line:

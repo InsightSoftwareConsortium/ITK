@@ -246,7 +246,7 @@ targets must actually resolve their data through the converted
 the data-fetch step gets skipped is worse than pushing a red PR.
 
 `cid-normalize.sh` uploads a file of any size to Filebase, but
-leaves a file > 50 MB out of the ITKTestingData mirror, which GitHub
+leaves a file > 50 MB out of the ITKTestingDataCID mirror, which GitHub
 would reject.
 
 ## Upstream archival PR (mandatory final step)

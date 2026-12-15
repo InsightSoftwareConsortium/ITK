@@ -30,10 +30,11 @@ from ExternalData_cid import file_cid
 
 # A subset of the CMake/ITKExternalData.cmake entries, in the same order: the
 # local gateway, the Pinata entry (it holds a release-specific root CID),
-# data.kitware.com and itk.org are left out. The GitHub Pages mirror comes
-# first because it is the lowest-latency bulk-hosted option and does not
+# data.kitware.com and itk.org are left out. The GitHub Pages mirrors come
+# first because they are the lowest-latency bulk-hosted option and do not
 # rate-limit CI.
 GATEWAYS = (
+    "https://insightsoftwareconsortium.github.io/ITKTestingDataCID/CID/{cid}",
     "https://insightsoftwareconsortium.github.io/ITKTestingData/CID/{cid}",
     "https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/CID/{cid}",
     "https://ipfs.filebase.io/ipfs/{cid}",

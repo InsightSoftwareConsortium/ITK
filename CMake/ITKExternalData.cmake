@@ -49,7 +49,8 @@ if(NOT ITK_FORBID_DOWNLOADS)
   list(
     APPEND
     ExternalData_URL_TEMPLATES
-    # Data published on GitHub Pages
+    # Data published on GitHub Pages: CID objects, then all algorithms
+    "https://insightsoftwareconsortium.github.io/ITKTestingDataCID/%(algo)/%(hash)"
     "https://insightsoftwareconsortium.github.io/ITKTestingData/%(algo)/%(hash)"
     # Data published in the Hugging Face ITKData dataset
     "https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData/resolve/main/Objects/%(algo)/%(hash)"

@@ -232,7 +232,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--testing-data-repo",
         metavar="PATH",
-        help="Forwarded to upload.py; mirror bytes into a local ITKTestingData clone.",
+        help="Forwarded to upload.py; mirror bytes into a local ITKTestingDataCID clone.",
     )
     parser.add_argument(
         "--bucket",

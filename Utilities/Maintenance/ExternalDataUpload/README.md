@@ -2,13 +2,13 @@
 
 Upload large test images and baselines to [Filebase] IPFS storage, optionally
 mirror them into the
-[`ITKTestingData`](https://github.com/InsightSoftwareConsortium/ITKTestingData)
+[`ITKTestingDataCID`](https://github.com/InsightSoftwareConsortium/ITKTestingDataCID)
 repository, and replace the original with a lightweight `.cid` content link
 committed to the ITK source tree.
 
 This complements [`CMake/ITKExternalData.cmake`](../../../CMake/ITKExternalData.cmake),
 which fetches content at test configure time from the gateways listed there
-(`ITKTestingData` on GitHub Pages, the `ITKData` dataset on Hugging Face,
+(`ITKTestingDataCID` on GitHub Pages, the `ITKData` dataset on Hugging Face,
 local Kubo gateway, `ipfs.filebase.io`, `itk.mypinata.cloud`).
 
 ## How the upload works
@@ -35,7 +35,7 @@ For each upload the helper script:
    CID. A mismatch aborts the upload.
 4. Writes `<file>.cid`, removes the original file, appends/updates an entry
    in `Testing/Data/content-links.manifest`, and (with
-   `--testing-data-repo`) copies the bytes into a local `ITKTestingData`
+   `--testing-data-repo`) copies the bytes into a local `ITKTestingDataCID`
    clone for the GitHub Pages CDN mirror.
 
 [unixfs-v1-2025]: https://github.com/ipfs/specs/blob/main/IPIP/0499-unixfs-v1-2025-profile.md
@@ -108,30 +108,30 @@ The script will:
 4. Append/update an entry in `Testing/Data/content-links.manifest`
 5. Print the `git rm` / `git add` commands to stage the change
 
-### Also mirror the bytes to `ITKTestingData`
+### Also mirror the bytes to `ITKTestingDataCID`
 
 Pass `--testing-data-repo <path>` to additionally copy the file into a local
 clone of
-[`ITKTestingData`](https://github.com/InsightSoftwareConsortium/ITKTestingData)
+[`ITKTestingDataCID`](https://github.com/InsightSoftwareConsortium/ITKTestingDataCID)
 at `CID/<cid-value>` and `git add` it there. This populates the
-`https://insightsoftwareconsortium.github.io/ITKTestingData/CID/<cid>` mirror
+`https://insightsoftwareconsortium.github.io/ITKTestingDataCID/CID/<cid>` mirror
 gateway already listed in `CMake/ITKExternalData.cmake`.
 
 ```bash
 pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/upload.py \
-    --testing-data-repo ~/src/ITKTestingData \
+    --testing-data-repo ~/src/ITKTestingDataCID \
     Testing/Data/Input/brain.nii.gz
 ```
 
-**GitHub 50 MB file size limit.** `ITKTestingData` is hosted on GitHub, which
+**GitHub 50 MB file size limit.** `ITKTestingDataCID` is hosted on GitHub, which
 hard-rejects pushes containing files larger than **50 MB** per file. The upload
 script checks the file size before mirroring and refuses to copy files over
-50 MB into the `ITKTestingData` tree. The Filebase upload still proceeds for
+50 MB into the `ITKTestingDataCID` tree. The Filebase upload still proceeds for
 oversized files — the mirror step is the only one that gets skipped, with a
 clear warning.
 
-Commit the staged `CID/<cid>` file in `ITKTestingData` and push; the
+Commit the staged `CID/<cid>` file in `ITKTestingDataCID` and push; the
 `gh-pages` workflow on that repo republishes the new file at the GitHub Pages
 mirror gateway.
 
@@ -157,7 +157,7 @@ The script will, for each content link under the given path:
 3. Re-materialize the actual file next to the content link, then call the
    Filebase uploader so the new CID is produced under the unixfs-v1-2025
    profile and (if `--testing-data-repo` is passed) mirrored into
-   `ITKTestingData`. The old `.md5` / `.sha256` / `.sha512` link is
+   `ITKTestingDataCID`. The old `.md5` / `.sha256` / `.sha512` link is
    removed; a `.cid` link is written in its place.
 
 Common options:
@@ -167,19 +167,19 @@ Common options:
 pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/normalize.py Modules/Filtering/Foo --dry-run
 
-# Also mirror bytes into a local ITKTestingData checkout.
+# Also mirror bytes into a local ITKTestingDataCID checkout.
 pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/normalize.py Testing/Data/Input \
-    --testing-data-repo ~/src/ITKTestingData
+    --testing-data-repo ~/src/ITKTestingDataCID
 
 # Only process files that are currently .md5 / .shaNNN (skip existing .cid).
 pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/normalize.py Modules --hash-only
 ```
 
-### Reconcile a local `ITKTestingData/CID/` mirror with Filebase and the manifest
+### Reconcile a local `ITKTestingDataCID/CID/` mirror with Filebase and the manifest
 
-`sync.py` pushes files from a local `ITKTestingData/CID/` checkout to Filebase
+`sync.py` pushes files from a local `ITKTestingDataCID/CID/` checkout to Filebase
 and fills in the matching `Testing/Data/content-links.manifest` entries — for
 the subset of files that are *referenced by a `.cid` content link in the ITK
 source tree* but *not yet listed in the manifest*.
@@ -187,15 +187,15 @@ source tree* but *not yet listed in the manifest*.
 ```bash
 pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/sync.py \
-    --testing-data-repo ~/src/ITKTestingData
+    --testing-data-repo ~/src/ITKTestingDataCID
 ```
 
-For each file under `<ITKTestingData>/CID/`, the script:
+For each file under `<ITKTestingDataCID>/CID/`, the script:
 
 1. Loads the set of CIDs already in `content-links.manifest` and skips the
    file if its CID (the filename) is already listed.
 2. Scans the ITK source tree (via `git ls-files`) for `.cid` content links
-   and indexes them by CID value. Files in `ITKTestingData/CID/` that no
+   and indexes them by CID value. Files in `ITKTestingDataCID/CID/` that no
    `.cid` link references are skipped silently — the script will not pin
    loose bytes from your local mirror.
 3. Uploads each remaining file to Filebase under the unixfs-v1-2025 profile
@@ -209,7 +209,7 @@ modifying anything. Pass `--bucket` to override `$FILEBASE_BUCKET` for this
 invocation.
 
 The script does **not** modify any `.cid` content link in the source tree
-and does **not** copy bytes back into `ITKTestingData` (the files are
+and does **not** copy bytes back into `ITKTestingDataCID` (the files are
 already there — that is the script's input).
 
 ## Content Link Manifest
@@ -252,7 +252,7 @@ ITK's CMake layer recognises the `.cid` extension via
 `ExternalData_URL_ALGO_CID_lower` in
 [`CMake/ITKExternalData.cmake`](../../../CMake/ITKExternalData.cmake). At
 configure time, `ExternalData.cmake` substitutes the CID into each
-`ExternalData_URL_TEMPLATES` entry (the `ITKTestingData` GitHub Pages mirror,
+`ExternalData_URL_TEMPLATES` entry (the `ITKTestingDataCID` GitHub Pages mirror,
 the `ITKData` dataset on Hugging Face, local Kubo gateway, `ipfs.filebase.io`,
 `itk.mypinata.cloud`) and downloads from the first one that
 responds. The downloaded content is cached in
