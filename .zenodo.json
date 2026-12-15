@@ -6,17 +6,9 @@
       "orcid": "0000-0003-2712-8584"
     },
     {
-      "affiliation": "GE Research",
-      "name": "Lorensen, Bill"
-    },
-    {
-      "affiliation": "Kitware Inc",
+      "affiliation": "Fideus Labs",
       "name": "McCormick, Matthew",
       "orcid": "0000-0001-9475-3756"
-    },
-    {
-      "affiliation": "Kitware Inc",
-      "name": "King, Brad"
     },
     {
       "affiliation": "University of Iowa",
@@ -24,29 +16,25 @@
       "orcid": "0000-0001-9513-2660"
     },
     {
-      "affiliation": "Mayo Clinic, Mayo Clinic Graduate School for Biomedical Sciences",
-      "name": "Blezek, Daniel",
-      "orcid": "0000-0002-6498-6273"
+      "affiliation": "GE Research",
+      "name": "Lorensen, Bill"
+    },
+    {
+      "affiliation": "Kitware Inc",
+      "name": "King, Brad"
     },
     {
       "name": "Lowekamp, Bradley"
     },
     {
-      "affiliation": "Kitware SAS, Kitware Inc",
-      "name": "Jomier, Julien",
-      "orcid": "0000-0002-9020-3770"
+      "affiliation": "Mayo Clinic, Mayo Clinic Graduate School for Biomedical Sciences",
+      "name": "Blezek, Daniel",
+      "orcid": "0000-0002-6498-6273"
     },
     {
-      "name": "Miller, Jim"
-    },
-    {
-      "name": "Lehmann, Ga\u00ebtan"
-    },
-    {
-      "name": "Cates, Josh"
-    },
-    {
-      "name": "Dekker, Niels"
+      "affiliation": "Kitware Inc, University of Siegen",
+      "name": "Zuki\u0107, D\u017eenan",
+      "orcid": "0000-0002-9546-9703"
     },
     {
       "affiliation": "Universit\u00e9 de Sherbrooke",
@@ -54,9 +42,21 @@
       "orcid": "0000-0002-9661-1396"
     },
     {
-      "affiliation": "Kitware Inc, University of Siegen",
-      "name": "Zuki\u0107, D\u017eenan",
-      "orcid": "0000-0002-9546-9703"
+      "name": "Dekker, Niels"
+    },
+    {
+      "affiliation": "Kitware SAS, Kitware Inc",
+      "name": "Jomier, Julien",
+      "orcid": "0000-0002-9020-3770"
+    },
+    {
+      "name": "Lehmann, Ga\u00ebtan"
+    },
+    {
+      "name": "Miller, Jim"
+    },
+    {
+      "name": "Cates, Josh"
     },
     {
       "affiliation": "Allen Institute for Brain Science",
@@ -76,12 +76,15 @@
       "name": "Krishnan, Karthik"
     },
     {
+      "affiliation": "University of Iowa",
+      "name": "Williams, Kent"
+    },
+    {
       "affiliation": "Kitware Inc",
       "name": "Hoffman, Bill"
     },
     {
-      "affiliation": "University of Iowa",
-      "name": "Williams, Kent"
+      "name": "Budin, Francois"
     },
     {
       "affiliation": "Kitware Inc",
@@ -89,16 +92,12 @@
       "orcid": "0000-0002-7862-8856"
     },
     {
-      "name": "Budin, Francois"
-    },
-    {
-      "affiliation": "Universit\u00e9 de Sherbrooke",
-      "name": "Legarreta, Jon Haitz",
-      "orcid": "0000-0002-9661-1396"
-    },
-    {
       "affiliation": "Kitware Inc",
       "name": "Schroeder, Will"
+    },
+    {
+      "name": "Hernandez-Cerdan, Pablo",
+      "orcid": "0000-0002-1689-3451"
     },
     {
       "name": "Liu, Xiaoxiao"
@@ -109,12 +108,12 @@
       "orcid": "0000-0002-4212-3362"
     },
     {
-      "affiliation": "Kitware Inc",
-      "name": "McCormick, Matthew",
-      "orcid": "0000-0001-9475-3756"
+      "name": "McBride, Sean"
     },
     {
-      "name": "McBride, Sean"
+      "affiliation": "University of California Irvine, University of Virginia, Washington University in Saint Louis, Brigham Young University",
+      "name": "Tustison, Nick",
+      "orcid": "0000-0001-9418-5103"
     },
     {
       "name": "Noe, Aljaz"
@@ -126,28 +125,16 @@
       "name": "Hart, Gabe"
     },
     {
-      "affiliation": "Kitware Inc, University of Siegen",
-      "name": "Zuki\u0107, D\u017eenan",
-      "orcid": "0000-0002-9546-9703"
+      "name": "Beare, Richard"
     },
     {
       "name": "Sundaram, Tessa"
-    },
-    {
-      "affiliation": "University of Iowa",
-      "name": "Johnson, Hans",
-      "orcid": "0000-0001-9513-2660"
     },
     {
       "name": "Gouaillard, Alexandre"
     },
     {
       "name": "Stauffer, Michael"
-    },
-    {
-      "affiliation": "University of California Irvine, University of Virginia, Washington University in Saint Louis, Brigham Young University",
-      "name": "Tustison, Nick",
-      "orcid": "0000-0001-9418-5103"
     },
     {
       "affiliation": "Kitware Inc",
@@ -163,28 +150,24 @@
       "name": "Chen, Ting"
     },
     {
-      "name": "Shelton, Damion"
-    },
-    {
       "affiliation": "Kitware Inc",
       "name": "Helba, Brian"
+    },
+    {
+      "name": "Shelton, Damion"
     },
     {
       "affiliation": "Kitware Inc",
       "name": "Quammen, Cory"
     },
     {
-      "name": "Hernandez-Cerdan, Pablo",
-      "orcid": "0000-0002-1689-3451"
+      "name": "Vercauteren, Tom"
     },
     {
       "name": "Jin, Yinpeng"
     },
     {
       "name": "Padfield, Dirk"
-    },
-    {
-      "name": "Vercauteren, Tom"
     },
     {
       "name": "Jae Kang, Hyun"
@@ -200,26 +183,15 @@
       "name": "Audette, Michel"
     },
     {
-      "name": "Foskey, Mark"
-    },
-    {
-      "affiliation": "University of California Irvine, University of Virginia, Washington University in Saint Louis, Brigham Young University",
-      "name": "Tustison, Nick",
-      "orcid": "0000-0001-9418-5103"
-    },
-    {
-      "name": "Hughett, Paul"
-    },
-    {
-      "name": "Doria, David"
-    },
-    {
       "affiliation": "Kitware Inc",
       "name": "Fillion-Robin, Jean-Christophe",
       "orcid": "0000-0002-9688-8950"
     },
     {
-      "name": "Kindlmann, Gordon"
+      "name": "Foskey, Mark"
+    },
+    {
+      "name": "Hughett, Paul"
     },
     {
       "affiliation": "Kitware Inc",
@@ -227,11 +199,27 @@
       "orcid": "0000-0003-4644-8874"
     },
     {
+      "name": "Doria, David"
+    },
+    {
+      "name": "Kindlmann, Gordon"
+    },
+    {
+      "name": "S. FONOV, Vladimir"
+    },
+    {
       "affiliation": "Kitware Inc",
       "name": "Cole, David"
     },
     {
-      "name": "S. FONOV, Vladimir"
+      "affiliation": "Tufts University School of Medicine",
+      "name": "Vigneault, Davis",
+      "orcid": "0000-0003-3798-9812"
+    },
+    {
+      "affiliation": "University of Lyon, CREATIS",
+      "name": "Rit, Simon",
+      "orcid": "0000-0003-2530-1013"
     },
     {
       "affiliation": "Kitware Inc",
@@ -241,10 +229,20 @@
       "name": "Chen, Sophie"
     },
     {
+      "name": "Yaniv, Ziv",
+      "orcid": "0000-0003-0315-7727"
+    },
+    {
       "name": "Tasdizen, Tolga"
     },
     {
       "name": "Duda, Jeffrey"
+    },
+    {
+      "name": "Isakov, Mihail"
+    },
+    {
+      "name": "Staring, Marius"
     },
     {
       "name": "Galeotti, John"
@@ -258,9 +256,6 @@
     },
     {
       "name": "Mosaliganti, Kishore"
-    },
-    {
-      "name": "Isakov, Mihail"
     },
     {
       "name": "Chandra, Parag"
@@ -278,24 +273,11 @@
       "name": "Zhuge, Ying"
     },
     {
-      "affiliation": "University of Lyon, CREATIS",
-      "name": "Rit, Simon",
-      "orcid": "0000-0003-2530-1013"
-    },
-    {
-      "affiliation": "Tufts University School of Medicine",
-      "name": "Vigneault, Davis",
-      "orcid": "0000-0003-3798-9812"
-    },
-    {
       "affiliation": "Kitware Inc",
       "name": "Martin, Ken"
     },
     {
       "name": "Xue, Xinwei"
-    },
-    {
-      "name": "Straing, Marius"
     },
     {
       "name": "Estepar, Raul"
@@ -310,6 +292,9 @@
       "name": "Chang, Wilson"
     },
     {
+      "name": "maekclena"
+    },
+    {
       "name": "Guyon, Jean-Philippe"
     },
     {
@@ -319,10 +304,10 @@
       "name": "Baghdadi, Leila"
     },
     {
-      "name": "maekclena"
+      "name": "P. Awate, Suyash"
     },
     {
-      "name": "P. Awate, Suyash"
+      "name": "Gandel, Lucas"
     },
     {
       "name": "Reynolds, Patrick"
@@ -337,14 +322,13 @@
       "name": "Venkatram, Raghu"
     },
     {
-      "name": "Yaniv, Ziv",
-      "orcid": "0000-0003-0315-7727"
-    },
-    {
       "name": "Zygmunt, Kris"
     },
     {
       "name": "Rondot, Pascale"
+    },
+    {
+      "name": "Williamson, Zach"
     },
     {
       "name": "Davis, Brad"
@@ -362,13 +346,10 @@
       "name": "Park, Sangwook"
     },
     {
-      "name": "Cheung, Ho"
-    },
-    {
       "name": "Greer, Hastings"
     },
     {
-      "name": "Gandel, Lucas"
+      "name": "Cheung, Ho"
     },
     {
       "name": "Aaron Cois, C."
@@ -389,20 +370,14 @@
       "name": "Hipwell, John"
     },
     {
-      "name": "Chandrashekara, Raghavendra"
-    },
-    {
-      "name": "Beare, Richard"
-    },
-    {
       "affiliation": "Kitware Inc",
       "name": "Gerber, Samuel"
     },
     {
-      "name": "C. Bigler, Don"
+      "name": "Chandrashekara, Raghavendra"
     },
     {
-      "name": "Straing, Marius"
+      "name": "C. Bigler, Don"
     },
     {
       "name": "Styner, Martin"
@@ -421,9 +396,6 @@
     },
     {
       "name": "Lamb, Peter"
-    },
-    {
-      "name": "Williamson, Zach"
     },
     {
       "name": "Braun-Jones, Taylor"
