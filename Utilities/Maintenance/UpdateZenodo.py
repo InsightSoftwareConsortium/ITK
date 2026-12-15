@@ -40,7 +40,11 @@ if __name__ == "__main__":
     git_root = Path(git.Repo(".", search_parent_directories=True).working_dir)
     zenodo_file = git_root / ".zenodo.json"
 
-    zenodo = json.loads(zenodo_file.read_text()) if zenodo_file.exists() else {}
+    zenodo = (
+        json.loads(zenodo_file.read_text(encoding="utf-8"))
+        if zenodo_file.exists()
+        else {}
+    )
 
     creator_map = {
         decommify(creator["name"]): creator for creator in zenodo.get("creators", [])
@@ -90,4 +94,6 @@ if __name__ == "__main__":
 
     zenodo["creators"] = creators
 
-    zenodo_file.write_text(f"{json.dumps(zenodo, indent=2)}\n")
+    zenodo_file.write_text(
+        f"{json.dumps(zenodo, indent=2, ensure_ascii=False)}\n", encoding="utf-8"
+    )
