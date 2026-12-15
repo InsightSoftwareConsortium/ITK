@@ -18,8 +18,54 @@
 #ifndef itkFrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex_h
 #define itkFrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkFrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex.h" // IWYU pragma: export
+#include "itkFrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex.h"
+#include <type_traits> // For add_const_t and remove_const_t.
+
+namespace itk
+{
+/** \class FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex
+ * \brief Read-only FrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex:
+ * FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex<TImage> behaves as
+ * FrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKImageFrequency
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex
+  : public FrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex<std::add_const_t<TImage>>
+{
+public:
+  /** Standard class type alias. */
+  using Self = FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex;
+  using Superclass = FrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex<std::add_const_t<TImage>>;
+
+  using Superclass::Superclass;
+
+  FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex() = default;
+
+  /** Conversion from FrequencyHalfHermitianFFTLayoutImageRegionIteratorWithIndex<const TImage>. */
+  FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
+  -> FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex<TImage>;
+
+template <typename TImage>
+FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex(SmartPointer<TImage>,
+                                                                 const typename TImage::RegionType &)
+  -> FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
+  -> FrequencyHalfHermitianFFTLayoutImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif

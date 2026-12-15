@@ -310,47 +310,11 @@ template <typename TImage>
 FrequencyShiftedFFTLayoutImageRegionIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
   -> FrequencyShiftedFFTLayoutImageRegionIteratorWithIndex<TImage>;
 
-/** \class FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex
- * \brief Read-only FrequencyShiftedFFTLayoutImageRegionIteratorWithIndex:
- * FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex<TImage> behaves as
- * FrequencyShiftedFFTLayoutImageRegionIteratorWithIndex<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKImageFrequency
- */
-template <typename TImage>
-class ITK_TEMPLATE_EXPORT FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex
-  : public FrequencyShiftedFFTLayoutImageRegionIteratorWithIndex<std::add_const_t<TImage>>
-{
-public:
-  /** Standard class type alias. */
-  using Self = FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex;
-  using Superclass = FrequencyShiftedFFTLayoutImageRegionIteratorWithIndex<std::add_const_t<TImage>>;
-
-  using Superclass::Superclass;
-
-  FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex() = default;
-
-  /** Conversion from FrequencyShiftedFFTLayoutImageRegionIteratorWithIndex<const TImage>. */
-  FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
-// Deduction guides for class template argument deduction (CTAD).
-template <typename TImage>
-FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
-  -> FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex<TImage>;
-
-template <typename TImage>
-FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
-  -> FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
-template <typename TImage>
-FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
-  -> FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
 } // end namespace itk
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides FrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex to code that includes only this header.
+#  include "itkFrequencyShiftedFFTLayoutImageRegionConstIteratorWithIndex.h" // IWYU pragma: export
+#endif
+
 #endif

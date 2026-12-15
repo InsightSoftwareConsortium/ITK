@@ -18,8 +18,50 @@
 #ifndef itkImageConstIteratorWithIndex_h
 #define itkImageConstIteratorWithIndex_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkImageIteratorWithIndex.h" // IWYU pragma: export
+#include "itkImageIteratorWithIndex.h"
+#include <type_traits> // For add_const_t and remove_const_t.
+
+namespace itk
+{
+/** \class ImageConstIteratorWithIndex
+ * \brief Read-only ImageIteratorWithIndex: ImageConstIteratorWithIndex<TImage> behaves as
+ * ImageIteratorWithIndex<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKCommon
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT ImageConstIteratorWithIndex : public ImageIteratorWithIndex<std::add_const_t<TImage>>
+{
+public:
+  /** Standard class type alias. */
+  using Self = ImageConstIteratorWithIndex;
+  using Superclass = ImageIteratorWithIndex<std::add_const_t<TImage>>;
+
+  using Superclass::Superclass;
+
+  ImageConstIteratorWithIndex() = default;
+
+  /** Conversion from ImageIteratorWithIndex<const TImage>. */
+  ImageConstIteratorWithIndex(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+ImageConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &) -> ImageConstIteratorWithIndex<TImage>;
+
+template <typename TImage>
+ImageConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
+  -> ImageConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+ImageConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
+  -> ImageConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif

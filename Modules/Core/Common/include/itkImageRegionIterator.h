@@ -264,50 +264,15 @@ ImageRegionIterator(SmartPointer<TImage>, const typename TImage::RegionType &) -
 template <typename TImage>
 ImageRegionIterator(const ImageIterator<TImage> &) -> ImageRegionIterator<TImage>;
 
-/** \class ImageRegionConstIterator
- * \brief Read-only ImageRegionIterator: ImageRegionConstIterator<TImage> behaves as ImageRegionIterator<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKCommon
- */
-template <typename TImage>
-class ITK_TEMPLATE_EXPORT ImageRegionConstIterator : public ImageRegionIterator<std::add_const_t<TImage>>
-{
-public:
-  /** Standard class type alias. */
-  using Self = ImageRegionConstIterator;
-  using Superclass = ImageRegionIterator<std::add_const_t<TImage>>;
-
-  /** \see LightObject::GetNameOfClass() */
-  itkOverrideGetNameOfClassMacro(ImageRegionConstIterator);
-
-  using Superclass::Superclass;
-
-  ImageRegionConstIterator() = default;
-
-  /** Conversion from ImageRegionIterator<const TImage>. */
-  ImageRegionConstIterator(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
-// Deduction guides for class template argument deduction (CTAD).
-template <typename TImage>
-ImageRegionConstIterator(const TImage *, const typename TImage::RegionType &) -> ImageRegionConstIterator<TImage>;
-
-template <typename TImage>
-ImageRegionConstIterator(SmartPointer<TImage>, const typename TImage::RegionType &)
-  -> ImageRegionConstIterator<std::remove_const_t<TImage>>;
-
-template <typename TImage>
-ImageRegionConstIterator(const ImageIterator<TImage> &) -> ImageRegionConstIterator<std::remove_const_t<TImage>>;
-
 } // end namespace itk
 
 #ifndef ITK_MANUAL_INSTANTIATION
 #  include "itkImageRegionIterator.hxx"
+#endif
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides ImageRegionConstIterator to code that includes only this header.
+#  include "itkImageRegionConstIterator.h" // IWYU pragma: export
 #endif
 
 #endif

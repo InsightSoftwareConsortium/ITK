@@ -206,51 +206,15 @@ ImageRegionIteratorWithIndex(SmartPointer<TImage>, const typename TImage::Region
 template <typename TImage>
 ImageRegionIteratorWithIndex(const ImageIteratorWithIndex<TImage> &) -> ImageRegionIteratorWithIndex<TImage>;
 
-/** \class ImageRegionConstIteratorWithIndex
- * \brief Read-only ImageRegionIteratorWithIndex: ImageRegionConstIteratorWithIndex<TImage> behaves as
- * ImageRegionIteratorWithIndex<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKCommon
- */
-template <typename TImage>
-class ITK_TEMPLATE_EXPORT ImageRegionConstIteratorWithIndex
-  : public ImageRegionIteratorWithIndex<std::add_const_t<TImage>>
-{
-public:
-  /** Standard class type alias. */
-  using Self = ImageRegionConstIteratorWithIndex;
-  using Superclass = ImageRegionIteratorWithIndex<std::add_const_t<TImage>>;
-
-  using Superclass::Superclass;
-
-  ImageRegionConstIteratorWithIndex() = default;
-
-  /** Conversion from ImageRegionIteratorWithIndex<const TImage>. */
-  ImageRegionConstIteratorWithIndex(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
-// Deduction guides for class template argument deduction (CTAD).
-template <typename TImage>
-ImageRegionConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
-  -> ImageRegionConstIteratorWithIndex<TImage>;
-
-template <typename TImage>
-ImageRegionConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
-  -> ImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
-template <typename TImage>
-ImageRegionConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
-  -> ImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
 } // end namespace itk
 
 #ifndef ITK_MANUAL_INSTANTIATION
 #  include "itkImageRegionIteratorWithIndex.hxx"
+#endif
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides ImageRegionConstIteratorWithIndex to code that includes only this header.
+#  include "itkImageRegionConstIteratorWithIndex.h" // IWYU pragma: export
 #endif
 
 #endif

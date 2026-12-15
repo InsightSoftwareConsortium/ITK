@@ -18,8 +18,58 @@
 #ifndef itkImageRegionReverseConstIterator_h
 #define itkImageRegionReverseConstIterator_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkImageRegionReverseIterator.h" // IWYU pragma: export
+#include "itkImageRegionReverseIterator.h"
+#include <type_traits> // For add_const_t and remove_const_t.
+
+namespace itk
+{
+/** \class ImageRegionReverseConstIterator
+ * \brief Read-only ImageRegionReverseIterator: ImageRegionReverseConstIterator<TImage> behaves as
+ * ImageRegionReverseIterator<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKCommon
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT ImageRegionReverseConstIterator : public ImageRegionReverseIterator<std::add_const_t<TImage>>
+{
+public:
+  /** Standard class type alias. */
+  using Self = ImageRegionReverseConstIterator;
+  using Superclass = ImageRegionReverseIterator<std::add_const_t<TImage>>;
+
+  /** \see LightObject::GetNameOfClass() */
+  itkOverrideGetNameOfClassMacro(ImageRegionReverseConstIterator);
+
+  using Superclass::Superclass;
+
+  ImageRegionReverseConstIterator() = default;
+
+  /** Conversion from ImageRegionReverseIterator<const TImage>. */
+  ImageRegionReverseConstIterator(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+ImageRegionReverseConstIterator(const TImage *, const typename TImage::RegionType &)
+  -> ImageRegionReverseConstIterator<TImage>;
+
+template <typename TImage>
+ImageRegionReverseConstIterator(SmartPointer<TImage>, const typename TImage::RegionType &)
+  -> ImageRegionReverseConstIterator<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+ImageRegionReverseConstIterator(const ImageIterator<TImage> &)
+  -> ImageRegionReverseConstIterator<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+ImageRegionReverseConstIterator(const ImageReverseIterator<TImage> &)
+  -> ImageRegionReverseConstIterator<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif

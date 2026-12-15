@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: Read-only iterators defined in their own headers
+
+summary: |
+  Each read-only image iterator, such as itk::ImageRegionConstIterator, is
+  now defined in its own header, itkImageRegionConstIterator.h. Until ITK 6
+  the non-const iterator derived from its read-only counterpart, so
+  including itkImageRegionIterator.h also provided ImageRegionConstIterator.
+  That transitive include is kept for backward compatibility, but it is
+  removed when ITK_FUTURE_LEGACY_REMOVE is ON, and code that relies on it
+  then fails to compile.
+
+actions:
+  - Include the header of each read-only iterator your code uses, for
+    example itkImageRegionConstIterator.h for itk::ImageRegionConstIterator.
+
+categories:
+  - ApiDeprecated
+
+environment:
+  - cxx
+
+impact: low
+
+pr: 7372
+
+legacy_guard: ITK_FUTURE_LEGACY_REMOVE
+
+hints:
+  - python3 Utilities/ITKMigrationPreparation/add_const_iterator_includes.py <your source tree> adds the missing includes; --dry-run lists them.

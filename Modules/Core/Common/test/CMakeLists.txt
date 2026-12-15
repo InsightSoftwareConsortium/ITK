@@ -1602,6 +1602,7 @@ set(
   itkIndexRangeGTest.cxx
   itkIntTypesGTest.cxx
   itkLightObjectGTest.cxx
+  itkLineIteratorDeductionGTest.cxx
   itkMakeGraftGTest.cxx
   itkMakeUniqueForOverwriteGTest.cxx
   itkMathCastWithRangeCheckGTest.cxx

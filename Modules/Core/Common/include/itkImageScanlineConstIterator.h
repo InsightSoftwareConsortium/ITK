@@ -18,8 +18,52 @@
 #ifndef itkImageScanlineConstIterator_h
 #define itkImageScanlineConstIterator_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkImageScanlineIterator.h" // IWYU pragma: export
+#include "itkImageScanlineIterator.h"
+#include <type_traits> // For add_const_t and remove_const_t.
+
+namespace itk
+{
+/** \class ImageScanlineConstIterator
+ * \brief Read-only ImageScanlineIterator: ImageScanlineConstIterator<TImage> behaves as
+ * ImageScanlineIterator<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKCommon
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT ImageScanlineConstIterator : public ImageScanlineIterator<std::add_const_t<TImage>>
+{
+public:
+  /** Standard class type alias. */
+  using Self = ImageScanlineConstIterator;
+  using Superclass = ImageScanlineIterator<std::add_const_t<TImage>>;
+
+  /** \see LightObject::GetNameOfClass() */
+  itkOverrideGetNameOfClassMacro(ImageScanlineConstIterator);
+
+  using Superclass::Superclass;
+
+  ImageScanlineConstIterator() = default;
+
+  /** Conversion from ImageScanlineIterator<const TImage>. */
+  ImageScanlineConstIterator(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+ImageScanlineConstIterator(const TImage *, const typename TImage::RegionType &) -> ImageScanlineConstIterator<TImage>;
+
+template <typename TImage>
+ImageScanlineConstIterator(SmartPointer<TImage>, const typename TImage::RegionType &)
+  -> ImageScanlineConstIterator<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+ImageScanlineConstIterator(const ImageIterator<TImage> &) -> ImageScanlineConstIterator<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif

@@ -447,4 +447,9 @@ ImageIterator(SmartPointer<TImage>, const typename TImage::RegionType &) -> Imag
 
 } // end namespace itk
 
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides ImageConstIterator to code that includes only this header.
+#  include "itkImageConstIterator.h" // IWYU pragma: export
+#endif
+
 #endif

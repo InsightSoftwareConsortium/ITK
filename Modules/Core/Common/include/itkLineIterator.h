@@ -231,53 +231,20 @@ protected: // made protected so other iterators can access
   IndexType m_ReduceErrorAfterIncrement{};
 };
 
-/** \class LineConstIterator
- * \brief Read-only LineIterator: LineConstIterator<TImage> behaves as LineIterator<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKCommon
- */
-template <typename TImage>
-class ITK_TEMPLATE_EXPORT LineConstIterator : public LineIterator<std::add_const_t<TImage>>
-{
-public:
-  /** Standard class type alias. */
-  using Self = LineConstIterator;
-  using Superclass = LineIterator<std::add_const_t<TImage>>;
-
-  /** \see LightObject::GetNameOfClass() */
-  itkOverrideGetNameOfClassMacro(LineConstIterator);
-
-  using Superclass::Superclass;
-
-  /** Conversion from LineIterator<const TImage>. */
-  LineConstIterator(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
 // Deduction guides for class template argument deduction (CTAD).
 template <typename TImage>
 LineIterator(SmartPointer<TImage>, const typename TImage::IndexType &, const typename TImage::IndexType &)
   -> LineIterator<TImage>;
 
-template <typename TImage>
-LineConstIterator(const TImage *, const typename TImage::IndexType &, const typename TImage::IndexType &)
-  -> LineConstIterator<TImage>;
-
-template <typename TImage>
-LineConstIterator(SmartPointer<TImage>, const typename TImage::IndexType &, const typename TImage::IndexType &)
-  -> LineConstIterator<std::remove_const_t<TImage>>;
-
-template <typename TImage>
-LineConstIterator(const LineIterator<TImage> &) -> LineConstIterator<std::remove_const_t<TImage>>;
-
 } // end namespace itk
 
 #ifndef ITK_MANUAL_INSTANTIATION
 #  include "itkLineIterator.hxx"
+#endif
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides LineConstIterator to code that includes only this header.
+#  include "itkLineConstIterator.h" // IWYU pragma: export
 #endif
 
 #endif

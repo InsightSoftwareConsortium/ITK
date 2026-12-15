@@ -279,50 +279,19 @@ protected: // made protected so other iterators can access
   IndexType m_CurrentImageIndex{};
 };
 
-/** \class PathConstIterator
- * \brief Read-only PathIterator: PathConstIterator<TImage> behaves as PathIterator<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKPath
- */
-template <typename TImage, typename TPath>
-class ITK_TEMPLATE_EXPORT PathConstIterator : public PathIterator<std::add_const_t<TImage>, TPath>
-{
-public:
-  /** Standard class type alias. */
-  using Self = PathConstIterator;
-  using Superclass = PathIterator<std::add_const_t<TImage>, TPath>;
-
-  /** \see LightObject::GetNameOfClass() */
-  itkOverrideGetNameOfClassMacro(PathConstIterator);
-
-  using Superclass::Superclass;
-
-  /** Conversion from PathIterator<const TImage>. */
-  PathConstIterator(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
 // Deduction guides for class template argument deduction (CTAD).
 template <typename TImage, typename TPath>
 PathIterator(SmartPointer<TImage>, const TPath *) -> PathIterator<TImage, TPath>;
-
-template <typename TImage, typename TPath>
-PathConstIterator(const TImage *, const TPath *) -> PathConstIterator<TImage, TPath>;
-
-template <typename TImage, typename TPath>
-PathConstIterator(SmartPointer<TImage>, const TPath *) -> PathConstIterator<std::remove_const_t<TImage>, TPath>;
-
-template <typename TImage, typename TPath>
-PathConstIterator(const PathIterator<TImage, TPath> &) -> PathConstIterator<std::remove_const_t<TImage>, TPath>;
 
 } // end namespace itk
 
 #ifndef ITK_MANUAL_INSTANTIATION
 #  include "itkPathIterator.hxx"
+#endif
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides PathConstIterator to code that includes only this header.
+#  include "itkPathConstIterator.h" // IWYU pragma: export
 #endif
 
 #endif

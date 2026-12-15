@@ -242,51 +242,15 @@ ImageSliceIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionT
 template <typename TImage>
 ImageSliceIteratorWithIndex(const ImageIteratorWithIndex<TImage> &) -> ImageSliceIteratorWithIndex<TImage>;
 
-/** \class ImageSliceConstIteratorWithIndex
- * \brief Read-only ImageSliceIteratorWithIndex: ImageSliceConstIteratorWithIndex<TImage> behaves as
- * ImageSliceIteratorWithIndex<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKCommon
- */
-template <typename TImage>
-class ITK_TEMPLATE_EXPORT ImageSliceConstIteratorWithIndex
-  : public ImageSliceIteratorWithIndex<std::add_const_t<TImage>>
-{
-public:
-  /** Standard class type alias. */
-  using Self = ImageSliceConstIteratorWithIndex;
-  using Superclass = ImageSliceIteratorWithIndex<std::add_const_t<TImage>>;
-
-  using Superclass::Superclass;
-
-  ImageSliceConstIteratorWithIndex() = default;
-
-  /** Conversion from ImageSliceIteratorWithIndex<const TImage>. */
-  ImageSliceConstIteratorWithIndex(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
-// Deduction guides for class template argument deduction (CTAD).
-template <typename TImage>
-ImageSliceConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
-  -> ImageSliceConstIteratorWithIndex<TImage>;
-
-template <typename TImage>
-ImageSliceConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
-  -> ImageSliceConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
-template <typename TImage>
-ImageSliceConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
-  -> ImageSliceConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
 } // end namespace itk
 
 #ifndef ITK_MANUAL_INSTANTIATION
 #  include "itkImageSliceIteratorWithIndex.hxx"
+#endif
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides ImageSliceConstIteratorWithIndex to code that includes only this header.
+#  include "itkImageSliceConstIteratorWithIndex.h" // IWYU pragma: export
 #endif
 
 #endif
