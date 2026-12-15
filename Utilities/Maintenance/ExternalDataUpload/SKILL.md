@@ -3,7 +3,7 @@ name: external-data-upload
 description: >
   Upload ITK test data to Filebase IPFS storage and produce .cid content
   links via the S3 REST API + npx ipfs-car (no Kubo daemon required),
-  optionally mirror into ITKTestingData, and normalize existing
+  optionally mirror into ITKTestingDataCID, and normalize existing
   .md5 / .sha256 / .cid content links. Use when the user wants to add
   test images, baseline data, or model files under Testing/Data/ or a
   module's data/ directory, or when asked to convert hash-based content
@@ -17,7 +17,7 @@ allowed-tools:
 
 Upload a file to Filebase IPFS storage and replace it with a `.cid` content
 link, maintain `Testing/Data/content-links.manifest`, and (optionally) mirror
-the bytes into `ITKTestingData` for the GitHub Pages gateway. Also: regenerate
+the bytes into `ITKTestingDataCID` for the GitHub Pages gateway. Also: regenerate
 existing `.md5` / `.sha256` / `.cid` content links under the unixfs-v1-2025
 profile.
 
@@ -50,13 +50,13 @@ pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/upload.py <filepath>
 ```
 
-If the user mentions `ITKTestingData` or asks you to mirror the bytes to
+If the user mentions `ITKTestingDataCID` or asks you to mirror the bytes to
 GitHub Pages, pass `--testing-data-repo <path>`:
 
 ```bash
 pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/upload.py \
-    --testing-data-repo <path-to-ITKTestingData> \
+    --testing-data-repo <path-to-ITKTestingDataCID> \
     <filepath>
 ```
 
@@ -97,9 +97,9 @@ The normalize script fetches bytes through the gateway templates in
 against the declared hash or CID, and calls `upload.upload_file_to_filebase`
 to produce the new `.cid`.
 
-### 3. Reconcile a local ITKTestingData mirror with Filebase and the manifest
+### 3. Reconcile a local ITKTestingDataCID mirror with Filebase and the manifest
 
-Use when the user has files under `<ITKTestingData>/CID/` that are
+Use when the user has files under `<ITKTestingDataCID>/CID/` that are
 referenced by `.cid` content links in the ITK source tree but are missing
 from `Testing/Data/content-links.manifest` (and so may not be pinned on
 Filebase yet).
@@ -107,20 +107,20 @@ Filebase yet).
 ```bash
 pixi run -e external-data-upload python \
     Utilities/Maintenance/ExternalDataUpload/sync.py \
-    --testing-data-repo <path-to-ITKTestingData>
+    --testing-data-repo <path-to-ITKTestingDataCID>
 ```
 
 The sync script:
 
 1. Loads CIDs already in the manifest and skips files whose CID is listed.
 2. Indexes `.cid` content links in the source tree via `git ls-files`.
-3. For each file in `<ITKTestingData>/CID/` whose CID is unlisted and is
+3. For each file in `<ITKTestingDataCID>/CID/` whose CID is unlisted and is
    referenced by at least one `.cid` link, uploads the bytes to Filebase
    under the unixfs-v1-2025 profile and verifies the returned CID matches
    the filename.
 4. Appends a manifest entry per referencing `.cid` link.
 
-Files in `<ITKTestingData>/CID/` not referenced by any `.cid` link are
+Files in `<ITKTestingDataCID>/CID/` not referenced by any `.cid` link are
 skipped silently — the script will not pin loose bytes. The source-tree
 `.cid` files are never modified.
 
@@ -142,8 +142,8 @@ git add Testing/Data/content-links.manifest
 If `--testing-data-repo` was used, follow the printed commands in that repo:
 
 ```bash
-git -C <ITKTestingData> commit -m "Add <file> (<cid>)"
-git -C <ITKTestingData> push
+git -C <ITKTestingDataCID> commit -m "Add <file> (<cid>)"
+git -C <ITKTestingDataCID> push
 ```
 
 Commit the ITK changes with an appropriate prefix per
@@ -156,9 +156,9 @@ Commit the ITK changes with an appropriate prefix per
 
 A `.cid` file is one line of plain text: a CIDv1, base32-encoded. ITK's
 `CMake/ITKExternalData.cmake` recognises the `.cid` extension and fetches
-through the gateway list declared there (the `ITKTestingData` GitHub
+through the gateway list declared there (the `ITKTestingDataCID` GitHub
 Pages mirror at
-`insightsoftwareconsortium.github.io/ITKTestingData/CID/<cid>`, the
+`insightsoftwareconsortium.github.io/ITKTestingDataCID/CID/<cid>`, the
 `ITKData` dataset on Hugging Face, local Kubo, `ipfs.filebase.io`,
 and `itk.mypinata.cloud`).
 

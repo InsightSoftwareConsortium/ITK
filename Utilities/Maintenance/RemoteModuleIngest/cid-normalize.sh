@@ -5,7 +5,7 @@
 #%
 #% SYNOPSIS
 #%     cid-normalize.sh <path> [--dry-run] [--verify]
-#%                      [--testing-data-repo <ITKTestingData clone>]
+#%                      [--testing-data-repo <ITKTestingDataCID clone>]
 #%     cid-normalize.sh -h | --help
 #%
 #% DESCRIPTION
@@ -35,7 +35,7 @@
 #%     --verify
 #%         When no link failed, run verify-cid-access.sh on <path>, also
 #%         with --dry-run; its exit status then becomes this script's.
-#%     --testing-data-repo <ITKTestingData clone>
+#%     --testing-data-repo <ITKTestingDataCID clone>
 #%         Also copy the data of each link into CID/ of that clone and stage
 #%         it there, for the GitHub Pages mirror. Files over 50 MB are left
 #%         out, since GitHub rejects them.
@@ -55,7 +55,7 @@
 #%
 #%     Utilities/Maintenance/RemoteModuleIngest/cid-normalize.sh \
 #%       Modules/Filtering/AnisotropicDiffusionLBR --verify \
-#%       --testing-data-repo ~/src/ITKTestingData
+#%       --testing-data-repo ~/src/ITKTestingDataCID
 #%         Convert the links, mirror the data, then check that every .cid
 #%         resolves.
 #%

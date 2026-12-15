@@ -106,13 +106,14 @@ elseif(CMAKE_HOST_SYSTEM_NAME MATCHES "Darwin")
 endif()
 
 # Emit the canonical mirror URL list for a content-addressed archive:
-# data.kitware.com (keyed by SHA512) primary, then ITKTestingData over the
-# GitHub Pages CDN and the IPFS gateways by content id. URL_HASH validates
-# whichever responds.
+# data.kitware.com (keyed by SHA512) primary, then ITKTestingDataCID and
+# ITKTestingData over the GitHub Pages CDN and the IPFS gateways by content
+# id. URL_HASH validates whichever responds.
 function(itk_swig_mirror_urls _out_var _hash _cid)
   set(
     ${_out_var}
     "https://data.kitware.com/api/v1/file/hashsum/sha512/${_hash}/download"
+    "https://insightsoftwareconsortium.github.io/ITKTestingDataCID/CID/${_cid}"
     "https://insightsoftwareconsortium.github.io/ITKTestingData/CID/${_cid}"
     "https://dweb.link/ipfs/${_cid}"
     "https://ipfs.io/ipfs/${_cid}"

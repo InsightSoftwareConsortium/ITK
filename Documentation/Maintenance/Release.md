@@ -256,13 +256,13 @@ git checkout <version>
 ```
 
 And fetch new data into the datalad repository. An object is copied from
-`ExternalData_OBJECT_STORES`, here an up-to-date clone of [ITKTestingData],
+`ExternalData_OBJECT_STORES`, here an up-to-date clone of [ITKTestingDataCID],
 and fetched from IPFS when it is not there.
 
 ```bash
-git -C ~/data/ITKTestingData pull
+git -C ~/data/ITKTestingDataCID pull
 cd ~/data/ITKData
-ExternalData_OBJECT_STORES=~/data/ITKTestingData ./ContentLinkSynchronization.sh --create ~/src/ITK
+ExternalData_OBJECT_STORES=~/data/ITKTestingDataCID ./ContentLinkSynchronization.sh --create ~/src/ITK
 datalad status
 ```
 
@@ -340,13 +340,13 @@ git commit -m "ENH: Update ITKData root CID for ITK-v<itk-release-version>" -- C
 
 ### Push the data to GitHub Pages
 
-Push the data to the [ITKTestingData] `gh-pages` branch. GitHub restricts size
+Push the data to the [ITKTestingDataCID] `gh-pages` branch. GitHub restricts size
 of files.
 
 ```
 cd ~/data/ITKData
-rsync -vrtL --max-size=45m ./Objects/CID ~/data/ITKTestingData/
-cd ~/data/ITKTestingData
+rsync -vrtL --max-size=45m ./Objects/CID ~/data/ITKTestingDataCID/
+cd ~/data/ITKTestingDataCID
 git add .
 git commit -m "ENH: Updates for ITK <version>"
 git push
@@ -1033,7 +1033,7 @@ excellent packaging.
 [ITKData Hugging Face dataset]: https://huggingface.co/datasets/InsightSoftwareConsortium/ITKData
 [ITKDoxygen Release]: https://github.com/InsightSoftwareConsortium/ITKDoxygen/releases
 [ITKPythonPackage]: https://itkpythonpackage.readthedocs.io/en/latest/index.html
-[ITKTestingData]: https://github.com/InsightSoftwareConsortium/ITKTestingData
+[ITKTestingDataCID]: https://github.com/InsightSoftwareConsortium/ITKTestingDataCID
 [ITK discussion]: https://discourse.itk.org/
 [Image.sc Forum]: https://image.sc
 [ITK Open Collective page]: https://opencollective.org/itk

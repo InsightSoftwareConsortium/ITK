@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Pin ITKTestingData/CID/ files to Filebase and add missing manifest entries.
+"""Pin ITKTestingDataCID/CID/ files to Filebase and add missing manifest entries.
 
-For each file under ``<ITKTestingData>/CID/``, this script:
+For each file under ``<ITKTestingDataCID>/CID/``, this script:
 
 1. Skips the file if the CID (its filename) is already in
    ``Testing/Data/content-links.manifest``.
@@ -12,7 +12,7 @@ For each file under ``<ITKTestingData>/CID/``, this script:
 4. Adds a ``<cid> <repo-relative-path>`` entry to the manifest for every
    ``.cid`` content link in the source tree that holds the value.
 
-Use case: the developer has files in their local ``ITKTestingData/CID/``
+Use case: the developer has files in their local ``ITKTestingDataCID/CID/``
 mirror plus matching ``.cid`` content links in the ITK source tree, but
 the manifest is missing those entries and the bytes may not be pinned on
 Filebase. This script reconciles that state without touching the
@@ -156,7 +156,7 @@ def oldest_file_name(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=(
-            "Upload ITKTestingData/CID/ files to Filebase and add manifest "
+            "Upload ITKTestingDataCID/CID/ files to Filebase and add manifest "
             "entries for them, but only when a matching .cid content link "
             "exists in the source tree and the CID is absent from the "
             "manifest."
@@ -168,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help=(
             "Local clone of "
-            "github.com/InsightSoftwareConsortium/ITKTestingData; the script "
+            "github.com/InsightSoftwareConsortium/ITKTestingDataCID; the script "
             "reads files from <PATH>/CID/."
         ),
     )
@@ -224,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if not candidates:
         print(
-            "Nothing to do: every CID under ITKTestingData/CID/ is either "
+            "Nothing to do: every CID under ITKTestingDataCID/CID/ is either "
             "already in the manifest or has no matching .cid link in the "
             "source tree."
         )
@@ -255,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
         if returned_cid != cid:
             print(
                 f"FAIL  {cid}  cid-mismatch: filebase returned "
-                f"{returned_cid} for ITKTestingData/CID/{cid}",
+                f"{returned_cid} for ITKTestingDataCID/CID/{cid}",
                 file=sys.stderr,
             )
             fail += 1

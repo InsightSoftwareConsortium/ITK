@@ -11,7 +11,7 @@ returns the resulting CID in object metadata, which is read back via
 
 The ``.cid`` content link, the manifest entry in
 ``Testing/Data/content-links.manifest``, and (optionally) a mirror of the bytes
-in a local ITKTestingData clone are all produced in the same invocation.
+in a local ITKTestingDataCID clone are all produced in the same invocation.
 """
 
 from __future__ import annotations
@@ -251,7 +251,7 @@ def mirror_to_testing_data(file_path: Path, cid: str, testing_data_repo: Path) -
         print(
             f"WARNING: {file_path.name} is {size} bytes (> 50 MB). GitHub "
             "rejects pushes containing files > 50 MB, so it will NOT be "
-            "mirrored to ITKTestingData. The Filebase upload still succeeded; "
+            "mirrored to ITKTestingDataCID. The Filebase upload still succeeded; "
             "the .cid content link will still be produced.",
             file=sys.stderr,
         )
@@ -260,7 +260,7 @@ def mirror_to_testing_data(file_path: Path, cid: str, testing_data_repo: Path) -
     mirror_dir = testing_data_repo / "CID"
     mirror_dir.mkdir(parents=True, exist_ok=True)
     mirror_path = mirror_dir / cid
-    print(f"==> Mirroring to ITKTestingData: CID/{cid}")
+    print(f"==> Mirroring to ITKTestingDataCID: CID/{cid}")
     shutil.copy2(file_path, mirror_path)
     try:
         subprocess.run(
@@ -341,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
         description=(
             "Upload a file to Filebase IPFS storage; produce a .cid content "
             "link, update Testing/Data/content-links.manifest, and optionally "
-            "mirror the bytes into ITKTestingData."
+            "mirror the bytes into ITKTestingDataCID."
         ),
     )
     parser.add_argument("file", help="Path to the file to upload")
@@ -349,7 +349,7 @@ def main(argv: list[str] | None = None) -> int:
         "--testing-data-repo",
         metavar="PATH",
         help=(
-            "Local clone of github.com/InsightSoftwareConsortium/ITKTestingData; "
+            "Local clone of github.com/InsightSoftwareConsortium/ITKTestingDataCID; "
             "files ≤ 50 MB are copied to <PATH>/CID/<cid> and `git add`ed."
         ),
     )
@@ -405,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     print("  git add Testing/Data/content-links.manifest")
     if mirrored and testing_data_repo is not None:
         print()
-        print(f"Next steps (ITKTestingData repository at {testing_data_repo}):")
+        print(f"Next steps (ITKTestingDataCID repository at {testing_data_repo}):")
         print(
             f'  git -C "{testing_data_repo}" commit '
             f'-m "Add {abs_path.name} ({cid})"'
