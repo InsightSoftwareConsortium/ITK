@@ -182,6 +182,15 @@ def argument_parser():
         dest="snake_case_file",
         help="The configuration file to be appended to if snake_case_functions are found",
     )
+    cmdln_arg_parser.add_argument(
+        "--used-modules-file",
+        action="store",
+        dest="used_modules_file",
+        default="",
+        type=str,
+        help="File in which to write, one per line, the other wrapped modules "
+        + "that provide types used by the submodules of this module.",
+    )
 
     cmdln_arg_parser.add_argument(
         "--pyi_dir",
@@ -826,6 +835,10 @@ class SwigInputGenerator:
 
         # a dict to store the file where the def comes from
         self.typedefSource = {}
+        # a dict to store the module (mdx file) that lists each submodule (idx file)
+        self.submoduleModule = {}
+        # the other modules providing the types used by this submodule
+        self.usedModules = set()
         self.warnings = set()
         self.mdx_loaded = set()
         self.verbose = options.verbose
@@ -1100,6 +1113,7 @@ class SwigInputGenerator:
             elif line_stripped[:-4] == self.submodule_name:
                 continue
             else:
+                self.submoduleModule[line_stripped[:-4]] = Path(file_name).stem
                 self.load_idx(os.path.dirname(file_name) + os.sep + line_stripped)
 
     @staticmethod
@@ -1928,6 +1942,10 @@ from . import _ITKCommonPython
         output_file_name = os.path.basename(interface_file)
         if output_file_name in used_sources:
             used_sources.remove(output_file_name)
+        for src in used_sources:
+            module = self.submoduleModule.get(src)
+            if module is not None and module != self.moduleName:
+                self.usedModules.add(module)
 
         import_file = self.generate_importfile(used_sources)
         include_file = self.generate_includefile()
@@ -2033,6 +2051,7 @@ def generate_swig_input(
     pygccxml_config,
     options,
     snake_case_process_object_functions,
+    used_modules,
 ) -> None:
     wrappers_namespace = global_submodule_cache.get_submodule_namespace(
         submodule_name, options.library_output_dir, pygccxml_config
@@ -2051,6 +2070,7 @@ def generate_swig_input(
     snake_case_process_object_functions.update(
         swig_input_generator.snakeCaseProcessObjectFunctions
     )
+    used_modules.update(swig_input_generator.usedModules)
 
     # Write index list of generated .pkl files
     index_file_contents: StringIO = StringIO()
@@ -2160,6 +2180,7 @@ def main():
                 ordered_submodule_list.append(submodule_name)
     del submodule_names_list
 
+    used_modules: set[str] = set()
     for submodule_name in ordered_submodule_list:
         generate_swig_input(
             submodule_name,
@@ -2167,7 +2188,13 @@ def main():
             pygccxml_config,
             options,
             snake_case_process_object_functions,
+            used_modules,
         )
+
+    if options.used_modules_file:
+        with open(options.used_modules_file, "w") as ff:
+            for module in sorted(used_modules):
+                ff.write(module + "\n")
 
     snake_case_file = options.snake_case_file
     if len(snake_case_file) > 1:

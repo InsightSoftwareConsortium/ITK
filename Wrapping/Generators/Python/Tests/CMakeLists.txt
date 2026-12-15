@@ -339,6 +339,22 @@ itk_python_add_test(
 )
 
 itk_python_add_test(
+  NAME PythonConfigureModuleDependsTest
+  COMMAND
+    ${CMAKE_CURRENT_SOURCE_DIR}/configure_module_depends_test.py
+    ${CMAKE_CURRENT_SOURCE_DIR}/../configure_module_depends.py
+)
+
+# module_depends_factories.py builds itk.Image[itk.F, 2]
+if(ITK_WRAP_float AND WRAP_2)
+  itk_python_add_test(
+    NAME PythonModuleDependsFactoriesTest
+    COMMAND
+      ${CMAKE_CURRENT_SOURCE_DIR}/module_depends_factories.py
+  )
+endif()
+
+itk_python_add_test(
   NAME PythonPyiGeneratorMergeTest
   COMMAND
     ${CMAKE_CURRENT_SOURCE_DIR}/pyi_generator_merge_test.py
