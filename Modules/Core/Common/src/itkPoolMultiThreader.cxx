@@ -239,6 +239,7 @@ PoolMultiThreader::ParallelizeArray(SizeValueType             firstIndex,
             filter->IncrementProgress(0);
           }
         } while (status != std::future_status::ready);
+        m_WorkUnitInfoArray[i].Future.get();
         reporter.CompletedPixel();
       });
     }

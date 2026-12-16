@@ -237,3 +237,22 @@ TEST(PoolMultiThreader, ParallelizeImageRegionHandlesPixelCountsThatOverflow32Bi
 
   EXPECT_EQ(callCount, static_cast<int>(expectedUnits));
 }
+
+
+TEST(PoolMultiThreader, ParallelizeArrayRethrowsTheExceptionOfAnotherWorkUnit)
+{
+  const auto threader = itk::PoolMultiThreader::New();
+  threader->SetNumberOfWorkUnits(numberOfWorkUnits);
+
+  const auto        callersThread = std::this_thread::get_id();
+  std::atomic<bool> thrown{ false };
+
+  const auto aFunc = [&](const itk::SizeValueType) {
+    if (std::this_thread::get_id() != callersThread && !thrown.exchange(true))
+    {
+      throw std::runtime_error("Expected exception");
+    }
+  };
+
+  EXPECT_THROW(threader->ParallelizeArray(0, numberOfWorkUnits, aFunc, nullptr), std::runtime_error);
+}
