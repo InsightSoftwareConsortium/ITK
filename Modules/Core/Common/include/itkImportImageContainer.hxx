@@ -28,7 +28,7 @@
 #ifndef itkImportImageContainer_hxx
 #define itkImportImageContainer_hxx
 
-#include <algorithm> // For copy_n.
+#include <algorithm> // For copy_n and fill_n.
 
 namespace itk
 {
@@ -54,8 +54,11 @@ ImportImageContainer<TElementIdentifier, TElement>::Reserve(ElementIdentifier si
     if (size > m_Capacity)
     {
       TElement * temp = this->AllocateElements(size, UseValueInitialization);
-      // only copy the portion of the data used in the old buffer
-      std::copy_n(m_ImportPointer, m_Size, temp);
+      if (!UseValueInitialization)
+      {
+        // only copy the portion of the data used in the old buffer
+        std::copy_n(m_ImportPointer, m_Size, temp);
+      }
 
       DeallocateManagedMemory();
 
@@ -67,6 +70,10 @@ ImportImageContainer<TElementIdentifier, TElement>::Reserve(ElementIdentifier si
     }
     else
     {
+      if (UseValueInitialization)
+      {
+        std::fill_n(m_ImportPointer, size, TElement{});
+      }
       m_Size = size;
       this->Modified();
     }

@@ -198,6 +198,24 @@ TEST(Image, FillBufferOfNonEqualityComparableType)
   }
 }
 
+
+// Tests that AllocateInitialized() zero-initializes an image whose buffer is reused or grown.
+TEST(Image, AllocateInitializedOverwritesAllocatedPixels)
+{
+  using ImageType = itk::Image<int>;
+  const auto image = ImageType::New();
+  image->SetRegions(ImageType::SizeType::Filled(2));
+  image->Allocate();
+
+  for (const auto size : { 2, 3 })
+  {
+    image->FillBuffer(1);
+    image->SetRegions(ImageType::SizeType::Filled(size));
+    image->AllocateInitialized();
+    EXPECT_EQ(*image, *ImageType::CreateInitialized(ImageType::SizeType::Filled(size)));
+  }
+}
+
 template <typename ImageType>
 typename ImageType::Pointer
 generate_image(typename ImageType::SizeType size)

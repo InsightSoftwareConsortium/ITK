@@ -125,8 +125,9 @@ public:
    * container. However, in this particular case, Reserve as a Resize
    * semantics that is kept for backward compatibility reasons.
    *
-   * If UseValueInitialization is true, then POD types will be
-   * zero-initialized.
+   * If UseValueInitialization is true, then all the elements are
+   * value-initialized (POD types are zero-initialized), instead of keeping
+   * the contents of the old buffer.
    *
    * \sa SetImportPointer() */
   void
