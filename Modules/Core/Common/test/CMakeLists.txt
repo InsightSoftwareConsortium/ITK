@@ -130,6 +130,21 @@ createtestdriver(
   "${ITKCommon2Tests}"
   itkFloatingPointExceptionsExtern.cxx
 )
+# File-scope names in these sources collide in a unity translation unit.
+set_source_files_properties(
+  itkConstShapedNeighborhoodIteratorTest2.cxx
+  itkConstantBoundaryConditionTest.cxx
+  itkImageRegionExplicitTest.cxx
+  itkImageRegionIteratorTest.cxx
+  itkImageReverseIteratorTest.cxx
+  itkImageScanlineIteratorTest1.cxx
+  itkLoggerThreadWrapperTest.cxx
+  itkObjectFactoryOnlyNewTest.cxx
+  itkVectorContainerTest.cxx
+  PROPERTIES
+    SKIP_UNITY_BUILD_INCLUSION
+      ON
+)
 
 set(BASELINE "${ITK_DATA_ROOT}/Baseline/Common")
 set(TEMP ${ITK_TEST_OUTPUT_DIR})
@@ -1685,6 +1700,24 @@ if(NOT ITK_USE_SYSTEM_VXL)
   list(APPEND ITKCommonGTests itkVnlReductionDeprecationGTest.cxx)
 endif()
 creategoogletestdriver(ITKCommon "${ITKCommon-Test_LIBRARIES}" "${ITKCommonGTests}")
+# File-scope names in these sources collide in a unity translation unit.
+set_source_files_properties(
+  itkImageBufferRangeGTest.cxx
+  itkImageIteratorsGTest.cxx
+  itkImageRegionGTest.cxx
+  itkImageRegionRangeGTest.cxx
+  itkImageVectorOptimizerParametersHelperGTest.cxx
+  itkNeighborhoodIteratorsGTest.cxx
+  itkRealTimeStampGTest.cxx
+  itkShapedImageNeighborhoodRangeGTest.cxx
+  itkThreadedIteratorRangePartitionerGTest2.cxx
+  itkThreadedIteratorRangePartitionerGTest3.cxx
+  itkVnlCholeskyEngineGTest.cxx
+  itkZeroFluxBoundaryConditionGTest.cxx
+  PROPERTIES
+    SKIP_UNITY_BUILD_INCLUSION
+      ON
+)
 # If `-static` was passed to CMAKE_EXE_LINKER_FLAGS, compilation fails. No need to
 # test this case.
 if(

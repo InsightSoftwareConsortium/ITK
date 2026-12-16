@@ -823,6 +823,25 @@ endif()
 option(DISABLE_MODULE_TESTS "Disable all ITK module tests in `test` folder" OFF)
 mark_as_advanced(DISABLE_MODULE_TESTS)
 
+# Unity builds trade peak compiler memory for shorter compile times by merging
+# several test sources into one translation unit. Test sources that define
+# colliding file-local symbols must be excluded with SKIP_UNITY_BUILD_INCLUSION.
+# Merged sources also share macros and using-directives, which can change
+# diagnostics or overload resolution relative to separate compilation.
+option(
+  ITK_UNITY_BUILD_TESTING
+  "Compile the test and GoogleTest drivers with CMake UNITY_BUILD"
+  OFF
+)
+mark_as_advanced(ITK_UNITY_BUILD_TESTING)
+set(
+  ITK_UNITY_BATCH_SIZE
+  8
+  CACHE STRING
+  "UNITY_BUILD_BATCH_SIZE used when ITK_UNITY_BUILD_TESTING is ON (0 merges all sources of a target)"
+)
+mark_as_advanced(ITK_UNITY_BATCH_SIZE)
+
 #-----------------------------------------------------------------------------
 # Need to set python variables before remote modules are included.
 if(BUILD_TESTING OR ITK_BUILD_DOCUMENTATION OR ITK_WRAP_PYTHON)
