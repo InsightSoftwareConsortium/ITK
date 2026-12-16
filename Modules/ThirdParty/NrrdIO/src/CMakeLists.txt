@@ -14,8 +14,9 @@ set(ZLIB_LIBRARY ITK::ITKZLIBModule)
 list(APPEND NRRDIO_COMPRESSION_LIBRARIES ITK::ITKZLIBModule)
 if(UNIX)
   list(APPEND NRRDIO_COMPRESSION_LIBRARIES m)
-  # parseAir.c uses pthread_once for its cached "C" locale; on glibc < 2.34
-  # pthread_once lives in libpthread, not libc.
+  # parseAir.c uses pthread_once for its cached "C" locale when TEEM_PTHREAD is
+  # set; on glibc < 2.34 pthread_once lives in libpthread, not libc.
+  add_definitions(-DTEEM_PTHREAD=1)
   find_package(Threads REQUIRED)
   list(APPEND NRRDIO_COMPRESSION_LIBRARIES Threads::Threads)
   list(REMOVE_DUPLICATES NRRDIO_COMPRESSION_LIBRARIES)
