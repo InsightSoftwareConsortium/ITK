@@ -18,6 +18,7 @@
 
 #include "itkBSplineControlPointImageFilter.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkVector.h"
 #include "itkGTest.h"
 

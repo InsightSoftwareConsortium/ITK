@@ -19,6 +19,7 @@
 #define itkImageClassifierFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk::Statistics
 {

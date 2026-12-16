@@ -21,6 +21,7 @@
 #include "itkClassifierBase.h"
 #include "itkMacro.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

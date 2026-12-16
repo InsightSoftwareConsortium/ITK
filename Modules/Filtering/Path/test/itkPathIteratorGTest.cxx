@@ -17,6 +17,7 @@
  *=========================================================================*/
 
 #include "itkPathIterator.h"
+#include "itkPathConstIterator.h"
 #include "itkImage.h"
 #include "itkPolyLineParametricPath.h"
 #include "itkGTest.h"

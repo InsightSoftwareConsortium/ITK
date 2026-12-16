@@ -19,6 +19,7 @@
 #define itkRegionBasedLevelSetFunction_hxx
 
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

@@ -21,6 +21,7 @@
 #include "itkImageToImageFilter.h"
 #include "itkVectorImage.h"
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include <vector>
 
 namespace itk

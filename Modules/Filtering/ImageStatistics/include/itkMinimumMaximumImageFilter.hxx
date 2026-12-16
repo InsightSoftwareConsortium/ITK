@@ -20,6 +20,7 @@
 
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include <mutex>
 
 #include <vector>

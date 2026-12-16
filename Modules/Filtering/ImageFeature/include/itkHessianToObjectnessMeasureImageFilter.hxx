@@ -19,6 +19,7 @@
 #define itkHessianToObjectnessMeasureImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkSymmetricEigenAnalysis.h"
 #include "itkTotalProgressReporter.h"
 

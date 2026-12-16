@@ -18,6 +18,7 @@
 
 #include "itkNaryAddImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
 

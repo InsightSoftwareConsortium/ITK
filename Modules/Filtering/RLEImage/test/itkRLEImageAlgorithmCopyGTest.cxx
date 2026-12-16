@@ -20,6 +20,7 @@
 #include "itkRLEImage.h"
 
 #include <gtest/gtest.h>
+#include "itkImageRegionConstIterator.h"
 
 // Locks in correct iterator deduction in ImageAlgorithm::Copy when the
 // source or destination is a partially-specialized Image-like template.

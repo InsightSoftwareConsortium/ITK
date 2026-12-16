@@ -21,6 +21,7 @@
 #include "itkTimeProbesCollectorBase.h"
 #include "itkTIFFImageIO.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 // Specific ImageIO test
 

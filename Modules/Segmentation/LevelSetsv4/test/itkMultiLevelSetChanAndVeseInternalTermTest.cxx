@@ -20,6 +20,7 @@
 #include "itkLevelSetEquationChanAndVeseInternalTerm.h"
 #include "itkLevelSetEquationTermContainer.h"
 #include "itkAtanRegularizedHeavisideStepFunction.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 int
 itkMultiLevelSetChanAndVeseInternalTermTest(int, char *[])

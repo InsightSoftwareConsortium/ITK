@@ -22,6 +22,7 @@
 
 #include <iostream>
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 int
 itkCyclicShiftImageFilterTest(int argc, char * argv[])

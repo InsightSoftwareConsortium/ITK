@@ -17,6 +17,7 @@
  *=========================================================================*/
 #include "itkShapedNeighborhoodIterator.h"
 #include "itkBinaryBallStructuringElement.h"
+#include "itkImageRegionConstIterator.h"
 
 using LocalImageType = itk::Image<int, 2>;
 void

@@ -21,6 +21,7 @@
 #include "itkImageFileReader.h"
 #include "itkRawImageIO.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 
 // Specific ImageIO test

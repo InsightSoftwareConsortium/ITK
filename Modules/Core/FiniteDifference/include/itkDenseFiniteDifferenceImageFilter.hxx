@@ -19,6 +19,7 @@
 #define itkDenseFiniteDifferenceImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkNumericTraits.h"
 #include "itkNeighborhoodAlgorithm.h"
 

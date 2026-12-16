@@ -21,6 +21,7 @@
 #include "itkImage.h"
 #include "itkImageFileReader.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageRegionRange.h"
 #include "itkPNGImageIOFactory.h"

@@ -21,6 +21,7 @@
 #include "itkGPUNeighborhoodOperatorImageFilter.h"
 #include "itkGaussianOperator.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkProgressAccumulator.h"
 #include "itkStreamingImageFilter.h"
 

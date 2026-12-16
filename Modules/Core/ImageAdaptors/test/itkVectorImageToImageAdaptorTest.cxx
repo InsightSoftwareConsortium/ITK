@@ -19,6 +19,7 @@
 #include <iostream>
 #include "itkVectorImageToImageAdaptor.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkTestingMacros.h"
 #include "itkMath.h"
 

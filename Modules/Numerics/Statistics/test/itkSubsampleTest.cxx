@@ -21,6 +21,7 @@
 #include "itkRandomImageSource.h"
 #include "itkComposeImageFilter.h"
 #include "itkMath.h"
+#include "itkImageRegionConstIterator.h"
 
 int
 itkSubsampleTest(int, char *[])

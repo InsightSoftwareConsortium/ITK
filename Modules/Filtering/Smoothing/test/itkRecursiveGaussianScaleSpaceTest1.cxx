@@ -19,6 +19,7 @@
 
 #include "itkRecursiveGaussianImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace
 {

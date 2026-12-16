@@ -19,6 +19,7 @@
 #include <iostream>
 
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 int
 itkImageIteratorsForwardBackwardTest(int, char *[])

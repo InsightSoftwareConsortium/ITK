@@ -29,6 +29,7 @@
 #define itkThresholdImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkNumericTraits.h"
 #include "itkObjectFactory.h"
 #include "itkTotalProgressReporter.h"

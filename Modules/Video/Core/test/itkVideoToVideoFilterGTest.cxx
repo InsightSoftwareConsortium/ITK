@@ -18,6 +18,7 @@
 
 #include "itkVideoToVideoFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkGTest.h"
 
 namespace

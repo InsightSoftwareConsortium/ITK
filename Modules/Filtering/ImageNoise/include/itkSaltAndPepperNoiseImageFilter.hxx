@@ -20,6 +20,7 @@
 
 #include "itkMersenneTwisterRandomVariateGenerator.h"
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkTotalProgressReporter.h"
 #include "itkPrintHelper.h"
 

@@ -23,6 +23,7 @@
 #include "itkTextOutput.h"
 #include "itkSimpleFilterWatcher.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 int
 itkVectorConfidenceConnectedImageFilterTest(int argc, char * argv[])

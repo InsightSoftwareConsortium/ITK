@@ -23,6 +23,7 @@
 #include <unordered_map>
 #include "itkConceptChecking.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionRange.h"
 #include "itkImageToPathFilter.h"
 #include "itkIndexRange.h"

@@ -18,6 +18,8 @@
 #ifndef itkMultiphaseDenseFiniteDifferenceImageFilter_hxx
 #define itkMultiphaseDenseFiniteDifferenceImageFilter_hxx
 
+#include "itkImageRegionConstIterator.h"
+
 
 namespace itk
 {

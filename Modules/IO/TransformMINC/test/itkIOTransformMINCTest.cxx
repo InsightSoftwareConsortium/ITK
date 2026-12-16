@@ -33,6 +33,7 @@
 #include "itkIOTestHelper.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 static constexpr int point_counter = 1000;
 using TransformFileReader = itk::TransformFileReaderTemplate<double>;

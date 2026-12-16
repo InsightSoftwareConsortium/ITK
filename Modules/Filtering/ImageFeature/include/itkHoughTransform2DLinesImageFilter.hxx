@@ -19,11 +19,13 @@
 #define itkHoughTransform2DLinesImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkDiscreteGaussianImageFilter.h"
 #include "itkMinimumMaximumImageCalculator.h"
 #include "itkCastImageFilter.h"
 #include "itkMath.h"
 #include "itkPrintHelper.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

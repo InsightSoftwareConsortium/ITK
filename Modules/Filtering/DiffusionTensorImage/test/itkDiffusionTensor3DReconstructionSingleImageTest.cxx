@@ -22,6 +22,7 @@
 
 #include "itkDiffusionTensor3DReconstructionImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include <cmath>
 #include "itkTestingMacros.h"
 

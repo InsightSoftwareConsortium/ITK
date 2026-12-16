@@ -26,6 +26,7 @@
 #include <cassert>
 #include <cmath>
 #include <functional>
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

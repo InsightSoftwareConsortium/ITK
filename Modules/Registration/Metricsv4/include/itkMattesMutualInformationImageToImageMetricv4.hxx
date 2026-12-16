@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <limits>
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

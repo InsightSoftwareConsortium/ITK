@@ -23,6 +23,7 @@
 #include "itkImageRegionIterator.h"
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkShapedNeighborhoodIterator.h"
 #include "itkConstantBoundaryCondition.h"
 

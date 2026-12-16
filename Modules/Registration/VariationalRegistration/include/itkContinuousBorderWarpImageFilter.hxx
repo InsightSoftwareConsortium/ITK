@@ -18,6 +18,7 @@
 #ifndef itkContinuousBorderWarpImageFilter_hxx
 #define itkContinuousBorderWarpImageFilter_hxx
 #include "itkContinuousBorderWarpImageFilter.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

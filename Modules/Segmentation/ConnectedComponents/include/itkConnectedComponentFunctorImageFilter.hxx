@@ -19,6 +19,7 @@
 #define itkConnectedComponentFunctorImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkProgressReporter.h"
 #include "itkEquivalencyTable.h"
 #include "itkConstShapedNeighborhoodIterator.h"

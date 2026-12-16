@@ -20,6 +20,7 @@
 #include "itkImageFileReader.h"
 #include "itkTimeProbesCollectorBase.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 
 namespace

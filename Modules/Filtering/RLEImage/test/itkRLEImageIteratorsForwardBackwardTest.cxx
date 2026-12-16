@@ -19,6 +19,7 @@
 #include <iostream>
 
 #include "itkRLEImage.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 int
 itkRLEImageIteratorsForwardBackwardTest(int, char *[])

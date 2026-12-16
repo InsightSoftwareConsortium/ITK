@@ -19,6 +19,7 @@
 #define itkDirectedHausdorffDistanceImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkSignedMaurerDistanceMapImageFilter.h"
 #include "itkProgressReporter.h"
 #include "itkMacro.h"

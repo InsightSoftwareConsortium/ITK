@@ -19,6 +19,7 @@
 #include <iostream>
 
 #include "itkImageSliceIteratorWithIndex.h"
+#include "itkImageSliceConstIteratorWithIndex.h"
 
 int
 itkImageSliceIteratorTest(int, char *[])

@@ -23,6 +23,7 @@
 #include "itkImageAlgorithm.h"
 #include "itkImageDuplicator.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkImportImageFilter.h"
 #include "itkVectorNeighborhoodOperatorImageFilter.h"
 #include "itkPrintHelper.h"

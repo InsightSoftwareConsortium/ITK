@@ -18,6 +18,7 @@
 
 #include "itkLevelSetDenseImage.h"
 #include "itkLevelSetDomainMapImageFilter.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 int
 itkMultiLevelSetDenseImageTest(int, char *[])

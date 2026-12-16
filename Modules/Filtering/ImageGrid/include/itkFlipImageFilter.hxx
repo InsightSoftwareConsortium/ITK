@@ -19,6 +19,7 @@
 #define itkFlipImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkTotalProgressReporter.h"
 
 namespace itk

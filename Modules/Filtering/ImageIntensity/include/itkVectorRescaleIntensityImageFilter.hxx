@@ -29,6 +29,7 @@
 #define itkVectorRescaleIntensityImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkPrintHelper.h"
 
 namespace itk

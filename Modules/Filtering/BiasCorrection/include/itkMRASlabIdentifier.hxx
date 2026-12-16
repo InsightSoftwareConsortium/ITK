@@ -21,6 +21,7 @@
 #include <vector>
 #include <queue>
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkMath.h"
 
 namespace itk

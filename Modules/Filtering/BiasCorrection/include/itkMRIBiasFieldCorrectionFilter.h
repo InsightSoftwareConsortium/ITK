@@ -28,6 +28,7 @@
 #include "itkNormalVariateGenerator.h"
 #include "itkOnePlusOneEvolutionaryOptimizer.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 #include <memory> // For unique_ptr.
 

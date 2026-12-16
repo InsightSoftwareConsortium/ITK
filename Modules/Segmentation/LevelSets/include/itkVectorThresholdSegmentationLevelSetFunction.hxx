@@ -19,6 +19,7 @@
 #define itkVectorThresholdSegmentationLevelSetFunction_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

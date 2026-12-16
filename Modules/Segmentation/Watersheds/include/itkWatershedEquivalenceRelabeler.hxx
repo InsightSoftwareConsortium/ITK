@@ -18,6 +18,7 @@
 #ifndef itkWatershedEquivalenceRelabeler_hxx
 #define itkWatershedEquivalenceRelabeler_hxx
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk::watershed
 {

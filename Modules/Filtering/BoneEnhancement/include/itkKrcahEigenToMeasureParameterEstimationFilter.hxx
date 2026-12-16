@@ -19,6 +19,8 @@
 #ifndef itkKrcahEigenToMeasureParameterEstimationFilter_hxx
 #define itkKrcahEigenToMeasureParameterEstimationFilter_hxx
 
+#include "itkImageRegionConstIteratorWithIndex.h"
+
 
 namespace itk
 {

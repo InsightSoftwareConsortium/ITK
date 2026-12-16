@@ -22,6 +22,7 @@
 #include "itkFiniteDifferenceFunction.h"
 #include "vnl/vnl_vector.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 #include "itkListSample.h"
 #include "itkKdTreeGenerator.h"

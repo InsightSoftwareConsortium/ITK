@@ -19,6 +19,7 @@
 #define itkClosingByReconstructionImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkGrayscaleDilateImageFilter.h"
 #include "itkReconstructionByErosionImageFilter.h"
 #include "itkProgressAccumulator.h"

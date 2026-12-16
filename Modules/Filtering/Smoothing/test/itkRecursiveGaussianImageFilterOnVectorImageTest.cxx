@@ -18,6 +18,7 @@
 #include "itkRecursiveGaussianImageFilter.h"
 #include "itkVectorImage.h"
 #include "itkTestingMacros.h"
+#include "itkImageLinearConstIteratorWithIndex.h"
 
 int
 itkRecursiveGaussianImageFilterOnVectorImageTest(int, char *[])

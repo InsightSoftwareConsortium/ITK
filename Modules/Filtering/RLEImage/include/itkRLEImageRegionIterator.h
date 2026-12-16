@@ -19,9 +19,12 @@
 #define itkRLEImageRegionIterator_h
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkRLEImageIterator.h"
 #include "itkRLEImageRegionConstIterator.h"
+#include "itkImageConstIterator.h"
 
 namespace itk
 {

@@ -62,6 +62,7 @@
 #include "itkImageSeriesReader.h"
 #include "itkImageFileWriter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include <iostream>
 #include "itkBridgeMathReductions.h"
 

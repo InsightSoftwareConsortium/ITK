@@ -38,6 +38,7 @@
 
 #include <iomanip>
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace
 {

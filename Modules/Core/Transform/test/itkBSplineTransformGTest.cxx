@@ -26,6 +26,7 @@
 
 #include <algorithm> // For generate and max.
 #include <limits>
+#include "itkImageConstIterator.h"
 
 namespace
 {

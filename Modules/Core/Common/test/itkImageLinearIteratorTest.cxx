@@ -19,6 +19,7 @@
 #include <iostream>
 
 #include "itkImageLinearIteratorWithIndex.h"
+#include "itkImageLinearConstIteratorWithIndex.h"
 #include "itkTestingMacros.h"
 
 int

@@ -19,6 +19,7 @@
 #define itkCompareHistogramImageToImageMetric_hxx
 
 #include "itkHistogram.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

@@ -20,6 +20,7 @@
 
 #include "itkNumericTraits.h"
 #include "itkRLEImage.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 
 template <typename TPixelType>

@@ -26,6 +26,7 @@
 
 #include "vnl/vnl_vector.h"
 #include "vnl/vnl_c_vector.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

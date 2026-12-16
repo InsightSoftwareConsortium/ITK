@@ -19,6 +19,7 @@
 #define itkMultiphaseSparseFiniteDifferenceImageFilter_hxx
 
 #include "itkPrintHelper.h"
+#include "itkImageRegionConstIterator.h"
 
 
 namespace itk

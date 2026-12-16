@@ -18,6 +18,7 @@
 // Disable warning for long symbol names in this file only
 
 #include "itkDiscreteGaussianDerivativeImageFilter.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace
 {

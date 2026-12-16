@@ -32,6 +32,7 @@
 #include "itkDisplacementFieldTransform.h"
 #include "itkMetaDataObject.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "vnl/vnl_vector_fixed.h"
 
 

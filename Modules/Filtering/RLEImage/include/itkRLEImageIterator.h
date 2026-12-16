@@ -19,7 +19,9 @@
 #define itkRLEImageIterator_h
 
 #include "itkImageIteratorWithIndex.h"
+#include "itkImageConstIteratorWithIndex.h"
 #include "itkRLEImageConstIterator.h"
+#include "itkImageConstIterator.h"
 
 namespace itk
 {

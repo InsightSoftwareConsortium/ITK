@@ -19,6 +19,7 @@
 #define itkOpeningByReconstructionImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkGrayscaleErodeImageFilter.h"
 #include "itkReconstructionByDilationImageFilter.h"
 #include "itkSubtractImageFilter.h"

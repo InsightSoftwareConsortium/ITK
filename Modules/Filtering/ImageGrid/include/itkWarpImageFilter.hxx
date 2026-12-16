@@ -19,6 +19,7 @@
 #define itkWarpImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageAlgorithm.h"
 #include "itkNumericTraits.h"

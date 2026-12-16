@@ -22,6 +22,7 @@
 #include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkImageRegionConstIteratorWithOnlyIndex.h"
 #include "itkRLEImageConstIterator.h"
+#include "itkImageConstIterator.h"
 
 class MultiLabelMeshPipeline;
 

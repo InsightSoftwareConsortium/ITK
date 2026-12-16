@@ -19,6 +19,7 @@
 
 #include "itkThresholdLabelerImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkTestingMacros.h"
 
 [[nodiscard]] int

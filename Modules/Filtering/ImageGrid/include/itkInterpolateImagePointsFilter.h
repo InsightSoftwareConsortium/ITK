@@ -31,6 +31,7 @@
 #include "itkBSplineInterpolateImageFunction.h"
 #include "itkImageToImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

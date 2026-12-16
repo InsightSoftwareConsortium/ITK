@@ -25,6 +25,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include "itkImageRegionConstIterator.h"
 
 using TestPixelType = unsigned char;
 constexpr unsigned int testDim = 3;

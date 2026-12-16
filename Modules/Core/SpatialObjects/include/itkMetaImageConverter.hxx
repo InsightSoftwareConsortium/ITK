@@ -19,6 +19,7 @@
 #define itkMetaImageConverter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkMath.h"
 
 namespace itk

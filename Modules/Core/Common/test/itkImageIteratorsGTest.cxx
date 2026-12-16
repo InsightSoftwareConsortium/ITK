@@ -45,6 +45,7 @@
 #include "itkImageSliceConstIteratorWithIndex.h"
 #include "itkImageSliceIteratorWithIndex.h"
 #include "itkLineIterator.h"
+#include "itkLineConstIterator.h"
 #include "itkNeighborhoodIterator.h"
 #include "itkShapedNeighborhoodIterator.h"
 

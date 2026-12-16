@@ -38,6 +38,7 @@
 #include <mutex>
 #include <thread>
 #include <vector>
+#include "itkImageRegionConstIterator.h"
 
 namespace PSFLSIFR
 {

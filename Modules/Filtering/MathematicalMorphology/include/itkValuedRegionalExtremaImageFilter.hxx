@@ -19,6 +19,7 @@
 #define itkValuedRegionalExtremaImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkNumericTraits.h"
 #include "itkProgressReporter.h"
 #include "itkConnectedComponentAlgorithm.h"

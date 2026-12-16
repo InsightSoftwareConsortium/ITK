@@ -22,6 +22,7 @@
 #include "itkTestingMacros.h"
 #include <cstdlib>
 #include <string>
+#include "itkImageRegionConstIterator.h"
 
 template <typename ImageType1, typename ImageType2>
 void

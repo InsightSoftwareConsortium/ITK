@@ -22,6 +22,7 @@
 #include "itkImage.h"
 #include "itkDiscreteGaussianImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkLinearInterpolateImageFunction.h"
 

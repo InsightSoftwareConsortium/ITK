@@ -18,6 +18,7 @@
 
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageRandomNonRepeatingIteratorWithIndex.h"
+#include "itkImageRandomNonRepeatingConstIteratorWithIndex.h"
 #include "itkGTest.h"
 
 

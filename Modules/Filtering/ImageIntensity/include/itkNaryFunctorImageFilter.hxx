@@ -19,6 +19,7 @@
 #define itkNaryFunctorImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 
 namespace itk
 {

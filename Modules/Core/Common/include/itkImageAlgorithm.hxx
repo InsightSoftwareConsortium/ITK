@@ -21,8 +21,10 @@
 #include "itkArray.h"
 #include "itkImageRegionRange.h"
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 
 #include <array>
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

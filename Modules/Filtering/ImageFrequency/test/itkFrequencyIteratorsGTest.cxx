@@ -40,6 +40,7 @@
 
 #include "itkTestDriverIncludeRequiredFactories.h"
 #include <type_traits>
+#include "itkImageConstIteratorWithIndex.h"
 
 namespace
 {

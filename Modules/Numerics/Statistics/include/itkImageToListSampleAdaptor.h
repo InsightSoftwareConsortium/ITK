@@ -25,6 +25,7 @@
 #include "itkListSample.h"
 #include "itkSmartPointer.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkMeasurementVectorTraits.h"
 
 namespace itk::Statistics

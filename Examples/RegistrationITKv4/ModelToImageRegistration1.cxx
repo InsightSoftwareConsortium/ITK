@@ -149,6 +149,7 @@
 
 //  Software Guide : BeginCodeSnippet
 #include "itkCommand.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 template <class TOptimizer>
 class IterationCallback : public itk::Command
 {

@@ -22,6 +22,7 @@
 #include "itkComplexConjugateImageAdaptor.h"
 #include "itkImageDuplicator.h"
 #include "itkHalfHermitianToRealInverseFFTImageFilter.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {
