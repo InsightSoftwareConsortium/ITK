@@ -854,6 +854,9 @@ rnParse_endian(FILE *file, Nrrd *nrrd, NrrdIoState *nio, int useBiff) {
   return 0;
 }
 
+/* NOTE that this function is an example of why NrrdIoState *nio cannot be const:
+   It sets state in the nio (nio->encoding) that affects later IO, which is entirely
+   in keeping with the NrrdIoState. */
 static int /* Biff: maybe:4:1 */
 rnParse_encoding(FILE *file, Nrrd *nrrd, NrrdIoState *nio, int useBiff) {
   static const char me[] = "rnParse_encoding";
@@ -1420,40 +1423,40 @@ rnParse_data_file(FILE *ffile, Nrrd *nrrd, NrrdIoState *nio, int useBiff) {
 **
 ** These are all for parsing the stuff AFTER the colon
 */
-int (*const nrrdFieldInfoParse[NRRD_FIELD_MAX + 1])(FILE *, Nrrd *, NrrdIoState *,
-                                                    int) = {rnParse_nonfield,
-                                                            rnParse_comment,
-                                                            rnParse_content,
-                                                            rnParse_number,
-                                                            rnParse_type,
-                                                            rnParse_block_size,
-                                                            rnParse_dimension,
-                                                            rnParse_space,
-                                                            rnParse_space_dimension,
-                                                            rnParse_sizes,
-                                                            rnParse_spacings,
-                                                            rnParse_thicknesses,
-                                                            rnParse_axis_mins,
-                                                            rnParse_axis_maxs,
-                                                            rnParse_space_directions,
-                                                            rnParse_centers,
-                                                            rnParse_kinds,
-                                                            rnParse_labels,
-                                                            rnParse_units,
-                                                            rnParse_min,
-                                                            rnParse_max,
-                                                            rnParse_old_min,
-                                                            rnParse_old_max,
-                                                            rnParse_endian,
-                                                            rnParse_encoding,
-                                                            rnParse_line_skip,
-                                                            rnParse_byte_skip,
-                                                            rnParse_keyvalue,
-                                                            rnParse_sample_units,
-                                                            rnParse_space_units,
-                                                            rnParse_space_origin,
-                                                            rnParse_measurement_frame,
-                                                            rnParse_data_file};
+int(*const nrrdFieldInfoParse[NRRD_FIELD_MAX + 1]) //
+  (FILE *, Nrrd *, NrrdIoState *, int) = {rnParse_nonfield,
+                                          rnParse_comment,
+                                          rnParse_content,
+                                          rnParse_number,
+                                          rnParse_type,
+                                          rnParse_block_size,
+                                          rnParse_dimension,
+                                          rnParse_space,
+                                          rnParse_space_dimension,
+                                          rnParse_sizes,
+                                          rnParse_spacings,
+                                          rnParse_thicknesses,
+                                          rnParse_axis_mins,
+                                          rnParse_axis_maxs,
+                                          rnParse_space_directions,
+                                          rnParse_centers,
+                                          rnParse_kinds,
+                                          rnParse_labels,
+                                          rnParse_units,
+                                          rnParse_min,
+                                          rnParse_max,
+                                          rnParse_old_min,
+                                          rnParse_old_max,
+                                          rnParse_endian,
+                                          rnParse_encoding,
+                                          rnParse_line_skip,
+                                          rnParse_byte_skip,
+                                          rnParse_keyvalue,
+                                          rnParse_sample_units,
+                                          rnParse_space_units,
+                                          rnParse_space_origin,
+                                          rnParse_measurement_frame,
+                                          rnParse_data_file};
 
 /* kernel parsing is all in kernel.c */
 
@@ -1469,7 +1472,7 @@ int (*const nrrdFieldInfoParse[NRRD_FIELD_MAX + 1])(FILE *, Nrrd *, NrrdIoState 
                                                                                         \
   /* if we got NULL, there's nothing to do */                                           \
   if (!(_out && _s && sep)) return 0;                                                   \
-  format = nrrdTypePrintfStr[ntype];                                                    \
+  format = nrrdTypeConvSpec[ntype];                                                     \
   out = (type *)_out;                                                                   \
   /* copy the input so that we don't change it */                                       \
   s = airStrdup(_s);                                                                    \
