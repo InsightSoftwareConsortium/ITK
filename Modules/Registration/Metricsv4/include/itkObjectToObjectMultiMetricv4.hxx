@@ -279,9 +279,10 @@ void
 ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtualImage, TInternalComputationValueType>::
   GetValueAndDerivative(MeasureType & firstValue, DerivativeType & derivativeResult) const
 {
-  if (derivativeResult.GetSize() != this->GetNumberOfParameters())
+  const NumberOfParametersType numberOfParameters = this->GetNumberOfParameters();
+  if (derivativeResult.GetSize() != numberOfParameters)
   {
-    derivativeResult.SetSize(this->GetNumberOfParameters());
+    derivativeResult.SetSize(numberOfParameters);
   }
   derivativeResult.Fill(DerivativeValueType{});
 
@@ -294,6 +295,12 @@ ObjectToObjectMultiMetricv4<TFixedDimension, TMovingDimension, TVirtualImage, TI
   {
     this->m_MetricQueue[j]->GetValueAndDerivative(metricValue, metricDerivative);
     this->m_MetricValueArray[j] = metricValue;
+
+    if (metricDerivative.GetSize() != numberOfParameters)
+    {
+      itkExceptionMacro("Metric " << j << " returned a derivative of size " << metricDerivative.GetSize()
+                                  << ", but the moving transform has " << numberOfParameters << " parameters.");
+    }
 
     const DerivativeValueType magnitude = bridge::Math::Norm(metricDerivative);
     DerivativeValueType       weightOverMagnitude{};

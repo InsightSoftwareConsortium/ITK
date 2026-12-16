@@ -1,0 +1,27 @@
+schema_version: 1
+title: ObjectToObjectMultiMetricv4 throws when a sub-metric derivative has the wrong size
+summary: |
+  `ObjectToObjectMultiMetricv4` now throws when a sub-metric returns a
+  derivative whose size differs from the moving transform's parameter count.
+details: |
+  A point-set metric with
+  `StoreDerivativeAsSparseFieldForLocalSupportTransforms` off returns one
+  derivative per point for a displacement field, and for a global transform
+  when `CalculateValueAndDerivativeInTangentSpace` is on. The multi-metric
+  previously read it without checking its size, and past its end when it
+  was shorter.
+  Such a derivative cannot be combined with the others, so code that worked
+  correctly is unaffected.
+actions:
+  - |
+    Leave `StoreDerivativeAsSparseFieldForLocalSupportTransforms` on, its
+    default, for a point-set metric used inside `ObjectToObjectMultiMetricv4`.
+  - |
+    With a global transform, also leave
+    `CalculateValueAndDerivativeInTangentSpace` off, its default.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+impact: low
+pr: 7387
