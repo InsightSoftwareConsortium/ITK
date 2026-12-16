@@ -397,6 +397,7 @@ itk_add_test(
 set(
   ITKSmoothingGTests
   itkBoxSigmaImageFilterGTest.cxx
+  itkDiscreteGaussianImageFilterGTest.cxx
   itkMeanImageFilterGTest.cxx
   itkMedianImageFilterGTest.cxx
 )
