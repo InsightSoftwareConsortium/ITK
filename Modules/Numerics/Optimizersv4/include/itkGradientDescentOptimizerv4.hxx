@@ -43,8 +43,8 @@ GradientDescentOptimizerv4Template<TInternalComputationValueType>::StartOptimiza
   if (this->m_ReturnBestParametersAndValue)
   {
     this->m_BestParameters = this->GetCurrentPosition();
-    this->m_CurrentBestValue = NumericTraits<MeasureType>::max();
   }
+  this->m_CurrentBestValue = NumericTraits<MeasureType>::max();
 
   this->m_CurrentIteration = 0;
   this->m_ConvergenceValue = NumericTraits<TInternalComputationValueType>::max();
