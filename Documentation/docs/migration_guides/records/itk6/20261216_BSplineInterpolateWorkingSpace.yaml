@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: BSplineInterpolateImageFunction passes empty working space to its protected methods
+
+summary: |
+  `itk::BSplineInterpolateImageFunction` keeps the working space of an
+  evaluation on the stack. Its protected methods
+  `EvaluateAtContinuousIndexInternal`,
+  `EvaluateValueAndDerivativeAtContinuousIndexInternal`, and
+  `EvaluateDerivativeAtContinuousIndexInternal` do not use their `vnl_matrix`
+  arguments, which are empty when the caller passes no thread id. With `float`
+  or `double` coefficients (`TCoefficientType`), results are the same bit for
+  bit; with `long double` coefficients, they can differ by rounding.
+
+actions:
+  - 'In a subclass that overrides one of these methods and uses its `vnl_matrix` arguments, size them first with `set_size(ImageDimension, m_SplineOrder + 1)`.'
+
+categories:
+  - Performance
+
+environment:
+  - cxx
+
+impact: low
+
+pr: 7384
