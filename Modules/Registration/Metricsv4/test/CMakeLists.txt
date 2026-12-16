@@ -430,6 +430,7 @@ set(
   itkImageToImageMetricv4FixedSampleCacheGTest.cxx
   itkImageToImageMetricv4WorkUnitsGTest.cxx
   itkMattesMutualInformationImageToImageMetricv4GTest.cxx
+  itkObjectToObjectMultiMetricv4GTest.cxx
   itkPointSetToPointSetMetricv4CompositeTransformGTest.cxx
   itkPointSetToPointSetMetricv4DerivativeStorageGTest.cxx
 )
