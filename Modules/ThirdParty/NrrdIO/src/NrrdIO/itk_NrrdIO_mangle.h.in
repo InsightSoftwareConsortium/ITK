@@ -59,7 +59,6 @@ number, from inclusion.
 #define airArrayNuke_mop @MANGLE_PREFIX@_airArrayNuke_mop
 #define airArrayPointerCB @MANGLE_PREFIX@_airArrayPointerCB
 #define airArrayStructCB @MANGLE_PREFIX@_airArrayStructCB
-#define airAtod @MANGLE_PREFIX@_airAtod
 #define airBool @MANGLE_PREFIX@_airBool
 #define airParseStrB @MANGLE_PREFIX@_airParseStrB
 #define airParseStrC @MANGLE_PREFIX@_airParseStrC
@@ -75,6 +74,7 @@ number, from inclusion.
 #define airParseStrUL @MANGLE_PREFIX@_airParseStrUL
 #define airParseStrZ @MANGLE_PREFIX@_airParseStrZ
 #define airSingleSscanf @MANGLE_PREFIX@_airSingleSscanf
+#define air__CLocale @MANGLE_PREFIX@_air__CLocale
 #define airInsaneErr @MANGLE_PREFIX@_airInsaneErr
 #define airSanity @MANGLE_PREFIX@_airSanity
 #define airEndian @MANGLE_PREFIX@_airEndian
@@ -113,17 +113,13 @@ number, from inclusion.
 #define airTeemReleaseDone @MANGLE_PREFIX@_airTeemReleaseDone
 #define airTeemVersion @MANGLE_PREFIX@_airTeemVersion
 #define airTeemVersionSprint @MANGLE_PREFIX@_airTeemVersionSprint
-#define air__CLocale @MANGLE_PREFIX@_air__CLocale
 #define air__SanityHelper @MANGLE_PREFIX@_air__SanityHelper
-#define biffAdd @MANGLE_PREFIX@_biffAdd
 #define biffAddf @MANGLE_PREFIX@_biffAddf
-#define biffCheck @MANGLE_PREFIX@_biffCheck
+#define biffCount @MANGLE_PREFIX@_biffCount
 #define biffDone @MANGLE_PREFIX@_biffDone
 #define biffGet @MANGLE_PREFIX@_biffGet
 #define biffGetDone @MANGLE_PREFIX@_biffGetDone
-#define biffMaybeAdd @MANGLE_PREFIX@_biffMaybeAdd
 #define biffMaybeAddf @MANGLE_PREFIX@_biffMaybeAddf
-#define biffMove @MANGLE_PREFIX@_biffMove
 #define biffMovef @MANGLE_PREFIX@_biffMovef
 #define biff__MsgAdd @MANGLE_PREFIX@_biff__MsgAdd
 #define biff__MsgAddVL @MANGLE_PREFIX@_biff__MsgAddVL
@@ -176,11 +172,11 @@ number, from inclusion.
 #define nrrdSpace @MANGLE_PREFIX@_nrrdSpace
 #define nrrdSpacingStatus @MANGLE_PREFIX@_nrrdSpacingStatus
 #define nrrdType @MANGLE_PREFIX@_nrrdType
+#define nrrdTypeConvSpec @MANGLE_PREFIX@_nrrdTypeConvSpec
 #define nrrdTypeIsIntegral @MANGLE_PREFIX@_nrrdTypeIsIntegral
 #define nrrdTypeIsUnsigned @MANGLE_PREFIX@_nrrdTypeIsUnsigned
 #define nrrdTypeMax @MANGLE_PREFIX@_nrrdTypeMax
 #define nrrdTypeMin @MANGLE_PREFIX@_nrrdTypeMin
-#define nrrdTypePrintfStr @MANGLE_PREFIX@_nrrdTypePrintfStr
 #define nrrdTypeSize @MANGLE_PREFIX@_nrrdTypeSize
 #define nrrd__FieldOnePerAxis @MANGLE_PREFIX@_nrrd__FieldOnePerAxis
 #define nrrd__FieldRequired @MANGLE_PREFIX@_nrrd__FieldRequired

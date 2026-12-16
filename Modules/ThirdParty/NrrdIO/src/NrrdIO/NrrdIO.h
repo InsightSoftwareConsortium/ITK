@@ -335,18 +335,18 @@ NRRDIO_EXPORT int airExists(double d);
  *   *** renamed airTypeLongInt --> airTypeLong
  *   *** renamed airTypeULongInt --> airTypeULong
  *** Moved the following from air to hest, renamed them, and made them private.
- *   They were only used to implement hest, no where else in Teem, so they never
+ *   They were only used to implement hest, nowhere else in Teem, so they never
  *   deserved to be in air:
  *     #define AIR_TYPE_MAX --> _HEST_TYPE_MAX
  *     const char airTypeStr[HEST_TYPE_MAX + 1][AIR_STRLEN_SMALL + 1] --> _hestTypeStr
  *     const size_t airTypeSize[HEST_TYPE_MAX + 1] --> _hestTypeSize
- *** Removed the following, since it was only used in the pre-TeemV2 hest
+ *** Removed the following, since they were only used in the pre-TeemV2 hest
+ *     double airAtod(const char *str);
  *     unsigned int (*const airParseStr[AIR_TYPE_MAX + 1])(void *,
  *                                                         const char *, *const char *,
  *                                                         *unsigned int);
  */
 /* parseAir.c */
-NRRDIO_EXPORT double airAtod(const char *str);
 NRRDIO_EXPORT int airSingleSscanf(const char *str, const char *fmt, void *ptr);
 NRRDIO_EXPORT const airEnum *const airBool;
 NRRDIO_EXPORT unsigned int airParseStrB(int *out, const char *s, const char *ct,
@@ -606,13 +606,11 @@ extern "C" {
 #endif
 
 /* biffbiff.c */
-NRRDIO_EXPORT void biffAdd(const char *key, const char *err);
 NRRDIO_EXPORT void biffAddf(const char *key, const char *errfmt, ...)
 #ifdef __GNUC__
   __attribute__((format(printf, 2, 3)))
 #endif
   ;
-NRRDIO_EXPORT void biffMaybeAdd(const char *key, const char *err, int useBiff);
 NRRDIO_EXPORT void biffMaybeAddf(int useBiff, const char *key, const char *errfmt, ...)
 #ifdef __GNUC__
   __attribute__((format(printf, 3, 4)))
@@ -1772,7 +1770,7 @@ NRRDIO_EXPORT const airEnum *const nrrdSpacingStatus;
 
 /******** arrays of things (poor-man's functions/predicates) */
 /* arraysNrrd.c */
-NRRDIO_EXPORT const char nrrdTypePrintfStr[NRRD_TYPE_MAX + 1][AIR_STRLEN_SMALL + 1];
+NRRDIO_EXPORT const char nrrdTypeConvSpec[NRRD_TYPE_MAX + 1][AIR_STRLEN_SMALL + 1];
 NRRDIO_EXPORT const size_t nrrdTypeSize[NRRD_TYPE_MAX + 1];
 NRRDIO_EXPORT const double nrrdTypeMin[NRRD_TYPE_MAX + 1];
 NRRDIO_EXPORT const double nrrdTypeMax[NRRD_TYPE_MAX + 1];
