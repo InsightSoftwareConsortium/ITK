@@ -36,10 +36,13 @@ ThreadedIteratorRangePartitioner<TIterator>::PartitionDomain(const ThreadIdType 
   // overallIndexRange is expected to be inclusive
 
   // determine the actual number of pieces that will be generated
-  const ThreadIdType count = std::distance(completeDomain.Begin(), completeDomain.End());
+  using DifferenceType = typename std::iterator_traits<TIterator>::difference_type;
+  const DifferenceType count = std::distance(completeDomain.Begin(), completeDomain.End());
 
-  auto valuesPerThread = Math::Ceil<ThreadIdType>(static_cast<double>(count) / static_cast<double>(requestedTotal));
-  const ThreadIdType maxThreadIdUsed =
+  // Integer ceiling: Math::Ceil is limited to about 2^30 for a 32-bit difference type.
+  const auto           total = static_cast<DifferenceType>(requestedTotal);
+  const DifferenceType valuesPerThread = count / total + (count % total != 0 ? 1 : 0);
+  const ThreadIdType   maxThreadIdUsed =
     Math::Ceil<ThreadIdType>(static_cast<double>(count) / static_cast<double>(valuesPerThread)) - 1;
 
   if (threadId > maxThreadIdUsed)
@@ -49,7 +52,7 @@ ThreadedIteratorRangePartitioner<TIterator>::PartitionDomain(const ThreadIdType 
     return maxThreadIdUsed + 1;
   }
 
-  const ThreadIdType startIndexCount = threadId * valuesPerThread;
+  const DifferenceType startIndexCount = static_cast<DifferenceType>(threadId) * valuesPerThread;
   subDomain.m_Begin = completeDomain.Begin();
   std::advance(subDomain.m_Begin, startIndexCount);
 

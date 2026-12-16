@@ -19,6 +19,9 @@
 #include "itkThreadedIteratorRangePartitioner.h"
 #include "itkGTest.h"
 
+#include <cstdint>
+#include <iterator>
+
 namespace
 {
 class IteratorRangeDomainThreaderAssociate
@@ -264,4 +267,105 @@ TEST(ThreadedIteratorRangePartitioner, ConvertedLegacyTest)
   {
     std::cout << "No multi-threading available. " << std::endl;
   }
+}
+
+namespace
+{
+// A random-access iterator over the integers, so a long range needs no storage.
+template <typename TDifference>
+class CountingIterator
+{
+public:
+  using iterator_category = std::random_access_iterator_tag;
+  using value_type = TDifference;
+  using difference_type = TDifference;
+  using pointer = const value_type *;
+  using reference = value_type;
+
+  CountingIterator() = default;
+  explicit CountingIterator(const value_type value)
+    : m_Value(value)
+  {}
+
+  reference
+  operator*() const
+  {
+    return m_Value;
+  }
+  CountingIterator &
+  operator++()
+  {
+    ++m_Value;
+    return *this;
+  }
+  CountingIterator &
+  operator--()
+  {
+    --m_Value;
+    return *this;
+  }
+  CountingIterator &
+  operator+=(const difference_type n)
+  {
+    m_Value += n;
+    return *this;
+  }
+  friend difference_type
+  operator-(const CountingIterator & lhs, const CountingIterator & rhs)
+  {
+    return lhs.m_Value - rhs.m_Value;
+  }
+  friend bool
+  operator==(const CountingIterator & lhs, const CountingIterator & rhs)
+  {
+    return lhs.m_Value == rhs.m_Value;
+  }
+  [[maybe_unused]] friend bool
+  operator!=(const CountingIterator & lhs, const CountingIterator & rhs)
+  {
+    return !(lhs == rhs);
+  }
+
+private:
+  value_type m_Value{};
+};
+} // namespace
+
+TEST(ThreadedIteratorRangePartitioner, SplitsRangesBeyond32BitsWithoutOverlap)
+{
+  using PartitionerType = itk::ThreadedIteratorRangePartitioner<CountingIterator<std::int64_t>>;
+  const auto partitioner = PartitionerType::New();
+
+  constexpr std::int64_t            count = 6'000'000'000;
+  constexpr itk::ThreadIdType       total = 4;
+  const PartitionerType::DomainType complete(CountingIterator<std::int64_t>(0), CountingIterator<std::int64_t>(count));
+
+  std::int64_t expectedStart = 0;
+  for (itk::ThreadIdType threadId = 0; threadId < total; ++threadId)
+  {
+    PartitionerType::DomainType sub;
+    ASSERT_EQ(partitioner->PartitionDomain(threadId, total, complete, sub), total);
+    EXPECT_EQ(*sub.Begin(), expectedStart);
+    EXPECT_LE(*sub.End() - *sub.Begin(), count / total);
+    expectedStart = *sub.End();
+  }
+  EXPECT_EQ(expectedStart, count);
+
+  PartitionerType::DomainType whole;
+  EXPECT_EQ(partitioner->PartitionDomain(0, 1, complete, whole), 1U);
+  EXPECT_EQ(*whole.End() - *whole.Begin(), count);
+}
+
+TEST(ThreadedIteratorRangePartitioner, KeepsAShareAbove2To30WithA32BitDifferenceType)
+{
+  using IteratorType = CountingIterator<std::int32_t>;
+  using PartitionerType = itk::ThreadedIteratorRangePartitioner<IteratorType>;
+  const auto partitioner = PartitionerType::New();
+
+  constexpr std::int32_t            count = 1'500'000'000;
+  const PartitionerType::DomainType complete(IteratorType(0), IteratorType(count));
+
+  PartitionerType::DomainType whole;
+  EXPECT_EQ(partitioner->PartitionDomain(0, 1, complete, whole), 1U);
+  EXPECT_EQ(*whole.End() - *whole.Begin(), count);
 }
