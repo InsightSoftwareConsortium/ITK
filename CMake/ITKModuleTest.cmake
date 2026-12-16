@@ -13,6 +13,38 @@
 
 include(ITKWindowsUtf8)
 
+#-----------------------------------------------------------------------------
+# Apply the ITK_UNITY_BUILD_TESTING / ITK_UNITY_BATCH_SIZE settings to a test
+# driver target.  Arguments after the target are sources that must stay out of
+# the unity batches.  Additional (non-test) sources of a driver are kept out
+# because they may rely on being compiled separately from the tests.
+function(itk_target_unity_build_testing target)
+  if(NOT ITK_UNITY_BUILD_TESTING)
+    return()
+  endif()
+  # External modules do not inherit ITK_UNITY_BATCH_SIZE; an empty value would
+  # merge every source of the target into one unit.
+  if(NOT ITK_UNITY_BATCH_SIZE MATCHES "^[0-9]+$")
+    set(ITK_UNITY_BATCH_SIZE 8)
+  endif()
+  set_target_properties(
+    ${target}
+    PROPERTIES
+      UNITY_BUILD
+        ON
+      UNITY_BUILD_BATCH_SIZE
+        "${ITK_UNITY_BATCH_SIZE}"
+  )
+  if(ARGN)
+    set_source_files_properties(
+      ${ARGN}
+      PROPERTIES
+        SKIP_UNITY_BUILD_INCLUSION
+          ON
+    )
+  endif()
+endfunction()
+
 function(CreateTestDriver KIT KIT_LIBS KitTests)
   set(ADDITIONAL_SRC ${ARGN})
   if(EMSCRIPTEN)
@@ -95,6 +127,11 @@ EM_ASM(
     ${KIT}TestDriver
     PRIVATE
       "$<$<AND:$<C_COMPILER_ID:AppleClang>,$<VERSION_GREATER_EQUAL:$<C_COMPILER_VERSION>,15.0>>:LINKER:-no_warn_duplicate_libraries>"
+  )
+  itk_target_unity_build_testing(
+    ${KIT}TestDriver
+    ${CMAKE_CURRENT_BINARY_DIR}/${KIT}TestDriver.cxx
+    ${ADDITIONAL_SRC}
   )
   itk_target_attach_windows_utf8_manifest(${KIT}TestDriver)
   itk_module_target_label(${KIT}TestDriver)
@@ -340,6 +377,7 @@ function(CreateGoogleTestDriver KIT KIT_LIBS KitTests)
     PRIVATE
       "$<$<AND:$<C_COMPILER_ID:AppleClang>,$<VERSION_GREATER_EQUAL:$<C_COMPILER_VERSION>,15.0>>:LINKER:-no_warn_duplicate_libraries>"
   )
+  itk_target_unity_build_testing(${exe})
   itk_target_attach_windows_utf8_manifest(${exe})
   itk_module_target_label(${exe})
 
