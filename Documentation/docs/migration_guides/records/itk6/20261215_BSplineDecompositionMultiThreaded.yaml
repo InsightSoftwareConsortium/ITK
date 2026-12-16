@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: BSplineDecompositionImageFilter computes its coefficients in parallel
+
+summary: |
+  `itk::BSplineDecompositionImageFilter`, used by
+  `itk::BSplineInterpolateImageFunction`, now filters the lines of each
+  dimension with multiple threads. The coefficients are the same bit for bit,
+  and do not depend on the number of threads.
+
+  The private member functions `DataToCoefficients1D`,
+  `SetInitialCausalCoefficient` and `SetInitialAntiCausalCoefficient` are no
+  longer virtual and take the line they filter as an argument. A subclass that
+  overrode one of them has to remove its override.
+
+categories:
+  - Performance
+
+environment:
+  - cxx
+  - python
+
+impact: low
+
+pr: 7381

@@ -203,6 +203,7 @@ itk_add_test(
 
 set(
   ITKImageFunctionGTests
+  itkBSplineDecompositionImageFilterGTest.cxx
   itkSumOfSquaresImageFunctionGTest.cxx
   itkVarianceImageFunctionGTest.cxx
 )
