@@ -35,6 +35,8 @@
 #include "itkMatrix.h"
 #include "itkPrintHelper.h"
 
+#include <type_traits> // For invoke_result_t.
+
 namespace itk
 {
 
@@ -62,9 +64,6 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::Prin
   os << indent << "SplineOrder: " << m_SplineOrder << std::endl;
 
   itkPrintSelfObjectMacro(Coefficients);
-
-  os << indent << "MaxNumberInterpolationPoints: " << m_MaxNumberInterpolationPoints << std::endl;
-  os << indent << "PointsToIndex: " << m_PointsToIndex << std::endl;
 
   itkPrintSelfObjectMacro(CoefficientFilter);
 
@@ -138,8 +137,7 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::SetS
   m_CoefficientFilter->SetSplineOrder(SplineOrder);
 
   // this->SetPoles();
-  m_MaxNumberInterpolationPoints = Math::UnsignedPower(SplineOrder + 1, ImageDimension);
-  this->GeneratePointsToIndex();
+  this->AllocateThreadedWorkingSpace();
   this->Modified();
 }
 
@@ -149,15 +147,15 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::SetN
   ThreadIdType numWorkUnits)
 {
   m_NumberOfWorkUnits = numWorkUnits;
-  this->GeneratePointsToIndex();
+  this->AllocateThreadedWorkingSpace();
 }
 
 template <typename TImageType, typename TCoordinate, typename TCoefficientType>
 void
 BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::SetInterpolationWeights(
   const ContinuousIndexType & x,
-  const vnl_matrix<long> &    EvaluateIndex,
-  vnl_matrix<double> &        weights,
+  const EvaluateIndexType &   EvaluateIndex,
+  WeightsType &               weights,
   unsigned int                splineOrder) const
 {
   // For speed improvements we could make each case a separate function and use
@@ -266,8 +264,8 @@ template <typename TImageType, typename TCoordinate, typename TCoefficientType>
 void
 BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::SetDerivativeWeights(
   const ContinuousIndexType & x,
-  const vnl_matrix<long> &    EvaluateIndex,
-  vnl_matrix<double> &        weights,
+  const EvaluateIndexType &   EvaluateIndex,
+  WeightsType &               weights,
   unsigned int                splineOrder) const
 {
   // For speed improvements we could make each case a separate function and use
@@ -386,14 +384,10 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::SetD
   }
 }
 
-// Generates m_PointsToIndex;
 template <typename TImageType, typename TCoordinate, typename TCoefficientType>
 void
-BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::GeneratePointsToIndex()
+BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::AllocateThreadedWorkingSpace()
 {
-  // m_PointsToIndex is used to convert a sequential location to an N-dimension
-  // index vector.  This is precomputed to save time during the interpolation
-  // routine.
   m_ThreadedEvaluateIndex = std::make_unique<vnl_matrix<long>[]>(m_NumberOfWorkUnits);
   m_ThreadedWeights = std::make_unique<vnl_matrix<double>[]>(m_NumberOfWorkUnits);
   m_ThreadedWeightsDerivative = std::make_unique<vnl_matrix<double>[]>(m_NumberOfWorkUnits);
@@ -403,29 +397,12 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::Gene
     m_ThreadedWeights[i].set_size(ImageDimension, m_SplineOrder + 1);
     m_ThreadedWeightsDerivative[i].set_size(ImageDimension, m_SplineOrder + 1);
   }
-
-  m_PointsToIndex.resize(m_MaxNumberInterpolationPoints);
-  for (unsigned int p = 0; p < m_MaxNumberInterpolationPoints; ++p)
-  {
-    int           pp = p;
-    unsigned long indexFactor[ImageDimension];
-    indexFactor[0] = 1;
-    for (int j = 1; j < int{ ImageDimension }; ++j)
-    {
-      indexFactor[j] = indexFactor[j - 1] * (m_SplineOrder + 1);
-    }
-    for (int j = (int{ ImageDimension } - 1); j >= 0; j--)
-    {
-      m_PointsToIndex[p][j] = pp / indexFactor[j];
-      pp = pp % indexFactor[j];
-    }
-  }
 }
 
 template <typename TImageType, typename TCoordinate, typename TCoefficientType>
 void
 BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::DetermineRegionOfSupport(
-  vnl_matrix<long> &          evaluateIndex,
+  EvaluateIndexType &         evaluateIndex,
   const ContinuousIndexType & x,
   unsigned int                splineOrder) const
 {
@@ -443,8 +420,8 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::Dete
 template <typename TImageType, typename TCoordinate, typename TCoefficientType>
 void
 BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::ApplyMirrorBoundaryConditions(
-  vnl_matrix<long> & evaluateIndex,
-  unsigned int       splineOrder) const
+  EvaluateIndexType & evaluateIndex,
+  unsigned int        splineOrder) const
 {
   const IndexType startIndex = this->GetStartIndex();
   const IndexType endIndex = this->GetEndIndex();
@@ -478,38 +455,157 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::Appl
 }
 
 template <typename TImageType, typename TCoordinate, typename TCoefficientType>
+template <unsigned int VSplineOrder, typename TFunction>
 auto
-BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::EvaluateAtContinuousIndexInternal(
-  const ContinuousIndexType & x,
-  vnl_matrix<long> &          evaluateIndex,
-  vnl_matrix<double> &        weights) const -> OutputType
+BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::SumOverSupport(
+  const EvaluateIndexType & evaluateIndex,
+  TFunction                 function) const
 {
+  constexpr unsigned int  supportSize{ VSplineOrder + 1 };
+  constexpr SizeValueType numberOfLines{ Math::UnsignedPower<SizeValueType>(supportSize, ImageDimension - 1) };
+
+  const IndexType &             bufferIndex = m_Coefficients->GetBufferedRegion().GetIndex();
+  const OffsetValueType * const offsetTable = m_Coefficients->GetOffsetTable();
+  OffsetValueType               offsets[ImageDimension][supportSize];
+  for (unsigned int n = 0; n < ImageDimension; ++n)
+  {
+    for (unsigned int k = 0; k < supportSize; ++k)
+    {
+      offsets[n][k] = (evaluateIndex[n][k] - bufferIndex[n]) * offsetTable[n];
+    }
+  }
+
+  const CoefficientDataType * const coefficients = m_Coefficients->GetBufferPointer();
+  std::invoke_result_t<TFunction, CoefficientDataType, const unsigned int *> sum{};
+  for (SizeValueType line = 0; line < numberOfLines; ++line)
+  {
+    unsigned int    position[ImageDimension]{};
+    OffsetValueType lineOffset = 0;
+    SizeValueType   remainingLine = line;
+    for (unsigned int n = 1; n < ImageDimension; ++n)
+    {
+      position[n] = remainingLine % supportSize;
+      remainingLine /= supportSize;
+      lineOffset += offsets[n][position[n]];
+    }
+    for (unsigned int & k = position[0]; k < supportSize; ++k)
+    {
+      sum += function(coefficients[lineOffset + offsets[0][k]], position);
+    }
+  }
+  return sum;
+}
+
+template <typename TImageType, typename TCoordinate, typename TCoefficientType>
+template <unsigned int VSplineOrder>
+void
+BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::InterpolateWithSplineOrder(
+  const ContinuousIndexType & x,
+  OutputType &                value,
+  CovariantVectorType *       derivativeValue) const
+{
+  EvaluateIndexType evaluateIndex;
+  WeightsType       weights;
+  WeightsType       weightsDerivative;
+
   // compute the interpolation indexes
-  this->DetermineRegionOfSupport((evaluateIndex), x, m_SplineOrder);
+  this->DetermineRegionOfSupport(evaluateIndex, x, VSplineOrder);
 
   // Determine weights
-  SetInterpolationWeights(x, (evaluateIndex), (weights), m_SplineOrder);
+  SetInterpolationWeights(x, evaluateIndex, weights, VSplineOrder);
+
+  if (derivativeValue != nullptr)
+  {
+    SetDerivativeWeights(x, evaluateIndex, weightsDerivative, VSplineOrder);
+  }
 
   // Modify evaluateIndex at the boundaries using mirror boundary conditions
-  this->ApplyMirrorBoundaryConditions((evaluateIndex), m_SplineOrder);
+  this->ApplyMirrorBoundaryConditions(evaluateIndex, VSplineOrder);
 
-  // perform interpolation
-  double    interpolated = 0.0;
-  IndexType coefficientIndex;
-  // Step through each point in the n-dimensional interpolation cube.
-  for (unsigned int p = 0; p < m_MaxNumberInterpolationPoints; ++p)
-  {
+  const auto weight = [&weights](const unsigned int * const position) {
     double w = 1.0;
     for (unsigned int n = 0; n < ImageDimension; ++n)
     {
-      const unsigned int indx = m_PointsToIndex[p][n];
-      w *= (weights)[n][indx];
-      coefficientIndex[n] = (evaluateIndex)[n][indx];
+      w *= weights[n][position[n]];
     }
-    interpolated += w * m_Coefficients->GetPixel(coefficientIndex);
+    return w;
+  };
+
+  if (derivativeValue == nullptr)
+  {
+    value = this->SumOverSupport<VSplineOrder>(
+      evaluateIndex, [&weight](const CoefficientDataType coefficient, const unsigned int * const position) {
+        return weight(position) * coefficient;
+      });
+    return;
   }
 
-  return interpolated;
+  // One pass sums the derivative and, as its last element, the value.
+  using SumType = Vector<OutputType, ImageDimension + 1>;
+  const auto term = [&weight, &weights, &weightsDerivative](const CoefficientDataType  coefficient,
+                                                            const unsigned int * const position) {
+    SumType result;
+    for (unsigned int n = 0; n < ImageDimension; ++n)
+    {
+      double w1 = 1.0;
+      for (unsigned int n1 = 0; n1 < ImageDimension; ++n1)
+      {
+        w1 *= (n1 == n ? weightsDerivative : weights)[n1][position[n1]];
+      }
+      result[n] = coefficient * w1;
+    }
+    result[ImageDimension] = weight(position) * coefficient;
+    return result;
+  };
+  const SumType sum = this->SumOverSupport<VSplineOrder>(evaluateIndex, term);
+
+  const InputImageType * const inputImage = this->GetInputImage();
+  CovariantVectorType          derivative;
+  for (unsigned int n = 0; n < ImageDimension; ++n)
+  {
+    // take spacing into account
+    derivative[n] = sum[n] / inputImage->GetSpacing()[n];
+  }
+  value = sum[ImageDimension];
+  *derivativeValue = m_UseImageDirection ? inputImage->TransformLocalVectorToPhysicalVector(derivative) : derivative;
+}
+
+template <typename TImageType, typename TCoordinate, typename TCoefficientType>
+void
+BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::Interpolate(
+  const ContinuousIndexType & x,
+  OutputType &                value,
+  CovariantVectorType *       derivativeValue) const
+{
+  switch (m_SplineOrder)
+  {
+    case 0:
+      return this->InterpolateWithSplineOrder<0>(x, value, derivativeValue);
+    case 1:
+      return this->InterpolateWithSplineOrder<1>(x, value, derivativeValue);
+    case 2:
+      return this->InterpolateWithSplineOrder<2>(x, value, derivativeValue);
+    case 3:
+      return this->InterpolateWithSplineOrder<3>(x, value, derivativeValue);
+    case 4:
+      return this->InterpolateWithSplineOrder<4>(x, value, derivativeValue);
+    case 5:
+      return this->InterpolateWithSplineOrder<5>(x, value, derivativeValue);
+    default:
+      itkExceptionMacro("SplineOrder must be between 0 and 5. Requested spline order has not been implemented yet.");
+  }
+}
+
+template <typename TImageType, typename TCoordinate, typename TCoefficientType>
+auto
+BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::EvaluateAtContinuousIndexInternal(
+  const ContinuousIndexType & x,
+  vnl_matrix<long> &          itkNotUsed(evaluateIndex),
+  vnl_matrix<double> &        itkNotUsed(weights)) const -> OutputType
+{
+  OutputType value;
+  this->Interpolate(x, value, nullptr);
+  return value;
 }
 
 template <typename TImageType, typename TCoordinate, typename TCoefficientType>
@@ -518,127 +614,24 @@ BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::
   EvaluateValueAndDerivativeAtContinuousIndexInternal(const ContinuousIndexType & x,
                                                       OutputType &                value,
                                                       CovariantVectorType &       derivativeValue,
-                                                      vnl_matrix<long> &          evaluateIndex,
-                                                      vnl_matrix<double> &        weights,
-                                                      vnl_matrix<double> &        weightsDerivative) const
+                                                      vnl_matrix<long> &          itkNotUsed(evaluateIndex),
+                                                      vnl_matrix<double> &        itkNotUsed(weights),
+                                                      vnl_matrix<double> &        itkNotUsed(weightsDerivative)) const
 {
-  this->DetermineRegionOfSupport((evaluateIndex), x, m_SplineOrder);
-
-  SetInterpolationWeights(x, (evaluateIndex), (weights), m_SplineOrder);
-
-  SetDerivativeWeights(x, (evaluateIndex), (weightsDerivative), m_SplineOrder);
-
-  // Modify EvaluateIndex at the boundaries using mirror boundary conditions
-  this->ApplyMirrorBoundaryConditions((evaluateIndex), m_SplineOrder);
-
-  value = 0.0;
-  derivativeValue[0] = 0.0;
-  IndexType coefficientIndex;
-  for (unsigned int p = 0; p < m_MaxNumberInterpolationPoints; ++p)
-  {
-    unsigned int indx = m_PointsToIndex[p][0];
-    coefficientIndex[0] = (evaluateIndex)[0][indx];
-    double w = (weights)[0][indx];
-    double w1 = (weightsDerivative)[0][indx];
-    for (unsigned int n = 1; n < ImageDimension; ++n)
-    {
-      indx = m_PointsToIndex[p][n];
-      coefficientIndex[n] = (evaluateIndex)[n][indx];
-      const double tmpW = (weights)[n][indx];
-      w *= tmpW;
-      w1 *= tmpW;
-    }
-    const double tmpV = m_Coefficients->GetPixel(coefficientIndex);
-    value += w * tmpV;
-    derivativeValue[0] += w1 * tmpV;
-  }
-  derivativeValue[0] /= this->GetInputImage()->GetSpacing()[0];
-  for (unsigned int n = 1; n < ImageDimension; ++n)
-  {
-    derivativeValue[n] = 0.0;
-    for (unsigned int p = 0; p < m_MaxNumberInterpolationPoints; ++p)
-    {
-      double w1 = 1.0;
-      for (unsigned int n1 = 0; n1 < ImageDimension; ++n1)
-      {
-        const unsigned int indx = m_PointsToIndex[p][n1];
-        coefficientIndex[n1] = (evaluateIndex)[n1][indx];
-
-        if (n1 == n)
-        {
-          w1 *= (weightsDerivative)[n1][indx];
-        }
-        else
-        {
-          w1 *= (weights)[n1][indx];
-        }
-      }
-      derivativeValue[n] += m_Coefficients->GetPixel(coefficientIndex) * w1;
-    }
-    // take spacing into account
-    derivativeValue[n] /= this->GetInputImage()->GetSpacing()[n];
-  }
-
-  if (this->m_UseImageDirection)
-  {
-    derivativeValue = this->GetInputImage()->TransformLocalVectorToPhysicalVector(derivativeValue);
-  }
+  this->Interpolate(x, value, &derivativeValue);
 }
 
 template <typename TImageType, typename TCoordinate, typename TCoefficientType>
 auto
 BSplineInterpolateImageFunction<TImageType, TCoordinate, TCoefficientType>::EvaluateDerivativeAtContinuousIndexInternal(
   const ContinuousIndexType & x,
-  vnl_matrix<long> &          evaluateIndex,
-  vnl_matrix<double> &        weights,
-  vnl_matrix<double> &        weightsDerivative) const -> CovariantVectorType
+  vnl_matrix<long> &          itkNotUsed(evaluateIndex),
+  vnl_matrix<double> &        itkNotUsed(weights),
+  vnl_matrix<double> &        itkNotUsed(weightsDerivative)) const -> CovariantVectorType
 {
-  this->DetermineRegionOfSupport((evaluateIndex), x, m_SplineOrder);
-
-  SetInterpolationWeights(x, (evaluateIndex), (weights), m_SplineOrder);
-
-  SetDerivativeWeights(x, (evaluateIndex), (weightsDerivative), m_SplineOrder);
-
-  // Modify EvaluateIndex at the boundaries using mirror boundary conditions
-  this->ApplyMirrorBoundaryConditions((evaluateIndex), m_SplineOrder);
-
-  const InputImageType *                       inputImage = this->GetInputImage();
-  const typename InputImageType::SpacingType & spacing = inputImage->GetSpacing();
-
-  // Calculate derivative
+  OutputType          value;
   CovariantVectorType derivativeValue;
-
-  IndexType coefficientIndex;
-  for (unsigned int n = 0; n < ImageDimension; ++n)
-  {
-    derivativeValue[n] = 0.0;
-    for (unsigned int p = 0; p < m_MaxNumberInterpolationPoints; ++p)
-    {
-      double tempValue = 1.0;
-      for (unsigned int n1 = 0; n1 < ImageDimension; ++n1)
-      {
-        const unsigned int indx = m_PointsToIndex[p][n1];
-        coefficientIndex[n1] = (evaluateIndex)[n1][indx];
-
-        if (n1 == n)
-        {
-          tempValue *= (weightsDerivative)[n1][indx];
-        }
-        else
-        {
-          tempValue *= (weights)[n1][indx];
-        }
-      }
-      derivativeValue[n] += m_Coefficients->GetPixel(coefficientIndex) * tempValue;
-    }
-    derivativeValue[n] /= spacing[n];
-  }
-
-  if (this->m_UseImageDirection)
-  {
-    return inputImage->TransformLocalVectorToPhysicalVector(derivativeValue);
-  }
-
+  this->Interpolate(x, value, &derivativeValue);
   return derivativeValue;
 }
 } // namespace itk
