@@ -147,8 +147,22 @@ jobs:
             pixi run -e cxx ccache --evict-older-than 7d
             pixi run -e cxx ccache --show-config
 
+        - name: Select changed modules
+          if: github.event_name == 'pull_request'
+          shell: bash
+          env:
+            GH_TOKEN: ${{ github.token }}
+          run: |
+            # Read labels live: a re-run reuses the event payload of the original run.
+            labels=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/issues/${{ github.event.number }}/labels") || exit 0
+            [[ $labels == *'"action:FullCI"'* ]] && exit 0
+            # HEAD is the PR merge commit, so HEAD^1 is the base branch tip.
+            args=$(pixi run -e cxx python Testing/ContinuousIntegration/changed_modules.py HEAD^1 | sed 's/^/-D/' | tr -s '\r\n' ' ')
+            echo "ITK_MODULE_ARGS=${args}" >> "$GITHUB_ENV"
+
         - name: Configure
-          run: pixi run configure-ci
+          shell: bash
+          run: pixi run configure-ci $ITK_MODULE_ARGS
 
         - name: Fetch ExternalData
           shell: bash

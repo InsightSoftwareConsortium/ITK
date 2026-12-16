@@ -835,7 +835,19 @@ ${DO_NOT_WAIT_FOR_THREADS_CALLS}
 
   # Add testing
   set(wrapping_test_directory ${CMAKE_CURRENT_SOURCE_DIR}/test)
-  if(BUILD_TESTING AND EXISTS ${wrapping_test_directory}/CMakeLists.txt)
+  # As for C++ tests, only an enabled <module>-Test brings in the module's TEST_DEPENDS.
+  if(
+    BUILD_TESTING
+    AND
+      (
+        EXTERNAL_WRAP_ITK_PROJECT
+        OR
+          ${WRAPPER_LIBRARY_NAME}-Test_ENABLED
+      )
+    AND
+      EXISTS
+        ${wrapping_test_directory}/CMakeLists.txt
+  )
     # itk_add_test labels with ${itk-module}, which is unset in this scope.
     set(itk-module ${WRAPPER_LIBRARY_NAME})
     add_subdirectory(${wrapping_test_directory})

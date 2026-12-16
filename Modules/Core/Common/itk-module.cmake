@@ -33,6 +33,7 @@ itk_module(
     ITKImageFunction
     ITKMathematicalMorphology
     ITKIOImageBase
+    ITKSmoothing
   DESCRIPTION "${DOCUMENTATION}"
 )
 
@@ -40,3 +41,4 @@ itk_module(
 # Extra test dependency on ITKImageIntensity is introduced by itkImageDuplicatorTest.
 # Extra test dependency on ITKImageFunction is introduced by itkFloodFillIteratorGTest.
 # Extra test dependency on ITKIOImageBase is introduced by itkImageRandomIteratorTest22.
+# Extra test dependency on ITKSmoothing is introduced by itkImageLifetimeTest.py.

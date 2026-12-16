@@ -17,5 +17,7 @@ itk_module(
     ITKImageLabel
     ITKIOMesh
     ITKGoogleTest
+    ITKAnisotropicSmoothing
+    ITKImageGradient
   DESCRIPTION "${DOCUMENTATION}"
 )
