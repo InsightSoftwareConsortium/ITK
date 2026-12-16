@@ -1,6 +1,23 @@
 // This is core/vnl/algo/vnl_matrix_inverse.h
 #ifndef vnl_matrix_inverse_h_
 #define vnl_matrix_inverse_h_
+
+// ITK deprecation shim: vnl_matrix_inverse is a thin vnl_svd wrapper being
+// retired; itk::bridge::Math::SVD (PseudoInverse/Solve, Eigen-backed) is the supported
+// replacement. The guard is active only when itkConfigure.h is reachable (an
+// ITK consumer), so ITK's own VXL build is unaffected.
+#if __has_include(<itkConfigure.h>)
+#  include <itkConfigure.h>
+#  if defined(ITK_FUTURE_LEGACY_REMOVE) && !defined(ITK_LEGACY_TEST)
+#    error "vnl/algo/vnl_matrix_inverse.h is deprecated; migrate to itk::bridge::Math::SVD (itkBridgeMathSVD.h, Eigen-backed)."
+#  elif defined(ITK_LEGACY_REMOVE) && !defined(ITK_LEGACY_SILENT) && !defined(ITK_LEGACY_TEST)
+#    if defined(_MSC_VER)
+#      pragma message("vnl/algo/vnl_matrix_inverse.h is deprecated; migrate to itk::bridge::Math::SVD (itkBridgeMathSVD.h, Eigen-backed).")
+#    else
+#      warning "vnl/algo/vnl_matrix_inverse.h is deprecated; migrate to itk::bridge::Math::SVD (itkBridgeMathSVD.h, Eigen-backed)."
+#    endif
+#  endif
+#endif
 //:
 // \file
 // \brief Calculates inverse of a matrix (wrapper around vnl_svd<double>)

@@ -808,26 +808,28 @@ operator-(const vnl_vector<T> & a, const vnl_vector_fixed_ref_const<T, n> & b)
 }
 
 
+#if VNL_DECLARE_DEPRECATED_REDUCTIONS
 template <class T, unsigned n>
-inline T
+VNL_REDUCTION_DEPRECATED inline T
 dot_product(const vnl_vector_fixed_ref_const<T, n> & a, const vnl_vector_fixed_ref_const<T, n> & b)
 {
-  return dot_product(a.as_ref(), b.as_ref());
+  return vnl_detail::dot_product(a.as_ref(), b.as_ref());
 }
 
 template <class T, unsigned n>
-inline T
+VNL_REDUCTION_DEPRECATED inline T
 dot_product(const vnl_vector_fixed_ref_const<T, n> & a, const vnl_vector<T> & b)
 {
-  return dot_product(a.as_ref(), b);
+  return vnl_detail::dot_product(a.as_ref(), b);
 }
 
 template <class T, unsigned n>
-inline T
+VNL_REDUCTION_DEPRECATED inline T
 dot_product(const vnl_vector<T> & a, const vnl_vector_fixed_ref_const<T, n> & b)
 {
-  return dot_product(a, b.as_ref());
+  return vnl_detail::dot_product(a, b.as_ref());
 }
+#endif
 
 template <class T, unsigned int m, unsigned int n>
 inline vnl_matrix_fixed<T, m, n>

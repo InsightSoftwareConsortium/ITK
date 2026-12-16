@@ -106,7 +106,7 @@ test_ldl_cholesky()
     test_util_fill_random(v.begin(), v.end(), rng);
 
     const double res1 = chol.xt_m_inv_x(v);
-    const double res2 = dot_product(v, chol.inverse() * v);
+    const double res2 = vnl_detail::dot_product(v, chol.inverse() * v);
 
     TEST_NEAR("x' * inv(M) * x", res1, res2, 1e-12);
   }
@@ -116,7 +116,7 @@ test_ldl_cholesky()
     test_util_fill_random(v.begin(), v.end(), rng);
 
     const double res1 = chol.xt_m_x(v);
-    const double res2 = dot_product(v, A * v);
+    const double res2 = vnl_detail::dot_product(v, A * v);
 
     TEST_NEAR("x' * M * x", res1, res2, 1e-12);
   }

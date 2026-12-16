@@ -947,34 +947,36 @@ element_quotient(const vnl_vector<T> & a, const vnl_vector_fixed<T, n> & b)
   return r;
 }
 
+#if VNL_DECLARE_DEPRECATED_REDUCTIONS
 //:
 // \relatesalso vnl_vector_fixed
 template <class T, unsigned n>
-inline T
+VNL_REDUCTION_DEPRECATED inline T
 dot_product(const vnl_vector_fixed<T, n> & a, const vnl_vector_fixed<T, n> & b)
 {
-  return dot_product(a.as_ref(), b.as_ref());
+  return vnl_detail::dot_product(a.as_ref(), b.as_ref());
 }
 
 //:
 // \relatesalso vnl_vector
 // \relatesalso vnl_vector_fixed
 template <class T, unsigned n>
-inline T
+VNL_REDUCTION_DEPRECATED inline T
 dot_product(const vnl_vector_fixed<T, n> & a, const vnl_vector<T> & b)
 {
-  return dot_product(a.as_ref(), b);
+  return vnl_detail::dot_product(a.as_ref(), b);
 }
 
 //:
 // \relatesalso vnl_vector
 // \relatesalso vnl_vector_fixed
 template <class T, unsigned n>
-inline T
+VNL_REDUCTION_DEPRECATED inline T
 dot_product(const vnl_vector<T> & a, const vnl_vector_fixed<T, n> & b)
 {
-  return dot_product(a, b.as_ref());
+  return vnl_detail::dot_product(a, b.as_ref());
 }
+#endif
 
 //:
 // \relatesalso vnl_vector

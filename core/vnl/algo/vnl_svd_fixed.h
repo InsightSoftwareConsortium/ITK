@@ -1,6 +1,26 @@
 // This is core/vnl/algo/vnl_svd_fixed.h
 #ifndef vnl_svd_fixed_h_
 #define vnl_svd_fixed_h_
+
+// ITK deprecation shim: the Eigen-backed itk::bridge::Math::SVD (itkBridgeMathSVD.h) is the
+// supported replacement (fixed-size square overload). The guard is active only
+// when itkConfigure.h is reachable (an ITK consumer); ITK's own VXL build is
+// unaffected.
+#if __has_include(<itkConfigure.h>)
+#  include <itkConfigure.h>
+#  if defined(ITK_FUTURE_LEGACY_REMOVE) && !defined(ITK_LEGACY_TEST)
+#    error \
+      "vnl/algo/vnl_svd_fixed.h is deprecated; migrate to itk::bridge::Math::SVD (itkBridgeMathSVD.h, Eigen-backed)."
+#  elif defined(ITK_LEGACY_REMOVE) && !defined(ITK_LEGACY_SILENT) && !defined(ITK_LEGACY_TEST)
+#    if defined(_MSC_VER)
+#      pragma message( \
+        "vnl/algo/vnl_svd_fixed.h is deprecated; migrate to itk::bridge::Math::SVD (itkBridgeMathSVD.h, Eigen-backed).")
+#    else
+#      warning \
+        "vnl/algo/vnl_svd_fixed.h is deprecated; migrate to itk::bridge::Math::SVD (itkBridgeMathSVD.h, Eigen-backed)."
+#    endif
+#  endif
+#endif
 //:
 // \file
 // \brief Holds the singular value decomposition of a vnl_matrix_fixed.

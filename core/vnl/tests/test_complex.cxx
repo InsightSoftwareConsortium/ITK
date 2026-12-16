@@ -65,16 +65,16 @@ test_vector()
 
   std::cout << "a=" << a << '\n'
             << "b=" << b << '\n'
-            << "dot_product(a,b)=" << dot_product(a, b) << '\n'
-            << "inner_product(a,b)=" << inner_product(a, b) << '\n';
+            << "dot_product(a,b)=" << vnl_detail::dot_product(a, b) << '\n'
+            << "inner_product(a,b)=" << vnl_detail::inner_product(a, b) << '\n';
 
   const std::complex<double> i(0, 1);
 
-  TEST_NEAR("inner_product() conjugates correctly", inner_product(i * a, b), i * inner_product(a, b), 1e-12);
-  TEST_NEAR("inner_product() conjugates correctly", inner_product(a, i * b), -i * inner_product(a, b), 1e-12);
+  TEST_NEAR("inner_product() conjugates correctly", vnl_detail::inner_product(i * a, b), i * vnl_detail::inner_product(a, b), 1e-12);
+  TEST_NEAR("inner_product() conjugates correctly", vnl_detail::inner_product(a, i * b), -i * vnl_detail::inner_product(a, b), 1e-12);
 
-  TEST_NEAR("dot_product() does not conjugate", dot_product(i * a, b), i * dot_product(a, b), 1e-12);
-  TEST_NEAR("dot_product() does not conjugate", dot_product(a, i * b), i * dot_product(a, b), 1e-12);
+  TEST_NEAR("dot_product() does not conjugate", vnl_detail::dot_product(i * a, b), i * vnl_detail::dot_product(a, b), 1e-12);
+  TEST_NEAR("dot_product() does not conjugate", vnl_detail::dot_product(a, i * b), i * vnl_detail::dot_product(a, b), 1e-12);
 
   double norma = 0;
   for (auto n : a)
