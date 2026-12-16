@@ -19,6 +19,8 @@
 #include "itkThreadedIndexedContainerPartitioner.h"
 #include "itkGTest.h"
 
+#include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 #include <iostream>
@@ -256,6 +258,40 @@ TEST(ThreadedIndexedContainerPartitioner, PlatformThreaderReportsAcceptedWorkUni
     EXPECT_NE(subRange[1], -1);
   }
   EXPECT_EQ(domains.back()[1], fullRange[1]);
+}
+
+TEST(ThreadedIndexedContainerPartitioner, SplitsRangesBeyond32BitsWithoutOverlap)
+{
+  if constexpr (std::numeric_limits<itk::IndexValueType>::digits <= std::numeric_limits<unsigned int>::digits)
+  {
+    GTEST_SKIP() << "Needs an IndexValueType wider than unsigned int.";
+  }
+  else
+  {
+    using DomainType = itk::ThreadedIndexedContainerPartitioner::DomainType;
+    const auto partitioner = itk::ThreadedIndexedContainerPartitioner::New();
+
+    const auto                  count = static_cast<itk::IndexValueType>(std::int64_t{ 6'000'000'000 });
+    constexpr itk::ThreadIdType total = 4;
+    DomainType                  complete;
+    complete[0] = 0;
+    complete[1] = count - 1;
+
+    itk::IndexValueType expectedStart = 0;
+    for (itk::ThreadIdType threadId = 0; threadId < total; ++threadId)
+    {
+      DomainType sub;
+      ASSERT_EQ(partitioner->PartitionDomain(threadId, total, complete, sub), total);
+      EXPECT_EQ(sub[0], expectedStart);
+      expectedStart = sub[1] + 1;
+    }
+    EXPECT_EQ(expectedStart, count);
+
+    // One work unit takes a chunk larger than unsigned int holds.
+    DomainType whole;
+    EXPECT_EQ(partitioner->PartitionDomain(0, 1, complete, whole), 1U);
+    EXPECT_EQ(whole, complete);
+  }
 }
 
 TEST(ThreadedIndexedContainerPartitioner, RepeatedExecutionPreservesWorkUnits)
