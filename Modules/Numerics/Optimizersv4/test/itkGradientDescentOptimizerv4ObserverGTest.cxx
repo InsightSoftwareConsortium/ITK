@@ -94,6 +94,13 @@ public:
     {
       m_Parameters[i] += factor * update[i];
     }
+    m_LastUpdatePosition = m_Parameters;
+  }
+
+  const ParametersType &
+  GetLastUpdatePosition() const
+  {
+    return m_LastUpdatePosition;
   }
 
   unsigned int
@@ -124,6 +131,7 @@ public:
 
 private:
   ParametersType m_Parameters;
+  ParametersType m_LastUpdatePosition;
 };
 
 
@@ -195,6 +203,35 @@ RunAndAssertObserverConsistency()
   }
 }
 
+template <typename TOptimizer>
+auto
+MakeBestTrackingOptimizer(QuadraticMetric * metric)
+{
+  auto opt = TOptimizer::New();
+  opt->SetMetric(metric);
+  opt->SetNumberOfIterations(1);
+  opt->SetReturnBestParametersAndValue(true);
+  return opt;
+}
+
+template <typename TOptimizer>
+void
+RunAndAssertBestParametersConsistency()
+{
+  auto       metric = QuadraticMetric::New();
+  const auto initialPosition = metric->GetParameters();
+  auto       opt = MakeBestTrackingOptimizer<TOptimizer>(metric);
+  opt->SetLearningRate(10.0);
+
+  opt->StartOptimization();
+
+  EXPECT_EQ(opt->GetCurrentIteration(), 1u);
+  ASSERT_EQ(metric->GetLastUpdatePosition().Size(), initialPosition.Size());
+  EXPECT_GT(QuadraticMetric::EvaluateAt(metric->GetLastUpdatePosition()), QuadraticMetric::EvaluateAt(initialPosition));
+  EXPECT_EQ(opt->GetCurrentPosition(), initialPosition);
+  EXPECT_DOUBLE_EQ(opt->GetCurrentMetricValue(), metric->GetValue());
+}
+
 } // namespace
 
 
@@ -208,4 +245,14 @@ TEST(GradientDescentOptimizerv4, ObserverReportsConsistentValueAndPosition)
 TEST(RegularStepGradientDescentOptimizerv4, ObserverReportsConsistentValueAndPosition)
 {
   RunAndAssertObserverConsistency<itk::RegularStepGradientDescentOptimizerv4<double>>();
+}
+
+TEST(GradientDescentOptimizerv4, BestParametersMatchReportedValue)
+{
+  RunAndAssertBestParametersConsistency<itk::GradientDescentOptimizerv4>();
+}
+
+TEST(RegularStepGradientDescentOptimizerv4, BestParametersMatchReportedValue)
+{
+  RunAndAssertBestParametersConsistency<itk::RegularStepGradientDescentOptimizerv4<double>>();
 }
