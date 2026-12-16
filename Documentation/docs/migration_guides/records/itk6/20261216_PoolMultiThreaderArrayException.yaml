@@ -1,0 +1,13 @@
+schema_version: 1
+title: '`PoolMultiThreader::ParallelizeArray` rethrows the exception of a work unit'
+summary: |
+  `itk::PoolMultiThreader::ParallelizeArray` now rethrows an exception thrown
+  by a work unit that runs on a thread of the pool. Before, only an exception
+  thrown on the calling thread was rethrown, and the call returned as if all
+  array elements were processed.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+impact: low
+pr: 7383
