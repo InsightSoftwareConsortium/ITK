@@ -146,13 +146,8 @@ public:
   OutputType
   EvaluateAtContinuousIndex(const ContinuousIndexType & index) const override
   {
-    // Don't know thread information, make evaluateIndex, weights on the stack.
-    // Slower, but safer.
-    vnl_matrix<long>   evaluateIndex(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weights(ImageDimension, (m_SplineOrder + 1));
-
-    // Pass evaluateIndex, weights by reference. They're only good as long
-    // as this method is in scope.
+    vnl_matrix<long>   evaluateIndex;
+    vnl_matrix<double> weights;
     return this->EvaluateAtContinuousIndexInternal(index, evaluateIndex, weights);
   }
 
@@ -184,17 +179,9 @@ public:
   CovariantVectorType
   EvaluateDerivativeAtContinuousIndex(const ContinuousIndexType & x) const
   {
-    // Don't know thread information, make evaluateIndex, weights,
-    // weightsDerivative
-    // on the stack.
-    // Slower, but safer.
-    vnl_matrix<long>   evaluateIndex(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weights(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weightsDerivative(ImageDimension, (m_SplineOrder + 1));
-
-    // Pass evaluateIndex, weights, weightsDerivative by reference. They're only
-    // good
-    // as long as this method is in scope.
+    vnl_matrix<long>   evaluateIndex;
+    vnl_matrix<double> weights;
+    vnl_matrix<double> weightsDerivative;
     return this->EvaluateDerivativeAtContinuousIndexInternal(x, evaluateIndex, weights, weightsDerivative);
   }
 
@@ -231,17 +218,9 @@ public:
                                               OutputType &                value,
                                               CovariantVectorType &       deriv) const
   {
-    // Don't know thread information, make evaluateIndex, weights,
-    // weightsDerivative
-    // on the stack.
-    // Slower, but safer.
-    vnl_matrix<long>   evaluateIndex(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weights(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weightsDerivative(ImageDimension, (m_SplineOrder + 1));
-
-    // Pass evaluateIndex, weights, weightsDerivative by reference. They're only
-    // good
-    // as long as this method is in scope.
+    vnl_matrix<long>   evaluateIndex;
+    vnl_matrix<double> weights;
+    vnl_matrix<double> weightsDerivative;
     this->EvaluateValueAndDerivativeAtContinuousIndexInternal(
       x, value, deriv, evaluateIndex, weights, weightsDerivative);
   }
@@ -300,8 +279,8 @@ public:
 
 protected:
   /** The following methods do the interpolation. They do not use their working space arguments (evaluateIndex,
-   *  weights, weightsDerivative): an evaluation keeps its working space on the stack, so these methods can be called
-   *  from multiple threads, with or without a threadId. */
+   *  weights, weightsDerivative), which are empty when the caller has no threadId: an evaluation keeps its working
+   *  space on the stack, so these methods can be called from multiple threads, with or without a threadId. */
   virtual OutputType
   EvaluateAtContinuousIndexInternal(const ContinuousIndexType & x,
                                     vnl_matrix<long> &          evaluateIndex,
