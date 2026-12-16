@@ -1,0 +1,31 @@
+schema_version: 1
+title: v4 metrics throw when a derivative does not fit the transform's parameters
+summary: |
+  The v4 image and point-set metrics now throw for configurations
+  that previously read or wrote past a derivative buffer, or returned a
+  derivative of the wrong size.
+details: |
+  The v4 image and point-set metrics throw when computing a derivative for a
+  moving transform that is not a displacement field and whose local and total
+  parameter counts differ, such as a `CompositeTransform` that optimizes a
+  dense field together with a global transform. In that configuration the
+  image metrics previously read and could write past a per-thread buffer, and
+  the point-set metrics returned a derivative of the wrong size.
+
+  They also throw for a displacement-field moving transform whose total
+  parameter count is not its local count for each point of the virtual
+  domain, such as a `CompositeTransform` that optimizes displacement fields of
+  different sizes together. In that configuration the image metrics could
+  write past the derivative.
+actions:
+  - |
+    Optimize a dense field and a global transform in separate stages, for
+    example with `CompositeTransform::SetOnlyMostRecentTransformToOptimizeOn()`.
+  - |
+    Optimize each displacement field of a `CompositeTransform` in its own stage.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+impact: low
+pr: 7386

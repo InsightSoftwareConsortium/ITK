@@ -231,6 +231,8 @@ void
 PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalComputationValueType>::
   CalculateValueAndDerivative(MeasureType & calculatedValue, DerivativeType & derivative, bool calculateValue) const
 {
+  this->VerifyLocalAndFullParameterCountsAgree();
+
   this->InitializeForIteration();
 
   // Virtual point set will be the same size as fixed point set as long as it's
