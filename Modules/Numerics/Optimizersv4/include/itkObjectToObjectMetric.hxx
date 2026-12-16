@@ -168,6 +168,40 @@ template <unsigned int TFixedDimension,
           unsigned int TMovingDimension,
           typename TVirtualImage,
           typename TParametersValueType>
+void
+ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::
+  VerifyLocalAndFullParameterCountsAgree() const
+{
+  const NumberOfParametersType numberOfLocalParameters = this->GetNumberOfLocalParameters();
+  const IdentifierType         numberOfParameters = this->m_MovingTransform->GetNumberOfParameters();
+  if (!this->HasLocalSupport())
+  {
+    if (numberOfLocalParameters != numberOfParameters)
+    {
+      itkExceptionMacro("The moving transform has "
+                        << numberOfLocalParameters << " local parameters but " << numberOfParameters
+                        << " parameters, and it is not a displacement field. For example, a composite transform "
+                           "must not optimize a dense field together with a transform of another kind.");
+    }
+    return;
+  }
+  // Dividing cannot overflow, unlike multiplying the local count by the point count.
+  const SizeValueType numberOfVirtualPoints = this->GetVirtualRegion().GetNumberOfPixels();
+  if (numberOfLocalParameters == 0 || numberOfParameters % numberOfLocalParameters != 0 ||
+      numberOfParameters / numberOfLocalParameters != numberOfVirtualPoints)
+  {
+    itkExceptionMacro("The moving transform has "
+                      << numberOfLocalParameters << " local parameters and " << numberOfParameters
+                      << " parameters, which is not its local count for each of the " << numberOfVirtualPoints
+                      << " points of the virtual domain. A composite transform must optimize each "
+                         "displacement field in its own stage.");
+  }
+}
+
+template <unsigned int TFixedDimension,
+          unsigned int TMovingDimension,
+          typename TVirtualImage,
+          typename TParametersValueType>
 bool
 ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParametersValueType>::HasLocalSupport() const
 {
