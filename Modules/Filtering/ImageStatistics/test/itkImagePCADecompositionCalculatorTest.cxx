@@ -27,21 +27,6 @@
 #include <algorithm> // For copy.
 #include <iterator>
 
-// class to support progress feedback
-
-
-class ShowProgressObject
-{
-public:
-  ShowProgressObject(itk::LightProcessObject * o) { m_Process = o; }
-  void
-  ShowProgress()
-  {
-    std::cout << "Progress " << m_Process->GetProgress() << std::endl;
-  }
-  itk::LightProcessObject::Pointer m_Process;
-};
-
 
 int
 itkImagePCADecompositionCalculatorTest(int, char *[])
