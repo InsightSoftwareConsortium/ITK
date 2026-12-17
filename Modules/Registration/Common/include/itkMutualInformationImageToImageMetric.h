@@ -237,7 +237,7 @@ private:
    * provide polymorphism. That is, this function is not overriding the one in
    * the base class.
    */
-  virtual void
+  void
   SampleFixedImageDomain(SpatialSampleContainer & samples) const;
 
   /*

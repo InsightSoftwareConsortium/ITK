@@ -424,7 +424,7 @@ private:
   /** Set/Get the weighting parameters (Beta Matrix). A default 3 x 3 x 3
    * matrix is provided. However, the user is allowed to override it
    * with their choice of weights for a 3 x 3 x 3 matrix. */
-  virtual void
+  void
   SetDefaultMRFNeighborhoodWeight();
 
   /** Apply the ICM algorithm to label the images. */

@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: Private virtual methods that ITK does not override are no longer virtual
+
+summary: |
+  Thirteen private methods are no longer virtual. Only a subclass that
+  overrides one of them is affected. An override marked `override` no longer
+  compiles. An override without that keyword still compiles, but ITK no
+  longer calls it.
+
+details: |
+  | Class | Methods |
+  |---|---|
+  | `BSplineDecompositionImageFilter` | `SetPoles` |
+  | `LinearInterpolateImageFunction` | `EvaluateUnoptimized` |
+  | `PatchBasedDenoisingImageFilter` | `ResolveRiemannianMinMax` |
+  | `ConstantVelocityFieldTransform` | `SetFixedParametersFromConstantVelocityField` |
+  | `DisplacementFieldTransform` | `ComputeJacobianWithRespectToPositionInternal`, `VerifyFixedParametersInformation`, `SetFixedParametersFromDisplacementField` |
+  | `VelocityFieldTransform` | `SetFixedParametersFromVelocityField` |
+  | `NarrowBandImageFilterBase` | `ThreadedCalculateChange` |
+  | `MutualInformationImageToImageMetric` | `SampleFixedImageDomain` |
+  | `MattesMutualInformationImageToImageMetricv4` | `ComputeResults` |
+  | `ImageClassifierBase` | `Classify` |
+  | `MRFImageFilter` | `SetDefaultMRFNeighborhoodWeight` |
+
+actions:
+  - Remove overrides of these methods. To customize the behavior, override a public or protected virtual method instead.
+
+categories:
+  - ApiRemoved
+
+environment:
+  - cxx
+
+impact: low
+
+pr: 7390

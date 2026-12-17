@@ -226,7 +226,7 @@ private:
    * Convenience method which reads the information from the current
    * velocity field into m_FixedParameters.
    */
-  virtual void
+  void
   SetFixedParametersFromConstantVelocityField() const;
 };
 
