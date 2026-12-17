@@ -1,0 +1,36 @@
+schema_version: 1
+title: v4 point-set metrics throw when point derivatives do not fit the transform
+summary: |
+  The v4 point-set metrics now throw when the derivatives they store per
+  point do not fit the moving transform. These configurations previously read
+  or wrote past the derivative buffer, or returned a wrong derivative.
+details: |
+  Point derivatives are stored when the moving transform is a displacement
+  field, or when `CalculateValueAndDerivativeInTangentSpace` is on. The
+  metrics now throw for:
+
+  - a `CompositeTransform` that optimizes two displacement fields;
+  - a `CompositeTransform` that optimizes a displacement field whose size is
+    not that of the virtual domain, while
+    `StoreDerivativeAsSparseFieldForLocalSupportTransforms` is on;
+  - tangent space with a transform whose local parameter count is not the
+    point dimension, such as an affine transform;
+  - tangent space with a transform that is not a displacement field while
+    `StoreDerivativeAsSparseFieldForLocalSupportTransforms` is on.
+
+  With that option off and no valid points, the derivative for a global
+  transform now has one entry per transform parameter, as it does when there
+  are valid points.
+actions:
+  - |
+    Optimize a single displacement field, for example with
+    `CompositeTransform::SetOnlyMostRecentTransformToOptimizeOn()`.
+  - |
+    For a global transform, turn `CalculateValueAndDerivativeInTangentSpace`
+    off.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+impact: low
+pr: 7385

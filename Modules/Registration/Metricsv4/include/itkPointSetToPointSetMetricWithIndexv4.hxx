@@ -240,10 +240,33 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
     itkExceptionStringMacro("Expected FixedTransformedPointSet to be the same size as VirtualTransformedPointSet.");
   }
 
-  derivative.SetSize(this->GetNumberOfParameters());
-  if (!this->GetStoreDerivativeAsSparseFieldForLocalSupportTransforms())
+  // GetNumberOfLocalParameters is not thread safe in itkCompositeTransform
+  const NumberOfParametersType numberOfLocalParameters = this->GetNumberOfLocalParameters();
+  const bool                   storeAsSparseField = this->GetStoreDerivativeAsSparseFieldForLocalSupportTransforms();
+  const bool storePointDerivatives = this->HasLocalSupport() || this->m_CalculateValueAndDerivativeInTangentSpace;
+  if (storePointDerivatives)
+  {
+    // Initialize() compares the virtual domain only with the displacement field that was added last.
+    const bool isStorable =
+      numberOfLocalParameters == PointDimension &&
+      (!storeAsSparseField ||
+       (this->HasLocalSupport() &&
+        this->GetNumberOfParameters() == numberOfLocalParameters * this->GetVirtualRegion().GetNumberOfPixels()));
+    if (!isStorable)
+    {
+      itkExceptionMacro("The point derivatives do not fit the moving transform, which has "
+                        << this->GetNumberOfParameters() << " parameters and " << numberOfLocalParameters
+                        << " local parameters, for points of dimension " << PointDimension
+                        << ". Optimize a single displacement field that covers the virtual domain.");
+    }
+  }
+  if (storePointDerivatives && !storeAsSparseField)
   {
     derivative.SetSize(PointDimension * this->m_FixedTransformedPointSet->GetNumberOfPoints());
+  }
+  else
+  {
+    derivative.SetSize(this->GetNumberOfParameters());
   }
   derivative.Fill(DerivativeValueType{});
 
@@ -252,8 +275,6 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
    * This splitting is required in order to avoid having the threads
    * repeatedly write to same location causing false sharing
    */
-  // GetNumberOfLocalParameters is not thread safe in itkCompositeTransform
-  NumberOfParametersType                         numberOfLocalParameters = this->GetNumberOfLocalParameters();
   PointIdentifierRanges                          ranges = this->CreateRanges();
   std::vector<CompensatedSummation<MeasureType>> threadValues(ranges.size());
   using CompensatedDerivative = typename std::vector<CompensatedSummation<ParametersValueType>>;
