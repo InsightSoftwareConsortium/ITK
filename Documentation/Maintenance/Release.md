@@ -194,14 +194,22 @@ Update Zenodo Citation Configuration
 Install the python packages:
 
 ```bash
-python -m pip install gitpython python-Levenshtein fuzzywuzzy
+python -m pip install python-Levenshtein fuzzywuzzy
 ```
+
+Update `.mailmap` first, so every contributor is one identity in `git shortlog`.
+The script reports an e-mail used under two names; add each to `.mailmap`.
 
 Run the update script:
 
 ```bash
 ./Utilities/Maintenance/UpdateZenodo.py
 ```
+
+The script lists everyone with at least 10 commits, ordered by commit count,
+and adds missing people by name. Review the lines it prints: check each added
+name's `Last, First` form and add an ORCID or affiliation where known.
+`UpdateZenodo.py --check` exits 1 when `.zenodo.json` is out of date.
 
 Commit the result:
 
