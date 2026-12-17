@@ -444,8 +444,9 @@ nrrdAxisInfoSet_va(Nrrd *nrrd, int axInfo, ...) {
         svec[ai][si] = dp[si];
       }
       for (si = nrrd->spaceDim; si < NRRD_SPACE_DIM_MAX; si++) {
-        /* nrrd->axis[ai].spaceDirection[si] = AIR_NAN; */
-        svec[ai][si] = dp[si];
+        /* callers pass only spaceDim <= NRRD_SPACE_DIM_MAX values per axis so we
+           shouldn't read dp[] past that; NaN out the rest of the space vec */
+        svec[ai][si] = AIR_NAN;
       }
       break;
     case nrrdAxisInfoCenter:

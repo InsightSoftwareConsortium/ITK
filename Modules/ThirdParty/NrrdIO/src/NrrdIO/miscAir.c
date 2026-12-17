@@ -24,10 +24,10 @@
 */
 
 /* Locale-independent numeric printing for airSinglePrintf; the API selection
-   must precede the first system-header include (NrrdIO.h pulls in <stdio.h>).
+   must precede the first system-header include (air.h pulls in <stdio.h>).
    BSD/macOS and Windows have printf-family *_l variants; glibc/musl lack
    them, but their printf honors the uselocale() thread-local locale. */
-#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__)                    \
+#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__)                   \
   || defined(__OpenBSD__) || defined(__DragonFly__)
 #  include <xlocale.h>
 #  define TEEM_HAS_PRINTF_L 1
@@ -56,16 +56,17 @@
 #endif
 
 #if defined(TEEM_HAS_PRINTF_L_WIN)
-/* _snprintf_l leaves the buffer unterminated and returns -1 when the output
-   does not fit; these restore the C99 snprintf contract that the rest of
-   nrrdSprint[] follows (always terminate, return the would-be length). */
+/* _snprintf_l returns -1 when the output does not fit, and leaves the buffer
+   unterminated both then and when the output exactly fills it; these restore the C99
+   snprintf contract that the rest of nrrdSprint[] follows (always terminate, return the
+   would-be length). */
 static int
-_airVsnprintfCLoc(char *str, size_t strSize, const char *fmt, _locale_t cloc, va_list ap) {
+myVsnprintfCLoc(char *str, size_t strSize, const char *fmt, _locale_t cloc, va_list ap) {
   va_list ap2;
   int ret;
   va_copy(ap2, ap);
   ret = _vsnprintf_l(str, strSize, fmt, cloc, ap);
-  if (ret < 0) {
+  if (ret < 0 || (size_t)ret >= strSize) {
     if (strSize) {
       str[strSize - 1] = '\0';
     }
@@ -76,11 +77,11 @@ _airVsnprintfCLoc(char *str, size_t strSize, const char *fmt, _locale_t cloc, va
 }
 
 static int
-_airSnprintfCLoc(char *str, size_t strSize, const char *fmt, _locale_t cloc, ...) {
+mySnprintfCLoc(char *str, size_t strSize, const char *fmt, _locale_t cloc, ...) {
   va_list ap;
   int ret;
   va_start(ap, cloc);
-  ret = _airVsnprintfCLoc(str, strSize, fmt, cloc, ap);
+  ret = myVsnprintfCLoc(str, strSize, fmt, cloc, ap);
   va_end(ap);
   return ret;
 }
@@ -223,8 +224,8 @@ shift2(char *clo, char *chi) {
  ******* airSinglePrintf
  *
  * a complete stand-in for {f|s}printf(), as long as the given format string contains
- * exactly one conversion sequence, and does use any precision modifiers.  The utility of
- * this is to standardize the printing of IEEE 754 special values:
+ * exactly one conversion sequence, and does not use any numeric precision modifiers.
+ * The utility of this is to standardize the printing of IEEE 754 special values:
  * NAN (any kind) -> "NaN"
  * POS_INF -> "inf"   <-- TeemV2 change: was "+inf"
  * NEG_INF -> "-inf"
@@ -273,7 +274,7 @@ airSinglePrintf(FILE *file, char *str, size_t strSize, const char *_fmt, ...) {
 #endif
 
   va_start(ap, _fmt);
-#if defined(TEEM_HAS_PRINTF_L) || defined(TEEM_HAS_USELOCALE)                            \
+#if defined(TEEM_HAS_PRINTF_L) || defined(TEEM_HAS_USELOCALE)                           \
   || defined(TEEM_HAS_PRINTF_L_WIN)
   /* cannot print locale-independently without the cached "C" locale: fail
      (printf error convention) rather than risk a wrong decimal separator */
@@ -298,33 +299,33 @@ airSinglePrintf(FILE *file, char *str, size_t strSize, const char *_fmt, ...) {
      (but for TeemV2 we run with that type implication for "%g" and "%lg") */
   if (isF || isD) {
 #if defined(TEEM_HAS_PRINTF_L)
-#define PRINT(F, S, C, V)                                                               \
-  ((F) /* */                                                                            \
-     ? fprintf_l((F), _aspCloc, (C), (V))                                               \
-     : snprintf_l((S), strSize, _aspCloc, (C), (V)))
+#  define PRINT(F, S, C, V)                                                             \
+    ((F) /* */                                                                          \
+       ? fprintf_l((F), _aspCloc, (C), (V))                                             \
+       : snprintf_l((S), strSize, _aspCloc, (C), (V)))
 #elif defined(TEEM_HAS_PRINTF_L_WIN)
-#define PRINT(F, S, C, V)                                                               \
-  ((F) /* */                                                                            \
-     ? _fprintf_l((F), (C), _aspCloc, (V))                                              \
-     : _airSnprintfCLoc((S), strSize, (C), _aspCloc, (V)))
+#  define PRINT(F, S, C, V)                                                             \
+    ((F) /* */                                                                          \
+       ? _fprintf_l((F), (C), _aspCloc, (V))                                            \
+       : mySnprintfCLoc((S), strSize, (C), _aspCloc, (V)))
 #else
-#define PRINT(F, S, C, V)                                                               \
-  ((F) /* */                                                                            \
-     ? fprintf((F), (C), (V))                                                           \
-     : snprintf((S), strSize, (C), (V)))
+#  define PRINT(F, S, C, V)                                                             \
+    ((F) /* */                                                                          \
+       ? fprintf((F), (C), (V))                                                         \
+       : snprintf((S), strSize, (C), (V)))
 #endif
     /* the round-trip precision probe below must use the same "C" locale as PRINT,
        so that the format it selects does not depend on the ambient LC_NUMERIC */
 #if defined(TEEM_HAS_PRINTF_L)
-#define PROBE_SPRINT(B, BS, C, V) snprintf_l((B), (BS), _aspCloc, (C), (V))
-#define PROBE_STRTOD(B)           strtod_l((B), NULL, _aspCloc)
+#  define PROBE_SPRINT(B, BS, C, V) snprintf_l((B), (BS), _aspCloc, (C), (V))
+#  define PROBE_STRTOD(B)           strtod_l((B), NULL, _aspCloc)
 #elif defined(TEEM_HAS_PRINTF_L_WIN)
-#define PROBE_SPRINT(B, BS, C, V) _airSnprintfCLoc((B), (BS), (C), _aspCloc, (V))
-#define PROBE_STRTOD(B)           _strtod_l((B), NULL, _aspCloc)
+#  define PROBE_SPRINT(B, BS, C, V) mySnprintfCLoc((B), (BS), (C), _aspCloc, (V))
+#  define PROBE_STRTOD(B)           _strtod_l((B), NULL, _aspCloc)
 #else
 /* TEEM_HAS_USELOCALE: this whole function already runs in the "C" locale */
-#define PROBE_SPRINT(B, BS, C, V) snprintf((B), (BS), (C), (V))
-#define PROBE_STRTOD(B)           strtod((B), NULL)
+#  define PROBE_SPRINT(B, BS, C, V) snprintf((B), (BS), (C), (V))
+#  define PROBE_STRTOD(B)           strtod((B), NULL)
 #endif
     double val0;
     const char *_conv;
@@ -443,7 +444,7 @@ airSinglePrintf(FILE *file, char *str, size_t strSize, const char *_fmt, ...) {
                : vsnprintf_l(str, strSize, _aspCloc, _fmt, ap);
 #elif defined(TEEM_HAS_PRINTF_L_WIN)
     ret = file ? _vfprintf_l(file, _fmt, _aspCloc, ap) /* */
-               : _airVsnprintfCLoc(str, strSize, _fmt, _aspCloc, ap);
+               : myVsnprintfCLoc(str, strSize, _fmt, _aspCloc, ap);
 #else
     ret = file ? vfprintf(file, _fmt, ap) : vsnprintf(str, strSize, _fmt, ap);
 #endif
