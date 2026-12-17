@@ -429,5 +429,6 @@ set(
   itkImageToImageMetricv4FixedSampleCacheGTest.cxx
   itkImageToImageMetricv4WorkUnitsGTest.cxx
   itkMattesMutualInformationImageToImageMetricv4GTest.cxx
+  itkPointSetToPointSetMetricv4DerivativeStorageGTest.cxx
 )
 creategoogletestdriver(ITKMetricsv4 "${ITKMetricsv4-Test_LIBRARIES}" "${ITKMetricsv4GTests}")
