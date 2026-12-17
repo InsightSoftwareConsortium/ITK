@@ -24,6 +24,7 @@
 #include "itkUnaryFunctorImageFilter.h"
 #include "itkImageAlgorithm.h"
 #include <type_traits>
+#include "itkImageRegionConstIterator.h"
 
 // Better name demangling for gcc
 #if defined(__GNUC__) && !defined(__EMSCRIPTEN__)

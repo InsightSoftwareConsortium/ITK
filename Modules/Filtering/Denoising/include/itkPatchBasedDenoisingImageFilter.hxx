@@ -30,6 +30,7 @@
 #include "itkMacro.h"
 #include "itkMath.h"
 #include <algorithm> // For clamp and copy.
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

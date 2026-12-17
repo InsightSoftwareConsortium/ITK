@@ -18,6 +18,8 @@
 #ifndef itkScalarChanAndVeseLevelSetFunction_hxx
 #define itkScalarChanAndVeseLevelSetFunction_hxx
 
+#include "itkImageRegionConstIteratorWithIndex.h"
+
 
 namespace itk
 {

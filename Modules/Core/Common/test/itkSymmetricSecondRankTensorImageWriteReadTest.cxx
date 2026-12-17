@@ -20,6 +20,7 @@
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 
 // Write a 2D SymmetricSecondRankTensor image to file and read it back again.

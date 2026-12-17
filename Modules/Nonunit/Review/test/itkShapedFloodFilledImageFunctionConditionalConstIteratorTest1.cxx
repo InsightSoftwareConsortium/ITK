@@ -23,6 +23,7 @@
 
 #include "itkShapedFloodFilledImageFunctionConditionalConstIterator.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 int
 itkShapedFloodFilledImageFunctionConditionalConstIteratorTest1(int argc, char * argv[])

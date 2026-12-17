@@ -19,6 +19,7 @@
 #include "itkComposeImageFilter.h"
 #include "itkVectorImage.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 int
 itkComposeBigVectorImageFilterTest(int, char *[])

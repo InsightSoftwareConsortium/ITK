@@ -31,6 +31,8 @@
 #include "itkPrintHelper.h"
 
 #include <mutex>
+#include "itkImageRegionConstIterator.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

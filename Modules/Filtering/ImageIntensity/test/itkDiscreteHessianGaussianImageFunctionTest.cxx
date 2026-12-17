@@ -21,6 +21,7 @@
 #include "itkDiscreteHessianGaussianImageFunction.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 
 template <int VDimension>

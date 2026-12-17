@@ -21,6 +21,7 @@
 #include "itkImageFileWriter.h"
 #include "itkGaussianBlurImageFunction.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 int
 main(int argc, char * argv[])

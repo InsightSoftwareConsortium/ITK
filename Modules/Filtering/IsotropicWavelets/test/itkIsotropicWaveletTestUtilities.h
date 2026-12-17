@@ -21,6 +21,7 @@
 #include <complex>
 #include <itkMathDetail.h>
 #include <iomanip>
+#include "itkImageRegionConstIteratorWithIndex.h"
 namespace itk
 {
 namespace Testing

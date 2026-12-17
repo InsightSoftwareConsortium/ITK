@@ -20,6 +20,7 @@
 
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageRegionExclusionIteratorWithIndex.h"
+#include "itkImageRegionExclusionConstIteratorWithIndex.h"
 
 
 template <typename TRegion>

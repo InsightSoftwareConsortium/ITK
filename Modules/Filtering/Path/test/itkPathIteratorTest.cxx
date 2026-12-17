@@ -20,6 +20,7 @@
 #include "itkImageRegionIterator.h"
 #include "itkPolyLineParametricPath.h"
 #include "itkPathIterator.h"
+#include "itkPathConstIterator.h"
 #include "itkTestingMacros.h"
 #include <type_traits>
 

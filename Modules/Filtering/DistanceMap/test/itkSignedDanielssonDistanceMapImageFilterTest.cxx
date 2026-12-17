@@ -19,6 +19,7 @@
 #include "itkShowDistanceMap.h"
 #include "itkSignedDanielssonDistanceMapImageFilter.h"
 #include "itkStdStreamStateSave.h"
+#include "itkImageSliceConstIteratorWithIndex.h"
 
 void
 test(int);

@@ -25,6 +25,7 @@
 #include <algorithm>
 #include "itkMath.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

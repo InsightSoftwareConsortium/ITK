@@ -19,7 +19,10 @@
 #define itkRLEImageScanlineConstIterator_h
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkRLEImageRegionConstIterator.h"
+#include "itkImageConstIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

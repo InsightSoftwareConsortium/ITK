@@ -25,6 +25,7 @@
 #include "itkDiscreteGaussianImageFilter.h"
 #include "itkNormalVariateGenerator.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

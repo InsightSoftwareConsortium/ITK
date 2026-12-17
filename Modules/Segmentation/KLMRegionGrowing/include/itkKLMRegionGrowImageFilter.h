@@ -22,6 +22,7 @@
 #include "itkRegionGrowImageFilter.h"
 #include "itkKLMSegmentationBorder.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkConceptChecking.h"
 #include <algorithm>
 #include <functional>

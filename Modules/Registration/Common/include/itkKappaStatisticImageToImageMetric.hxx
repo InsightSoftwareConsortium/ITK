@@ -19,6 +19,7 @@
 #define itkKappaStatisticImageToImageMetric_hxx
 
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkMath.h"
 
 namespace itk

@@ -235,6 +235,7 @@ set(
   itkHausdorffDistanceImageFilterGTest.cxx
   itkIsoContourDistanceImageFilterGTest.cxx
   itkReflectiveImageRegionIteratorGTest.cxx
+  itkReflectiveImageRegionIteratorDeductionGTest.cxx
   itkSignedDanielssonDistanceMapImageFilterGTest.cxx
   itkSignedMaurerDistanceMapImageFilterGTest.cxx
 )

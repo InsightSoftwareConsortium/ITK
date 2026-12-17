@@ -21,6 +21,7 @@
 #include "itkNumericTraits.h"
 #include "itkImageRegionIterator.h"
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkProgressTransformer.h"
 #include "itkPrintHelper.h"
 

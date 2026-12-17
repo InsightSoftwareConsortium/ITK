@@ -25,6 +25,7 @@
 #include <iostream>
 #include <algorithm> // For clamp.
 #include <numeric>   // For iota.
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 using ShortImage = itk::Image<short, 2>;
 using FloatImage = itk::Image<float, 2>;

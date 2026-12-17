@@ -23,6 +23,7 @@
 
 #include "itkMath.h"
 #include "itkMakeUniqueForOverwrite.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

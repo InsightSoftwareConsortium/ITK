@@ -31,6 +31,7 @@
 #  include "itkImageLinearConstIterator.h"
 #endif
 #include "itkParabolicMorphUtils.h"
+#include "itkImageLinearConstIteratorWithIndex.h"
 
 namespace itk
 {

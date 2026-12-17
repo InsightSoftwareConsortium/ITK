@@ -21,6 +21,7 @@
 #include "itkANTSNeighborhoodCorrelationImageToImageMetricv4.h"
 #include "itkTestingMacros.h"
 #include "itkMath.h"
+#include "itkImageRegionConstIterator.h"
 
 /**
  * Test program for ANTSNeighborhoodCorrelationImageToImageMetricv4,

@@ -21,13 +21,16 @@
 #include "itkVectorImageToImageAdaptor.h"
 #include "itkNthElementImageAdaptor.h"
 #include "itkImageLinearIteratorWithIndex.h"
+#include "itkImageLinearConstIteratorWithIndex.h"
 #include "itkShapedNeighborhoodIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkImageFileWriter.h"
 #include "itkImageFileReader.h"
 #include "itkTestingMacros.h"
 #include "itkMath.h"
 #include "itkCovariantVector.h"
+#include "itkImageRegionConstIterator.h"
 
 
 // This test tests:

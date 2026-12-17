@@ -19,6 +19,7 @@
 #define itkRLEImage_hxx
 
 #include "itkImageRegionIterator.h" // for underlying buffer
+#include "itkImageRegionConstIterator.h"
 
 // include all specializations of iterators and filters
 #include "itkRLEImageRegionIterator.h"

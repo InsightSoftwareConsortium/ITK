@@ -26,6 +26,7 @@
 #include "itkImageAlgorithm.h"
 #include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkMultiThreaderBase.h"
 #include "itkObjectFactory.h"
 #include "itkOrImageFilter.h"

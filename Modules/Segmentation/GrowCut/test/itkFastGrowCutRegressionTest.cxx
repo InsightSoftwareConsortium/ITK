@@ -20,6 +20,7 @@
 
 #include "itkImageDuplicator.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkTestingMacros.h"
 
 namespace

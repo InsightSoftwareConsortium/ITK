@@ -31,6 +31,7 @@
 #include "itkScalarImageKmeansImageFilter.h"
 
 #include "itkGaussianMembershipFunction.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

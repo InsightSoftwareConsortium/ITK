@@ -19,6 +19,7 @@
 #define itkSTAPLEImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkMakeUniqueForOverwrite.h"
 #include "itkPrintHelper.h"
 

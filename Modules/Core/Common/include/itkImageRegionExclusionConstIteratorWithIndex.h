@@ -18,8 +18,52 @@
 #ifndef itkImageRegionExclusionConstIteratorWithIndex_h
 #define itkImageRegionExclusionConstIteratorWithIndex_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkImageRegionExclusionIteratorWithIndex.h" // IWYU pragma: export
+#include "itkImageRegionExclusionIteratorWithIndex.h"
+#include <type_traits> // For add_const_t and remove_const_t.
+
+namespace itk
+{
+/** \class ImageRegionExclusionConstIteratorWithIndex
+ * \brief Read-only ImageRegionExclusionIteratorWithIndex: ImageRegionExclusionConstIteratorWithIndex<TImage> behaves as
+ * ImageRegionExclusionIteratorWithIndex<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKCommon
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT ImageRegionExclusionConstIteratorWithIndex
+  : public ImageRegionExclusionIteratorWithIndex<std::add_const_t<TImage>>
+{
+public:
+  /** Standard class type alias. */
+  using Self = ImageRegionExclusionConstIteratorWithIndex;
+  using Superclass = ImageRegionExclusionIteratorWithIndex<std::add_const_t<TImage>>;
+
+  using Superclass::Superclass;
+
+  ImageRegionExclusionConstIteratorWithIndex() = default;
+
+  /** Conversion from ImageRegionExclusionIteratorWithIndex<const TImage>. */
+  ImageRegionExclusionConstIteratorWithIndex(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+ImageRegionExclusionConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
+  -> ImageRegionExclusionConstIteratorWithIndex<TImage>;
+
+template <typename TImage>
+ImageRegionExclusionConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
+  -> ImageRegionExclusionConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+ImageRegionExclusionConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
+  -> ImageRegionExclusionConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif

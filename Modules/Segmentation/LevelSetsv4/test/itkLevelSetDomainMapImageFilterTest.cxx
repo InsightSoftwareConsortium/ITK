@@ -18,6 +18,7 @@
 
 #include "itkLevelSetDomainMapImageFilter.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 int
 itkLevelSetDomainMapImageFilterTest(int, char *[])

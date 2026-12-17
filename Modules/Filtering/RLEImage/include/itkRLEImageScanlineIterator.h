@@ -19,6 +19,7 @@
 #define itkRLEImageScanlineIterator_h
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkRLEImageIterator.h"
 #include "itkRLEImageScanlineConstIterator.h"
 

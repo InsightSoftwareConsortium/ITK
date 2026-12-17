@@ -19,6 +19,7 @@
 #define itkShiftScaleImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkNumericTraits.h"
 #include "itkTotalProgressReporter.h"
 

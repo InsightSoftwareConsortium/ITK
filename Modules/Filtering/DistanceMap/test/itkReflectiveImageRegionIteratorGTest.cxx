@@ -18,10 +18,13 @@
 
 #include <iostream>
 #include "itkReflectiveImageRegionIterator.h"
+#include "itkReflectiveImageRegionConstIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkGTest.h"
 #include "itkTestingGetBufferPointerCountingImage.h"
 #include <type_traits>
+#include "itkImageConstIteratorWithIndex.h"
 
 namespace
 {

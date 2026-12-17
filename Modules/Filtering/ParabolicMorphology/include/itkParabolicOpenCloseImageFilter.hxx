@@ -32,6 +32,7 @@
 #endif
 #include "itkStatisticsImageFilter.h"
 #include "itkParabolicMorphUtils.h"
+#include "itkImageLinearConstIteratorWithIndex.h"
 
 namespace itk
 {

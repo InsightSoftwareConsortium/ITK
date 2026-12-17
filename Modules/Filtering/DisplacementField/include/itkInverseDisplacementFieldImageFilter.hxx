@@ -22,6 +22,7 @@
 #include "itkProgressReporter.h"
 #include "itkThinPlateSplineKernelTransform.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkResampleImageFilter.h"
 #include <algorithm> // For max.
 

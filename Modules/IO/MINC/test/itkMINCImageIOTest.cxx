@@ -24,6 +24,7 @@
 #include "itkMetaDataObject.h"
 #include "itkObjectFactoryBase.h"
 #include <random>
+#include "itkImageRegionConstIterator.h"
 
 static double
 abs_diff(const itk::RGBPixel<unsigned char> & pix1, const itk::RGBPixel<unsigned char> & pix2)

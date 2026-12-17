@@ -20,6 +20,7 @@
 #include "itkCastImageFilter.h"
 #include "itkMath.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkTestingMacros.h"
 
 #include <iostream>

@@ -21,6 +21,7 @@
 #include "itkDiscreteGradientMagnitudeGaussianImageFunction.h"
 #include "itkRescaleIntensityImageFilter.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 
 template <int VDimension>

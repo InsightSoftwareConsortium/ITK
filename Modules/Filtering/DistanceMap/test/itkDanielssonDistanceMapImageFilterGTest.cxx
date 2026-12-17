@@ -21,6 +21,7 @@
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkStdStreamStateSave.h"
 #include "itkGTest.h"
+#include "itkImageSliceConstIteratorWithIndex.h"
 
 TEST(DanielssonDistanceMapImageFilter, Test)
 {

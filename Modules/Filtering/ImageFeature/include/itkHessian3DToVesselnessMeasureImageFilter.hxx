@@ -19,6 +19,7 @@
 #define itkHessian3DToVesselnessMeasureImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkMath.h"
 
 namespace itk

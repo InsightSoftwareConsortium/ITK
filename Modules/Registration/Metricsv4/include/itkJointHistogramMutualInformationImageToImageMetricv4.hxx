@@ -20,6 +20,7 @@
 
 #include "itkCompensatedSummation.h"
 #include "itkDiscreteGaussianImageFilter.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

@@ -20,6 +20,7 @@
 
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkConstantBoundaryCondition.h"
 #include "itkOffset.h"
 #include "itkTotalProgressReporter.h"

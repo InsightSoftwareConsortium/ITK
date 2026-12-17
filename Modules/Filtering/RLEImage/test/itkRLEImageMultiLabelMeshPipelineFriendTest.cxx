@@ -33,6 +33,8 @@
 #include "itkRLEImage.h"
 #include "itkRLEImageRegionIterator.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageConstIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 // MultiLabelMeshPipeline is declared at global scope (matching the
 // `friend class ::MultiLabelMeshPipeline;` grants) and reads several

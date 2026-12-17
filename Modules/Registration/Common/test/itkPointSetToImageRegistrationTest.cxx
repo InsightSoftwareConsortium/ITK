@@ -26,6 +26,7 @@
 #include "itkTestingMacros.h"
 
 #include <iostream>
+#include "itkImageRegionConstIterator.h"
 
 /**
  *

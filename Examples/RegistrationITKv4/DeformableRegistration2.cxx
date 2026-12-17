@@ -28,6 +28,7 @@
 #include "itkImageFileWriter.h"
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 // Software Guide : BeginLatex
 //

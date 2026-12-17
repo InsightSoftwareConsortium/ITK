@@ -19,6 +19,7 @@
 #include <iostream>
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include <array>
 
 

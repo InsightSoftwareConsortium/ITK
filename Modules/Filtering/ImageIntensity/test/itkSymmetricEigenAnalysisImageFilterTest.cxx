@@ -23,6 +23,7 @@
 #include "itkSymmetricEigenAnalysisImageFilter.h"
 #include "itkTestingMacros.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 /**
  * Function to convert image of double precision vector pixels to a

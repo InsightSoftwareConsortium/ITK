@@ -18,8 +18,52 @@
 #ifndef itkFrequencyImageRegionConstIteratorWithIndex_h
 #define itkFrequencyImageRegionConstIteratorWithIndex_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkFrequencyImageRegionIteratorWithIndex.h" // IWYU pragma: export
+#include "itkFrequencyImageRegionIteratorWithIndex.h"
+#include <type_traits> // For add_const_t and remove_const_t.
+
+namespace itk
+{
+/** \class FrequencyImageRegionConstIteratorWithIndex
+ * \brief Read-only FrequencyImageRegionIteratorWithIndex: FrequencyImageRegionConstIteratorWithIndex<TImage> behaves as
+ * FrequencyImageRegionIteratorWithIndex<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKImageFrequency
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT FrequencyImageRegionConstIteratorWithIndex
+  : public FrequencyImageRegionIteratorWithIndex<std::add_const_t<TImage>>
+{
+public:
+  /** Standard class type alias. */
+  using Self = FrequencyImageRegionConstIteratorWithIndex;
+  using Superclass = FrequencyImageRegionIteratorWithIndex<std::add_const_t<TImage>>;
+
+  using Superclass::Superclass;
+
+  FrequencyImageRegionConstIteratorWithIndex() = default;
+
+  /** Conversion from FrequencyImageRegionIteratorWithIndex<const TImage>. */
+  FrequencyImageRegionConstIteratorWithIndex(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+FrequencyImageRegionConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
+  -> FrequencyImageRegionConstIteratorWithIndex<TImage>;
+
+template <typename TImage>
+FrequencyImageRegionConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
+  -> FrequencyImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+FrequencyImageRegionConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
+  -> FrequencyImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif

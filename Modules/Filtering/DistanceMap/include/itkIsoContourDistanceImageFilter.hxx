@@ -19,6 +19,7 @@
 #define itkIsoContourDistanceImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkIndex.h"
 #include <mutex>
 #include "itkPrintHelper.h"

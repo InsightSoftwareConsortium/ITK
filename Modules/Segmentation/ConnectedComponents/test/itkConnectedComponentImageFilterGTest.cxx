@@ -18,6 +18,7 @@
 
 
 #include "itkPrintHelper.h"
+#include "itkImageRegionConstIterator.h"
 using itk::print_helper::operator<<;
 
 #include "itkGTest.h"

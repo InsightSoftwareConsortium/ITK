@@ -25,6 +25,7 @@
 #include "itkConstantPadImageFilter.h"
 #include "itkProgressReporter.h"
 #include "itkPrintHelper.h"
+#include "itkImageRegionConstIterator.h"
 
 /*
  * This code was contributed in the Insight Journal paper:

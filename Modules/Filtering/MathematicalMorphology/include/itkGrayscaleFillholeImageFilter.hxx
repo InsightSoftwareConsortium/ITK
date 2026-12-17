@@ -21,6 +21,7 @@
 #include "itkReconstructionByErosionImageFilter.h"
 #include "itkMinimumMaximumImageCalculator.h"
 #include "itkImageRegionExclusionIteratorWithIndex.h"
+#include "itkImageRegionExclusionConstIteratorWithIndex.h"
 #include "itkProgressAccumulator.h"
 
 namespace itk

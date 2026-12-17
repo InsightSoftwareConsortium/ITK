@@ -19,6 +19,7 @@
 #define itkEigenAnalysis2DImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkProgressReporter.h"
 
 namespace itk

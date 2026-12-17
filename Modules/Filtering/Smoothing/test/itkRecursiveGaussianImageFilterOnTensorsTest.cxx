@@ -18,6 +18,7 @@
 #include "itkRecursiveGaussianImageFilter.h"
 #include "itkSymmetricSecondRankTensor.h"
 #include "itkTestingMacros.h"
+#include "itkImageLinearConstIteratorWithIndex.h"
 
 int
 itkRecursiveGaussianImageFilterOnTensorsTest(int, char *[])

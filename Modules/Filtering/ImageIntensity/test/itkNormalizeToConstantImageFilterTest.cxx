@@ -23,6 +23,7 @@
 #include "itkSimpleFilterWatcher.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 int
 itkNormalizeToConstantImageFilterTest(int, char *[])

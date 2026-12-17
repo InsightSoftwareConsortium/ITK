@@ -24,6 +24,7 @@
 #include "itkWarpVectorImageFilter.h"
 #include "itkVectorLinearInterpolateImageFunction.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkTimeProbe.h"
 

@@ -19,6 +19,7 @@
 #define itkGaussianBlurImageFunction_hxx
 
 #include "itkImageLinearIteratorWithIndex.h"
+#include "itkImageLinearConstIteratorWithIndex.h"
 #include "itkMath.h"
 
 namespace itk

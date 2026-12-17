@@ -20,7 +20,9 @@
 
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkTotalProgressReporter.h"
 
 #include "itkMath.h"

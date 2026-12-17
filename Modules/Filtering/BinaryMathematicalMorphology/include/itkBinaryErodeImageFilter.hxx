@@ -21,6 +21,7 @@
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageRegionConstIterator.h"
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkConstantBoundaryCondition.h"
 #include "itkOffset.h"
 #include "itkTotalProgressReporter.h"

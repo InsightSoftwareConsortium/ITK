@@ -24,6 +24,7 @@
 #include "itkObjectFactory.h"
 #include "itkRegionOfInterestImageFilter.h"
 #include <typeinfo>
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

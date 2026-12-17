@@ -21,6 +21,7 @@
 #include "itkIndex.h"
 #include "itkImage.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkImageFileWriter.h"
 #include "itkMaskFeaturePointSelectionFilter.h"
 #include "itkImageFileReader.h"

@@ -23,6 +23,7 @@
 #include "itkVector.h"
 #include "itkLaplacianImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

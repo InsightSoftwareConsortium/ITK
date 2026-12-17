@@ -19,6 +19,7 @@
 #define itkVoronoiSegmentationRGBImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include <cmath>
 
 namespace itk

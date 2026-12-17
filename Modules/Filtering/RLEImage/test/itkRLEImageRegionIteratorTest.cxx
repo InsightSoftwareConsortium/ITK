@@ -19,6 +19,7 @@
 #include <iostream>
 
 #include "itkRLEImage.h"
+#include "itkImageRegionConstIterator.h"
 
 
 // This routine is used to make sure that we call the "const" version

@@ -19,6 +19,7 @@
 #include <iostream>
 
 #include "itkRLEImage.h"
+#include "itkImageScanlineConstIterator.h"
 
 // This routine is used to make sure that we call the "const" version
 // of GetPixel() (via the operator[])

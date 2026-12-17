@@ -202,34 +202,6 @@ private:
   OffsetType m_EndOffset{};
 };
 
-/** \class ReflectiveImageRegionConstIterator
- * \brief Read-only ReflectiveImageRegionIterator: ReflectiveImageRegionConstIterator<TImage> behaves as
- * ReflectiveImageRegionIterator<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKDistanceMap
- */
-template <typename TImage>
-class ITK_TEMPLATE_EXPORT ReflectiveImageRegionConstIterator
-  : public ReflectiveImageRegionIterator<std::add_const_t<TImage>>
-{
-public:
-  /** Standard class type alias. */
-  using Self = ReflectiveImageRegionConstIterator;
-  using Superclass = ReflectiveImageRegionIterator<std::add_const_t<TImage>>;
-
-  using Superclass::Superclass;
-
-  ReflectiveImageRegionConstIterator() = default;
-
-  /** Conversion from ReflectiveImageRegionIterator<const TImage>. */
-  ReflectiveImageRegionConstIterator(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
 // Deduction guides for class template argument deduction (CTAD).
 template <typename TImage>
 ReflectiveImageRegionIterator(SmartPointer<TImage>, const typename TImage::RegionType &)
@@ -238,22 +210,15 @@ ReflectiveImageRegionIterator(SmartPointer<TImage>, const typename TImage::Regio
 template <typename TImage>
 ReflectiveImageRegionIterator(const ImageIteratorWithIndex<TImage> &) -> ReflectiveImageRegionIterator<TImage>;
 
-template <typename TImage>
-ReflectiveImageRegionConstIterator(const TImage *, const typename TImage::RegionType &)
-  -> ReflectiveImageRegionConstIterator<TImage>;
-
-template <typename TImage>
-ReflectiveImageRegionConstIterator(SmartPointer<TImage>, const typename TImage::RegionType &)
-  -> ReflectiveImageRegionConstIterator<std::remove_const_t<TImage>>;
-
-template <typename TImage>
-ReflectiveImageRegionConstIterator(const ImageIteratorWithIndex<TImage> &)
-  -> ReflectiveImageRegionConstIterator<std::remove_const_t<TImage>>;
-
 } // end namespace itk
 
 #ifndef ITK_MANUAL_INSTANTIATION
 #  include "itkReflectiveImageRegionIterator.hxx"
+#endif
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides ReflectiveImageRegionConstIterator to code that includes only this header.
+#  include "itkReflectiveImageRegionConstIterator.h" // IWYU pragma: export
 #endif
 
 #endif

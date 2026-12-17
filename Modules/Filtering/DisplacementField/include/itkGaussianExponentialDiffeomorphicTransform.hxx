@@ -24,6 +24,7 @@
 #include "itkImportImageFilter.h"
 #include "itkMultiplyImageFilter.h"
 #include "itkPrintHelper.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 namespace itk
 {

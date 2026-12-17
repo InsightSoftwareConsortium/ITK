@@ -18,8 +18,56 @@
 #ifndef itkImageRandomConstIteratorWithIndex_h
 #define itkImageRandomConstIteratorWithIndex_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkImageRandomIteratorWithIndex.h" // IWYU pragma: export
+#include "itkImageRandomIteratorWithIndex.h"
+#include <type_traits> // For add_const_t and remove_const_t.
+
+namespace itk
+{
+/** \class ImageRandomConstIteratorWithIndex
+ * \brief Read-only ImageRandomIteratorWithIndex: ImageRandomConstIteratorWithIndex<TImage> behaves as
+ * ImageRandomIteratorWithIndex<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKCommon
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT ImageRandomConstIteratorWithIndex
+  : public ImageRandomIteratorWithIndex<std::add_const_t<TImage>>
+{
+public:
+  /** Standard class type alias. */
+  using Self = ImageRandomConstIteratorWithIndex;
+  using Superclass = ImageRandomIteratorWithIndex<std::add_const_t<TImage>>;
+
+  using Superclass::Superclass;
+
+  ImageRandomConstIteratorWithIndex() = default;
+
+  /** Conversion from ImageRandomIteratorWithIndex<const TImage>. */
+  ImageRandomConstIteratorWithIndex(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+ImageRandomConstIteratorWithIndex(const TImage *,
+                                  const typename TImage::RegionType &,
+                                  Statistics::MersenneTwisterRandomVariateGenerator::Pointer = {})
+  -> ImageRandomConstIteratorWithIndex<TImage>;
+
+template <typename TImage>
+ImageRandomConstIteratorWithIndex(SmartPointer<TImage>,
+                                  const typename TImage::RegionType &,
+                                  Statistics::MersenneTwisterRandomVariateGenerator::Pointer = {})
+  -> ImageRandomConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+ImageRandomConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
+  -> ImageRandomConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif

@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include "itkImageRegionConstIterator.h"
 
 namespace
 {

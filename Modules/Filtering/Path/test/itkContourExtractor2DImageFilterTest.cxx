@@ -22,6 +22,7 @@
 #include "itkImage.h"
 #include "itkImageFileReader.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itkContourExtractor2DImageFilterTestNamespace
 {

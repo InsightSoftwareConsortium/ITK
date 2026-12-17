@@ -19,6 +19,7 @@
 #define itkSignedMaurerDistanceMapImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkBinaryThresholdImageFilter.h"
 #include "itkBinaryContourImageFilter.h"
 #include "itkProgressReporter.h"

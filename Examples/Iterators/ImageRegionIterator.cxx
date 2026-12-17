@@ -46,6 +46,7 @@
 #include "itkImage.h"
 // Software Guide : BeginCodeSnippet
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 // Software Guide : EndCodeSnippet
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

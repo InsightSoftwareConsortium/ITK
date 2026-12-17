@@ -237,51 +237,15 @@ template <typename TImage>
 ImageRegionExclusionIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
   -> ImageRegionExclusionIteratorWithIndex<TImage>;
 
-/** \class ImageRegionExclusionConstIteratorWithIndex
- * \brief Read-only ImageRegionExclusionIteratorWithIndex: ImageRegionExclusionConstIteratorWithIndex<TImage> behaves as
- * ImageRegionExclusionIteratorWithIndex<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKCommon
- */
-template <typename TImage>
-class ITK_TEMPLATE_EXPORT ImageRegionExclusionConstIteratorWithIndex
-  : public ImageRegionExclusionIteratorWithIndex<std::add_const_t<TImage>>
-{
-public:
-  /** Standard class type alias. */
-  using Self = ImageRegionExclusionConstIteratorWithIndex;
-  using Superclass = ImageRegionExclusionIteratorWithIndex<std::add_const_t<TImage>>;
-
-  using Superclass::Superclass;
-
-  ImageRegionExclusionConstIteratorWithIndex() = default;
-
-  /** Conversion from ImageRegionExclusionIteratorWithIndex<const TImage>. */
-  ImageRegionExclusionConstIteratorWithIndex(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
-// Deduction guides for class template argument deduction (CTAD).
-template <typename TImage>
-ImageRegionExclusionConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
-  -> ImageRegionExclusionConstIteratorWithIndex<TImage>;
-
-template <typename TImage>
-ImageRegionExclusionConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
-  -> ImageRegionExclusionConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
-template <typename TImage>
-ImageRegionExclusionConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
-  -> ImageRegionExclusionConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
 } // end namespace itk
 
 #ifndef ITK_MANUAL_INSTANTIATION
 #  include "itkImageRegionExclusionIteratorWithIndex.hxx"
+#endif
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides ImageRegionExclusionConstIteratorWithIndex to code that includes only this header.
+#  include "itkImageRegionExclusionConstIteratorWithIndex.h" // IWYU pragma: export
 #endif
 
 #endif

@@ -19,6 +19,7 @@
 #define itkDiscreteGaussianDerivativeImageFunction_hxx
 
 #include "itkNeighborhoodOperatorImageFilter.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

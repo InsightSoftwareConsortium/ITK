@@ -26,6 +26,7 @@
 
 #include "itkUnaryFunctorImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkMinimumMaximumImageCalculator.h"
 #include "itkCastImageFilter.h"
 #include "itkExtractImageFilter.h"

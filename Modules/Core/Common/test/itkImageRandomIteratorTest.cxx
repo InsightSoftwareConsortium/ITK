@@ -20,6 +20,7 @@
 
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageRandomIteratorWithIndex.h"
+#include "itkImageRandomConstIteratorWithIndex.h"
 
 int
 itkImageRandomIteratorTest(int, char *[])

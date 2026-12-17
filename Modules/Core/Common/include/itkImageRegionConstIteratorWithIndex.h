@@ -18,8 +18,52 @@
 #ifndef itkImageRegionConstIteratorWithIndex_h
 #define itkImageRegionConstIteratorWithIndex_h
 
-// Compatibility header: the include below provides the class this header is named after.
-// "IWYU pragma: export" keeps include-cleaner from removing it.
-#include "itkImageRegionIteratorWithIndex.h" // IWYU pragma: export
+#include "itkImageRegionIteratorWithIndex.h"
+#include <type_traits> // For add_const_t and remove_const_t.
+
+namespace itk
+{
+/** \class ImageRegionConstIteratorWithIndex
+ * \brief Read-only ImageRegionIteratorWithIndex: ImageRegionConstIteratorWithIndex<TImage> behaves as
+ * ImageRegionIteratorWithIndex<const TImage>.
+ *
+ * It is a derived class rather than an alias template so that it supports class template argument deduction.
+ *
+ * \ingroup ImageIterators
+ * \ingroup ITKCommon
+ */
+template <typename TImage>
+class ITK_TEMPLATE_EXPORT ImageRegionConstIteratorWithIndex
+  : public ImageRegionIteratorWithIndex<std::add_const_t<TImage>>
+{
+public:
+  /** Standard class type alias. */
+  using Self = ImageRegionConstIteratorWithIndex;
+  using Superclass = ImageRegionIteratorWithIndex<std::add_const_t<TImage>>;
+
+  using Superclass::Superclass;
+
+  ImageRegionConstIteratorWithIndex() = default;
+
+  /** Conversion from ImageRegionIteratorWithIndex<const TImage>. */
+  ImageRegionConstIteratorWithIndex(const Superclass & it)
+    : Superclass(it)
+  {}
+};
+
+// Deduction guides for class template argument deduction (CTAD).
+template <typename TImage>
+ImageRegionConstIteratorWithIndex(const TImage *, const typename TImage::RegionType &)
+  -> ImageRegionConstIteratorWithIndex<TImage>;
+
+template <typename TImage>
+ImageRegionConstIteratorWithIndex(SmartPointer<TImage>, const typename TImage::RegionType &)
+  -> ImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+template <typename TImage>
+ImageRegionConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
+  -> ImageRegionConstIteratorWithIndex<std::remove_const_t<TImage>>;
+
+} // end namespace itk
 
 #endif

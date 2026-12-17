@@ -20,6 +20,7 @@
 #include "itkSpatialObjectReader.h"
 
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
 

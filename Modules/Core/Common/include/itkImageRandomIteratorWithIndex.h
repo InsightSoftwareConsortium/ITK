@@ -286,55 +286,15 @@ ImageRandomIteratorWithIndex(SmartPointer<TImage>,
 template <typename TImage>
 ImageRandomIteratorWithIndex(const ImageIteratorWithIndex<TImage> &) -> ImageRandomIteratorWithIndex<TImage>;
 
-/** \class ImageRandomConstIteratorWithIndex
- * \brief Read-only ImageRandomIteratorWithIndex: ImageRandomConstIteratorWithIndex<TImage> behaves as
- * ImageRandomIteratorWithIndex<const TImage>.
- *
- * It is a derived class rather than an alias template so that it supports class template argument deduction.
- *
- * \ingroup ImageIterators
- * \ingroup ITKCommon
- */
-template <typename TImage>
-class ITK_TEMPLATE_EXPORT ImageRandomConstIteratorWithIndex
-  : public ImageRandomIteratorWithIndex<std::add_const_t<TImage>>
-{
-public:
-  /** Standard class type alias. */
-  using Self = ImageRandomConstIteratorWithIndex;
-  using Superclass = ImageRandomIteratorWithIndex<std::add_const_t<TImage>>;
-
-  using Superclass::Superclass;
-
-  ImageRandomConstIteratorWithIndex() = default;
-
-  /** Conversion from ImageRandomIteratorWithIndex<const TImage>. */
-  ImageRandomConstIteratorWithIndex(const Superclass & it)
-    : Superclass(it)
-  {}
-};
-
-// Deduction guides for class template argument deduction (CTAD).
-template <typename TImage>
-ImageRandomConstIteratorWithIndex(const TImage *,
-                                  const typename TImage::RegionType &,
-                                  Statistics::MersenneTwisterRandomVariateGenerator::Pointer = {})
-  -> ImageRandomConstIteratorWithIndex<TImage>;
-
-template <typename TImage>
-ImageRandomConstIteratorWithIndex(SmartPointer<TImage>,
-                                  const typename TImage::RegionType &,
-                                  Statistics::MersenneTwisterRandomVariateGenerator::Pointer = {})
-  -> ImageRandomConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
-template <typename TImage>
-ImageRandomConstIteratorWithIndex(const ImageIteratorWithIndex<TImage> &)
-  -> ImageRandomConstIteratorWithIndex<std::remove_const_t<TImage>>;
-
 } // end namespace itk
 
 #ifndef ITK_MANUAL_INSTANTIATION
 #  include "itkImageRandomIteratorWithIndex.hxx"
+#endif
+
+#ifndef ITK_FUTURE_LEGACY_REMOVE
+// Provides ImageRandomConstIteratorWithIndex to code that includes only this header.
+#  include "itkImageRandomConstIteratorWithIndex.h" // IWYU pragma: export
 #endif
 
 #endif

@@ -19,6 +19,7 @@
 #define itkCheckerBoardImageFilter_hxx
 
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkObjectFactory.h"
 #include "itkTotalProgressReporter.h"
 

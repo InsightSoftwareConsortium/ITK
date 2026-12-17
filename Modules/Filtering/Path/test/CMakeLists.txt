@@ -115,6 +115,7 @@ set(
   ITKPathGTests
   itkContourExtractor2DImageFilterGTest.cxx
   itkPathIteratorGTest.cxx
+  itkPathIteratorDeductionGTest.cxx
 )
 
 creategoogletestdriver(ITKPath "${ITKPath-Test_LIBRARIES}" "${ITKPathGTests}")

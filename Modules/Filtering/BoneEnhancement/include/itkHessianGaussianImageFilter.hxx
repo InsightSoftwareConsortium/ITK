@@ -21,6 +21,7 @@
 
 #include "itkImageRegionIteratorWithIndex.h"
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkProgressAccumulator.h"
 #include "itkGaussianDerivativeOperator.h"
 #include "itkMath.h"

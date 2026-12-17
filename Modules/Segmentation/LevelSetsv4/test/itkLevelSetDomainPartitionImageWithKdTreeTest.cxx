@@ -19,6 +19,7 @@
 #include "itkBinaryImageToLevelSetImageAdaptor.h"
 #include "itkLevelSetDomainPartitionImageWithKdTree.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 int
 itkLevelSetDomainPartitionImageWithKdTreeTest(int, char *[])

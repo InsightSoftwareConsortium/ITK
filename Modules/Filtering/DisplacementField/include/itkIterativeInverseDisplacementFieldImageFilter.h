@@ -21,6 +21,7 @@
 
 #include "itkWarpVectorImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkTimeProbe.h"
 
 namespace itk

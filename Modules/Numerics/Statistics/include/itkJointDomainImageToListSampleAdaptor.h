@@ -21,6 +21,7 @@
 #include "itkPoint.h"
 #include "itkPixelTraits.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkListSample.h"
 
 namespace itk::Statistics

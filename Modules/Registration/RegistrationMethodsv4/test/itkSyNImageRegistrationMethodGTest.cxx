@@ -23,6 +23,7 @@
 #include "itkImageMaskSpatialObject.h"
 #include "itkImageRegionConstIterator.h"
 #include "itkImageRegionIteratorWithIndex.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 #include "itkMeanSquaresImageToImageMetricv4.h"
 #include "itkObjectToObjectMultiMetricv4.h"
 #include "itkResampleImageFilter.h"

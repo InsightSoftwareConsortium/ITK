@@ -104,6 +104,7 @@
 #include "itkRGBPixel.h"
 // Software Guide : BeginCodeSnippet
 #include "itkImageLinearIteratorWithIndex.h"
+#include "itkImageLinearConstIteratorWithIndex.h"
 // Software Guide : EndCodeSnippet
 #include "itkImageFileReader.h"
 #include "itkImageFileWriter.h"

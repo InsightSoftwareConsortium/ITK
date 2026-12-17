@@ -23,6 +23,7 @@
 #include "itkRandomImageSource.h"
 #include "itkRealToHalfHermitianForwardFFTImageFilter.h"
 #include "itkTestingMacros.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
 
 int
 itkHalfToFullHermitianImageFilterTest(int argc, char * argv[])

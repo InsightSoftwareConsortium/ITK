@@ -19,6 +19,8 @@
 #ifndef itkDescoteauxEigenToMeasureParameterEstimationFilter_hxx
 #define itkDescoteauxEigenToMeasureParameterEstimationFilter_hxx
 
+#include "itkImageRegionConstIteratorWithIndex.h"
+
 
 namespace itk
 {

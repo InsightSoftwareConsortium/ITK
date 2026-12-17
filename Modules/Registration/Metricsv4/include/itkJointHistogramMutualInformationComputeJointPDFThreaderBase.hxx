@@ -20,6 +20,7 @@
 
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkMakeUniqueForOverwrite.h"
 
 namespace itk

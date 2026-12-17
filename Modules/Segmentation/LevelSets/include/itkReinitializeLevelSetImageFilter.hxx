@@ -19,6 +19,7 @@
 #define itkReinitializeLevelSetImageFilter_hxx
 
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkIndex.h"
 
 namespace itk

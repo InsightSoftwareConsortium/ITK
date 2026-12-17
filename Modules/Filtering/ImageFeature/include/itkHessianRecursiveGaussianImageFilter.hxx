@@ -19,6 +19,7 @@
 #define itkHessianRecursiveGaussianImageFilter_hxx
 
 #include "itkImageScanlineIterator.h"
+#include "itkImageScanlineConstIterator.h"
 #include "itkProgressAccumulator.h"
 #include <algorithm> // For generate.
 

@@ -29,6 +29,7 @@
 #include "itkNeighborhoodAlgorithm.h"
 #include "itkSize.h"
 #include "ITKMarkovRandomFieldsClassifiersExport.h"
+#include "itkImageRegionConstIterator.h"
 
 namespace itk
 {

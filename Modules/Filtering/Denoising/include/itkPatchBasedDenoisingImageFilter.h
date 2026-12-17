@@ -20,6 +20,7 @@
 
 #include "itkPatchBasedDenoisingBaseImageFilter.h"
 #include "itkImageRegionIterator.h"
+#include "itkImageRegionConstIterator.h"
 #include "itkNeighborhoodAlgorithm.h"
 #include "itkVector.h"
 #include "itkVectorImage.h"

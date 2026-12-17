@@ -29,6 +29,8 @@
 #ifndef itkLabelImageGaussianInterpolateImageFunction_hxx
 #define itkLabelImageGaussianInterpolateImageFunction_hxx
 
+#include "itkImageRegionConstIteratorWithIndex.h"
+
 
 namespace itk
 {

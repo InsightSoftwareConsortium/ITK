@@ -27,6 +27,7 @@
 #include "itkTestingMacros.h"
 
 #include <iostream>
+#include "itkImageConstIterator.h"
 
 // Returns true if images are different
 template <typename ImageType>
