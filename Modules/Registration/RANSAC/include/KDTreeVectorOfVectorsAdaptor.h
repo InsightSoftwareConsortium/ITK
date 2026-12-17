@@ -105,7 +105,7 @@ struct KDTreeVectorOfVectorsAdaptor
         const size_t  num_closest,
         IndexType *   out_indices,
         num_t *       out_distances_sq,
-        const int     nChecks_IGNORED = 10) const
+        const int /* nChecks_IGNORED */ = 10) const
   {
     nanoflann::KNNResultSet<num_t, IndexType> resultSet(num_closest);
     resultSet.init(out_indices, out_distances_sq);
