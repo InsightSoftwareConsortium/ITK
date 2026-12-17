@@ -275,6 +275,19 @@ ImageToImageMetricv4<TFixedImage, TMovingImage, TVirtualImage, TInternalComputat
   {
     /* This size always comes from the active transform */
     const NumberOfParametersType globalDerivativeSize = this->GetNumberOfParameters();
+    if (this->HasLocalSupport())
+    {
+      // Initialize() compares the virtual domain only with the displacement field that was added last.
+      const NumberOfParametersType numberOfLocalParameters = this->GetNumberOfLocalParameters();
+      if (numberOfLocalParameters != VirtualImageDimension ||
+          globalDerivativeSize != numberOfLocalParameters * this->GetVirtualRegion().GetNumberOfPixels())
+      {
+        itkExceptionMacro("The derivative does not fit the moving transform, which has "
+                          << globalDerivativeSize << " parameters and " << numberOfLocalParameters
+                          << " local parameters, for a virtual domain of dimension " << VirtualImageDimension
+                          << ". Optimize a single displacement field that covers the virtual domain.");
+      }
+    }
     if (this->m_DerivativeResult->GetSize() != globalDerivativeSize)
     {
       this->m_DerivativeResult->SetSize(globalDerivativeSize);
