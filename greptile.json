@@ -1,5 +1,6 @@
 {
   "ignoreKeywords": "itk-skip-greptile-review",
+  "ignorePatterns": "Modules/ThirdParty/*/src/*/\n!Modules/ThirdParty/KWSys/src/KWSys/\n!Modules/ThirdParty/MetaIO/src/MetaIO/\n!Modules/ThirdParty/NIFTI/src/nifti/\n!Modules/ThirdParty/VNL/src/vxl/",
   "instructions": "Review against ITK project standards only. Documentation/AI/rule-tiers.md defines two tiers: project standards bind every contributor; sections and rows labeled 'Agent default' bind AI agents only. Do not report a violation of an agent default (numeric prose caps, word lists, first-person bans, draft-PR or self-audit steps). When text also misses the project standard behind it, cite that standard instead.",
   "customContext": {
     "files": [
