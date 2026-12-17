@@ -81,7 +81,8 @@ namespace itk
 void *
 SingletonIndex::GetGlobalInstancePrivate(const char * globalName)
 {
-  const auto it = m_GlobalObjects.find(globalName);
+  const std::lock_guard<std::mutex> lockGuard(m_Mutex);
+  const auto                        it = m_GlobalObjects.find(globalName);
   if (it == m_GlobalObjects.end())
   {
     return nullptr;
@@ -94,7 +95,17 @@ SingletonIndex::GetGlobalInstancePrivate(const char * globalName)
 void
 SingletonIndex::SetGlobalInstancePrivate(const char * globalName, GlobalObject globalObject)
 {
+  const std::lock_guard<std::mutex> lockGuard(m_Mutex);
   m_GlobalObjects.insert_or_assign(globalName, std::move(globalObject));
+}
+
+std::unique_lock<std::recursive_mutex>
+SingletonIndex::LockCreation(const char * globalName)
+{
+  std::unique_lock<std::mutex> lock(m_Mutex);
+  std::recursive_mutex &       creationMutex = m_CreationMutexes[globalName];
+  lock.unlock();
+  return std::unique_lock<std::recursive_mutex>(creationMutex);
 }
 
 SingletonIndex *

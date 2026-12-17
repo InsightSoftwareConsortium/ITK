@@ -38,24 +38,25 @@
 #define itkGetGlobalValueMacro(Class, Type, Name, Value) \
   itkGetGlobalInitializeMacro(Class, Type, Name, Name, *m_##Name = Value)
 
-#define itkGetGlobalInitializeMacro(Class, Type, VarName, SingletonName, Init)                      \
-  Type * Class::Get##VarName##Pointer()                                                             \
-  {                                                                                                 \
-    if (m_##VarName == nullptr)                                                                     \
-    {                                                                                               \
-      const auto deleteLambda = []() {                                                              \
-        delete m_##VarName;                                                                         \
-        m_##VarName = nullptr;                                                                      \
-      };                                                                                            \
-      auto * old_instance = SingletonIndex::GetInstance()->GetGlobalInstance<Type>(#SingletonName); \
-      m_##VarName = Singleton<Type>(#SingletonName, deleteLambda);                                  \
-      if (old_instance == nullptr)                                                                  \
-      {                                                                                             \
-        Init;                                                                                       \
-      }                                                                                             \
-    }                                                                                               \
-    return m_##VarName;                                                                             \
-  }                                                                                                 \
+#define itkGetGlobalInitializeMacro(Class, Type, VarName, SingletonName, Init)                            \
+  Type * Class::Get##VarName##Pointer()                                                                   \
+  {                                                                                                       \
+    static Type * const globalInstance = []() -> Type * {                                                 \
+      const auto deleteLambda = []() {                                                                    \
+        delete m_##VarName;                                                                               \
+        m_##VarName = nullptr;                                                                            \
+      };                                                                                                  \
+      const auto   lock = SingletonIndex::GetInstance()->LockCreation(#SingletonName);                    \
+      const auto * old_instance = SingletonIndex::GetInstance()->GetGlobalInstance<Type>(#SingletonName); \
+      m_##VarName = Singleton<Type>(#SingletonName, deleteLambda);                                        \
+      if (old_instance == nullptr)                                                                        \
+      {                                                                                                   \
+        Init;                                                                                             \
+      }                                                                                                   \
+      return m_##VarName;                                                                                 \
+    }();                                                                                                  \
+    return globalInstance;                                                                                \
+  }                                                                                                       \
   ITK_MACROEND_NOOP_STATEMENT
 
 #endif

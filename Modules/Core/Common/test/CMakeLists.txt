@@ -1660,6 +1660,7 @@ set(
   itkRGBPixelGTest.cxx
   itkShapedImageNeighborhoodRangeGTest.cxx
   itkSimpleFilterWatcherGTest.cxx
+  itkSingletonGTest.cxx
   itkSizeGTest.cxx
   itkSmartPointerGTest.cxx
   itkSobelOperatorGTest.cxx

@@ -21,6 +21,7 @@
 #include "itkMacro.h"
 #include "itkSingletonMacro.h"
 #include <map>
+#include <mutex>
 #include <functional>
 
 #ifndef ITK_FUTURE_LEGACY_REMOVE
@@ -91,6 +92,11 @@ public:
   }
 #endif
 
+  /** Locks the creation of the specified global. Hold the lock from looking up the global until it is initialized.
+   * Each global has its own lock, because the creation of a global may involve the creation of another one. */
+  [[nodiscard]] std::unique_lock<std::recursive_mutex>
+  LockCreation(const char * globalName);
+
   /** Set/Get the pointer to GlobalSingleton.
    * Note that SetGlobalSingleton is not concurrent thread safe. */
   /** @ITKStartGrouping */
@@ -127,6 +133,10 @@ private:
    * */
   std::map<std::string, GlobalObject> m_GlobalObjects;
   static Self *                       m_Instance;
+
+  // Members, rather than static variables, because ITK libraries that are linked separately may share this index.
+  std::map<std::string, std::recursive_mutex> m_CreationMutexes;
+  std::mutex                                  m_Mutex; // Protects both maps.
   //  static SingletonIndexPrivate * m_GlobalSingleton;
 };
 
@@ -137,6 +147,7 @@ T *
 Singleton(const char * globalName, std::function<void()> deleteFunc)
 {
   [[maybe_unused]] static SingletonIndex * singletonIndex = SingletonIndex::GetInstance();
+  const auto                               lock = SingletonIndex::GetInstance()->LockCreation(globalName);
   T *                                      instance = SingletonIndex::GetInstance()->GetGlobalInstance<T>(globalName);
   if (instance == nullptr)
   {

@@ -175,10 +175,20 @@ ObjectFactoryBase::GetPimplGlobalsPointer() -> ObjectFactoryBasePrivate *
 {
   const auto deleteLambda = []() { m_PimplGlobals->UnRegister(); };
   auto *     globalInstance = Singleton<ObjectFactoryBasePrivate>("ObjectFactoryBase", deleteLambda);
-  if (globalInstance != m_PimplGlobals)
   {
-    SynchronizeObjectFactoryBase(globalInstance);
+    // Not a static mutex: the index may call this function at exit, after the destruction of static variables.
+    const auto lock = SingletonIndex::GetInstance()->LockCreation("ObjectFactoryBase");
+    if (m_PimplGlobals == nullptr)
+    {
+      m_PimplGlobals = globalInstance;
+    }
+    if (globalInstance == m_PimplGlobals)
+    {
+      return m_PimplGlobals;
+    }
   }
+  // Not locked: it registers factories, which calls this function again.
+  SynchronizeObjectFactoryBase(globalInstance);
   return m_PimplGlobals;
 }
 
