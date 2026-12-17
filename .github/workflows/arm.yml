@@ -207,6 +207,8 @@ jobs:
           cat > ITK-dashboard/dashboard.cmake << EOF
           set(CTEST_BUILD_CONFIGURATION "${{ matrix.cmake-build-type }}")
           set(CTEST_CMAKE_GENERATOR "${{ matrix.cmake-generator }}")
+          # Jobs sharing a run ID and OS need distinct names, or CDash can merge them.
+          set(BUILD_NAME_SUFFIX "-${{ matrix.name }}")
           set(dashboard_cache "
               ${{ matrix.ctest-cache }}
               CMAKE_C_COMPILER_LAUNCHER:STRING=ccache
