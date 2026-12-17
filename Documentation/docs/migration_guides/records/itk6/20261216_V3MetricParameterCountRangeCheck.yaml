@@ -1,0 +1,23 @@
+schema_version: 1
+title: v3 metrics throw when the transform's parameter count exceeds unsigned int
+summary: |
+  `GetNumberOfParameters()` of the v3 metrics in `Registration/Common` and
+  `TwoProjectionRegistration` now throws `itk::RangeError` when the
+  transform's parameter count does not fit in `unsigned int`. It previously
+  returned the count truncated to 32 bits.
+details: |
+  The affected classes are `ImageToImageMetric`, `PointSetToImageMetric`,
+  `PointSetToPointSetMetric`, `ImageToSpatialObjectMetric`,
+  `CompareHistogramImageToImageMetric`,
+  `KullbackLeiblerCompareHistogramImageToImageMetric`, and
+  `TwoImageToOneImageMetric`. Counts up to 2^32 - 1 are returned as before.
+actions:
+  - No action is needed for transforms with at most 2^32 - 1 parameters.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+impact: low
+pr: 7375
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/pull/7248

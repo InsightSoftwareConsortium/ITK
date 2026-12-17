@@ -19,6 +19,7 @@
 #define itkTwoImageToOneImageMetric_h
 
 #include "itkImageBase.h"
+#include "itkMath.h"
 #include "itkTransform.h"
 #include "itkInterpolateImageFunction.h"
 #include "itkSingleValuedCostFunction.h"
@@ -199,7 +200,7 @@ public:
   unsigned int
   GetNumberOfParameters() const override
   {
-    return m_Transform->GetNumberOfParameters();
+    return Math::CastWithRangeCheck<unsigned int>(m_Transform->GetNumberOfParameters());
   }
 
   /** Initialize the Metric by making sure that all the components
