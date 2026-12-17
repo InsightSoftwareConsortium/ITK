@@ -34,21 +34,19 @@ ThreadedIndexedContainerPartitioner::PartitionDomain(const ThreadIdType threadId
   // completeIndexRange and subIndexRange are inclusive
 
   // determine the actual number of pieces that will be generated
-  const auto         count = static_cast<double>(completeIndexRange[1] - completeIndexRange[0] + 1);
-  auto               valuesPerThread = Math::Ceil<ThreadIdType>(count / static_cast<double>(requestedTotal));
-  const ThreadIdType maxThreadIdUsed = Math::Ceil<ThreadIdType>(count / static_cast<double>(valuesPerThread)) - 1;
+  const IndexValueType count = completeIndexRange[1] - completeIndexRange[0] + 1;
+  // Integer ceiling: Math::Ceil is limited to about 2^30 for a 32-bit IndexValueType.
+  const auto           total = static_cast<IndexValueType>(requestedTotal);
+  const IndexValueType valuesPerThread = count / total + (count % total != 0 ? 1 : 0);
+  const ThreadIdType   maxThreadIdUsed =
+    Math::Ceil<ThreadIdType>(static_cast<double>(count) / static_cast<double>(valuesPerThread)) - 1;
 
-  // Split the index range
-  if (threadId < maxThreadIdUsed)
+  // IndexValueType offsets: a range can exceed 2^32 - 1 elements.
+  if (threadId <= maxThreadIdUsed)
   {
-    subIndexRange[0] = completeIndexRange[0] + threadId * valuesPerThread;
-    subIndexRange[1] = subIndexRange[0] + valuesPerThread - 1;
-  }
-  if (threadId == maxThreadIdUsed)
-  {
-    subIndexRange[0] = completeIndexRange[0] + threadId * valuesPerThread;
+    subIndexRange[0] = completeIndexRange[0] + static_cast<IndexValueType>(threadId) * valuesPerThread;
     // last thread needs to process the "rest" of the range
-    subIndexRange[1] = completeIndexRange[1];
+    subIndexRange[1] = (threadId < maxThreadIdUsed) ? subIndexRange[0] + valuesPerThread - 1 : completeIndexRange[1];
   }
 
   itkDebugMacro("ThreadedIndexedContainerPartitioner:  Split : " << subIndexRange);
