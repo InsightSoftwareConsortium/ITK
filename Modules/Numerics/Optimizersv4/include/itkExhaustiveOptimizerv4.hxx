@@ -62,9 +62,9 @@ ExhaustiveOptimizerv4<TInternalComputationValueType>::StartWalking()
   this->m_CurrentIteration = 0;
   this->m_NumberOfIterations = 1;
 
-  const unsigned int spaceDimension = this->m_Metric->GetParameters().GetSize();
+  const SizeValueType spaceDimension = this->m_Metric->GetParameters().GetSize();
 
-  for (unsigned int i = 0; i < spaceDimension; ++i)
+  for (SizeValueType i = 0; i < spaceDimension; ++i)
   {
     this->m_NumberOfIterations *= (2 * m_NumberOfSteps[i] + 1);
   }
@@ -82,7 +82,7 @@ ExhaustiveOptimizerv4<TInternalComputationValueType>::StartWalking()
 
   // Setup first grid position.
   ParametersType position(spaceDimension);
-  for (unsigned int i = 0; i < spaceDimension; ++i)
+  for (SizeValueType i = 0; i < spaceDimension; ++i)
   {
     position[i] = this->GetCurrentPosition()[i] - m_NumberOfSteps[i] * m_StepLength * scales[i];
   }
@@ -159,7 +159,7 @@ ExhaustiveOptimizerv4<TInternalComputationValueType>::AdvanceOneStep()
 {
   itkDebugMacro("AdvanceOneStep");
 
-  const unsigned int spaceDimension = this->m_Metric->GetParameters().GetSize();
+  const SizeValueType spaceDimension = this->m_Metric->GetParameters().GetSize();
 
   ParametersType newPosition(spaceDimension);
   this->IncrementIndex(newPosition);
@@ -173,8 +173,8 @@ template <typename TInternalComputationValueType>
 void
 ExhaustiveOptimizerv4<TInternalComputationValueType>::IncrementIndex(ParametersType & newPosition)
 {
-  unsigned int       idx = 0;
-  const unsigned int spaceDimension = this->m_Metric->GetParameters().GetSize();
+  SizeValueType       idx = 0;
+  const SizeValueType spaceDimension = this->m_Metric->GetParameters().GetSize();
 
   while (idx < spaceDimension)
   {
@@ -200,7 +200,7 @@ ExhaustiveOptimizerv4<TInternalComputationValueType>::IncrementIndex(ParametersT
   }
 
   const ScalesType & scales = this->GetScales();
-  for (unsigned int i = 0; i < spaceDimension; ++i)
+  for (SizeValueType i = 0; i < spaceDimension; ++i)
   {
     newPosition[i] =
       (m_CurrentIndex[i] - m_NumberOfSteps[i]) * m_StepLength * scales[i] + this->GetInitialPosition()[i];
