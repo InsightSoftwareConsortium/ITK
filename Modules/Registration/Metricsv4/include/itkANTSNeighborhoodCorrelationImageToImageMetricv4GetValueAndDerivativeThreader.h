@@ -101,8 +101,9 @@ public:
   using MovingImageType = typename NeighborhoodCorrelationMetricType::MovingImageType;
   using RadiusType = typename NeighborhoodCorrelationMetricType::RadiusType;
 
-  // interested values here updated during scanning
-  using QueueRealType = InternalComputationValueType;
+  // interested values here updated during scanning; accumulate in double precision
+  // to avoid catastrophic cancellation in variance estimates when TInternalComputationValueType is float
+  using QueueRealType = double;
   using SumQueueType = std::deque<QueueRealType>;
 
   // one ScanMemType for each thread
@@ -123,6 +124,7 @@ public:
     QueueRealType sFixedMoving;
     QueueRealType sFixedFixed;
     QueueRealType sMovingMoving;
+    QueueRealType count;
 
     FixedImageGradientType  fixedImageGradient;
     MovingImageGradientType movingImageGradient;
