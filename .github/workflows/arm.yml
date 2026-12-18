@@ -40,6 +40,9 @@ env:
 
 jobs:
   build:
+    # Forks carry identical copies of this workflow; run it only in the main repository,
+    # or in a fork that sets the repository variable ITK_RUN_HEAVY_CI_ARM to true.
+    if: github.repository == 'InsightSoftwareConsortium/ITK' || vars.ITK_RUN_HEAVY_CI_ARM == 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 600
 
@@ -264,7 +267,7 @@ jobs:
     # ccache restore-keys still falls back to the newest prefix match,
     # so older entries are dead weight under the 10 GB repo cache budget.
     needs: build
-    if: always()
+    if: always() && (github.repository == 'InsightSoftwareConsortium/ITK' || vars.ITK_RUN_HEAVY_CI_ARM == 'true')
     runs-on: ubuntu-24.04
     permissions:
       actions: write
