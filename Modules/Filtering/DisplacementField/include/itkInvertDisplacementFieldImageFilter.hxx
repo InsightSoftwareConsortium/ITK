@@ -58,7 +58,7 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::SetInterpolator(I
   {
     this->m_Interpolator = interpolator;
     this->Modified();
-    if (!this->GetDisplacementField())
+    if (this->m_Interpolator && this->GetDisplacementField())
     {
       this->m_Interpolator->SetInputImage(this->GetInput(0));
     }
@@ -124,13 +124,17 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::GenerateData()
   };
   // Graft before SetDisplacementField(), which hands the field to the composer's interpolator.
   graftFields();
+  if (this->m_Interpolator)
+  {
+    composer->SetInterpolator(this->m_Interpolator);
+  }
   composer->SetDisplacementField(displacementFieldGraft);
   composer->SetWarpingField(inverseDisplacementFieldGraft);
   this->m_ComposedField = composer->GetOutput();
 
   while ((iteration++ < this->m_MaximumNumberOfIterations) &&
-         (this->m_MaxErrorNorm > this->m_MaxErrorToleranceThreshold) &&
-         (this->m_MeanErrorNorm > this->m_MeanErrorToleranceThreshold))
+         (this->m_MaxErrorNorm > this->m_MaxErrorToleranceThreshold ||
+          this->m_MeanErrorNorm > this->m_MeanErrorToleranceThreshold))
   {
     itkDebugMacro("Iteration " << iteration << ": mean error norm = " << this->m_MeanErrorNorm
                                << ", max error norm = " << this->m_MaxErrorNorm);
@@ -176,6 +180,10 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::GenerateData()
     oldProgress = newProgress;
   }
 
+  if (this->m_Interpolator)
+  {
+    this->m_Interpolator->SetInputImage(displacementField);
+  }
   this->UpdateProgress(1.0f);
 }
 
@@ -211,7 +219,7 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::DynamicThreadedGe
       {
         for (unsigned int d = 0; d < ImageDimension; ++d)
         {
-          if (index[d] == startIndex[d] || index[d] == static_cast<IndexValueType>(size[d]) - startIndex[d] - 1)
+          if (index[d] == startIndex[d] || index[d] == startIndex[d] + static_cast<IndexValueType>(size[d]) - 1)
           {
             ItI.Set(zeroVector);
             break;
