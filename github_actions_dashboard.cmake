@@ -48,6 +48,20 @@ set_if_undef(dashboard_do_coverage 0)
 
 set(dashboard_loop 0)
 
+# GitHub builds and tests a temporary merge commit for a pull request, but CDash
+# posts its GitHub check on the reported revision, so report the head instead.
+if("$ENV{GITHUB_EVENT_NAME}" STREQUAL "pull_request" AND EXISTS "$ENV{GITHUB_EVENT_PATH}")
+  file(READ "$ENV{GITHUB_EVENT_PATH}" _event)
+  string(JSON _pr_head ERROR_VARIABLE _json_error GET "${_event}" pull_request head sha)
+  if(NOT _json_error AND NOT DEFINED CTEST_UPDATE_VERSION_OVERRIDE)
+    set(CTEST_UPDATE_VERSION_OVERRIDE "${_pr_head}")
+  endif()
+  string(JSON _pr_number ERROR_VARIABLE _json_error GET "${_event}" pull_request number)
+  if(NOT _json_error AND "$ENV{GITHUB_PR_NUMBER}" STREQUAL "")
+    set(ENV{GITHUB_PR_NUMBER} "${_pr_number}")
+  endif()
+endif()
+
 if(NOT CTEST_BUILD_NAME)
   # GitHub defines GITHUB_HEAD_REF as an empty string outside pull requests.
   if(NOT "$ENV{GITHUB_HEAD_REF}" STREQUAL "")
@@ -68,7 +82,7 @@ if(NOT CTEST_BUILD_NAME)
     set(dashboard_model "Experimental")
   endif()
 
-  if(DEFINED ENV{GITHUB_PR_NUMBER})
+  if(NOT "$ENV{GITHUB_PR_NUMBER}" STREQUAL "")
     set(pr "-PR$ENV{GITHUB_PR_NUMBER}")
   else()
     set(pr "")
