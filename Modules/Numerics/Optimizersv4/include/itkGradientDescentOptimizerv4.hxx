@@ -43,8 +43,9 @@ GradientDescentOptimizerv4Template<TInternalComputationValueType>::StartOptimiza
   if (this->m_ReturnBestParametersAndValue)
   {
     this->m_BestParameters = this->GetCurrentPosition();
-    this->m_CurrentBestValue = NumericTraits<MeasureType>::max();
   }
+  this->m_CurrentBestValue = NumericTraits<MeasureType>::max();
+  this->m_HasBestResult = false;
 
   this->m_CurrentIteration = 0;
   this->m_ConvergenceValue = NumericTraits<TInternalComputationValueType>::max();
@@ -59,7 +60,7 @@ template <typename TInternalComputationValueType>
 void
 GradientDescentOptimizerv4Template<TInternalComputationValueType>::StopOptimization()
 {
-  if (this->m_ReturnBestParametersAndValue)
+  if (this->m_ReturnBestParametersAndValue && this->m_HasBestResult)
   {
     this->m_Metric->SetParameters(this->m_BestParameters);
     this->m_CurrentMetricValue = this->m_CurrentBestValue;
@@ -108,6 +109,14 @@ GradientDescentOptimizerv4Template<TInternalComputationValueType>::ResumeOptimiz
       throw;
     }
 
+    // Store best value and position
+    if (this->m_ReturnBestParametersAndValue && this->m_CurrentMetricValue < this->m_CurrentBestValue)
+    {
+      this->m_BestParameters = this->GetCurrentPosition();
+      this->m_CurrentBestValue = this->m_CurrentMetricValue;
+      this->m_HasBestResult = true;
+    }
+
     // Check if optimization has been stopped externally.
     // (Presumably this could happen from a multi-threaded client app?)
     if (this->m_Stop)
@@ -154,13 +163,6 @@ GradientDescentOptimizerv4Template<TInternalComputationValueType>::ResumeOptimiz
     // Advance one step along the gradient.
     // This will modify the gradient and update the transform.
     this->AdvanceOneStep();
-
-    // Store best value and position
-    if (this->m_ReturnBestParametersAndValue && this->m_CurrentMetricValue < this->m_CurrentBestValue)
-    {
-      this->m_CurrentBestValue = this->m_CurrentMetricValue;
-      this->m_BestParameters = this->GetCurrentPosition();
-    }
 
     // Update and check iteration count
     this->m_CurrentIteration++;

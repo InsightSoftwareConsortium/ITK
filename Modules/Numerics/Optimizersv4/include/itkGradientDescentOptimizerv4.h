@@ -238,6 +238,7 @@ protected:
   MeasureType    m_CurrentBestValue{};
   ParametersType m_BestParameters{};
 
+  bool m_HasBestResult{ false };
   bool m_ReturnBestParametersAndValue{ false };
 
   /** Store the previous gradient value at each iteration,
