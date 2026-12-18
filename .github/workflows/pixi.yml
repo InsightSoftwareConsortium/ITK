@@ -56,7 +56,8 @@ jobs:
             echo "CCACHE_BASEDIR=${GITHUB_WORKSPACE}" >> "$GITHUB_ENV"
             echo "CCACHE_COMPILERCHECK=content" >> "$GITHUB_ENV"
             echo "CCACHE_NOHASHDIR=true" >> "$GITHUB_ENV"
-            echo "CCACHE_SLOPPINESS=pch_defines,time_macros" >> "$GITHUB_ENV"
+            # The dashboard script sets LC_ALL, which ccache otherwise hashes.
+            echo "CCACHE_SLOPPINESS=pch_defines,time_macros,locale" >> "$GITHUB_ENV"
             echo "CCACHE_DIR=${{ runner.temp }}/ccache" >> "$GITHUB_ENV"
             echo "CCACHE_MAXSIZE=5G" >> "$GITHUB_ENV"
             # ccache now comes from the pixi cxx env; only the locale needs OS setup.
@@ -180,31 +181,39 @@ jobs:
             done
             exit 1
 
-        - name: Build
-          run: |
-            echo "****** df -h /  -- pre build"
-            df -h /
-            pixi run --skip-deps build-ci
-            echo "****** df -h /  -- post build"
-            df -h /
+        - name: Download dashboard script
+          run: git clone -b dashboard --single-branch https://github.com/InsightSoftwareConsortium/ITK.git ITK-dashboard
 
-        - name: Free disk space after build
+        - name: Configure CTest script
           shell: bash
           run: |
-            # Remove compiler intermediates not needed for testing. Scope by path:
-            # .obj/.lib also name Wavefront-mesh and Makefile test data, so match
-            # only compiled objects in intermediate dirs (CMakeFiles/ for Ninja,
-            # *.dir/ for Visual Studio) and archives under lib/.
-            find build -type f \( -path '*/CMakeFiles/*' -o -path '*.dir/*' \) \( -name "*.o" -o -name "*.obj" \) -delete
-            find build/lib -type f \( -name "*.a" -o -name "*.lib" \) -delete 2>/dev/null || true
-            # Trim ccache to stay within CCACHE_MAXSIZE and remove orphaned entries
-            pixi run -e cxx ccache --evict-older-than 1d 2>/dev/null || true
-            pixi run -e cxx ccache --cleanup 2>/dev/null || true
-            echo "****** df -h /  -- post cleanup"
-            df -h /
+            cat > ITK-dashboard/dashboard.cmake << 'EOF'
+            set(CTEST_BUILD_CONFIGURATION "Release")
+            set(CTEST_CMAKE_GENERATOR "Ninja")
+            set(BUILD_NAME_SUFFIX "-Pixi")
+            # Keep the build tree set up by the Configure step.
+            set(dashboard_no_clean ON)
+            function(report_disk_space stage)
+              execute_process(COMMAND df -h "$ENV{GITHUB_WORKSPACE}" OUTPUT_VARIABLE usage)
+              message("****** df -h $ENV{GITHUB_WORKSPACE}  -- ${stage}\n${usage}")
+            endfunction()
+            function(dashboard_hook_build)
+              report_disk_space("pre build")
+            endfunction()
+            # Runs after the dashboard script has deleted the object files.
+            function(dashboard_hook_test)
+              execute_process(COMMAND ccache --evict-older-than 1d)
+              execute_process(COMMAND ccache --cleanup)
+              report_disk_space("post build cleanup")
+            endfunction()
+            include("${CMAKE_CURRENT_LIST_DIR}/github_actions_dashboard.cmake")
+            EOF
+            cat ITK-dashboard/dashboard.cmake
 
-        - name: Test
-          run: pixi run --skip-deps test-ci
+        - name: Build, test, and submit to CDash
+          run: pixi run -e cxx ctest -S ITK-dashboard/dashboard.cmake -V
+          env:
+            CTEST_OUTPUT_ON_FAILURE: 1
 
         - name: Disk space reporting AFTER (optimize free-disk-space)
           run: |

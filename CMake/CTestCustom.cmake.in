@@ -120,6 +120,9 @@ set(CTEST_CUSTOM_WARNING_EXCEPTION
   # Ignore deprecation warning for LabelGeometryImageFilter
   "warning:.*itk::LabelGeometryImageFilter.*deprecated"
 
+  # FetchContent-downloaded third party sources
+  "(^|[/\\\\])_deps[/\\\\].*[Ww]arning.*"
+
   # KWStyle's internal utilities
   ".*KWStyle/Utilities.*"
 
