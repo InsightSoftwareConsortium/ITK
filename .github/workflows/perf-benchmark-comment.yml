@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   comment:
     name: Post benchmark comparison to the PR
-    if: github.event.workflow_run.event == 'pull_request'
+    if: github.event.workflow_run.event == 'pull_request' && (github.repository == 'InsightSoftwareConsortium/ITK' || vars.ITK_RUN_HEAVY_CI_PERFORMANCE == 'true')
     runs-on: ubuntu-latest
     permissions:
       actions: read

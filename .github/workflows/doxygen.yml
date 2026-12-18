@@ -30,6 +30,9 @@ permissions:
 
 jobs:
   doxygen-warnings:
+    # Forks carry identical copies of this workflow; run it only in the main repository,
+    # or in a fork that sets the repository variable ITK_RUN_HEAVY_CI_DOXYGEN to true.
+    if: github.repository == 'InsightSoftwareConsortium/ITK' || vars.ITK_RUN_HEAVY_CI_DOXYGEN == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
 

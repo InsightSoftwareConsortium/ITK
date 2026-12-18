@@ -37,6 +37,9 @@ env:
 
 jobs:
   asv-compare:
+    # Forks carry identical copies of this workflow; run it only in the main repository,
+    # or in a fork that sets the repository variable ITK_RUN_HEAVY_CI_PERFORMANCE to true.
+    if: github.repository == 'InsightSoftwareConsortium/ITK' || vars.ITK_RUN_HEAVY_CI_PERFORMANCE == 'true'
     name: asv base vs head (Ubuntu 24.04)
     runs-on: ubuntu-24.04
     timeout-minutes: 180
