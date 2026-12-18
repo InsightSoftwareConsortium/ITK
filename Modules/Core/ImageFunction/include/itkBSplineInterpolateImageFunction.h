@@ -146,13 +146,8 @@ public:
   OutputType
   EvaluateAtContinuousIndex(const ContinuousIndexType & index) const override
   {
-    // Don't know thread information, make evaluateIndex, weights on the stack.
-    // Slower, but safer.
-    vnl_matrix<long>   evaluateIndex(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weights(ImageDimension, (m_SplineOrder + 1));
-
-    // Pass evaluateIndex, weights by reference. They're only good as long
-    // as this method is in scope.
+    vnl_matrix<long>   evaluateIndex;
+    vnl_matrix<double> weights;
     return this->EvaluateAtContinuousIndexInternal(index, evaluateIndex, weights);
   }
 
@@ -184,17 +179,9 @@ public:
   CovariantVectorType
   EvaluateDerivativeAtContinuousIndex(const ContinuousIndexType & x) const
   {
-    // Don't know thread information, make evaluateIndex, weights,
-    // weightsDerivative
-    // on the stack.
-    // Slower, but safer.
-    vnl_matrix<long>   evaluateIndex(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weights(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weightsDerivative(ImageDimension, (m_SplineOrder + 1));
-
-    // Pass evaluateIndex, weights, weightsDerivative by reference. They're only
-    // good
-    // as long as this method is in scope.
+    vnl_matrix<long>   evaluateIndex;
+    vnl_matrix<double> weights;
+    vnl_matrix<double> weightsDerivative;
     return this->EvaluateDerivativeAtContinuousIndexInternal(x, evaluateIndex, weights, weightsDerivative);
   }
 
@@ -231,17 +218,9 @@ public:
                                               OutputType &                value,
                                               CovariantVectorType &       deriv) const
   {
-    // Don't know thread information, make evaluateIndex, weights,
-    // weightsDerivative
-    // on the stack.
-    // Slower, but safer.
-    vnl_matrix<long>   evaluateIndex(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weights(ImageDimension, (m_SplineOrder + 1));
-    vnl_matrix<double> weightsDerivative(ImageDimension, (m_SplineOrder + 1));
-
-    // Pass evaluateIndex, weights, weightsDerivative by reference. They're only
-    // good
-    // as long as this method is in scope.
+    vnl_matrix<long>   evaluateIndex;
+    vnl_matrix<double> weights;
+    vnl_matrix<double> weightsDerivative;
     this->EvaluateValueAndDerivativeAtContinuousIndexInternal(
       x, value, deriv, evaluateIndex, weights, weightsDerivative);
   }
@@ -299,24 +278,9 @@ public:
   }
 
 protected:
-  /** The following methods take working space (evaluateIndex, weights, weightsDerivative)
-   *  that is managed by the caller. If threadId is known, the working variables are looked
-   *  up in the thread indexed arrays. If threadId is not known, working variables are made
-   *  on the stack and passed to these methods. The stack allocation should be ok since
-   *  these methods do not store the working variables, i.e. they are not expected to
-   *  be available beyond the scope of the function call.
-   *
-   *  This was done to allow for two types of re-entrancy. The first is when a threaded
-   *  filter, e.g. InterpolateImagePointsFilter calls EvaluateAtContinuousIndex from multiple
-   *  threads without passing a threadId. So, EvaluateAtContinuousIndex must be thread safe.
-   *  This is handled with the stack-based allocation of the working space.
-   *
-   *  The second form of re-entrancy involves methods that call EvaluateAtContinuousIndex
-   *  from multiple threads, but pass a threadId. In this case, we can gain a little efficiency
-   *  (hopefully) by looking up pre-allocated working space in arrays that are indexed by thread.
-   *  The efficiency gain is likely dependent on the size of the working variables, which are
-   *  in-turn dependent on the dimensionality of the image and the order of the spline.
-   */
+  /** The following methods do the interpolation. They do not use their working space arguments (evaluateIndex,
+   *  weights, weightsDerivative), which are empty when the caller has no threadId: an evaluation keeps its working
+   *  space on the stack, so these methods can be called from multiple threads, with or without a threadId. */
   virtual OutputType
   EvaluateAtContinuousIndexInternal(const ContinuousIndexType & x,
                                     vnl_matrix<long> &          evaluateIndex,
@@ -353,47 +317,60 @@ protected:
   typename CoefficientImageType::ConstPointer m_Coefficients{};
 
 private:
+  static constexpr unsigned int MaxSplineOrder{ 5 };
+
+  // Working space of an evaluation: a row per dimension, a column per point of the support along it.
+  using EvaluateIndexType = long[ImageDimension][MaxSplineOrder + 1];
+  using WeightsType = double[ImageDimension][MaxSplineOrder + 1];
+
   /** Determines the weights for interpolation of the value x */
   void
   SetInterpolationWeights(const ContinuousIndexType & x,
-                          const vnl_matrix<long> &    EvaluateIndex,
-                          vnl_matrix<double> &        weights,
+                          const EvaluateIndexType &   EvaluateIndex,
+                          WeightsType &               weights,
                           unsigned int                splineOrder) const;
 
   /** Determines the weights for the derivative portion of the value x */
   void
   SetDerivativeWeights(const ContinuousIndexType & x,
-                       const vnl_matrix<long> &    EvaluateIndex,
-                       vnl_matrix<double> &        weights,
+                       const EvaluateIndexType &   EvaluateIndex,
+                       WeightsType &               weights,
                        unsigned int                splineOrder) const;
 
-  /** Precomputation for converting the 1D index of the interpolation
-   *  neighborhood to an N-dimensional index. */
+  /** Allocates the working space of each work unit. */
   void
-  GeneratePointsToIndex();
+  AllocateThreadedWorkingSpace();
 
   /** Determines the indices to use give the splines region of support */
   void
-  DetermineRegionOfSupport(vnl_matrix<long> &          evaluateIndex,
+  DetermineRegionOfSupport(EvaluateIndexType &         evaluateIndex,
                            const ContinuousIndexType & x,
                            unsigned int                splineOrder) const;
 
   /** Set the indices in evaluateIndex at the boundaries based on mirror
    * boundary conditions. */
   void
-  ApplyMirrorBoundaryConditions(vnl_matrix<long> & evaluateIndex, unsigned int splineOrder) const;
+  ApplyMirrorBoundaryConditions(EvaluateIndexType & evaluateIndex, unsigned int splineOrder) const;
 
-  Iterator m_CIterator{};                         // Iterator for
-                                                  // traversing spline
-                                                  // coefficients.
-  unsigned long m_MaxNumberInterpolationPoints{}; // number of
-                                                  // neighborhood
-                                                  // points used for
-                                                  // interpolation
-  std::vector<IndexType> m_PointsToIndex{};       // Preallocation of
-                                                  // interpolation
-                                                  // neighborhood
-                                                  // indices
+  /** Returns the sum of `function(coefficient, position)` over the points of the support, the first dimension fastest.
+   */
+  template <unsigned int VSplineOrder, typename TFunction>
+  auto
+  SumOverSupport(const EvaluateIndexType & evaluateIndex, TFunction function) const;
+
+  /** Interpolates the value at `x`, and the derivative when `derivativeValue` is not null. */
+  void
+  Interpolate(const ContinuousIndexType & x, OutputType & value, CovariantVectorType * derivativeValue) const;
+
+  template <unsigned int VSplineOrder>
+  void
+  InterpolateWithSplineOrder(const ContinuousIndexType & x,
+                             OutputType &                value,
+                             CovariantVectorType *       derivativeValue) const;
+
+  Iterator m_CIterator{}; // Iterator for
+                          // traversing spline
+                          // coefficients.
 
   CoefficientFilterPointer m_CoefficientFilter{};
 
