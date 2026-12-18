@@ -1272,13 +1272,13 @@ endif() # ITK change
 if(NOT DEFINED BUILD_SHARED_LIBS OR BUILD_SHARED_LIBS)
     set_target_properties(zlib PROPERTIES DEFINE_SYMBOL ZLIB_DLL)
 
-    if(ZLIB_COMPAT)
-        set_target_properties(zlib PROPERTIES SOVERSION 1)
-    else()
-        set_target_properties(zlib PROPERTIES SOVERSION 2)
-    endif()
+    if(FALSE) # ITK change: itk_module_add_library already sets VERSION and SOVERSION
+        if(ZLIB_COMPAT)
+            set_target_properties(zlib PROPERTIES SOVERSION 1)
+        else()
+            set_target_properties(zlib PROPERTIES SOVERSION 2)
+        endif()
 
-    if(NOT CYGWIN)
         # This property causes shared libraries on Linux to have the full version
         # encoded into their final filename.  We disable this on Cygwin because
         # it causes cygz-${ZLIB_FULL_VERSION}.dll to be created when cygz.dll
