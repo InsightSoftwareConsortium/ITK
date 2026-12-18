@@ -321,7 +321,7 @@ private:
   /** This method populates m_NarrowBand with changes for each pixel in the
    * output using the ThreadedCalculateChange() method and a multithreading
    * mechanism. Returns value is a time step to be used for the update. */
-  virtual TimeStepType
+  TimeStepType
   ThreadedCalculateChange(const ThreadRegionType & regionToProcess);
 
   TimeStepType

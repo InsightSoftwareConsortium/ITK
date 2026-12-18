@@ -294,7 +294,7 @@ protected:
 
 private:
   /** Perform the final step in computing results */
-  virtual void
+  void
   ComputeResults() const;
 };
 

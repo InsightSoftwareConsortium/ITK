@@ -490,7 +490,7 @@ private:
    * \c doInverseJacobian indicates that the inverse jacobian
    * should be returned
    */
-  virtual void
+  void
   ComputeJacobianWithRespectToPositionInternal(const IndexType &      index,
                                                JacobianPositionType & jacobian,
                                                bool                   doInverseJacobian) const;
@@ -499,14 +499,14 @@ private:
    * Internal method to check that the inverse and forward displacement fields have the
    * same fixed parameters.
    */
-  virtual void
+  void
   VerifyFixedParametersInformation();
 
   /**
    * Convenience method which reads the information from the current
    * displacement field into m_FixedParameters.
    */
-  virtual void
+  void
   SetFixedParametersFromDisplacementField() const;
 
   double m_CoordinateTolerance{};

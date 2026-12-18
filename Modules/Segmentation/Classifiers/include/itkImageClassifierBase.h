@@ -155,8 +155,8 @@ private:
   InputImageConstPointer m_InputImage{};
   ClassifiedImagePointer m_ClassifiedImage{};
 
-  /** Define a virtual classifier function to classify the whole image. */
-  virtual void
+  /** Classify the whole image. */
+  void
   Classify();
 }; // class ImageClassifierBase
 } // namespace itk

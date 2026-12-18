@@ -486,7 +486,7 @@ private:
                            const InputImageType *       img,
                            ThreadDataStruct             threadData);
 
-  virtual void
+  void
   ResolveRiemannianMinMax();
 
   void

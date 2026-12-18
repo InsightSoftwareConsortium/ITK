@@ -133,7 +133,7 @@ private:
   using CoefficientsVectorType = std::vector<CoeffType>;
 
   /** Determines the poles given the Spline Order. */
-  virtual void
+  void
   SetPoles();
 
   /** Converts a vector of data to a vector of Spline coefficients. */

@@ -477,7 +477,7 @@ private:
   }
 
   /** Evaluate interpolator at image index position. */
-  virtual inline OutputType
+  inline OutputType
   EvaluateUnoptimized(const ContinuousIndexType & index) const;
 
   /** \brief A method to generically set all components to zero
