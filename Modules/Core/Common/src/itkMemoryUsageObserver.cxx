@@ -280,10 +280,28 @@ LinuxMemoryUsageObserver::GetMemoryUsage()
   std::ifstream procstats("/proc/self/stat", std::ios_base::in);
   // dummy vars for leading entries in stat that we don't care about
   //
-  std::string pid, comm, state, ppid, pgrp, session, tty_nr;
-  std::string tpgid, flags, minflt, cminflt, majflt, cmajflt;
-  std::string utime, stime, cutime, cstime, priority, nice;
-  std::string O, itrealvalue, starttime;
+  std::string pid;
+  std::string comm;
+  std::string state;
+  std::string ppid;
+  std::string pgrp;
+  std::string session;
+  std::string tty_nr;
+  std::string tpgid;
+  std::string flags;
+  std::string minflt;
+  std::string cminflt;
+  std::string majflt;
+  std::string cmajflt;
+  std::string utime;
+  std::string stime;
+  std::string cutime;
+  std::string cstime;
+  std::string priority;
+  std::string nice;
+  std::string O;
+  std::string itrealvalue;
+  std::string starttime;
 
   // the two fields we want
   //

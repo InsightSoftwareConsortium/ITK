@@ -1215,7 +1215,9 @@ NrrdImageIO::Read(void * buffer)
         IOPixelEnum::SYMMETRICSECONDRANKTENSOR == this->GetPixelType())
     {
       // we crop out the mask and put the output in ITK-allocated "buffer"
-      size_t size[NRRD_DIM_MAX], minIdx[NRRD_DIM_MAX], maxIdx[NRRD_DIM_MAX];
+      size_t size[NRRD_DIM_MAX];
+      size_t minIdx[NRRD_DIM_MAX];
+      size_t maxIdx[NRRD_DIM_MAX];
       for (unsigned int axis = 0; axis < nrrd->dim; ++axis)
       {
         minIdx[axis] = (0 == axis) ? 1 : 0;
