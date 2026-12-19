@@ -127,7 +127,9 @@ TEST(MatrixExponential, InverseProperty)
 TEST(MatrixExponential, SkewSymmetricEqualsRotation)
 {
   // v = (1.233, -0.572, 0.777); [v]_x = [[0,-z,y],[z,0,-x],[-y,x,0]]
-  const double              x = 1.233, y = -0.572, z = 0.777;
+  const double              x = 1.233;
+  const double              y = -0.572;
+  const double              z = 0.777;
   itk::Matrix<double, 3, 3> cross{};
   cross(0, 0) = 0;
   cross(0, 1) = -z;

@@ -68,7 +68,8 @@ TEST(BresenhamLine, BuildLineFromIndices)
 TEST(BresenhamLine, FinishAtEndIndex)
 {
   // Test BuildLine(Index, Index) to finish at the specified end index
-  const itk::Index<3> start{ { 0, 0, 0 } }, end{ { 250, 250, 1 } };
+  const itk::Index<3> start{ { 0, 0, 0 } };
+  const itk::Index<3> end{ { 250, 250, 1 } };
 
   itk::BresenhamLine<3>            line;
   const std::vector<itk::Index<3>> indices = line.BuildLine(start, end);
@@ -78,7 +79,8 @@ TEST(BresenhamLine, FinishAtEndIndex)
 TEST(BresenhamLine, FinishAtEndIndexNegativeDirection)
 {
   // Test BuildLine(Index, Index) with reversed endpoints (negative direction)
-  const itk::Index<3> start{ { 250, 250, 1 } }, end{ { 0, 0, 0 } };
+  const itk::Index<3> start{ { 250, 250, 1 } };
+  const itk::Index<3> end{ { 0, 0, 0 } };
 
   itk::BresenhamLine<3>            line;
   const std::vector<itk::Index<3>> indices = line.BuildLine(start, end);
@@ -198,7 +200,8 @@ TEST(BresenhamLine, ReverseSymmetry)
 {
   // Forward and reverse lines must have same length and hit same endpoints
   itk::BresenhamLine<3> line;
-  const itk::Index<3>   a{ { 10, 20, 3 } }, b{ { 200, 50, 80 } };
+  const itk::Index<3>   a{ { 10, 20, 3 } };
+  const itk::Index<3>   b{ { 200, 50, 80 } };
 
   const auto forward = line.BuildLine(a, b);
   const auto reverse = line.BuildLine(b, a);
@@ -223,7 +226,8 @@ TEST(BresenhamLine, SteepDiagonal3D)
 {
   // Strongly diagonal line that triggered the original bug
   itk::BresenhamLine<3> line;
-  const itk::Index<3>   start{ { 0, 0, 0 } }, end{ { 250, 250, 1 } };
+  const itk::Index<3>   start{ { 0, 0, 0 } };
+  const itk::Index<3>   end{ { 250, 250, 1 } };
 
   const auto fwd = line.BuildLine(start, end);
   EXPECT_EQ(fwd.front(), start);
@@ -470,7 +474,8 @@ TEST(BresenhamLine, VeryLongLine)
   // OpenCV tests very long lines (34204 to 46400). Foley/van Dam warns
   // about accumulation error on long lines.
   itk::BresenhamLine<2> line;
-  const itk::Index<2>   p0{ { 0, 0 } }, p1{ { 10000, 7777 } };
+  const itk::Index<2>   p0{ { 0, 0 } };
+  const itk::Index<2>   p1{ { 10000, 7777 } };
 
   const auto indices = line.BuildLine(p0, p1);
 

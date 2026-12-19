@@ -340,7 +340,8 @@ itkMeanSquaresImageMetricTest(int, char *[])
   ITK_TRY_EXPECT_NO_EXCEPTION(metricCacheTest->Initialize());
 
   // Compute derivatives with and without weights caching
-  MetricType::DerivativeType derivativeWithCaching, derivativeNoCaching;
+  MetricType::DerivativeType derivativeWithCaching;
+  MetricType::DerivativeType derivativeNoCaching;
   metricCacheTest->GetDerivative(bSplineParameters, derivativeWithCaching);
   metricCacheTest->SetUseCachingOfBSplineWeights(false);
   metricCacheTest->GetDerivative(bSplineParameters, derivativeNoCaching);
