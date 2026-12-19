@@ -82,11 +82,6 @@ RealTimeStamp::RealTimeStamp(SecondsCounterType seconds, MicroSecondsCounterType
 {}
 
 /**
- * Destructor.
- */
-RealTimeStamp::~RealTimeStamp() = default;
-
-/**
  * Return time in microseconds.
  */
 RealTimeStamp::TimeRepresentationType
