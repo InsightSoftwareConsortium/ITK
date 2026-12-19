@@ -583,3 +583,9 @@ if(ITK_USE_FFTWF OR ITK_USE_FFTWD)
     ${ITK_TEST_OUTPUT_DIR}/itkFFTW1DImageFilterTestOutput.mha
     2)
 endif()
+
+# FFTW GTests
+if(ITK_USE_FFTWF OR ITK_USE_FFTWD)
+  set(ITKFFTGTests itkFFTWCommonGTest.cxx)
+  creategoogletestdriver(ITKFFT "${ITKFFT-Test_LIBRARIES}" "${ITKFFTGTests}")
+endif()
