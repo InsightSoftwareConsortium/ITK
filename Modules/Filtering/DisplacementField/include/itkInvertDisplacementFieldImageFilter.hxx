@@ -58,7 +58,7 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::SetInterpolator(I
   {
     this->m_Interpolator = interpolator;
     this->Modified();
-    if (!this->GetDisplacementField())
+    if (this->m_Interpolator && this->GetDisplacementField())
     {
       this->m_Interpolator->SetInputImage(this->GetInput(0));
     }
@@ -124,6 +124,24 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::GenerateData()
   };
   // Graft before SetDisplacementField(), which hands the field to the composer's interpolator.
   graftFields();
+  // Rebinds the interpolator from the graft to the input field, also when an exception is thrown.
+  struct InterpolatorInputRestorer
+  {
+    InterpolatorType *            interpolator;
+    const DisplacementFieldType * field;
+    ~InterpolatorInputRestorer()
+    {
+      if (interpolator)
+      {
+        interpolator->SetInputImage(field);
+      }
+    }
+  };
+  const InterpolatorInputRestorer restorer{ this->m_Interpolator, displacementField };
+  if (this->m_Interpolator)
+  {
+    composer->SetInterpolator(this->m_Interpolator);
+  }
   composer->SetDisplacementField(displacementFieldGraft);
   composer->SetWarpingField(inverseDisplacementFieldGraft);
   this->m_ComposedField = composer->GetOutput();
@@ -184,8 +202,8 @@ void
 InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerateData(const RegionType & region)
 {
   const typename DisplacementFieldType::RegionType fullRegion = this->m_ComposedField->GetRequestedRegion();
-  const typename DisplacementFieldType::SizeType   size = fullRegion.GetSize();
   const typename DisplacementFieldType::IndexType  startIndex = fullRegion.GetIndex();
+  const typename DisplacementFieldType::IndexType  upperIndex = fullRegion.GetUpperIndex();
   const typename DisplacementFieldType::PixelType  zeroVector{};
 
   ImageRegionIterator ItE(this->m_ComposedField, region);
@@ -211,7 +229,7 @@ InvertDisplacementFieldImageFilter<TInputImage, TOutputImage>::DynamicThreadedGe
       {
         for (unsigned int d = 0; d < ImageDimension; ++d)
         {
-          if (index[d] == startIndex[d] || index[d] == static_cast<IndexValueType>(size[d]) - startIndex[d] - 1)
+          if (index[d] == startIndex[d] || index[d] == upperIndex[d])
           {
             ItI.Set(zeroVector);
             break;

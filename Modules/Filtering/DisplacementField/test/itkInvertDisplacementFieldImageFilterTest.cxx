@@ -61,6 +61,7 @@ itkInvertDisplacementFieldImageFilterTest(int argc, char * argv[])
 
   const DisplacementFieldType::RegionType region = field->GetLargestPossibleRegion();
   const DisplacementFieldType::IndexType  startIndex = region.GetIndex();
+  const DisplacementFieldType::IndexType  upperIndex = region.GetUpperIndex();
 
   itk::ImageRegionIteratorWithIndex<DisplacementFieldType> ItF(field, field->GetLargestPossibleRegion());
   for (ItF.GoToBegin(); !ItF.IsAtEnd(); ++ItF)
@@ -69,7 +70,7 @@ itkInvertDisplacementFieldImageFilterTest(int argc, char * argv[])
     bool                             isOnBoundary = false;
     for (unsigned int d = 0; d < ImageDimension; ++d)
     {
-      if (index[d] == startIndex[d] || index[d] == static_cast<int>(size[d]) - startIndex[d] - 1)
+      if (index[d] == startIndex[d] || index[d] == upperIndex[d])
       {
         isOnBoundary = true;
         break;
