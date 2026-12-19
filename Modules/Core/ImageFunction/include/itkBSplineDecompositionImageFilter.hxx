@@ -28,7 +28,6 @@
 #ifndef itkBSplineDecompositionImageFilter_hxx
 #define itkBSplineDecompositionImageFilter_hxx
 #include "itkImageAlgorithm.h"
-#include "itkProgressReporter.h"
 #include "itkVector.h"
 #include "itkPrintHelper.h"
 
@@ -49,25 +48,24 @@ BSplineDecompositionImageFilter<TInputImage, TOutputImage>::PrintSelf(std::ostre
 
   Superclass::PrintSelf(os, indent);
 
-  os << indent << "Scratch: " << m_Scratch << std::endl;
   os << indent << "Data Length: " << m_DataLength << std::endl;
   os << indent << "Spline Order: " << m_SplineOrder << std::endl;
   os << indent << "SplinePoles: " << m_SplinePoles << std::endl;
   os << indent << "Number Of Poles: " << m_NumberOfPoles << std::endl;
   os << indent << "Tolerance: " << m_Tolerance << std::endl;
-  os << indent << "Iterator Direction: " << m_IteratorDirection << std::endl;
 }
 
 template <typename TInputImage, typename TOutputImage>
 bool
-BSplineDecompositionImageFilter<TInputImage, TOutputImage>::DataToCoefficients1D()
+BSplineDecompositionImageFilter<TInputImage, TOutputImage>::DataToCoefficients1D(CoefficientsVectorType & scratch) const
 {
   // See Unser, 1993, Part II, Equation 2.5,
   // or Unser, 1999, Box 2. for an explanation.
 
-  double c0 = 1.0;
+  const SizeValueType dataLength = scratch.size();
+  double              c0 = 1.0;
 
-  if (m_DataLength[m_IteratorDirection] == 1) // Required by mirror boundaries
+  if (dataLength == 1) // Required by mirror boundaries
   {
     return false;
   }
@@ -80,28 +78,28 @@ BSplineDecompositionImageFilter<TInputImage, TOutputImage>::DataToCoefficients1D
   }
 
   // Apply the gain
-  for (SizeValueType n = 0; n < m_DataLength[m_IteratorDirection]; ++n)
+  for (SizeValueType n = 0; n < dataLength; ++n)
   {
-    m_Scratch[n] *= c0;
+    scratch[n] *= c0;
   }
 
   // Loop over all poles
   for (unsigned int k = 0; k < m_NumberOfPoles; ++k)
   {
     // Causal initialization
-    this->SetInitialCausalCoefficient(m_SplinePoles[k]);
+    this->SetInitialCausalCoefficient(scratch, m_SplinePoles[k]);
     // Causal recursion
-    for (SizeValueType n = 1; n < m_DataLength[m_IteratorDirection]; ++n)
+    for (SizeValueType n = 1; n < dataLength; ++n)
     {
-      m_Scratch[n] += m_SplinePoles[k] * m_Scratch[n - 1];
+      scratch[n] += m_SplinePoles[k] * scratch[n - 1];
     }
 
     // anticausal initialization
-    this->SetInitialAntiCausalCoefficient(m_SplinePoles[k]);
+    this->SetInitialAntiCausalCoefficient(scratch, m_SplinePoles[k]);
     // anticausal recursion
-    for (int n = m_DataLength[m_IteratorDirection] - 2; 0 <= n; n--)
+    for (int n = dataLength - 2; 0 <= n; n--)
     {
-      m_Scratch[n] = m_SplinePoles[k] * (m_Scratch[n + 1] - m_Scratch[n]);
+      scratch[n] = m_SplinePoles[k] * (scratch[n + 1] - scratch[n]);
     }
   }
   return true;
@@ -168,25 +166,28 @@ BSplineDecompositionImageFilter<TInputImage, TOutputImage>::SetPoles()
 
 template <typename TInputImage, typename TOutputImage>
 void
-BSplineDecompositionImageFilter<TInputImage, TOutputImage>::SetInitialCausalCoefficient(double z)
+BSplineDecompositionImageFilter<TInputImage, TOutputImage>::SetInitialCausalCoefficient(
+  CoefficientsVectorType & scratch,
+  double                   z) const
 {
   // See Unser, 1999, Box 2 for explanation
 
-  double zn = z;
+  const SizeValueType dataLength = scratch.size();
+  double              zn = z;
 
   if (m_Tolerance > 0.0)
   {
     if (const auto horizon = static_cast<SizeValueType>(std::ceil(std::log(m_Tolerance) / std::log(std::abs(z))));
-        horizon < m_DataLength[m_IteratorDirection])
+        horizon < dataLength)
     {
       // Accelerated loop
-      CoeffType sum = m_Scratch[0]; // verify this
+      CoeffType sum = scratch[0]; // verify this
       for (SizeValueType n = 1; n < horizon; ++n)
       {
-        sum += zn * m_Scratch[n];
+        sum += zn * scratch[n];
         zn *= z;
       }
-      m_Scratch[0] = sum;
+      scratch[0] = sum;
 
       // Return early.
       return;
@@ -195,68 +196,79 @@ BSplineDecompositionImageFilter<TInputImage, TOutputImage>::SetInitialCausalCoef
 
   // Full loop
   const double iz = 1.0 / z;
-  double       z2n = std::pow(z, static_cast<double>(m_DataLength[m_IteratorDirection] - 1));
-  CoeffType    sum = m_Scratch[0] + z2n * m_Scratch[m_DataLength[m_IteratorDirection] - 1];
+  double       z2n = std::pow(z, static_cast<double>(dataLength - 1));
+  CoeffType    sum = scratch[0] + z2n * scratch[dataLength - 1];
   z2n *= z2n * iz;
-  for (SizeValueType n = 1; n <= (m_DataLength[m_IteratorDirection] - 2); ++n)
+  for (SizeValueType n = 1; n <= (dataLength - 2); ++n)
   {
-    sum += (zn + z2n) * m_Scratch[n];
+    sum += (zn + z2n) * scratch[n];
     zn *= z;
     z2n *= iz;
   }
-  m_Scratch[0] = sum / (1.0 - zn * zn);
+  scratch[0] = sum / (1.0 - zn * zn);
 }
 
 template <typename TInputImage, typename TOutputImage>
 void
-BSplineDecompositionImageFilter<TInputImage, TOutputImage>::SetInitialAntiCausalCoefficient(double z)
+BSplineDecompositionImageFilter<TInputImage, TOutputImage>::SetInitialAntiCausalCoefficient(
+  CoefficientsVectorType & scratch,
+  double                   z) const
 {
   // This initialization corresponds to mirror boundaries.
   // See Unser, 1999, Box 2 for explanation.
   // Also see erratum at http://bigwww.epfl.ch/publications/unser9902.html
-  m_Scratch[m_DataLength[m_IteratorDirection] - 1] =
-    (z / (z * z - 1.0)) *
-    (z * m_Scratch[m_DataLength[m_IteratorDirection] - 2] + m_Scratch[m_DataLength[m_IteratorDirection] - 1]);
+  const SizeValueType dataLength = scratch.size();
+  scratch[dataLength - 1] = (z / (z * z - 1.0)) * (z * scratch[dataLength - 2] + scratch[dataLength - 1]);
 }
 
 template <typename TInputImage, typename TOutputImage>
 void
 BSplineDecompositionImageFilter<TInputImage, TOutputImage>::DataToCoefficientsND()
 {
-  const OutputImagePointer output = this->GetOutput();
-
-  Size<ImageDimension> size = output->GetBufferedRegion().GetSize();
-
-  const unsigned int count = output->GetBufferedRegion().GetNumberOfPixels() / size[0] * ImageDimension;
-
-  ProgressReporter progress(this, 0, count, 10);
+  TOutputImage * const output = this->GetOutput();
 
   // Initialize coefficient array
   this->CopyImageToImage(); // Coefficients are initialized to the input data
 
+  MultiThreaderBase * const multiThreader = this->GetMultiThreader();
+  multiThreader->SetNumberOfWorkUnits(this->GetNumberOfWorkUnits());
+
   // Loop through each dimension
   for (unsigned int n = 0; n < ImageDimension; ++n)
   {
-    m_IteratorDirection = n;
+    // The lines along this dimension are independent of each other: each work unit has its own scratch.
+    multiThreader->template ParallelizeImageRegionRestrictDirection<ImageDimension>(
+      n,
+      output->GetBufferedRegion(),
+      [this, output, n](const typename TOutputImage::RegionType & region) {
+        CoefficientsVectorType scratch(m_DataLength[n]);
 
-    // Initialize iterators
-    OutputLinearIterator CIterator(output, output->GetBufferedRegion());
-    CIterator.SetDirection(m_IteratorDirection);
-    // For each data vector
-    while (!CIterator.IsAtEnd())
+        // Initialize iterators
+        OutputLinearIterator CIterator(output, region);
+        CIterator.SetDirection(n);
+        // For each data vector. On abort, a work unit stops without throwing: not every threader rethrows it.
+        while (!CIterator.IsAtEnd() && !this->GetAbortGenerateData())
+        {
+          // Copy coefficients to scratch
+          CopyCoefficientsToScratch(CIterator, scratch);
+
+          // Perform 1D BSpline calculations
+          this->DataToCoefficients1D(scratch);
+
+          // Copy scratch back to coefficients.
+          // Brings us back to the end of the line we were working on.
+          CIterator.GoToBeginOfLine();
+          CopyScratchToCoefficients(CIterator, scratch);
+          CIterator.NextLine();
+        }
+      },
+      nullptr);
+
+    // As ProgressReporter does: an abort asked for by this progress event is seen too.
+    this->UpdateProgress(static_cast<float>(n + 1) / ImageDimension);
+    if (this->GetAbortGenerateData())
     {
-      // Copy coefficients to scratch
-      this->CopyCoefficientsToScratch(CIterator);
-
-      // Perform 1D BSpline calculations
-      this->DataToCoefficients1D();
-
-      // Copy scratch back to coefficients.
-      // Brings us back to the end of the line we were working on.
-      CIterator.GoToBeginOfLine();
-      this->CopyScratchToCoefficients(CIterator); // m_Scratch = m_Image;
-      CIterator.NextLine();
-      progress.CompletedPixel();
+      throw ProcessAborted(__FILE__, __LINE__);
     }
   }
 }
@@ -272,13 +284,15 @@ BSplineDecompositionImageFilter<TInputImage, TOutputImage>::CopyImageToImage()
 
 template <typename TInputImage, typename TOutputImage>
 void
-BSplineDecompositionImageFilter<TInputImage, TOutputImage>::CopyScratchToCoefficients(OutputLinearIterator & Iter)
+BSplineDecompositionImageFilter<TInputImage, TOutputImage>::CopyScratchToCoefficients(
+  OutputLinearIterator &         Iter,
+  const CoefficientsVectorType & scratch)
 {
   using OutputPixelType = typename TOutputImage::PixelType;
   typename TOutputImage::SizeValueType j = 0;
   while (!Iter.IsAtEndOfLine())
   {
-    Iter.Set(static_cast<OutputPixelType>(m_Scratch[j]));
+    Iter.Set(static_cast<OutputPixelType>(scratch[j]));
     ++Iter;
     ++j;
   }
@@ -288,13 +302,14 @@ BSplineDecompositionImageFilter<TInputImage, TOutputImage>::CopyScratchToCoeffic
  */
 template <typename TInputImage, typename TOutputImage>
 void
-BSplineDecompositionImageFilter<TInputImage, TOutputImage>::CopyCoefficientsToScratch(OutputLinearIterator & Iter)
+BSplineDecompositionImageFilter<TInputImage, TOutputImage>::CopyCoefficientsToScratch(OutputLinearIterator &   Iter,
+                                                                                      CoefficientsVectorType & scratch)
 {
   typename TOutputImage::SizeValueType j = 0;
 
   while (!Iter.IsAtEndOfLine())
   {
-    m_Scratch[j] = static_cast<CoeffType>(Iter.Get());
+    scratch[j] = static_cast<CoeffType>(Iter.Get());
     ++Iter;
     ++j;
   }
@@ -329,20 +344,7 @@ template <typename TInputImage, typename TOutputImage>
 void
 BSplineDecompositionImageFilter<TInputImage, TOutputImage>::GenerateData()
 {
-  // Allocate scratch memory
-  const InputImageConstPointer inputPtr = this->GetInput();
-
-  m_DataLength = inputPtr->GetBufferedRegion().GetSize();
-
-  typename TOutputImage::SizeValueType maxLength = 0;
-  for (unsigned int n = 0; n < ImageDimension; ++n)
-  {
-    if (m_DataLength[n] > maxLength)
-    {
-      maxLength = m_DataLength[n];
-    }
-  }
-  m_Scratch.resize(maxLength);
+  m_DataLength = this->GetInput()->GetBufferedRegion().GetSize();
 
   // Allocate memory for output image
   const OutputImagePointer outputPtr = this->GetOutput();
@@ -351,9 +353,6 @@ BSplineDecompositionImageFilter<TInputImage, TOutputImage>::GenerateData()
 
   // Calculate actual output
   this->DataToCoefficientsND();
-
-  // Clean up
-  m_Scratch.clear();
 }
 } // namespace itk
 
