@@ -85,7 +85,7 @@ PlatformMultiThreader::SetNumberOfWorkUnitsFromThreadRatio(ThreadIdType)
 void
 PlatformMultiThreader::SetSingleMethod(ThreadFunctionType f, void * data)
 {
-  m_SingleMethod = std::move(f);
+  m_SingleMethod = f;
   m_SingleData = data;
 }
 
