@@ -62,6 +62,10 @@ public:
    *  setting for memory management. */
   Array(const Array &);
 
+  /** Move constructor. Takes over the buffer of an Array that manages its
+   *  own memory, and copies otherwise. */
+  Array(Array &&);
+
   /** Construct from a VnlVectorType */
   explicit Array(const VnlVectorType &);
 
@@ -120,6 +124,11 @@ public:
   /** Copy operator */
   Self &
   operator=(const Self & rhs);
+
+  /** Move assignment. Takes over the buffer when both Arrays manage their
+   *  own memory, and behaves as copy assignment otherwise. */
+  Self &
+  operator=(Self && rhs);
 
   Self &
   operator=(const VnlVectorType & rhs);

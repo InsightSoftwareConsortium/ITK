@@ -21,6 +21,7 @@
 #include "itkNumericTraits.h"
 #include <gtest/gtest.h>
 #include <iostream>
+#include <utility>
 
 #if defined(__has_feature)
 #  if __has_feature(address_sanitizer)
@@ -271,4 +272,82 @@ TEST(Array, HeapBufferOwnedByArrayIsFreed)
 #if ITK_ARRAY_GTEST_HAS_ASAN
   __lsan_do_recoverable_leak_check();
 #endif
+}
+
+
+TEST(Array, MoveConstructFromOwningArrayStealsBuffer)
+{
+  itk::Array<float>   source(5, 1.5f);
+  const float * const sourceData = source.data_block();
+
+  const itk::Array<float> target(std::move(source));
+
+  EXPECT_EQ(target.data_block(), sourceData);
+  EXPECT_EQ(target.GetSize(), 5u);
+  EXPECT_EQ(target[4], 1.5f);
+  EXPECT_EQ(source.GetSize(), 0u); // NOLINT(bugprone-use-after-move)
+}
+
+
+TEST(Array, MoveAssignBetweenOwningArraysStealsBuffer)
+{
+  itk::Array<float>   source(5, 2.5f);
+  const float * const sourceData = source.data_block();
+  itk::Array<float>   target(3, 0.0f);
+
+  target = std::move(source);
+
+  EXPECT_EQ(target.data_block(), sourceData);
+  EXPECT_EQ(target.GetSize(), 5u);
+  EXPECT_EQ(target[4], 2.5f);
+  EXPECT_EQ(source.GetSize(), 0u); // NOLINT(bugprone-use-after-move)
+}
+
+
+// An Array never takes over a buffer that its source does not own.
+TEST(Array, MoveFromNonOwningArrayCopies)
+{
+  constexpr unsigned int n{ 4 };
+  float                  buffer[n]{ 1.0f, 2.0f, 3.0f, 4.0f };
+  itk::Array<float>      view(buffer, n, /*LetArrayManageMemory=*/false);
+
+  itk::Array<float> constructed(std::move(view));
+  EXPECT_NE(constructed.data_block(), buffer);
+  EXPECT_EQ(constructed.GetSize(), n);
+  EXPECT_EQ(view.data_block(), buffer); // NOLINT(bugprone-use-after-move)
+  EXPECT_EQ(view.GetSize(), n);
+  constructed[0] = 9.0f;
+  EXPECT_EQ(buffer[0], 1.0f);
+
+  itk::Array<float> assigned(2, 0.0f);
+  assigned = std::move(view);
+  EXPECT_NE(assigned.data_block(), buffer);
+  EXPECT_EQ(assigned.GetSize(), n);
+  EXPECT_EQ(assigned[3], 4.0f);
+  EXPECT_EQ(view.data_block(), buffer); // NOLINT(bugprone-use-after-move)
+  EXPECT_EQ(view.GetSize(), n);
+}
+
+
+// Move assignment into a non-owning Array behaves as copy assignment does.
+TEST(Array, MoveAssignIntoNonOwningArrayMatchesCopyAssignment)
+{
+  constexpr unsigned int n{ 4 };
+
+  float             sameSizeBuffer[n]{};
+  itk::Array<float> sameSizeView(sameSizeBuffer, n, /*LetArrayManageMemory=*/false);
+  itk::Array<float> sameSizeSource(n, 7.0f);
+  sameSizeView = std::move(sameSizeSource);
+  EXPECT_EQ(sameSizeView.data_block(), sameSizeBuffer);
+  EXPECT_EQ(sameSizeBuffer[n - 1], 7.0f);
+  EXPECT_EQ(sameSizeSource.GetSize(), n); // NOLINT(bugprone-use-after-move)
+
+  float             otherSizeBuffer[n]{};
+  itk::Array<float> otherSizeView(otherSizeBuffer, n, /*LetArrayManageMemory=*/false);
+  itk::Array<float> otherSizeSource(n + 2, 8.0f);
+  otherSizeView = std::move(otherSizeSource);
+  EXPECT_NE(otherSizeView.data_block(), otherSizeBuffer);
+  EXPECT_EQ(otherSizeView.GetSize(), n + 2u);
+  EXPECT_EQ(otherSizeView[n + 1], 8.0f);
+  EXPECT_EQ(otherSizeBuffer[0], 0.0f);
 }

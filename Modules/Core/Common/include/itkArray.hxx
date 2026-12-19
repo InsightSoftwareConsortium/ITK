@@ -19,6 +19,7 @@
 #define itkArray_hxx
 
 #include "itkNumericTraitsArrayPixel.h"
+#include <utility>
 
 namespace itk
 {
@@ -29,6 +30,12 @@ Array<TValue>::Array(const Self & rhs)
 // The copy constructor creates new memory, no matter
 // the setting of let array manage memory of rhs
 {}
+
+template <typename TValue>
+Array<TValue>::Array(Self && rhs)
+{
+  *this = std::move(rhs);
+}
 
 template <typename TValue>
 Array<TValue>::Array(const VnlVectorType & rhs)
@@ -146,6 +153,25 @@ Array<TValue>::operator=(const Self & rhs) -> Self &
 
     // Call the superclass implementation
     this->VnlVectorType::operator=(rhs);
+  }
+  return *this;
+}
+
+template <typename TValue>
+auto
+Array<TValue>::operator=(Self && rhs) -> Self &
+{
+  if (this != &rhs)
+  {
+    if (m_LetArrayManageMemory && rhs.m_LetArrayManageMemory)
+    {
+      this->VnlVectorType::operator=(static_cast<VnlVectorType &&>(rhs));
+    }
+    else
+    {
+      // vnl_vector only asserts equal sizes when the target does not own its buffer.
+      this->operator=(static_cast<const Self &>(rhs));
+    }
   }
   return *this;
 }
