@@ -369,8 +369,7 @@ TEST(itkMath, Abs)
   }
   {
     using Limits = std::numeric_limits<std::int64_t>;
-    static_assert(itk::Math::Absolute(Limits::min()) ==
-                  std::uint64_t{ std::uint64_t{ Limits::max() } + std::uint64_t{ 1 } });
+    static_assert(itk::Math::Absolute(Limits::min()) == (std::uint64_t{ Limits::max() } + std::uint64_t{ 1 }));
   }
 }
 

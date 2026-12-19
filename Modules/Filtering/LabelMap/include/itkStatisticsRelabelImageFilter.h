@@ -126,8 +126,7 @@ public:
   void
   SetFeatureImage(TFeatureImage * input)
   {
-    // Process object is not const-correct so the const casting is required.
-    this->SetNthInput(1, const_cast<TFeatureImage *>(input));
+    this->SetNthInput(1, input);
   }
 
   /** Get the feature image */
