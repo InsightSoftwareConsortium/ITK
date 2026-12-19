@@ -103,7 +103,7 @@ IsoContourDistanceImageFilter<TInputImage, TOutputImage>::GenerateData()
   this->UpdateProgress(0.3f);
 
   // parallelizes ThreadedGenerateDataFull or ThreadedGenerateDataBand
-  this->ClassicMultiThread(this->ThreaderFullCallback);
+  this->ClassicMultiThread(Self::ThreaderFullCallback);
   this->UpdateProgress(0.99f);
 
   this->AfterThreadedGenerateData();

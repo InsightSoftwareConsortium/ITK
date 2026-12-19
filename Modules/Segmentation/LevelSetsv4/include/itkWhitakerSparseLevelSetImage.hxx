@@ -62,9 +62,9 @@ WhitakerSparseLevelSetImage<TOutput, VDimension>::Evaluate(const InputType & inp
       else
       {
         const char status = this->m_LabelMap->GetPixel(mapIndex);
-        if (status == this->PlusThreeLayer())
+        if (status == Self::PlusThreeLayer())
         {
-          rval = static_cast<OutputType>(this->PlusThreeLayer());
+          rval = static_cast<OutputType>(Self::PlusThreeLayer());
         }
         else
         {

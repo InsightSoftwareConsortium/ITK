@@ -372,7 +372,7 @@ protected:
                  g[2][0] * (g[1][1] * g[0][2] - g[0][1] * g[1][2]);
 
     // Find the eigenvalues of g
-    const int numberOfDistinctRoots = this->CubicSolver(CharEqn, Lambda);
+    const int numberOfDistinctRoots = Self::CubicSolver(CharEqn, Lambda);
 
     // Define gradient magnitude as the difference between two largest
     // eigenvalues.  Other definitions may be appropriate here as well.

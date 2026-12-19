@@ -135,7 +135,7 @@ template <typename TOutputImage>
 const ImageRegionSplitterBase *
 ImageSource<TOutputImage>::GetImageRegionSplitter() const
 {
-  return this->GetGlobalDefaultSplitter();
+  return Self::GetGlobalDefaultSplitter();
 }
 
 //----------------------------------------------------------------------------
@@ -207,7 +207,7 @@ ImageSource<TOutputImage>::GenerateData()
 
   if (!m_DynamicMultiThreading)
   {
-    this->ClassicMultiThread(this->ThreaderCallback);
+    this->ClassicMultiThread(Self::ThreaderCallback);
   }
   else
   {
