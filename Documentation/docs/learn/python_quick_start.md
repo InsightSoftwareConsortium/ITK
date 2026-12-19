@@ -103,6 +103,25 @@ itk_mesh = itk.mesh_from_dict(mesh_dict)
 itk.meshwrite(itk_mesh, output_mesh_filename)
 ```
 
+For an `itk.PointSet`, `itk.dict_from_pointset` returns a dictionary with a flat NumPy array of coordinates in `points` and the associated values in `pointData`.
+Here, `reshape` creates a view of `points` with one `(x, y, z)` row per landmark.
+Adding 10 to the first column shifts both landmarks along the x-axis without changing `pointData`.
+
+```python
+import itk
+
+landmarks = itk.PointSet[itk.F, 3].New()
+landmarks.SetPoint(0, (1.0, 2.0, 3.0))
+landmarks.SetPoint(1, (4.0, 5.0, 6.0))
+landmarks.SetPointData(0, 0.8)
+landmarks.SetPointData(1, 0.9)
+
+pointset_dict = itk.dict_from_pointset(landmarks)
+coordinates = pointset_dict["points"].reshape(-1, 3)
+coordinates[:, 0] += 10.0
+translated = itk.pointset_from_dict(pointset_dict)
+```
+
 ITK's `itk.Transform` class also works seamlessly with NumPy:
 
 ```python
