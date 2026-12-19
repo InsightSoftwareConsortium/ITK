@@ -47,7 +47,6 @@
 #include <iostream>
 #include <string>
 #include <cctype>
-#include <utility> // For move.
 
 #if defined(ITK_HAS_SCHED_GETAFFINITY)
 #  include <sched.h>
@@ -509,7 +508,7 @@ MultiThreaderBase::SingleMethodProxy(void * arg)
 void
 MultiThreaderBase::SetSingleMethodAndExecute(ThreadFunctionType func, void * data)
 {
-  this->SetSingleMethod(std::move(func), data);
+  this->SetSingleMethod(func, data);
   this->SingleMethodExecute();
 }
 
