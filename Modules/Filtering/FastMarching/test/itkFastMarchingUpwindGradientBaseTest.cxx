@@ -189,6 +189,7 @@ itkFastMarchingUpwindGradientBaseTest(int, char *[])
   const std::vector<FloatImageType::OffsetType> targetOffsets{ offset1, offset2, offset3 };
 
   std::vector<NodeType> TargetNodes;
+  TargetNodes.reserve(targetOffsets.size());
   for (const auto targetOffset : targetOffsets)
   {
     TargetNodes.push_back(index + targetOffset);
