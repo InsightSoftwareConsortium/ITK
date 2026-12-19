@@ -95,7 +95,7 @@ MetaImageIO::CanReadFile(const char * filename)
     return false;
   }
 
-  return m_MetaImage.CanRead(filename);
+  return MetaImage::CanRead(filename);
 }
 
 void

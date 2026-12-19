@@ -57,12 +57,12 @@ StringTools::ToData(std::string & s, std::vector<T> & data, int count)
     }
     if (!iss.eof())
     {
-      iss.exceptions(iss.failbit | iss.badbit);
+      iss.exceptions(std::istringstream::failbit | std::istringstream::badbit);
     }
   }
   else
   {
-    iss.exceptions(iss.failbit | iss.badbit);
+    iss.exceptions(std::istringstream::failbit | std::istringstream::badbit);
 
     // the number of elements to be read is provided by count or, if count is 0, data.size()
     if (count == 0)
@@ -93,7 +93,7 @@ std::string &
 StringTools::FromData(std::string & s, const std::vector<T> & data)
 {
   std::ostringstream oss(std::ostringstream::out);
-  oss.exceptions(oss.badbit);
+  oss.exceptions(std::ostringstream::badbit);
   for (size_t i = 0; i < data.size(); ++i)
   {
     oss << ' ' << data[i];
@@ -137,7 +137,7 @@ StringTools::ToData(std::string & s, Array<T> & data, int count)
 
     if (!iss.eof())
     {
-      iss.exceptions(iss.failbit | iss.badbit);
+      iss.exceptions(std::istringstream::failbit | std::istringstream::badbit);
     }
 
     data.SetSize(static_cast<typename Array<T>::SizeValueType>(v.size()));
@@ -150,7 +150,7 @@ StringTools::ToData(std::string & s, Array<T> & data, int count)
   }
   else
   {
-    iss.exceptions(iss.failbit | iss.badbit);
+    iss.exceptions(std::istringstream::failbit | std::istringstream::badbit);
     // the number of elements to be read is provided by count or, if count is 0, data.size()
     if (count == 0)
     {
@@ -180,7 +180,7 @@ std::string &
 StringTools::FromData(std::string & s, const Array<T> & data)
 {
   std::ostringstream oss(std::ostringstream::out);
-  oss.exceptions(oss.badbit);
+  oss.exceptions(std::ostringstream::badbit);
   for (unsigned int i = 0; i < static_cast<unsigned int>(data.GetSize()); ++i)
   {
     oss << ' ' << data[i];
@@ -203,7 +203,7 @@ std::string &
 StringTools::ToData(std::string & s, T & data)
 {
   std::istringstream iss(s, std::istringstream::in);
-  iss.exceptions(iss.failbit | iss.badbit);
+  iss.exceptions(std::istringstream::failbit | std::istringstream::badbit);
   iss >> data;
 
   return s;
@@ -218,7 +218,7 @@ std::string &
 StringTools::FromData(std::string & s, const T & data)
 {
   std::ostringstream oss(std::ostringstream::out);
-  oss.exceptions(oss.badbit);
+  oss.exceptions(std::ostringstream::badbit);
   oss << data;
 
   s.append(oss.str());

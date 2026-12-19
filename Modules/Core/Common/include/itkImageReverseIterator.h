@@ -425,7 +425,7 @@ public:
       // Check to see if we are past the first pixel in the region
       // Note that --ind[0] moves to the previous pixel along the row.
       bool done = (--ind[0] == startIndex[0] - 1);
-      for (unsigned int i = 1; done && i < this->ImageIteratorDimension; ++i)
+      for (unsigned int i = 1; done && i < Self::ImageIteratorDimension; ++i)
       {
         done = (ind[i] == startIndex[i]);
       }
@@ -435,7 +435,7 @@ public:
       unsigned int dim = 0;
       if (!done)
       {
-        while ((dim < this->ImageIteratorDimension - 1) && (ind[dim] < startIndex[dim]))
+        while ((dim < Self::ImageIteratorDimension - 1) && (ind[dim] < startIndex[dim]))
         {
           ind[dim] = startIndex[dim] + static_cast<OffsetValueType>(size[dim]) - 1;
           ind[++dim]--;
@@ -477,7 +477,7 @@ public:
       // Check to see if we are past the last pixel in the region
       // Note that ++ind[0] moves to the next pixel along the row.
       bool done = (++ind[0] == startIndex[0] + static_cast<OffsetValueType>(size[0]));
-      for (unsigned int i = 1; done && i < this->ImageIteratorDimension; ++i)
+      for (unsigned int i = 1; done && i < Self::ImageIteratorDimension; ++i)
       {
         done = (ind[i] == startIndex[i] + static_cast<OffsetValueType>(size[i]) - 1);
       }
@@ -487,7 +487,7 @@ public:
       unsigned int dim = 0;
       if (!done)
       {
-        while ((dim < this->ImageIteratorDimension - 1) &&
+        while ((dim < Self::ImageIteratorDimension - 1) &&
                (ind[dim] > startIndex[dim] + static_cast<OffsetValueType>(size[dim]) - 1))
         {
           ind[dim] = startIndex[dim];
