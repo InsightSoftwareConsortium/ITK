@@ -20,7 +20,7 @@
 
 namespace itk
 {
-bool ITKCommon_EXPORT
+static bool
 ci_equal(char a, char b)
 {
   return tolower(static_cast<int>(a)) == tolower(static_cast<int>(b));
@@ -374,7 +374,7 @@ MapData::Empty()
   return m_Records.empty();
 }
 
-void
+static void
 DeleteMapRecord(MapRecord * const & record)
 {
   delete record;

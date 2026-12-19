@@ -1273,7 +1273,7 @@ NrrdImageIO::WriteImageInformation()
 
 // helper function
 template <typename T>
-bool
+static bool
 _dump_metadata_to_stream(MetaDataDictionary & thisDic, const std::string & key, std::ostringstream & buffer)
 {
   T value;

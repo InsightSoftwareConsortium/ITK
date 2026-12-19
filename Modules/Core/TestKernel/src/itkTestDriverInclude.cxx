@@ -460,7 +460,7 @@ GetImageType(const char * fileName, itk::IOPixelEnum & pixelType, itk::IOCompone
 //  the number of pixel beyond the tolerance
 //  otherwise zero is returned if the difference is with in tolerances
 template <typename PixelType>
-int
+static int
 RegressionTestHelper(const char *       testImageFilename,
                      const char *       baselineImageFilename,
                      int                reportErrors,
@@ -788,7 +788,7 @@ RegressionTestImage(const char *       testImageFilename,
 }
 
 template <typename TImageType>
-std::string
+static std::string
 ComputeHash(const char * testImageFilename)
 {
   using ImageType = TImageType;

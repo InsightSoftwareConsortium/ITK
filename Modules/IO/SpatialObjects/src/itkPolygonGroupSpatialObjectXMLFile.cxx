@@ -180,7 +180,7 @@ public:
 };
 
 template <typename T>
-void
+static void
 WriteMetaDataAttribute(PolygonGroupSpatialObjectXMLFileWriter * This,
                        MetaDataDictionary &                     thisDic,
                        const char * const                       MetaName,
