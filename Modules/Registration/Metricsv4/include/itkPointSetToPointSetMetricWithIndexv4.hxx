@@ -231,6 +231,8 @@ void
 PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalComputationValueType>::
   CalculateValueAndDerivative(MeasureType & calculatedValue, DerivativeType & derivative, bool calculateValue) const
 {
+  this->VerifyLocalAndFullParameterCountsAgree();
+
   this->InitializeForIteration();
 
   // Virtual point set will be the same size as fixed point set as long as it's
@@ -240,10 +242,33 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
     itkExceptionStringMacro("Expected FixedTransformedPointSet to be the same size as VirtualTransformedPointSet.");
   }
 
-  derivative.SetSize(this->GetNumberOfParameters());
-  if (!this->GetStoreDerivativeAsSparseFieldForLocalSupportTransforms())
+  // GetNumberOfLocalParameters is not thread safe in itkCompositeTransform
+  const NumberOfParametersType numberOfLocalParameters = this->GetNumberOfLocalParameters();
+  const bool                   storeAsSparseField = this->GetStoreDerivativeAsSparseFieldForLocalSupportTransforms();
+  const bool storePointDerivatives = this->HasLocalSupport() || this->m_CalculateValueAndDerivativeInTangentSpace;
+  if (storePointDerivatives)
+  {
+    // Initialize() compares the virtual domain only with the displacement field that was added last.
+    const bool isStorable =
+      numberOfLocalParameters == PointDimension &&
+      (!storeAsSparseField ||
+       (this->HasLocalSupport() &&
+        this->GetFullNumberOfParameters() == numberOfLocalParameters * this->GetVirtualRegion().GetNumberOfPixels()));
+    if (!isStorable)
+    {
+      itkExceptionMacro("The point derivatives do not fit the moving transform, which has "
+                        << this->GetFullNumberOfParameters() << " parameters and " << numberOfLocalParameters
+                        << " local parameters, for points of dimension " << PointDimension
+                        << ". Optimize a single displacement field that covers the virtual domain.");
+    }
+  }
+  if (storePointDerivatives && !storeAsSparseField)
   {
     derivative.SetSize(PointDimension * this->m_FixedTransformedPointSet->GetNumberOfPoints());
+  }
+  else
+  {
+    derivative.SetSize(this->GetFullNumberOfParameters());
   }
   derivative.Fill(DerivativeValueType{});
 
@@ -252,8 +277,6 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
    * This splitting is required in order to avoid having the threads
    * repeatedly write to same location causing false sharing
    */
-  // GetNumberOfLocalParameters is not thread safe in itkCompositeTransform
-  NumberOfParametersType                         numberOfLocalParameters = this->GetNumberOfLocalParameters();
   PointIdentifierRanges                          ranges = this->CreateRanges();
   std::vector<CompensatedSummation<MeasureType>> threadValues(ranges.size());
   using CompensatedDerivative = typename std::vector<CompensatedSummation<ParametersValueType>>;
@@ -349,7 +372,7 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
           {
             for (NumberOfParametersType par = 0; par < numberOfLocalParameters; ++par)
             {
-              derivative[this->GetNumberOfLocalParameters() * index + par] = threadLocalTransformDerivative[par];
+              derivative[numberOfLocalParameters * index + par] = threadLocalTransformDerivative[par];
             }
           }
         }
@@ -433,9 +456,10 @@ PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalCo
   // is scalar (both of which are verified during Metric initialization).
   try
   {
-    const OffsetValueType offset =
-      this->ComputeParameterOffsetFromVirtualPoint(virtualPoint, this->GetNumberOfLocalParameters());
-    for (NumberOfParametersType i = 0; i < this->GetNumberOfLocalParameters(); ++i)
+    // The caller sizes pointDerivative to the local parameter count.
+    const auto            numberOfLocalParameters = static_cast<NumberOfParametersType>(pointDerivative.GetSize());
+    const OffsetValueType offset = this->ComputeParameterOffsetFromVirtualPoint(virtualPoint, numberOfLocalParameters);
+    for (NumberOfParametersType i = 0; i < numberOfLocalParameters; ++i)
     {
       /* Be sure to *add* here and not assign. Required for proper behavior
        * with multi-variate metric. */

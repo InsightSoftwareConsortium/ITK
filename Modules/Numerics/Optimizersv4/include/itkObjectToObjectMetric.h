@@ -121,6 +121,7 @@ public:
   /**  Type of the parameters. */
   using typename Superclass::ParametersType;
   using typename Superclass::NumberOfParametersType;
+  using typename Superclass::FullNumberOfParametersType;
 
   using typename Superclass::GradientSourceEnum;
 
@@ -178,6 +179,8 @@ public:
 
   NumberOfParametersType
   GetNumberOfParameters() const override;
+  FullNumberOfParametersType
+  GetFullNumberOfParameters() const override;
   NumberOfParametersType
   GetNumberOfLocalParameters() const override;
   void
@@ -334,6 +337,17 @@ protected:
    * and in the same physical space. */
   virtual void
   VerifyDisplacementFieldSizeAndPhysicalSpace();
+
+  /** Throw when the moving transform has no local support but its local and
+   * full parameter counts differ, for example a composite transform that
+   * optimizes a dense field together with a transform of another kind.
+   * Global support needs one derivative entry per parameter.
+   * Also throw when the moving transform has local support but its full
+   * parameter count is not its local count for each virtual domain point.
+   * A composite transform must optimize each displacement field in its own
+   * stage. */
+  void
+  VerifyLocalAndFullParameterCountsAgree() const;
 
   bool
   TransformPhysicalPointToVirtualIndex(const VirtualPointType &, VirtualIndexType &) const;
