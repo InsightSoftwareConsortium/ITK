@@ -387,6 +387,10 @@ if(NOT DEFINED dashboard_loop)
     set(dashboard_loop 0)
   endif()
 endif()
+# A single pass has no later iteration to defer work to.
+if(NOT dashboard_loop)
+  set(dashboard_continuous 0)
+endif()
 
 # CI log section helpers — emit collapsible group markers for
 # GitHub Actions, Azure DevOps, and GitLab CI.
@@ -665,6 +669,10 @@ if(NOT dashboard_no_submit)
       "Final ctest_submit(PARTS Done) returned ${done_submit_return}; "
       "the CDash PR check may remain in-progress.")
   endif()
+endif()
+
+if(NOT dashboard_loop AND NOT DEFINED build_return)
+  message(FATAL_ERROR "The dashboard script skipped the configure, build, and test steps.")
 endif()
 
 set(ci_completed_successfully 0)
