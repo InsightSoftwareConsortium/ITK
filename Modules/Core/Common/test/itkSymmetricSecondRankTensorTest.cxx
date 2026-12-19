@@ -48,9 +48,9 @@ itkSymmetricSecondRankTensorTest(int, char *[])
               << 6 * sizeof(Float3DTensorType::ComponentType) << std::endl;
     return EXIT_FAILURE;
   }
-  std::cout << "pixel.GetNumberOfComponents = " << pixel.GetNumberOfComponents() << std::endl;
+  std::cout << "pixel.GetNumberOfComponents = " << Float3DTensorType::GetNumberOfComponents() << std::endl;
   std::cout << "pixel.GetNthComponent()" << std::endl;
-  for (unsigned int i = 0; i < pixel.GetNumberOfComponents(); ++i)
+  for (unsigned int i = 0; i < Float3DTensorType::GetNumberOfComponents(); ++i)
   {
     std::cout << "\tpixel[" << i << "] = " << pixel.GetNthComponent(i) << std::endl;
   }
@@ -66,7 +66,7 @@ itkSymmetricSecondRankTensorTest(int, char *[])
   pixel(2, 2) = 14.0;
 
   std::cout << "testing the pixel(i,j) APID" << std::endl;
-  for (unsigned int i = 0; i < pixel.GetNumberOfComponents(); ++i)
+  for (unsigned int i = 0; i < Float3DTensorType::GetNumberOfComponents(); ++i)
   {
     std::cout << "\tpixel[" << i << "] = " << pixel.GetNthComponent(i) << std::endl;
   }
@@ -81,7 +81,7 @@ itkSymmetricSecondRankTensorTest(int, char *[])
   pixel[4] = 555;
   pixel[5] = 666;
 
-  for (unsigned int i = 0; i < pixel.GetNumberOfComponents(); ++i)
+  for (unsigned int i = 0; i < Float3DTensorType::GetNumberOfComponents(); ++i)
   {
     std::cout << "\tpixel[" << i << "] = " << pixel.GetNthComponent(i) << std::endl;
   }
@@ -91,10 +91,10 @@ itkSymmetricSecondRankTensorTest(int, char *[])
 
   for (unsigned int j = 0; j < 2; ++j)
   {
-    std::cout << "pixelArray[" << j << "].GetNumberOfComponents = " << pixelArray[j].GetNumberOfComponents()
+    std::cout << "pixelArray[" << j << "].GetNumberOfComponents = " << Uchar3DTensorType::GetNumberOfComponents()
               << std::endl;
     std::cout << "pixelArray[" << j << "].GetNthComponent()" << std::endl;
-    for (unsigned int i = 0; i < pixelArray[j].GetNumberOfComponents(); ++i)
+    for (unsigned int i = 0; i < Uchar3DTensorType::GetNumberOfComponents(); ++i)
     {
       std::cout << "\tpixelArray[" << j << "].GetNthComponent(" << i
                 << ") = " << static_cast<int>(pixelArray[j].GetNthComponent(i)) << std::endl;

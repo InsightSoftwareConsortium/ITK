@@ -166,8 +166,8 @@ ThreadProcessIdType
 PlatformMultiThreader::SpawnDispatchSingleMethodThread(PlatformMultiThreader::WorkUnitInfo * threadInfo)
 {
   // Using _beginthreadex on a PC
-  auto threadHandle =
-    reinterpret_cast<HANDLE>(_beginthreadex(nullptr, 0, this->SingleMethodProxy, threadInfo, 0, nullptr));
+  auto threadHandle = reinterpret_cast<HANDLE>(
+    _beginthreadex(nullptr, 0, PlatformMultiThreader::SingleMethodProxy, threadInfo, 0, nullptr));
   if (threadHandle == nullptr)
   {
     itkExceptionStringMacro("Error in thread creation !!!");
