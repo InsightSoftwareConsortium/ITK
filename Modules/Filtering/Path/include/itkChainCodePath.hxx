@@ -84,8 +84,7 @@ ChainCodePath<VDimension>::IncrementInput(InputType & input) const -> OffsetType
 }
 
 template <unsigned int VDimension>
-ChainCodePath<VDimension>::ChainCodePath()
-{}
+ChainCodePath<VDimension>::ChainCodePath() = default;
 
 template <unsigned int VDimension>
 void
