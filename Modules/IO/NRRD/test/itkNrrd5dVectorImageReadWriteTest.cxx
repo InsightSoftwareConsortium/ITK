@@ -101,7 +101,7 @@ WriteImageSequenceFile(std::string                                              
 
   typedef itk::JoinSeriesImageFilter<ImageType, ImageSequenceType> JoinImageFilterType;
   typename JoinImageFilterType::Pointer                            joinImageFilter = JoinImageFilterType::New();
-  for (auto image : imageList)
+  for (const auto & image : imageList)
   {
     joinImageFilter->PushBackInput(image);
   }
