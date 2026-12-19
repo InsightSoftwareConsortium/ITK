@@ -73,6 +73,7 @@ ShapeLabelMapFilter<TImage, TLabelImage>::ThreadedProcessLabelObject(LabelObject
   }
 
   std::vector<double> sizePerPixelPerDimension;
+  sizePerPixelPerDimension.reserve(ImageDimension);
   for (unsigned int i = 0; i < ImageDimension; ++i)
   {
     sizePerPixelPerDimension.push_back(sizePerPixel / output->GetSpacing()[i]);

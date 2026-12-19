@@ -33,8 +33,10 @@ TEST(ThreadPool, AddWorkRunsVoidTasksWithArguments)
   const auto       pool = itk::ThreadPool::GetInstance();
   std::atomic<int> sum{ 0 };
 
+  constexpr int                  numberOfTasks{ 100 };
   std::vector<std::future<void>> futures;
-  for (int i = 0; i < 100; ++i)
+  futures.reserve(numberOfTasks);
+  for (int i = 0; i < numberOfTasks; ++i)
   {
     futures.push_back(pool->AddWork([&sum](int a, int b) { sum += a * b; }, i, 2));
   }
@@ -42,7 +44,7 @@ TEST(ThreadPool, AddWorkRunsVoidTasksWithArguments)
   {
     future.get();
   }
-  EXPECT_EQ(sum, 2 * (99 * 100 / 2));
+  EXPECT_EQ(sum, 2 * ((numberOfTasks - 1) * numberOfTasks / 2));
 }
 
 TEST(ThreadPool, AddWorkReturnsValuesThroughTheFuture)
@@ -159,6 +161,7 @@ TEST(ThreadPool, AddWorkBatchFromSeveralThreadsAndWithAddWork)
   constexpr int            count = 50;
   std::atomic<int>         total{ 0 };
   std::vector<std::thread> threads;
+  threads.reserve(callers);
   for (int c = 0; c < callers; ++c)
   {
     threads.emplace_back([&] {

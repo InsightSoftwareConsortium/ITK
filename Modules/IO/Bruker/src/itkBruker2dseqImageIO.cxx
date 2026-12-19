@@ -395,6 +395,7 @@ ParseJCAMPDXRecord(const std::string & record, MetaDataDictionary & dict)
     if (value.find('<') != std::string::npos)
     {
       std::vector<std::vector<std::string>> stringArrayArray;
+      stringArrayArray.reserve(tuples.size());
       for (const std::string & tuple : tuples)
       {
         stringArrayArray.push_back(SplitFields(tuple));
@@ -404,6 +405,7 @@ ParseJCAMPDXRecord(const std::string & record, MetaDataDictionary & dict)
     else
     {
       std::vector<std::vector<double>> doubleArrayArray;
+      doubleArrayArray.reserve(tuples.size());
       for (const std::string & tuple : tuples)
       {
         doubleArrayArray.push_back(ParseDoubles(tuple));
