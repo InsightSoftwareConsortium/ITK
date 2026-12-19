@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: RealTimeStamp is trivially destructible
+summary: |
+  `itk::RealTimeStamp` has an inline defaulted destructor, so the class is
+  trivially destructible. Its destructor is no longer a symbol of the
+  ITKCommon library, and the class is passed and returned by value in
+  registers. Source code needs no change.
+actions:
+  - Rebuild code that uses `itk::RealTimeStamp` against the new ITK; objects compiled against older headers do not link.
+environment:
+  - cxx
+impact: low
+pr: 7411
