@@ -104,7 +104,7 @@ public:
     if (image != m_ReferenceImage)
     {
       m_ReferenceImage = image;
-      this->ProcessObject::SetNthInput(1, const_cast<InputImageType *>(image));
+      this->ProcessObject::SetNthInput(1, image);
       this->Modified();
     }
   }

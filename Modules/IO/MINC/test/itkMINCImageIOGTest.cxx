@@ -39,8 +39,10 @@ namespace
 {
 using ImageType = itk::Image<float, 4>;
 
+// NOLINTBEGIN(readability-redundant-casting): double{} is needed when SpacePrecisionType is float.
 constexpr double directionTolerance{ std::max(1e-12,
                                               double{ std::numeric_limits<itk::SpacePrecisionType>::epsilon() }) };
+// NOLINTEND(readability-redundant-casting)
 
 constexpr unsigned int nx = 6;
 constexpr unsigned int ny = 5;
