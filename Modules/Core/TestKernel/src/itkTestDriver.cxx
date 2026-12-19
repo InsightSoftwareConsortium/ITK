@@ -75,7 +75,7 @@
 #endif
 
 
-void
+static void
 AddEntriesBeforeLibraryPath(const ArgumentsList & args)
 {
   unsigned int i = 0;
@@ -115,7 +115,7 @@ AddEntriesBeforeLibraryPath(const ArgumentsList & args)
 }
 
 
-void
+static void
 AddEntriesBeforeEnvironment(const ArgumentsList & args)
 {
   unsigned int i = 0;
@@ -138,7 +138,7 @@ AddEntriesBeforeEnvironment(const ArgumentsList & args)
 }
 
 
-void
+static void
 AddEntriesBeforeEnvironmentWithSeparator(const ArgumentsList & args)
 {
   unsigned int i = 0;
@@ -161,7 +161,7 @@ AddEntriesBeforeEnvironmentWithSeparator(const ArgumentsList & args)
 }
 
 
-int
+static int
 TestDriverInvokeProcess(const ArgumentsList & args)
 {
   // a nullptr is required at the end of the table

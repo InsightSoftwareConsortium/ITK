@@ -80,7 +80,7 @@ str_xform(unsigned int xform)
 
 // returns an ordering array for converting upper triangular symmetric matrix
 // to lower triangular symmetric matrix
-int *
+static int *
 UpperToLowerOrder(int dim)
 {
   auto ** mat = new int *[dim];
@@ -120,7 +120,7 @@ UpperToLowerOrder(int dim)
 
 // compute the rank of the symmetric matrix from
 // the count of the triangular matrix elements
-int
+static int
 SymMatDim(int count)
 {
   int dim = 0;

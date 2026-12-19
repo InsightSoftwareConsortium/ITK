@@ -1437,7 +1437,7 @@ MINCImageIO::WriteImageInformation()
 }
 
 template <typename T>
-void
+static void
 get_buffer_min_max(const void * _buffer, size_t len, double & buf_min, double & buf_max)
 {
   const auto * buf = static_cast<const T *>(_buffer);
