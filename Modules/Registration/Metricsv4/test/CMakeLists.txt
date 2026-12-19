@@ -426,8 +426,10 @@ itk_add_test(
 
 set(
   ITKMetricsv4GTests
+  itkImageToImageMetricv4CompositeTransformGTest.cxx
   itkImageToImageMetricv4FixedSampleCacheGTest.cxx
   itkImageToImageMetricv4WorkUnitsGTest.cxx
   itkMattesMutualInformationImageToImageMetricv4GTest.cxx
+  itkPointSetToPointSetMetricv4CompositeTransformGTest.cxx
 )
 creategoogletestdriver(ITKMetricsv4 "${ITKMetricsv4-Test_LIBRARIES}" "${ITKMetricsv4GTests}")
