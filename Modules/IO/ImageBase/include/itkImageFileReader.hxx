@@ -175,6 +175,7 @@ ImageFileReader<TOutputImage, ConvertPixelTraits>::GenerateOutputInformation()
 
   const unsigned int numberOfDimensionsIO = m_ImageIO->GetNumberOfDimensions();
 
+  directionIO.reserve(numberOfDimensionsIO);
   for (unsigned int k = 0; k < numberOfDimensionsIO; ++k)
   {
     directionIO.push_back(m_ImageIO->GetDirection(k));

@@ -315,9 +315,10 @@ KdTreeBasedKmeansEstimator<TKdTree>::StartOptimization()
 
   this->CopyParameters(m_Parameters, currentPosition);
   m_CurrentIteration = 0;
+  const auto       numberOfClusters = static_cast<unsigned int>(m_Parameters.size() / m_MeasurementVectorSize);
   std::vector<int> validIndexes;
-
-  for (unsigned int i = 0; i < static_cast<unsigned int>(m_Parameters.size() / m_MeasurementVectorSize); ++i)
+  validIndexes.reserve(numberOfClusters);
+  for (unsigned int i = 0; i < numberOfClusters; ++i)
   {
     validIndexes.push_back(i);
   }
