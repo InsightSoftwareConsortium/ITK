@@ -60,13 +60,11 @@ AnchorErodeDilateImageFilter<TImage, TKernel, TFunction1>::DynamicThreadedGenera
   IReg.Crop(this->GetInput()->GetRequestedRegion());
 
   // allocate an internal buffer
-  auto internalbuffer = InputImageType::New();
+  const auto internalbuffer = InputImageType::New();
   internalbuffer->SetRegions(IReg);
   internalbuffer->Allocate();
-  const InputImagePointer output = internalbuffer;
 
   // get the region size
-  const InputImageRegionType OReg = outputRegionForThread;
   // maximum buffer length is sum of dimensions
   unsigned int bufflength = 0;
   for (unsigned int i = 0; i < TImage::ImageDimension; ++i)
@@ -104,13 +102,13 @@ AnchorErodeDilateImageFilter<TImage, TKernel, TFunction1>::DynamicThreadedGenera
     AnchorLine.SetSize(SELength);
 
     DoAnchorFace<TImage, BresType, AnchorLineType, KernelLType>(
-      input, output, m_Boundary, ThisLine, AnchorLine, TheseOffsets, inbuffer, buffer, IReg, BigFace);
+      input, internalbuffer, m_Boundary, ThisLine, AnchorLine, TheseOffsets, inbuffer, buffer, IReg, BigFace);
     // after the first pass the input will be taken from the output
     input = internalbuffer;
   }
 
   // copy internal buffer to output
-  ImageAlgorithm::Copy(internalbuffer.GetPointer(), this->GetOutput(), OReg, OReg);
+  ImageAlgorithm::Copy(internalbuffer.GetPointer(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
 }
 
 template <typename TImage, typename TKernel, typename TFunction1>

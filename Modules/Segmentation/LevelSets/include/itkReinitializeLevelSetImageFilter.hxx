@@ -261,8 +261,8 @@ ReinitializeLevelSetImageFilter<TLevelSet>::GenerateDataNarrowBand()
   typename NodeContainer::ConstIterator pointsEnd = procPoints->End();
   for (typename NodeContainer::ConstIterator pointsIt = procPoints->Begin(); pointsIt != pointsEnd; ++pointsIt)
   {
-    NodeType  node = pointsIt.Value();
-    PixelType inPixel = inputPtr->GetPixel(node.GetIndex());
+    const NodeType & node = pointsIt.Value();
+    PixelType        inPixel = inputPtr->GetPixel(node.GetIndex());
 
     auto value = static_cast<double>(inPixel);
     if (value - m_LevelSetValue > 0)

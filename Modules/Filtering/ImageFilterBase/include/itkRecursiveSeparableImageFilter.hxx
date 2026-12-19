@@ -238,20 +238,17 @@ RecursiveSeparableImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerat
   using OutputPixelType = typename TOutputImage::PixelType;
 
 
-  using RegionType = ImageRegion<TInputImage::ImageDimension>;
-
   const typename TInputImage::ConstPointer inputImage(this->GetInputImage());
   const typename TOutputImage::Pointer     outputImage(this->GetOutput());
 
-  const RegionType region = outputRegionForThread;
 
-  ImageLinearConstIteratorWithIndex inputIterator(inputImage, region);
-  ImageLinearIteratorWithIndex      outputIterator(outputImage, region);
+  ImageLinearConstIteratorWithIndex inputIterator(inputImage, outputRegionForThread);
+  ImageLinearIteratorWithIndex      outputIterator(outputImage, outputRegionForThread);
 
   inputIterator.SetDirection(this->m_Direction);
   outputIterator.SetDirection(this->m_Direction);
 
-  const SizeValueType ln = region.GetSize(this->m_Direction);
+  const SizeValueType ln = outputRegionForThread.GetSize(this->m_Direction);
 
   const auto inps = make_unique_for_overwrite<RealType[]>(ln);
   const auto outs = make_unique_for_overwrite<RealType[]>(ln);

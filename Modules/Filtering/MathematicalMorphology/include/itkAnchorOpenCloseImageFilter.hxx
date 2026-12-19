@@ -69,13 +69,11 @@ AnchorOpenCloseImageFilter<TImage, TKernel, TCompare1, TCompare2>::DynamicThread
   IReg.Crop(this->GetInput()->GetRequestedRegion());
 
   // allocate an internal buffer
-  auto internalbuffer = InputImageType::New();
+  const auto internalbuffer = InputImageType::New();
   internalbuffer->SetRegions(IReg);
   internalbuffer->Allocate();
-  const InputImagePointer output = internalbuffer;
 
   // get the region size
-  const InputImageRegionType OReg = outputRegionForThread;
   // maximum buffer length is sum of dimensions
   unsigned int bufflength = 0;
   for (unsigned int i = 0; i < TImage::ImageDimension; ++i)
@@ -108,7 +106,7 @@ AnchorOpenCloseImageFilter<TImage, TKernel, TCompare1, TCompare2>::DynamicThread
 
     const InputImageRegionType BigFace = MakeEnlargedFace<InputImageType, KernelLType>(input, IReg, ThisLine);
     DoAnchorFace<TImage, BresType, AnchorLineErodeType, KernelLType>(
-      input, output, m_Boundary1, ThisLine, AnchorLineErode, TheseOffsets, inbuffer, buffer, IReg, BigFace);
+      input, internalbuffer, m_Boundary1, ThisLine, AnchorLineErode, TheseOffsets, inbuffer, buffer, IReg, BigFace);
 
     // after the first pass the input will be taken from the output
     input = internalbuffer;
@@ -130,7 +128,7 @@ AnchorOpenCloseImageFilter<TImage, TKernel, TCompare1, TCompare2>::DynamicThread
 
     // Now figure out which faces of the image we should be starting
     // from with this line
-    DoFaceOpen(input, output, m_Boundary1, ThisLine, AnchorLineOpen, TheseOffsets, buffer, IReg, BigFace);
+    DoFaceOpen(input, internalbuffer, m_Boundary1, ThisLine, AnchorLineOpen, TheseOffsets, buffer, IReg, BigFace);
     // equivalent to two passes
   }
 
@@ -150,11 +148,11 @@ AnchorOpenCloseImageFilter<TImage, TKernel, TCompare1, TCompare2>::DynamicThread
 
     const InputImageRegionType BigFace = MakeEnlargedFace<InputImageType, KernelLType>(input, IReg, ThisLine);
     DoAnchorFace<TImage, BresType, AnchorLineDilateType, KernelLType>(
-      input, output, m_Boundary2, ThisLine, AnchorLineDilate, TheseOffsets, inbuffer, buffer, IReg, BigFace);
+      input, internalbuffer, m_Boundary2, ThisLine, AnchorLineDilate, TheseOffsets, inbuffer, buffer, IReg, BigFace);
   }
 
   // copy internal buffer to output
-  ImageAlgorithm::Copy(internalbuffer.GetPointer(), this->GetOutput(), OReg, OReg);
+  ImageAlgorithm::Copy(internalbuffer.GetPointer(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
 }
 
 template <typename TImage, typename TKernel, typename TCompare1, typename TCompare2>

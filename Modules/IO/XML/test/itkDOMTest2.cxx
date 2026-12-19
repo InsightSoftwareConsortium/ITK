@@ -71,9 +71,8 @@ itkDOMTest2(int argc, char * argv[])
     writer->Update();
 
     // write a DOM object to an XML stream
-    const itk::DOMNode::Pointer dom1 = dom;
-    std::ostringstream          oss;
-    oss << *dom1;
+    std::ostringstream oss;
+    oss << *dom;
     const std::string s = oss.str();
     std::cout << "Write DOM object to an output string stream: " << std::endl;
     std::cout << s << std::endl;

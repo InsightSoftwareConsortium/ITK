@@ -392,13 +392,11 @@ HDF5TransformIOTemplate<TParametersValueType>::WriteOneTransform(const int      
   {
     //
     // write out Fixed Parameters
-    const FixedParametersType FixedtmpArray = curTransform->GetFixedParameters();
-    const std::string         fixedParamsName(transformName + transformFixedName);
-    this->WriteFixedParameters(fixedParamsName, FixedtmpArray);
+    const std::string fixedParamsName(transformName + transformFixedName);
+    this->WriteFixedParameters(fixedParamsName, curTransform->GetFixedParameters());
     // parameters
-    const ParametersType tmpArray = curTransform->GetParameters();
-    const std::string    paramsName(transformName + transformParamsName);
-    this->WriteParameters(paramsName, tmpArray);
+    const std::string paramsName(transformName + transformParamsName);
+    this->WriteParameters(paramsName, curTransform->GetParameters());
   }
 }
 

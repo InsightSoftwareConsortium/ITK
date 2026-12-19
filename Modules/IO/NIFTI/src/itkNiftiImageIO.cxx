@@ -303,9 +303,9 @@ NiftiImageIO::Read(void * buffer)
   // The niftilib setting is global, so apply this instance's choice per read.
   nifti_set_fix_floats(m_ZeroNonFinitePixels ? niftiOverwriteNonFinitePixels : niftiPreserveNonFinitePixels);
 
-  const ImageIORegion      regionToRead = this->GetIORegion();
-  ImageIORegion::SizeType  size = regionToRead.GetSize();
-  ImageIORegion::IndexType start = regionToRead.GetIndex();
+  const ImageIORegion &            regionToRead = this->GetIORegion();
+  const ImageIORegion::SizeType &  size = regionToRead.GetSize();
+  const ImageIORegion::IndexType & start = regionToRead.GetIndex();
 
   size_t numElts = 1;
   int    _origin[7];

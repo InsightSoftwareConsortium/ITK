@@ -169,9 +169,8 @@ SignedMaurerDistanceMapImageFilter<TInputImage, TOutputImage>::ThreadedGenerateD
 {
   OutputImageType * outputImage = this->GetOutput();
 
-  const InputRegionType region = outputRegionForThread;
-  InputSizeType         size = region.GetSize();
-  InputIndexType        startIndex = outputRegionForThread.GetIndex();
+  InputSizeType  size = outputRegionForThread.GetSize();
+  InputIndexType startIndex = outputRegionForThread.GetIndex();
 
   OutputImageType * outputPtr = this->GetOutput();
 
@@ -247,11 +246,8 @@ SignedMaurerDistanceMapImageFilter<TInputImage, TOutputImage>::ThreadedGenerateD
 
   if (m_CurrentDimension == ImageDimension - 1 && !this->m_SquaredDistance)
   {
-
-    const typename OutputImageType::RegionType outputRegion = outputRegionForThread;
-
-    ImageRegionIterator      Ot(outputPtr, outputRegion);
-    ImageRegionConstIterator It(m_InputCache, outputRegion);
+    ImageRegionIterator      Ot(outputPtr, outputRegionForThread);
+    ImageRegionConstIterator It(m_InputCache, outputRegionForThread);
 
     ProgressReporter progress2(this,
                                threadId,

@@ -64,13 +64,11 @@ VanHerkGilWermanErodeDilateImageFilter<TImage, TKernel, TFunction1>::DynamicThre
   IReg.Crop(this->GetInput()->GetRequestedRegion());
 
   // allocate an internal buffer
-  auto internalbuffer = InputImageType::New();
+  const auto internalbuffer = InputImageType::New();
   internalbuffer->SetRegions(IReg);
   internalbuffer->Allocate();
-  const InputImagePointer output = internalbuffer;
 
   // get the region size
-  const InputImageRegionType OReg = outputRegionForThread;
   // maximum buffer length is sum of dimensions
   unsigned int bufflength = 0;
   for (unsigned int i = 0; i < TImage::ImageDimension; ++i)
@@ -104,7 +102,7 @@ VanHerkGilWermanErodeDilateImageFilter<TImage, TKernel, TFunction1>::DynamicThre
     const InputImageRegionType BigFace = MakeEnlargedFace<InputImageType, KernelLType>(input, IReg, ThisLine);
 
     DoFace<TImage, BresType, TFunction1, KernelLType>(
-      input, output, m_Boundary, ThisLine, TheseOffsets, SELength, buffer, forward, reverse, IReg, BigFace);
+      input, internalbuffer, m_Boundary, ThisLine, TheseOffsets, SELength, buffer, forward, reverse, IReg, BigFace);
 
     // after the first pass the input will be taken from the output
     input = internalbuffer;
@@ -112,7 +110,7 @@ VanHerkGilWermanErodeDilateImageFilter<TImage, TKernel, TFunction1>::DynamicThre
   }
 
   // copy internal buffer to output
-  ImageAlgorithm::Copy(input.GetPointer(), this->GetOutput(), OReg, OReg);
+  ImageAlgorithm::Copy(input.GetPointer(), this->GetOutput(), outputRegionForThread, outputRegionForThread);
 }
 
 template <typename TImage, typename TKernel, typename TFunction1>
