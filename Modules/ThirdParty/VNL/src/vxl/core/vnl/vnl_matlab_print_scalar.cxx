@@ -158,7 +158,9 @@ vnl_matlab_print_scalar(std::complex<double> v, char * buf, size_t buf_len, vnl_
     std::snprintf(buf, buf_len, fmt.data(), r);
   }
 
-  buf += std::strlen(buf);
+  const size_t used = std::strlen(buf);
+  buf += used;
+  buf_len -= used;
 
   // Imaginary part.  Width is reduced as sign is taken care of separately
   if (i == 0)
@@ -260,7 +262,9 @@ vnl_matlab_print_scalar(std::complex<float> v, char * buf, size_t buf_len, vnl_m
     std::snprintf(buf, buf_len, fmt.data(), r);
   }
 
-  buf += std::strlen(buf);
+  const size_t used = std::strlen(buf);
+  buf += used;
+  buf_len -= used;
 
   // Imaginary part.  Width is reduced as sign is taken care of separately
   if (i == 0)

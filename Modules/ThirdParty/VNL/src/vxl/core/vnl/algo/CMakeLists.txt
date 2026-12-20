@@ -85,6 +85,13 @@ if(ITK_FUTURE_LEGACY_REMOVE)
   list(FILTER vnl_algo_sources EXCLUDE REGEX "vnl_svd.*\\+")
 endif()
 
+# Deprecated complex vnl_qr (and complex vnl_determinant, which uses it) pass
+# std::complex storage to the f2c BLAS, which LTO miscompiles.
+if(ITK_LEGACY_REMOVE OR CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+  list(FILTER vnl_algo_sources EXCLUDE REGEX "vnl_(qr|determinant)\\+vcl_complex\\+")
+  set(VNL_ALGO_NO_COMPLEX_QR ON)
+endif()
+
 # If VXL_INSTALL_INCLUDE_DIR is the default value
 if("${VXL_INSTALL_INCLUDE_DIR}" STREQUAL "include/vxl")
   set(_algo_install_dir ${VXL_INSTALL_INCLUDE_DIR}/core/vnl/algo)
@@ -95,6 +102,9 @@ vxl_add_library(LIBRARY_NAME itkvnl_algo
   LIBRARY_SOURCES ${vnl_algo_sources}
   HEADER_INSTALL_DIR vnl/algo)
 target_link_libraries( itkvnl_algo PUBLIC itkv3p_netlib itkvnl ITK::ITKEigen3Module )
+if(VNL_ALGO_NO_COMPLEX_QR)
+  target_compile_definitions(itkvnl_algo PUBLIC VNL_ALGO_NO_COMPLEX_QR)
+endif()
 
 set(CURR_LIB_NAME vnl_algo)
 set_vxl_library_properties(

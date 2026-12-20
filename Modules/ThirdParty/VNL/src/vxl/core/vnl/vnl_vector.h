@@ -663,6 +663,13 @@ public:
   static vnl_vector<T>
   read(std::istream & s);
 
+  //: True if this vector frees its data block; false if it views external memory.
+  bool
+  manages_own_memory() const
+  {
+    return m_LetArrayManageMemory;
+  }
+
   //: Support external memory
   void
   set_data(T * datain, size_t sz, bool LetArrayManageMemory)
