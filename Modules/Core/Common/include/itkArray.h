@@ -186,7 +186,7 @@ public:
 
   /** This destructor is not virtual for performance reasons. However, this
    * means that subclasses cannot allocate memory. */
-  ~Array() override;
+  ~Array() override = default;
 
 #if !defined(ITK_LEGACY_REMOVE)
   void
@@ -199,14 +199,8 @@ public:
   void
   Swap(Array & other) noexcept
   {
-    using std::swap;
     this->VnlVectorType::swap(other);
-    swap(this->m_LetArrayManageMemory, other.m_LetArrayManageMemory);
   }
-
-private:
-  /** Indicates whether this array manages the memory of its data. */
-  bool m_LetArrayManageMemory{ true };
 };
 
 // Deduction guide to avoid compiler warnings (-wctad-maybe-unsupported) when using class template argument deduction.

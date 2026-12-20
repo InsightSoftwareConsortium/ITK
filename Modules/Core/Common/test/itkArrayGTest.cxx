@@ -272,3 +272,46 @@ TEST(Array, HeapBufferOwnedByArrayIsFreed)
   __lsan_do_recoverable_leak_check();
 #endif
 }
+
+
+// vnl_vector::set_data is public, so ownership given through it must be honored like SetData's.
+TEST(Array, HeapBufferGivenThroughInheritedSetDataIsFreed)
+{
+  constexpr unsigned int n{ 11 };
+  float                  buffer[n]{};
+  {
+    itk::Array<float> array(buffer, n, /*LetArrayManageMemory=*/false);
+    auto *            heap = new float[n]{};
+    array.set_data(heap, n, /*LetArrayManageMemory=*/true);
+    EXPECT_EQ(array.data_block(), heap);
+    EXPECT_TRUE(array.manages_own_memory());
+  }
+#if ITK_ARRAY_GTEST_HAS_ASAN
+  __lsan_do_recoverable_leak_check();
+#endif
+}
+
+
+// A view made with the inherited set_data must resize like one made with SetData.
+TEST(Array, ResizeOfViewMadeByInheritedSetDataOwnsNewBuffer)
+{
+  constexpr unsigned int n{ 4 };
+  float                  storage[n]{};
+  {
+    itk::Array<float> view(2, 0.0f);
+    view.set_data(storage, n, /*LetArrayManageMemory=*/false);
+    EXPECT_FALSE(view.manages_own_memory());
+
+    const itk::Array<float> source(n + 2, 6.0f);
+    view = source;
+
+    EXPECT_TRUE(view.manages_own_memory());
+    EXPECT_NE(view.data_block(), storage);
+    EXPECT_EQ(view.GetSize(), n + 2);
+    EXPECT_EQ(view[n + 1], 6.0f);
+    EXPECT_EQ(storage[0], 0.0f);
+  }
+#if ITK_ARRAY_GTEST_HAS_ASAN
+  __lsan_do_recoverable_leak_check();
+#endif
+}

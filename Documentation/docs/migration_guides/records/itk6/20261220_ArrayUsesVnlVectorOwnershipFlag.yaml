@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: itk::Array uses vnl_vector's memory-management flag
+
+summary: |
+  `itk::Array` no longer keeps its own record of whether it frees its
+  buffer; it uses the one in `vnl_vector`. A buffer handed to a non-owning
+  Array through the inherited `set_data(ptr, n, true)` is now freed by the
+  Array, where it used to leak. Resizing an Array that views memory through
+  the inherited `set_data(ptr, n, false)` no longer asserts in Debug builds
+  or leaks.
+
+details: |
+  `vnl_vector::manages_own_memory()` reports the setting. `SetData`,
+  `SetDataSameSize`, and the constructor that takes a buffer behave as
+  before. `sizeof(itk::Array<T>)` may be smaller, so code compiled against
+  an older ITK must be rebuilt.
+
+actions:
+  - Remove any `delete[]` of a buffer that was passed to `set_data(ptr, n, true)` on an `itk::Array`.
+
+categories:
+  - ResultsChange
+
+environment:
+  - cxx
+
+impact: low
+
+pr: 7414
