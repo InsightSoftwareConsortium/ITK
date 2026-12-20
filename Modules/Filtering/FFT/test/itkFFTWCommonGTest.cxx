@@ -45,6 +45,10 @@ TEST(FFTWCommon, LimitThreadsByProblemSize)
   const int large[] = { 2048, 2048, 2048 };
   EXPECT_EQ(LimitThreadsByProblemSize(3, large, 24), 24);
 
+  // 65536^4 = 2^64 elements overflow even a 64-bit count, unless counting stops at the thread limit.
+  const int huge[] = { 65536, 65536, 65536, 65536 };
+  EXPECT_EQ(LimitThreadsByProblemSize(4, huge, 24), 24);
+
   const int tiny[] = { 8, 8 };
   EXPECT_EQ(LimitThreadsByProblemSize(2, tiny, 0), 1);
 }

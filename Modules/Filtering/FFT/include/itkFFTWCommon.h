@@ -18,8 +18,6 @@
 #ifndef itkFFTWCommon_h
 #define itkFFTWCommon_h
 
-#include "itkIntTypes.h"
-
 #if defined(ITK_USE_FFTWF) || defined(ITK_USE_FFTWD)
 #  if defined(ITK_USE_CUFFTW)
 #    include "cufftw.h"
@@ -36,6 +34,7 @@
 #endif
 
 #include <algorithm>
+#include <cstdint>
 #include <mutex>
 
 namespace itk
@@ -43,17 +42,19 @@ namespace itk
 namespace fftw
 {
 // FFTW threads only speed up large transforms, so use at most one thread per 2^18 elements.
+// Count in 64 bits, and stop once there are enough elements for all threads, so that the
+// product cannot overflow, also where `unsigned long` (SizeValueType) is 32-bit.
 inline int
 LimitThreadsByProblemSize(int rank, const int * n, int threads)
 {
-  constexpr SizeValueType minimumElementsPerThread = 262144;
-  SizeValueType           numberOfElements = 1;
-  for (int i = 0; i < rank; ++i)
+  constexpr std::uint64_t minimumElementsPerThread = 262144;
+  const auto              maximumThreads = static_cast<std::uint64_t>(std::max(threads, 1));
+  std::uint64_t           numberOfElements = 1;
+  for (int i = 0; i < rank && numberOfElements / minimumElementsPerThread < maximumThreads; ++i)
   {
-    numberOfElements *= static_cast<SizeValueType>(n[i]);
+    numberOfElements *= static_cast<std::uint64_t>(n[i]);
   }
-  return static_cast<int>(std::clamp<SizeValueType>(
-    numberOfElements / minimumElementsPerThread, 1, static_cast<SizeValueType>(std::max(threads, 1))));
+  return static_cast<int>(std::clamp<std::uint64_t>(numberOfElements / minimumElementsPerThread, 1, maximumThreads));
 }
 
 /**
