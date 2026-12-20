@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: itk::Array has a move constructor and move assignment
+
+summary: |
+  Move-constructing an `itk::Array` now transfers its buffer and leaves the
+  source empty; it used to copy. When the source views external memory, the
+  new Array is a view of that memory too, where the old copy owned its
+  data. Move assignment transfers the buffer when both Arrays manage their
+  own memory, and otherwise copies as before.
+
+details: |
+  The move constructor is `noexcept`, so `std::vector<itk::Array<T>>` moves
+  its elements when it grows. An `itk::OptimizerParameters` constructed or
+  assigned from another still copies, because that class declares its own
+  copy operations; moving one into a plain `itk::Array` transfers its
+  buffer. Two kinds of code are affected: code that reads an Array after
+  moving from it, and code that move-constructs from a non-owning Array and
+  then outlives the external buffer. Neither is common, which is why the
+  impact is low.
+
+actions:
+  - Do not read an `itk::Array` after moving from it; copy it if both are needed.
+  - Where a moved `itk::Array` may view external memory that will not outlive it, copy the Array instead of moving it.
+
+categories:
+  - Performance
+  - ResultsChange
+
+environment:
+  - cxx
+
+impact: low
+
+pr: 7414
+
+examples:
+  - language: cpp
+    before: |
+      itk::Array<double> view(buffer, n, false);
+      itk::Array<double> result = std::move(view); // owned a copy of buffer
+    after: |
+      itk::Array<double> view(buffer, n, false);
+      itk::Array<double> result = std::move(view); // still views buffer
+      itk::Array<double> copy = result;            // owns a copy of buffer

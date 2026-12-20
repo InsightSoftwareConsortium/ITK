@@ -31,6 +31,12 @@ Array<TValue>::Array(const Self & rhs)
 {}
 
 template <typename TValue>
+Array<TValue>::Array(Self && rhs) noexcept
+{
+  this->Swap(rhs);
+}
+
+template <typename TValue>
 Array<TValue>::Array(const VnlVectorType & rhs)
   : vnl_vector<TValue>(rhs)
 // The vnl vector copy constructor creates new memory
@@ -122,6 +128,25 @@ Array<TValue>::operator=(const Self & rhs) -> Self &
 
     // Call the superclass implementation
     this->VnlVectorType::operator=(rhs);
+  }
+  return *this;
+}
+
+template <typename TValue>
+auto
+Array<TValue>::operator=(Self && rhs) -> Self &
+{
+  if (this != &rhs)
+  {
+    if (this->manages_own_memory() && rhs.manages_own_memory())
+    {
+      this->VnlVectorType::operator=(static_cast<VnlVectorType &&>(rhs));
+    }
+    else
+    {
+      // A view target is written through, and a view source is never adopted.
+      this->operator=(static_cast<const Self &>(rhs));
+    }
   }
   return *this;
 }
