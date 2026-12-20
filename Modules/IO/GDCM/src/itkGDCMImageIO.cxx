@@ -82,15 +82,8 @@ GDCMImageIO::GDCMImageIO()
   // allowing to designate a subspace of the id space for ITK generated DICOM
   , m_InternalComponentType(IOComponentEnum::UNKNOWNCOMPONENTTYPE)
 {
-  static std::once_flag imageHelperPolicyOnce;
-  std::call_once(imageHelperPolicyOnce, [] {
-    gdcm::ImageHelper::SetForceRescaleInterceptSlope(true);
-#if (!defined(ITK_USE_SYSTEM_GDCM) ||                                                    \
-     ((GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION == 0 && GDCM_BUILD_VERSION > 23) || \
-      (GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION > 0) || GDCM_MAJOR_VERSION > 3))
-    gdcm::ImageHelper::SetSecondaryCaptureImagePlaneModule(true);
-#endif
-  });
+  static std::once_flag globalConfigurationOnce;
+  std::call_once(globalConfigurationOnce, &GDCMImageIO::ApplyGlobalConfiguration);
 
   this->SetNumberOfDimensions(3);              // needed for getting the 3 coordinates of
                                                // the origin, even if it is a 2D slice.
@@ -270,6 +263,7 @@ GDCMImageIO::Read(void * pointer)
   this->OpenFileForReading(inputFileStream, m_FileName);
   inputFileStream.close();
 
+  // A failure here means other code changed GDCM's globals; see ApplyGlobalConfiguration().
   itkAssertInDebugAndIgnoreInReleaseMacro(gdcm::ImageHelper::GetForceRescaleInterceptSlope());
 // Only available in newer versions
 #if (!defined(ITK_USE_SYSTEM_GDCM) ||                                                    \
@@ -1448,6 +1442,19 @@ GDCMImageIO::GetValueFromTag(const std::string & tag, std::string & value)
   std::transform(tag_lower.begin(), tag_lower.end(), tag_lower.begin(), static_cast<int (*)(int)>(::tolower));
 
   return ExposeMetaData<std::string>(dict, tag_lower, value);
+}
+
+void
+GDCMImageIO::ApplyGlobalConfiguration()
+{
+  gdcm::ImageHelper::SetForceRescaleInterceptSlope(true);
+// Only available in newer versions
+#if (!defined(ITK_USE_SYSTEM_GDCM) ||                                                    \
+     ((GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION == 0 && GDCM_BUILD_VERSION > 23) || \
+      (GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION > 0) || GDCM_MAJOR_VERSION > 3))
+  // Secondary capture image orientation patient and image position patient support
+  gdcm::ImageHelper::SetSecondaryCaptureImagePlaneModule(true);
+#endif
 }
 
 bool

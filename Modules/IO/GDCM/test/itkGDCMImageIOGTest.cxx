@@ -28,6 +28,7 @@
 #include "gdcmReader.h"
 #include "gdcmWriter.h"
 #include "gdcmAttribute.h"
+#include "gdcmImageHelper.h"
 #include "gdcmDataSet.h"
 #include "gdcmDataElement.h"
 #include "gdcmMediaStorage.h"
@@ -721,4 +722,26 @@ TEST_F(ITKGDCMImageIO, ReadDecodesMultiFrameSingleBitAsOneContiguousBitstream)
       }
     }
   }
+}
+
+TEST_F(ITKGDCMImageIO, ApplyGlobalConfigurationRestoresImageHelperPolicies)
+{
+  // Construct first so the one-time configuration has run before the globals are cleared.
+  const auto gdcmIO = itk::GDCMImageIO::New();
+
+  gdcm::ImageHelper::SetForceRescaleInterceptSlope(false);
+#if (!defined(ITK_USE_SYSTEM_GDCM) ||                                                    \
+     ((GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION == 0 && GDCM_BUILD_VERSION > 23) || \
+      (GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION > 0) || GDCM_MAJOR_VERSION > 3))
+  gdcm::ImageHelper::SetSecondaryCaptureImagePlaneModule(false);
+#endif
+
+  itk::GDCMImageIO::ApplyGlobalConfiguration();
+
+  EXPECT_TRUE(gdcm::ImageHelper::GetForceRescaleInterceptSlope());
+#if (!defined(ITK_USE_SYSTEM_GDCM) ||                                                    \
+     ((GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION == 0 && GDCM_BUILD_VERSION > 23) || \
+      (GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION > 0) || GDCM_MAJOR_VERSION > 3))
+  EXPECT_TRUE(gdcm::ImageHelper::GetSecondaryCaptureImagePlaneModule());
+#endif
 }

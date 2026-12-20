@@ -233,6 +233,17 @@ public:
   static bool
   GetLabelFromTag(const std::string & tag, std::string & labelId);
 
+  /** Set the process-wide GDCM policies this class relies on.
+   *
+   * GDCM stores these policies in unsynchronized global variables. The first
+   * GDCMImageIO constructed in the process calls this method, in a thread-safe
+   * way. Call it again if other code in the process changes those GDCM
+   * globals. Explicit calls are not synchronized: do not call this method
+   * while another thread is constructing a GDCMImageIO, is reading, writing,
+   * or probing a file with one, or is calling this method. */
+  static void
+  ApplyGlobalConfiguration();
+
 
   using CompressionEnum = GDCMImageIOEnums::Compression;
 #if !defined(ITK_LEGACY_REMOVE)
