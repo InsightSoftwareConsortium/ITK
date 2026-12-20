@@ -8,7 +8,7 @@ interesting to look at the @ref ITKAnisotropicSmoothing group of filters."
 itk_module(
   ITKSmoothing
   ENABLE_SHARED
-  COMPILE_DEPENDS
+  DEPENDS
     ITKConvolution
     ITKFFT
     ITKImageFunction
