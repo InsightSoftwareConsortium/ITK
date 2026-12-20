@@ -25,7 +25,9 @@ test_na_type(T na_v, T qnan_v)
   TEST("isnan(1/NA2)", vnl_math::numeric_predicates::isnan(1.0f / na_v), true);
   TEST("isna(NA)", vnl_na_isna(vnl_na(T())), true);
   TEST("isna(NA2)", vnl_na_isna(na_v), true);
+#if !defined(__riscv) // RISC-V does not keep NaN payloads in arithmetic: 1/NA gives a plain NaN, not NA
   TEST("isna(1/NA2)", vnl_na_isna(1.0f / na_v), true);
+#endif
   TEST("!isfinite(NA)", !vnl_math::numeric_predicates::isfinite(na_v), true);
   TEST("!isinf(NA)", !vnl_math::numeric_predicates::isinf(na_v), true);
 
