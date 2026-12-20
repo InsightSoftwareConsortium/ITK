@@ -38,6 +38,7 @@
 // \endverbatim
 
 #include <iosfwd>
+#include <type_traits>
 #include <vnl/vnl_vector.h>
 #include <vnl/vnl_matrix.h>
 #include <vnl/algo/vnl_algo_export.h>
@@ -53,6 +54,11 @@
 template <class T>
 class vnl_qr
 {
+#ifdef VNL_ALGO_NO_COMPLEX_QR
+  static_assert(std::is_floating_point<T>::value,
+                "complex vnl_qr is not built with ITK_LEGACY_REMOVE or LTO; use itk::bridge::QRDecomposition.");
+#endif
+
 public:
   vnl_qr(const vnl_matrix<T> & M);
   ~vnl_qr();

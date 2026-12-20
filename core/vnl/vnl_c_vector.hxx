@@ -16,6 +16,7 @@
 #include "vnl_c_vector.h"
 #include <cassert>
 #include "vnl_math.h"
+#include "vnl_complex.h"
 #include "vnl_complex_traits.h"
 #include "vnl_numeric_traits.h"
 

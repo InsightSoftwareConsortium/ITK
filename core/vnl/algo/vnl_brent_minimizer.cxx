@@ -11,7 +11,7 @@
 
 // static const double GOLDEN_RATIO = 1.618033988749894848; // = 0.5*(std::sqrt(5)-1);
 static constexpr double COMPL_GOLD = 0.381966011250105152; // = 0.5*(3-std::sqrt(5));
-static constexpr double EPS = 1e-8;
+static constexpr double BRENT_EPS = 1e-8;
 
 // Wrapper to make it easy to evaluate the cost function
 class vnl_brent_minimizer_func
@@ -85,9 +85,9 @@ vnl_brent_minimizer::minimize_given_bounds_and_one_f(double ax, double bx, doubl
   double fw = fx;
   double fv = fw;
 
-  double m = 0.5 * (ax + cx);             // Midpoint of (a,c)
-  double tol = EPS * std::fabs(x) + xtol; // Tolerance to use
-  double tol2 = 2 * tol;                  // Twice the tolerance
+  double m = 0.5 * (ax + cx);                   // Midpoint of (a,c)
+  double tol = BRENT_EPS * std::fabs(x) + xtol; // Tolerance to use
+  double tol2 = 2 * tol;                        // Twice the tolerance
 
   double d = 0.0; // Record of last p/q
   double e = 0.0; // Value of p/q in 2nd-to-last cycle of parabolic interp.
@@ -180,9 +180,9 @@ vnl_brent_minimizer::minimize_given_bounds_and_one_f(double ax, double bx, doubl
     }
 
     // Recompute mid-point and suitable tolerances
-    m = 0.5 * (ax + cx);             // Midpoint of (a,c)
-    tol = EPS * std::fabs(x) + xtol; // Tolerance to use
-    tol2 = 2 * tol;                  // Twice the tolerance
+    m = 0.5 * (ax + cx);                   // Midpoint of (a,c)
+    tol = BRENT_EPS * std::fabs(x) + xtol; // Tolerance to use
+    tol2 = 2 * tol;                        // Twice the tolerance
   }
 
   f_at_last_minimum_ = fx;
@@ -234,9 +234,9 @@ vnl_brent_minimizer::minimize_given_bounds_and_all_f(double ax, double bx, doubl
   double u = NAN;
   // Most recently evaluated point and its value
 
-  double m = 0.5 * (ax + cx);             // Midpoint of (a,c)
-  double tol = EPS * std::fabs(x) + xtol; // Tolerance to use
-  double tol2 = 2 * tol;                  // Twice the tolerance
+  double m = 0.5 * (ax + cx);                   // Midpoint of (a,c)
+  double tol = BRENT_EPS * std::fabs(x) + xtol; // Tolerance to use
+  double tol2 = 2 * tol;                        // Twice the tolerance
 
   double d = std::min(bx - ax, cx - bx); // Record of last p/q
   double e = std::max(bx - ax, cx - bx); // Value of p/q in 2nd-to-last cycle of parabolic interp.
@@ -329,9 +329,9 @@ vnl_brent_minimizer::minimize_given_bounds_and_all_f(double ax, double bx, doubl
     }
 
     // Recompute mid-point and suitable tolerances
-    m = 0.5 * (ax + cx);             // Midpoint of (a,c)
-    tol = EPS * std::fabs(x) + xtol; // Tolerance to use
-    tol2 = 2 * tol;                  // Twice the tolerance
+    m = 0.5 * (ax + cx);                   // Midpoint of (a,c)
+    tol = BRENT_EPS * std::fabs(x) + xtol; // Tolerance to use
+    tol2 = 2 * tol;                        // Twice the tolerance
   }
 
   f_at_last_minimum_ = fx;

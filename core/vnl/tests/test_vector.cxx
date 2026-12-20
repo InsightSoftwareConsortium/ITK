@@ -4,6 +4,7 @@
 #include <limits>
 #include "vnl/vnl_math.h"
 #include "vnl/vnl_vector.h"
+#include "vnl/vnl_c_vector.h"
 #include "vnl/vnl_float_3.h"
 #include "vnl/vnl_float_4.h"
 #include "vnl/vnl_matrix_fixed.h"
@@ -828,8 +829,27 @@ vnl_vector_test_leak() // use top4.1 to watch for memory.
 #endif
 
 static void
+vnl_vector_test_manages_own_memory()
+{
+  const vnl_vector<int> empty;
+  TEST("default-constructed vector manages_own_memory()", empty.manages_own_memory(), true);
+
+  vnl_vector<int> v(3, 1);
+  TEST("sized vector manages_own_memory()", v.manages_own_memory(), true);
+
+  int external[4] = { 1, 2, 3, 4 };
+  v.set_data(external, 4, false);
+  TEST("manages_own_memory() after set_data(..., false)", v.manages_own_memory(), false);
+
+  v.set_data(vnl_c_vector<int>::allocate_T(2), 2, true);
+  TEST("manages_own_memory() after set_data(..., true)", v.manages_own_memory(), true);
+  TEST("external buffer is left untouched", external[3], 4);
+}
+
+static void
 test_vector()
 {
+  vnl_vector_test_manages_own_memory();
   vnl_vector_test_int();
   test_common_interface<vnl_vector<int>>();
   vnl_vector_test_float();

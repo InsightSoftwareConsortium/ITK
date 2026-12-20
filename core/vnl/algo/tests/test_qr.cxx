@@ -127,10 +127,13 @@ new_test(T *)
 #define inst(T) template void new_test(T *);
 inst(float);
 inst(double);
+#ifndef VNL_ALGO_NO_COMPLEX_QR
 inst(std::complex<float>);
 inst(std::complex<double>);
+#endif
 #undef inst
 
+#ifndef VNL_ALGO_NO_COMPLEX_QR
 void
 complex_test()
 {
@@ -176,14 +179,17 @@ complex_test()
   vnl_matlab_print(std::cout, x, "solve");
   TEST_NEAR("||Ax - b||", (A * x - b).two_norm(), 0, 1e-5);
 }
+#endif
 
 //--------------------------------------------------------------------------------
 
 extern "C" void
 test_qr()
 {
+#ifndef VNL_ALGO_NO_COMPLEX_QR
   std::cout << "-------------------- double_complex\n";
   complex_test();
+#endif
   std::cout << "-------------------- double\n";
   double_test();
 
@@ -191,10 +197,12 @@ test_qr()
   new_test((float *)nullptr);
   std::cout << "-------------------- double\n";
   new_test((double *)nullptr);
+#ifndef VNL_ALGO_NO_COMPLEX_QR
   std::cout << "-------------------- float_complex\n";
   new_test((std::complex<float> *)nullptr);
   std::cout << "-------------------- double_complex\n";
   new_test((std::complex<double> *)nullptr);
+#endif
 }
 
 TESTMAIN(test_qr);

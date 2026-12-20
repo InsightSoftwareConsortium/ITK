@@ -12,7 +12,7 @@
 #include <vnl/algo/vnl_fit_parabola.h>
 
 static constexpr double GOLDEN_RATIO = 1.618033988749894848; // = 0.5*(std::sqrt(5)-1);
-static constexpr double EPS = 1e-7;                          // Loose tolerance
+static constexpr double BRACKET_EPS = 1e-7;                  // Loose tolerance
 static constexpr double EPSqr = 1e-14;
 inline void
 swap(double & a, double & b) noexcept
@@ -84,7 +84,7 @@ vnl_bracket_minimum(vnl_cost_function & fn, double & a, double & b, double & c, 
     // For true quadratic function, minima is at b+p/q
     double du = p / q;
 
-    const double tol = EPS * (1.0 + std::max(std::fabs(b), std::fabs(c)));
+    const double tol = BRACKET_EPS * (1.0 + std::max(std::fabs(b), std::fabs(c)));
 
     // Don't evaluate too close to b
     if (du >= 0 && du < tol)
