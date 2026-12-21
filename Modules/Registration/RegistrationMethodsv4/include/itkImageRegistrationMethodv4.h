@@ -344,8 +344,9 @@ public:
   /** Set the metric sampling percentage. Valid values are in (0.0, 1.0].
    *
    * The percentage is only used by the REGULAR and RANDOM sampling
-   * strategies. With the default NONE strategy every voxel of the virtual
-   * domain is used, whatever percentage was requested.
+   * strategies. The default NONE strategy ignores the percentage and leaves
+   * any sampled point set configured on the metric unchanged. Otherwise,
+   * every voxel of the virtual domain is used.
    *
    * The value is stored per level, in an array sized from the current number
    * of levels, and SetNumberOfLevels() resets that array. Call this method
