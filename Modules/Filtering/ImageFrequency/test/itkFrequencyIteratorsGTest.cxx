@@ -59,7 +59,7 @@ template <typename TOutputImageType>
 static typename TOutputImageType::Pointer
 CreateImage(unsigned int size)
 {
-  using ImageType = itk::Image<char, TOutputImageType::ImageDimension>;
+  using ImageType = itk::Image<signed char, TOutputImageType::ImageDimension>;
   typename ImageType::SizeType imageSize;
   imageSize.Fill(size);
   using RandomImageSourceType = itk::RandomImageSource<ImageType>;

@@ -119,7 +119,7 @@ AverageTestCopy(typename TImage::SizeType & size)
 int
 itkImageAlgorithmCopyTest(int, char *[])
 {
-  using ImageType3D = itk::Image<char, 3>;
+  using ImageType3D = itk::Image<signed char, 3>;
   ImageType3D::SizeType size3d;
 
   size3d.Fill(16);
@@ -134,7 +134,7 @@ itkImageAlgorithmCopyTest(int, char *[])
   size3d.Fill(128);
   AverageTestCopy<ImageType3D>(size3d);
 
-  using ImageType2D = itk::Image<char, 2>;
+  using ImageType2D = itk::Image<signed char, 2>;
   ImageType2D::SizeType size2d;
 
   size2d.Fill(16);

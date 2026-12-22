@@ -33,12 +33,30 @@
 
 #endif
 
+#include <algorithm>
+#include <cstdint>
 #include <mutex>
 
 namespace itk
 {
 namespace fftw
 {
+// FFTW threads only speed up large transforms, so use at most one thread per 2^18 elements.
+// Count in 64 bits, and stop once there are enough elements for all threads, so that the
+// product cannot overflow, also where `unsigned long` (SizeValueType) is 32-bit.
+inline int
+LimitThreadsByProblemSize(int rank, const int * n, int threads)
+{
+  constexpr std::uint64_t minimumElementsPerThread = 262144;
+  const auto              maximumThreads = static_cast<std::uint64_t>(std::max(threads, 1));
+  std::uint64_t           numberOfElements = 1;
+  for (int i = 0; i < rank && numberOfElements / minimumElementsPerThread < maximumThreads; ++i)
+  {
+    numberOfElements *= static_cast<std::uint64_t>(n[i]);
+  }
+  return static_cast<int>(std::clamp<std::uint64_t>(numberOfElements / minimumElementsPerThread, 1, maximumThreads));
+}
+
 /**
  * \class Interface
  * \brief Wrapper for FFTW API
@@ -134,7 +152,7 @@ public:
   {
 #  ifndef ITK_USE_CUFFTW
     const std::lock_guard<FFTWGlobalConfiguration::MutexType> lockGuard(FFTWGlobalConfiguration::GetLockMutex());
-    fftwf_plan_with_nthreads(threads);
+    fftwf_plan_with_nthreads(LimitThreadsByProblemSize(rank, n, threads));
 #  else
     (void)threads;
 #  endif
@@ -234,7 +252,7 @@ public:
     //
 #  ifndef ITK_USE_CUFFTW
     const std::lock_guard<FFTWGlobalConfiguration::MutexType> lockGuard(FFTWGlobalConfiguration::GetLockMutex());
-    fftwf_plan_with_nthreads(threads);
+    fftwf_plan_with_nthreads(LimitThreadsByProblemSize(rank, n, threads));
 #  else
     (void)threads;
 #  endif
@@ -336,7 +354,7 @@ public:
   {
 #  ifndef ITK_USE_CUFFTW
     const std::lock_guard<FFTWGlobalConfiguration::MutexType> lockGuard(FFTWGlobalConfiguration::GetLockMutex());
-    fftwf_plan_with_nthreads(threads);
+    fftwf_plan_with_nthreads(LimitThreadsByProblemSize(rank, n, threads));
 #  else
     (void)threads;
 #  endif
@@ -470,7 +488,7 @@ public:
   {
 #  ifndef ITK_USE_CUFFTW
     const std::lock_guard<FFTWGlobalConfiguration::MutexType> lockGuard(FFTWGlobalConfiguration::GetLockMutex());
-    fftw_plan_with_nthreads(threads);
+    fftw_plan_with_nthreads(LimitThreadsByProblemSize(rank, n, threads));
 #  else
     (void)threads;
 #  endif
@@ -569,7 +587,7 @@ public:
   {
 #  ifndef ITK_USE_CUFFTW
     const std::lock_guard<FFTWGlobalConfiguration::MutexType> lockGuard(FFTWGlobalConfiguration::GetLockMutex());
-    fftw_plan_with_nthreads(threads);
+    fftw_plan_with_nthreads(LimitThreadsByProblemSize(rank, n, threads));
 #  else
     (void)threads;
 #  endif
@@ -671,7 +689,7 @@ public:
   {
 #  ifndef ITK_USE_CUFFTW
     const std::lock_guard<FFTWGlobalConfiguration::MutexType> lockGuard(FFTWGlobalConfiguration::GetLockMutex());
-    fftw_plan_with_nthreads(threads);
+    fftw_plan_with_nthreads(LimitThreadsByProblemSize(rank, n, threads));
 #  else
     (void)threads;
 #  endif

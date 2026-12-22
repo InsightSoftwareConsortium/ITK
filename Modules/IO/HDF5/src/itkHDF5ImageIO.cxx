@@ -88,7 +88,7 @@ GetType()
 
 GetH5TypeSpecialize(float, H5::PredType::NATIVE_FLOAT) GetH5TypeSpecialize(double, H5::PredType::NATIVE_DOUBLE)
 
-  GetH5TypeSpecialize(char, H5::PredType::NATIVE_CHAR) GetH5TypeSpecialize(unsigned char, H5::PredType::NATIVE_UCHAR)
+  GetH5TypeSpecialize(char, H5::PredType::NATIVE_SCHAR) GetH5TypeSpecialize(unsigned char, H5::PredType::NATIVE_UCHAR)
 
     GetH5TypeSpecialize(short, H5::PredType::NATIVE_SHORT)
       GetH5TypeSpecialize(short unsigned int, H5::PredType::NATIVE_USHORT)
@@ -115,7 +115,7 @@ GetH5TypeSpecialize(float, H5::PredType::NATIVE_FLOAT) GetH5TypeSpecialize(doubl
   {
     return IOComponentEnum::UCHAR;
   }
-  else if (type == H5::PredType::NATIVE_CHAR)
+  else if (type == H5::PredType::NATIVE_SCHAR)
   {
     return IOComponentEnum::CHAR;
   }
@@ -170,7 +170,7 @@ ComponentToPredType(IOComponentEnum cType)
     case IOComponentEnum::UCHAR:
       return H5::PredType::NATIVE_UCHAR;
     case IOComponentEnum::CHAR:
-      return H5::PredType::NATIVE_CHAR;
+      return H5::PredType::NATIVE_SCHAR;
     case IOComponentEnum::USHORT:
       return H5::PredType::NATIVE_USHORT;
     case IOComponentEnum::SHORT:
@@ -798,8 +798,10 @@ HDF5ImageIO::ReadImageInformation()
           this->StoreMetaData<int>(&metaDict, localMetaDataName, name, metaDataDims[0]);
         }
       }
-      else if (metaDataType == H5::PredType::NATIVE_CHAR)
+      else if (metaDataType == H5::PredType::NATIVE_SCHAR)
       {
+        // NATIVE_CHAR is either NATIVE_SCHAR or NATIVE_UCHAR, depending on whether char is signed on the platform
+        // where the HDF5 library was built, so 'char' meta data is written as NATIVE_SCHAR.
         this->StoreMetaData<char>(&metaDict, localMetaDataName, name, metaDataDims[0]);
       }
       else if (metaDataType == H5::PredType::NATIVE_UCHAR)
