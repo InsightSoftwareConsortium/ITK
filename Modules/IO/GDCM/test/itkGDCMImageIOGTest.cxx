@@ -32,6 +32,8 @@
 #include "gdcmDataSet.h"
 #include "gdcmDataElement.h"
 #include "gdcmMediaStorage.h"
+#include "gdcmSequenceOfItems.h"
+#include "itkOutputWindow.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -321,6 +323,103 @@ WriteHardcopyDicomWithPixelSpacing(const std::string & dir, const std::string & 
     return {};
   }
   return outPath;
+}
+
+gdcm::DataElement
+MakeSequence(const gdcm::Tag & tag, const std::vector<gdcm::DataSet> & nestedDataSets)
+{
+  const auto sequence = gdcm::SequenceOfItems::New();
+  for (const auto & nestedDataSet : nestedDataSets)
+  {
+    gdcm::Item item;
+    item.SetNestedDataSet(nestedDataSet);
+    item.SetVLToUndefined();
+    sequence->AddItem(item);
+  }
+  gdcm::DataElement element{ tag };
+  element.SetVR(gdcm::VR::SQ);
+  element.SetValue(*sequence);
+  element.SetVLToUndefined();
+  return element;
+}
+
+class WarningCounter : public itk::OutputWindow
+{
+public:
+  ITK_DISALLOW_COPY_AND_MOVE(WarningCounter);
+  using Self = WarningCounter;
+  using Superclass = itk::OutputWindow;
+  using Pointer = itk::SmartPointer<Self>;
+  itkNewMacro(Self);
+
+  void
+  DisplayText(const char *) override
+  {
+    ++m_Count;
+  }
+
+  size_t m_Count{ 0 };
+
+protected:
+  WarningCounter() = default;
+  ~WarningCounter() override = default;
+};
+
+struct FrameRescale
+{
+  double intercept{ 0.0 };
+  double slope{ 1.0 };
+  bool   isInFile{ true };
+};
+
+// Each frame gets its own intercept and slope, if any, in the Per-frame Functional Groups Sequence.
+std::string
+WriteEnhancedMRDicom(const std::string &               dir,
+                     const itk::Image<uint16_t, 3> *   storedImage,
+                     const std::vector<FrameRescale> & frameRescales)
+{
+  const std::string path = dir + "/enhanced_mr.dcm";
+  auto              writer = itk::ImageFileWriter<itk::Image<uint16_t, 3>>::New();
+  writer->SetImageIO(itk::GDCMImageIO::New());
+  writer->SetInput(storedImage);
+  writer->SetFileName(path);
+  writer->Update();
+
+  gdcm::Reader reader;
+  reader.SetFileName(path.c_str());
+  if (!reader.Read())
+  {
+    return {};
+  }
+  gdcm::DataSet & ds = reader.GetFile().GetDataSet();
+
+  gdcm::Attribute<0x0008, 0x0016> sopClassUid;
+  sopClassUid.SetValue(gdcm::MediaStorage::GetMSString(gdcm::MediaStorage::EnhancedMRImageStorage));
+  ds.Replace(sopClassUid.GetAsDataElement());
+
+  std::vector<gdcm::DataSet> frames;
+  for (const auto & frameRescale : frameRescales)
+  {
+    gdcm::DataSet frame;
+    if (frameRescale.isInFile)
+    {
+      gdcm::Attribute<0x0028, 0x1052> rescaleIntercept;
+      rescaleIntercept.SetValue(frameRescale.intercept);
+      gdcm::Attribute<0x0028, 0x1053> rescaleSlope;
+      rescaleSlope.SetValue(frameRescale.slope);
+      gdcm::DataSet transformation;
+      transformation.Insert(rescaleIntercept.GetAsDataElement());
+      transformation.Insert(rescaleSlope.GetAsDataElement());
+      frame.Insert(MakeSequence(gdcm::Tag(0x0028, 0x9145), { transformation }));
+    }
+    frames.push_back(frame);
+  }
+  ds.Replace(MakeSequence(gdcm::Tag(0x5200, 0x9230), frames));
+
+  gdcm::Writer gdcmWriter;
+  gdcmWriter.SetFileName(path.c_str());
+  gdcmWriter.SetFile(reader.GetFile());
+  return gdcmWriter.Write() ? path : std::string{};
 }
 
 } // namespace
@@ -744,4 +843,66 @@ TEST_F(ITKGDCMImageIO, ApplyGlobalConfigurationRestoresImageHelperPolicies)
       (GDCM_MAJOR_VERSION == 3 && GDCM_MINOR_VERSION > 0) || GDCM_MAJOR_VERSION > 3))
   EXPECT_TRUE(gdcm::ImageHelper::GetSecondaryCaptureImagePlaneModule());
 #endif
+}
+
+TEST_F(ITKGDCMImageIO, EnhancedMultiFrameRescalesEachFrameWithItsOwnValues)
+{
+  struct TestCase
+  {
+    std::vector<FrameRescale> frameRescales;
+    itk::IOComponentEnum      componentType;
+    size_t                    numberOfWarnings{ 0 };
+  };
+  const FrameRescale          none{ 0.0, 1.0, false };
+  const std::vector<TestCase> testCases{
+    { { { -500.0, 0.25 }, { 0.0, 1.5 }, { 10.5, 0.125 } }, itk::IOComponentEnum::DOUBLE },
+    { { { 0.0, 1.0 }, { 0.0, 1.0 }, { -4.0, 0.5 } }, itk::IOComponentEnum::DOUBLE },
+    { { { 0.0, 1.0 }, { 0.0, 1.0 }, { -4.0, 5.0 } }, itk::IOComponentEnum::DOUBLE },
+    { { { -4.0, 2.0 }, { -4.0, 3.0 }, { -4.0, 5.0 } }, itk::IOComponentEnum::INT },
+    { { { -4.0, 2.0 }, { -4.0, 2.0 }, { -4.0, 2.0 } }, itk::IOComponentEnum::INT },
+    { { { 0.0, 1.0 }, { 0.0, 1.0 }, { 0.0, 1.0 } }, itk::IOComponentEnum::USHORT },
+    { { { -500.0, 0.25 }, none, { 10.5, 0.125 } }, itk::IOComponentEnum::DOUBLE, 1 },
+    { { none, { 0.0, 1.5 }, { 10.5, 0.125 } }, itk::IOComponentEnum::DOUBLE, 1 },
+    { { { -4.0, 2.0 }, { -4.0, 2.0 }, none }, itk::IOComponentEnum::DOUBLE, 1 },
+    { { none, none, none }, itk::IOComponentEnum::USHORT },
+  };
+
+  constexpr size_t numberOfPixelsPerFrame = 4 * 5;
+  constexpr size_t numberOfPixels = 3 * numberOfPixelsPerFrame;
+  auto             storedImage = itk::Image<uint16_t, 3>::New();
+  storedImage->SetRegions(itk::Size<3>{ { 4, 5, 3 } });
+  storedImage->Allocate();
+  for (size_t i = 0; i < numberOfPixels; ++i)
+  {
+    storedImage->GetBufferPointer()[i] = static_cast<uint16_t>(1000 * i + 7);
+  }
+
+  for (size_t testCaseIndex = 0; testCaseIndex < testCases.size(); ++testCaseIndex)
+  {
+    SCOPED_TRACE(testCaseIndex);
+    const TestCase &  testCase = testCases[testCaseIndex];
+    const std::string path = WriteEnhancedMRDicom(m_TempDir, storedImage, testCase.frameRescales);
+    ASSERT_FALSE(path.empty());
+
+    auto imageIO = itk::GDCMImageIO::New();
+    auto reader = itk::ImageFileReader<itk::Image<double, 3>>::New();
+    reader->SetImageIO(imageIO);
+    reader->SetFileName(path);
+    const auto warningCounter = WarningCounter::New();
+    const auto outputWindow = itk::OutputWindow::GetInstance();
+    itk::OutputWindow::SetInstance(warningCounter);
+    EXPECT_NO_THROW(reader->Update());
+    itk::OutputWindow::SetInstance(outputWindow);
+    EXPECT_EQ(warningCounter->m_Count, testCase.numberOfWarnings);
+    const auto * image = reader->GetOutput();
+    ASSERT_EQ(image->GetBufferedRegion(), storedImage->GetBufferedRegion());
+    EXPECT_EQ(imageIO->GetComponentType(), testCase.componentType);
+
+    for (size_t i = 0; i < numberOfPixels; ++i)
+    {
+      const FrameRescale & rescale = testCase.frameRescales[i / numberOfPixelsPerFrame];
+      EXPECT_EQ(image->GetBufferPointer()[i], rescale.slope * storedImage->GetBufferPointer()[i] + rescale.intercept)
+        << "pixel " << i;
+    }
+  }
 }
