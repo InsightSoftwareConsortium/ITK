@@ -14,11 +14,31 @@
 # but not required.
 set(VERSION_MIN "9.1.0")
 
-find_package(VTK ${VERSION_MIN} NO_MODULE)
+set(_vtk_required_components
+  CommonCore
+  CommonDataModel
+  CommonExecutionModel
+  IOImage
+  ImagingSources
+  vtksys
+  kwiml
+)
+set(_vtk_optional_components
+  RenderingOpenGL2
+  RenderingFreeType
+  RenderingFreeTypeOpenGL2
+  InteractionStyle
+  InteractionWidgets
+)
+find_package(VTK ${VERSION_MIN} NO_MODULE
+  COMPONENTS ${_vtk_required_components}
+  OPTIONAL_COMPONENTS ${_vtk_optional_components}
+)
 if(NOT VTK_FOUND)
   message(
     FATAL_ERROR
-    "Module_ITKVtkGlue requires VTK >= ${VERSION_MIN}. Set VTK_DIR to its CMake package directory.\n"
+    "Module_ITKVtkGlue requires VTK >= ${VERSION_MIN} with components: "
+    "${_vtk_required_components}. Set VTK_DIR to its CMake package directory.\n"
     "${VTK_NOT_FOUND_MESSAGE}"
   )
 endif()
