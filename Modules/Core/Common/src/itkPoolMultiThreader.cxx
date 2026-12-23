@@ -200,6 +200,8 @@ PoolMultiThreader::ParallelizeArray(SizeValueType             firstIndex,
     const SizeValueType workUnit = numberOfItems / chunkSize + roundingLeftover;
     itkAssertOrThrowMacro(workUnit <= m_NumberOfWorkUnits, "Number of work units was somehow miscounted!");
     this->EnsureWorkUnitInfoArraySize(workUnit);
+    // May throw from a progress observer, so it must precede the start of the workers.
+    ProgressReporter reporter(filter, 0, workUnit);
 
     auto lambda = [aFunc](SizeValueType start, SizeValueType end) {
       for (SizeValueType ii = start; ii < end; ++ii)
@@ -217,7 +219,6 @@ PoolMultiThreader::ParallelizeArray(SizeValueType             firstIndex,
     {
       m_WorkUnitInfoArray[i].Future = std::move(futures[i - 1]);
     }
-    ProgressReporter reporter(filter, 0, workUnit);
 
     // execute this thread's share
     ExceptionHandler exceptionHandler;
@@ -229,17 +230,17 @@ PoolMultiThreader::ParallelizeArray(SizeValueType             firstIndex,
     // now wait for the other computations to finish
     for (SizeValueType i = 1; i < workUnit; ++i)
     {
-      exceptionHandler.TryAndCatch([this, i, &reporter, &filter] {
-        std::future_status status;
-        do
+      auto & future = m_WorkUnitInfoArray[i].Future;
+      // A throwing progress observer must not end the wait: `aFunc` may refer to the caller's variables.
+      while (future.wait_for(threadCompletionPollingInterval) != std::future_status::ready)
+      {
+        if (filter)
         {
-          status = m_WorkUnitInfoArray[i].Future.wait_for(threadCompletionPollingInterval);
-          if (filter && status == std::future_status::timeout)
-          {
-            filter->IncrementProgress(0);
-          }
-        } while (status != std::future_status::ready);
-        m_WorkUnitInfoArray[i].Future.get();
+          exceptionHandler.TryAndCatch([&filter] { filter->IncrementProgress(0); });
+        }
+      }
+      exceptionHandler.TryAndCatch([&future, &reporter] {
+        future.get();
         reporter.CompletedPixel();
       });
     }
