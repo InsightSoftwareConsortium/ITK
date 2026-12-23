@@ -170,6 +170,25 @@ METAIO_EXPORT
 bool
 MET_StringToWordArray(const char * s, int * n, char *** val);
 
+/** Read nPoints * valuesPerPoint binary values stored as _type, converted to
+ *  float. Returns false if the type is not a scalar number, the counts are
+ *  negative, or the stream ends early. Memory use is bounded by the data
+ *  actually present, not by the requested count. */
+METAIO_EXPORT
+bool
+MET_ReadPointValues(std::istream &       _fp,
+                    MET_ValueEnumType    _type,
+                    std::streamoff       _nPoints,
+                    int                  _valuesPerPoint,
+                    std::vector<float> & _values);
+
+/** Read an ASCII number to store as _type. It may be nan or inf, as the writers
+ *  print them, if _type is a floating-point type.
+ *  Returns false if there is none. */
+METAIO_EXPORT
+bool
+MET_ReadTextValue(std::istream & _fp, double & _value, MET_ValueEnumType _type = MET_DOUBLE);
+
 template <class T>
 void
 MET_StringToVector(const std::string & s, std::vector<T> & vec, const char separator = ',')
@@ -290,6 +309,19 @@ MET_StringStripEnd(MET_ASCII_CHAR_TYPE * str)
     }
     str[j] = '\0';
   }
+}
+
+/** Copy a string into a fixed-size buffer, truncating it if it is too long. */
+template <size_t N>
+inline void
+MET_CopyString(char (&_dest)[N], const char * _src)
+{
+  size_t i = 0;
+  for (; i + 1 < N && _src[i] != '\0'; ++i)
+  {
+    _dest[i] = _src[i];
+  }
+  _dest[i] = '\0';
 }
 
 

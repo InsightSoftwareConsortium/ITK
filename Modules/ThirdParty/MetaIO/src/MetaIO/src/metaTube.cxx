@@ -467,6 +467,17 @@ MetaTube::M_SetupWriteFields()
     m_Fields.push_back(mF);
   }
 
+  // Only written when it is not the default, so that files with float points
+  // stay as they were.
+  if (m_ElementType != MET_FLOAT)
+  {
+    char s[255];
+    MET_TypeToString(m_ElementType, s);
+    mF = new MET_FieldRecordType;
+    MET_InitWriteField(mF, "ElementType", MET_STRING, strlen(s), s);
+    m_Fields.push_back(mF);
+  }
+
   if (m_NDims == 2)
   {
     m_PointDim = "id x y red green blue alpha mark r rn mn bn cv lv ro in tx ty v1x v1y a1 a2";
@@ -527,24 +538,6 @@ MetaTube::M_SetFloatIntoBinaryData(float val, char * _data, int i) const
 {
   MET_SwapByteIfSystemMSB(&val, MET_FLOAT);
   MET_DoubleToValue(static_cast<double>(val), m_ElementType, _data, i);
-}
-
-float
-MetaTube::M_GetFloatFromBinaryData(size_t pos, const char * _data, size_t readSize)
-{
-  if (pos < readSize)
-  {
-    float        tf;
-    char * const num = reinterpret_cast<char *>(&tf);
-    size_t       posChar = pos * sizeof(float);
-    for (size_t k = 0; k < sizeof(float) && posChar + k < readSize; k++)
-    {
-      num[k] = _data[posChar + k];
-    }
-    MET_SwapByteIfSystemMSB(&tf, MET_FLOAT);
-    return tf;
-  }
-  return -1;
 }
 
 bool
@@ -617,15 +610,8 @@ MetaTube::M_Read()
 
   int     pntDim;
   char ** pntVal = nullptr;
-  char    pointDim[4096];
 
-  for (unsigned t = 0; t < this->m_PointDim.size(); t++)
-  {
-    pointDim[t] = this->m_PointDim[t];
-  }
-  pointDim[m_PointDim.size()] = '\0';
-
-  MET_StringToWordArray(pointDim, &pntDim, &pntVal);
+  MET_StringToWordArray(m_PointDim.c_str(), &pntDim, &pntVal);
 
   META_DEBUG_PRINT( "MetaTube: Parsing point dim" );
 
@@ -644,7 +630,7 @@ MetaTube::M_Read()
   }
   delete[] pntVal;
 
-  float v[100];
+  std::vector<float> v(static_cast<size_t>(pntDim));
 
   if (m_Event)
   {
@@ -713,21 +699,20 @@ MetaTube::M_Read()
   int posA2 = M_GetPosition("a2", positionUsed);
   int posA3 = M_GetPosition("a3", positionUsed);
 
+  // z components are skipped below 3D, but x and y components are not.
+  if (m_NPoints > 0 && ((m_NDims < 1 && (posX >= 0 || posTx >= 0 || posV1x >= 0 || posV2x >= 0)) ||
+                        (m_NDims < 2 && (posY >= 0 || posTy >= 0 || posV1y >= 0 || posV2y >= 0))))
+  {
+    std::cout << "MetaTube: M_Read: PointDim has more dimensions than NDims" << '\n';
+    return false;
+  }
+
   if (m_BinaryData)
   {
-    int elementSize;
-    MET_SizeOfType(m_ElementType, &elementSize);
-    int readSize = m_NPoints * pntDim * elementSize;
-
-    char * _data = new char[readSize];
-    m_ReadStream->read(_data, readSize);
-
-    int gc = static_cast<int>(m_ReadStream->gcount());
-    if (gc != readSize)
+    std::vector<float> values;
+    if (!MET_ReadPointValues(*m_ReadStream, m_ElementType, m_NPoints, pntDim, values))
     {
-      std::cout << "MetaLine: m_Read: data not read completely" << '\n';
-      std::cout << "   ideal = " << readSize << " : actual = " << gc << '\n';
-      delete[] _data;
+      std::cout << "MetaTube: M_Read: data not read completely" << '\n';
       return false;
     }
 
@@ -735,43 +720,43 @@ MetaTube::M_Read()
     {
       auto * pnt = new TubePnt(m_NDims);
 
-      auto pntPos = static_cast<size_t>(j * pntDim);
+      auto pntPos = static_cast<size_t>(j) * static_cast<size_t>(pntDim);
 
       if (posId >= 0)
       {
-        pnt->m_ID = static_cast<int>(M_GetFloatFromBinaryData(pntPos + posId, _data, static_cast<size_t>(readSize)));
+        pnt->m_ID = static_cast<int>(values[pntPos + posId]);
       }
       if (posX >= 0)
       {
-        pnt->m_X[0] = M_GetFloatFromBinaryData(pntPos + posX, _data, static_cast<size_t>(readSize));
+        pnt->m_X[0] = values[pntPos + posX];
       }
       if (posY >= 0)
       {
-        pnt->m_X[1] = M_GetFloatFromBinaryData(pntPos + posY, _data, static_cast<size_t>(readSize));
+        pnt->m_X[1] = values[pntPos + posY];
       }
       if (m_NDims > 2 && posZ >= 0)
       {
-        pnt->m_X[2] = M_GetFloatFromBinaryData(pntPos + posZ, _data, static_cast<size_t>(readSize));
+        pnt->m_X[2] = values[pntPos + posZ];
       }
       if (posRed >= 0)
       {
-        pnt->m_Color[0] = M_GetFloatFromBinaryData(pntPos + posRed, _data, static_cast<size_t>(readSize));
+        pnt->m_Color[0] = values[pntPos + posRed];
       }
       if (posGreen >= 0)
       {
-        pnt->m_Color[1] = M_GetFloatFromBinaryData(pntPos + posGreen, _data, static_cast<size_t>(readSize));
+        pnt->m_Color[1] = values[pntPos + posGreen];
       }
       if (posBlue >= 0)
       {
-        pnt->m_Color[2] = M_GetFloatFromBinaryData(pntPos + posBlue, _data, static_cast<size_t>(readSize));
+        pnt->m_Color[2] = values[pntPos + posBlue];
       }
       if (posAlpha >= 0)
       {
-        pnt->m_Color[3] = M_GetFloatFromBinaryData(pntPos + posAlpha, _data, static_cast<size_t>(readSize));
+        pnt->m_Color[3] = values[pntPos + posAlpha];
       }
       if (posMark >= 0)
       {
-        if (M_GetFloatFromBinaryData(pntPos + posMark, _data, static_cast<size_t>(readSize)) != 0)
+        if (values[pntPos + posMark] != 0)
         {
           pnt->m_Mark = true;
         }
@@ -782,83 +767,83 @@ MetaTube::M_Read()
       }
       if (posR != -1)
       {
-        pnt->m_R = M_GetFloatFromBinaryData(pntPos + posR, _data, static_cast<size_t>(readSize));
+        pnt->m_R = values[pntPos + posR];
       }
       if (posMn != -1)
       {
-        pnt->m_Medialness = M_GetFloatFromBinaryData(pntPos + posMn, _data, static_cast<size_t>(readSize));
+        pnt->m_Medialness = values[pntPos + posMn];
       }
       if (posRn != -1)
       {
-        pnt->m_Ridgeness = M_GetFloatFromBinaryData(pntPos + posRn, _data, static_cast<size_t>(readSize));
+        pnt->m_Ridgeness = values[pntPos + posRn];
       }
       if (posBn != -1)
       {
-        pnt->m_Branchness = M_GetFloatFromBinaryData(pntPos + posBn, _data, static_cast<size_t>(readSize));
+        pnt->m_Branchness = values[pntPos + posBn];
       }
       if (posCv != -1)
       {
-        pnt->m_Curvature = M_GetFloatFromBinaryData(pntPos + posCv, _data, static_cast<size_t>(readSize));
+        pnt->m_Curvature = values[pntPos + posCv];
       }
       if (posLv != -1)
       {
-        pnt->m_Levelness = M_GetFloatFromBinaryData(pntPos + posLv, _data, static_cast<size_t>(readSize));
+        pnt->m_Levelness = values[pntPos + posLv];
       }
       if (posRo != -1)
       {
-        pnt->m_Roundness = M_GetFloatFromBinaryData(pntPos + posRo, _data, static_cast<size_t>(readSize));
+        pnt->m_Roundness = values[pntPos + posRo];
       }
       if (posIn != -1)
       {
-        pnt->m_Intensity = M_GetFloatFromBinaryData(pntPos + posIn, _data, static_cast<size_t>(readSize));
+        pnt->m_Intensity = values[pntPos + posIn];
       }
       if (posTx != -1)
       {
-        pnt->m_T[0] = M_GetFloatFromBinaryData(pntPos + posTx, _data, static_cast<size_t>(readSize));
+        pnt->m_T[0] = values[pntPos + posTx];
       }
       if (posTy != -1)
       {
-        pnt->m_T[1] = M_GetFloatFromBinaryData(pntPos + posTy, _data, static_cast<size_t>(readSize));
+        pnt->m_T[1] = values[pntPos + posTy];
       }
       if (m_NDims > 2 && posTz != -1)
       {
-        pnt->m_T[2] = M_GetFloatFromBinaryData(pntPos + posTz, _data, static_cast<size_t>(readSize));
+        pnt->m_T[2] = values[pntPos + posTz];
       }
       if (posV1x != -1)
       {
-        pnt->m_V1[0] = M_GetFloatFromBinaryData(pntPos + posV1x, _data, static_cast<size_t>(readSize));
+        pnt->m_V1[0] = values[pntPos + posV1x];
       }
       if (posV1y != -1)
       {
-        pnt->m_V1[1] = M_GetFloatFromBinaryData(pntPos + posV1y, _data, static_cast<size_t>(readSize));
+        pnt->m_V1[1] = values[pntPos + posV1y];
       }
       if (m_NDims > 2 && posV1z != -1)
       {
-        pnt->m_V1[2] = M_GetFloatFromBinaryData(pntPos + posV1z, _data, static_cast<size_t>(readSize));
+        pnt->m_V1[2] = values[pntPos + posV1z];
       }
       if (posV2x != -1)
       {
-        pnt->m_V2[0] = M_GetFloatFromBinaryData(pntPos + posV2x, _data, static_cast<size_t>(readSize));
+        pnt->m_V2[0] = values[pntPos + posV2x];
       }
       if (posV2y != -1)
       {
-        pnt->m_V2[1] = M_GetFloatFromBinaryData(pntPos + posV2y, _data, static_cast<size_t>(readSize));
+        pnt->m_V2[1] = values[pntPos + posV2y];
       }
       if (m_NDims > 2 && posV2z != -1)
       {
-        pnt->m_V2[2] = M_GetFloatFromBinaryData(pntPos + posV2z, _data, static_cast<size_t>(readSize));
+        pnt->m_V2[2] = values[pntPos + posV2z];
       }
       if (posA1 != -1)
       {
-        pnt->m_Alpha1 = M_GetFloatFromBinaryData(pntPos + posA1, _data, static_cast<size_t>(readSize));
+        pnt->m_Alpha1 = values[pntPos + posA1];
       }
       if (posA2 != -1)
       {
-        pnt->m_Alpha2 = M_GetFloatFromBinaryData(pntPos + posA2, _data, static_cast<size_t>(readSize));
+        pnt->m_Alpha2 = values[pntPos + posA2];
       }
       if (posA3 != -1)
       {
-        pnt->m_Alpha3 = M_GetFloatFromBinaryData(pntPos + posA3, _data, static_cast<size_t>(readSize));
+        pnt->m_Alpha3 = values[pntPos + posA3];
       }
 
       std::vector<PositionType>::const_iterator itFields = m_Positions.begin();
@@ -872,7 +857,7 @@ MetaTube::M_Read()
           (*itUsed) = false;
           if (pos >= 0)
           {
-            float tf = M_GetFloatFromBinaryData(pntPos + pos, _data, static_cast<size_t>(readSize));
+            float tf = values[pntPos + pos];
             pnt->AddField((*itFields).first.c_str(), tf);
           }
         }
@@ -883,12 +868,11 @@ MetaTube::M_Read()
       m_PointList.push_back(pnt);
     }
     char c = ' ';
-    while ((c != '\n') && (!m_ReadStream->eof()))
+    while ((c != '\n') && m_ReadStream->good())
     {
       c = static_cast<char>(m_ReadStream->get());
       // to avoid unrecognize charactere
     }
-    delete[] _data;
   }
   else
   {
@@ -1073,15 +1057,8 @@ MetaTube::M_Write()
 
   int     pntDim;
   char ** pntVal = nullptr;
-  char    pointDim[4096];
 
-  for (unsigned t = 0; t < this->m_PointDim.size(); t++)
-  {
-    pointDim[t] = this->m_PointDim[t];
-  }
-  pointDim[m_PointDim.size()] = '\0';
-
-  MET_StringToWordArray(pointDim, &pntDim, &pntVal);
+  MET_StringToWordArray(m_PointDim.c_str(), &pntDim, &pntVal);
 
   META_DEBUG_PRINT( "MetaTube: Parsing point dim" );
 

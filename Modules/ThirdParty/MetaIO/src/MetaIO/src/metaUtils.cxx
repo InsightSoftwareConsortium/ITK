@@ -31,7 +31,6 @@ IsBlank(int c)
 #include "metaUtils.h"
 
 #include <cassert>
-#include <cstddef>
 #include <limits>
 #include <cmath>
 
@@ -726,8 +725,13 @@ MET_UncompressStream(METAIO_STREAM::ifstream *            stream,
     d_stream->next_out = outdata;
 
     int inflate_error = inflate(d_stream, Z_NO_FLUSH);
-    if (inflate_error < 0)
+    const std::streamoff produced = buffersize - d_stream->avail_out;
+    const bool           endsEarly =
+      inflate_error == Z_STREAM_END && seekpos + produced < uncompressedSeekPosition + uncompressedDataSize;
+    if (inflate_error < 0 || endsEarly)
     {
+      delete[] outdata;
+      delete[] inputBuffer;
       return -1;
     }
 
@@ -946,71 +950,154 @@ MET_PerformUncompression(const unsigned char * sourceCompressed,
 bool
 MET_StringToWordArray(const char * s, int * n, char *** val)
 {
-  ptrdiff_t l = strlen(s);
-
-  ptrdiff_t p = 0;
-  while (p < l && s[p] == ' ')
+  std::vector<std::string> words;
+  const char *             p = s;
+  while (true)
   {
-    p++;
+    while (*p == ' ')
+    {
+      ++p;
+    }
+    if (*p == '\0')
+    {
+      break;
+    }
+    const char * const start = p;
+    while (*p != ' ' && *p != '\0')
+    {
+      ++p;
+    }
+    const auto length = std::min(static_cast<size_t>(p - start), static_cast<size_t>(METAIO_MAX_WORD_SIZE - 1));
+    words.emplace_back(start, length);
   }
 
-  *n = 0;
-  ptrdiff_t pp = p;
-  bool      space = false;
-  while (pp < l)
+  *n = static_cast<int>(words.size());
+  *val = new char *[words.size()];
+  for (size_t i = 0; i < words.size(); i++)
   {
-    if (s[pp] == ' ' && !space)
+    // Callers may append to a word up to METAIO_MAX_WORD_SIZE.
+    (*val)[i] = new char[METAIO_MAX_WORD_SIZE];
+    memcpy((*val)[i], words[i].c_str(), words[i].size() + 1);
+  }
+
+  return true;
+}
+
+bool
+MET_ReadPointValues(std::istream &       _fp,
+                    MET_ValueEnumType    _type,
+                    std::streamoff       _nPoints,
+                    int                  _valuesPerPoint,
+                    std::vector<float> & _values)
+{
+  _values.clear();
+
+  int elementSize;
+  if (!MET_SizeOfType(_type, &elementSize) || elementSize <= 0)
+  {
+    std::cerr << "MET_ReadPointValues: unsupported element type" << '\n';
+    return false;
+  }
+  if (_nPoints < 0 || _valuesPerPoint < 0 ||
+      (_valuesPerPoint > 0 &&
+       _nPoints > std::numeric_limits<std::streamoff>::max() / _valuesPerPoint / elementSize))
+  {
+    std::cerr << "MET_ReadPointValues: number of points out of range" << '\n';
+    return false;
+  }
+
+  constexpr std::streamoff maxChunk = 1 << 18;
+  std::streamoff           remaining = _nPoints * _valuesPerPoint;
+  std::vector<char>        buffer(static_cast<size_t>(std::min(remaining, maxChunk) * elementSize));
+  while (remaining > 0)
+  {
+    const std::streamoff count = std::min(remaining, maxChunk);
+    _fp.read(buffer.data(), count * elementSize);
+    if (_fp.gcount() != count * elementSize)
     {
-      (*n)++;
-      space = true;
+      std::cerr << "MET_ReadPointValues: data not read completely" << '\n';
+      return false;
+    }
+    for (std::streamoff i = 0; i < count; i++)
+    {
+      float value;
+      if (_type == MET_FLOAT)
+      {
+        memcpy(&value, &buffer[static_cast<size_t>(i) * sizeof(float)], sizeof(float));
+      }
+      else
+      {
+        double converted;
+        MET_ValueToDouble(_type, buffer.data(), i, &converted);
+        value = static_cast<float>(converted);
+      }
+      // The writers swap each value as a float before converting it to _type.
+      MET_SwapByteIfSystemMSB(&value, MET_FLOAT);
+      _values.push_back(value);
+    }
+    remaining -= count;
+  }
+  return true;
+}
+
+bool
+MET_ReadTextValue(std::istream & _fp, double & _value, MET_ValueEnumType _type)
+{
+  _value = 0; // operator>> leaves it unchanged at the end of the file
+  _fp >> std::ws;
+  int  c = _fp.peek();
+  bool negative = false;
+  if (c == '+' || c == '-')
+  {
+    negative = c == '-';
+    _fp.get();
+    c = _fp.peek();
+    if (c == EOF || !(isalnum(c) || c == '.'))
+    {
+      _fp.setstate(std::ios::failbit);
+      return false;
+    }
+  }
+
+  if (c != EOF && isalpha(c))
+  {
+    // operator>> does not read these, and integers cannot store them.
+    const bool isFloat = _type == MET_FLOAT || _type == MET_DOUBLE || _type == MET_FLOAT_ARRAY ||
+                         _type == MET_DOUBLE_ARRAY || _type == MET_FLOAT_MATRIX;
+    std::string word;
+    while (c != EOF && (isalnum(c) || c == '(' || c == ')') && word.size() < 32)
+    {
+      word += static_cast<char>(tolower(_fp.get()));
+      c = _fp.peek();
+    }
+    if (isFloat && word.compare(0, 3, "nan") == 0)
+    {
+      _value = std::numeric_limits<double>::quiet_NaN();
+    }
+    else if (isFloat && (word == "inf" || word == "infinity"))
+    {
+      _value = std::numeric_limits<double>::infinity();
     }
     else
     {
-      space = false;
-    }
-    pp++;
-  }
-  pp = l - 1;
-  if (s[pp] == ' ')
-  {
-    while (pp >= 0 && s[pp] == ' ')
-    {
-      (*n)--;
-      pp--;
+      _fp.setstate(std::ios::failbit);
+      return false;
     }
   }
-  else
+  else if (!(_fp >> _value))
   {
-    (*n)++;
-  }
-
-  *val = new char *[*n];
-
-  ptrdiff_t i;
-  for (i = 0; i < *n; i++)
-  {
-    if (p == l)
+    // libc++ also fails for values that are too small to be normalized.
+    if (_value == 0 || fabs(_value) >= std::numeric_limits<double>::min())
     {
       return false;
     }
-
-    (*val)[i] = new char[METAIO_MAX_WORD_SIZE];
-    while (p < l && s[p] == ' ')
-    {
-      p++;
-    }
-    ptrdiff_t j = 0;
-    while (p < l && s[p] != ' ')
-    {
-      if (j < METAIO_MAX_WORD_SIZE - 1)
-      {
-        (*val)[i][j++] = s[p];
-      }
-      p++;
-    }
-    (*val)[i][j] = '\0';
+    _fp.clear(_fp.rdstate() & ~std::ios::failbit);
   }
 
+  if (negative)
+  {
+    _value = -_value;
+  }
   return true;
 }
 
@@ -1105,7 +1192,7 @@ MET_InitReadField(MET_FieldRecordType * _mf,
                   int                   _dependsOn,
                   size_t                _length)
 {
-  strcpy(_mf->name, _name);
+  MET_CopyString(_mf->name, _name);
   _mf->type = _type;
   _mf->defined = false;
   _mf->dependsOn = _dependsOn;
