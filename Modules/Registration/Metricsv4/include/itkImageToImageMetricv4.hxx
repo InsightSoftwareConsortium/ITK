@@ -221,6 +221,9 @@ void
 ImageToImageMetricv4<TFixedImage, TMovingImage, TVirtualImage, TInternalComputationValueType, TMetricTraits>::
   GetValueAndDerivative(MeasureType & value, DerivativeType & derivative) const
 {
+  // Throw before the derivative is allocated.
+  this->VerifyLocalAndFullParameterCountsAgree();
+
   this->m_ComputeDerivative = true;
 
   this->m_DerivativeResult = &derivative;

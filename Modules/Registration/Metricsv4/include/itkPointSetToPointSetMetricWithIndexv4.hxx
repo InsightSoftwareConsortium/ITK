@@ -231,6 +231,12 @@ void
 PointSetToPointSetMetricWithIndexv4<TFixedPointSet, TMovingPointSet, TInternalComputationValueType>::
   CalculateValueAndDerivative(MeasureType & calculatedValue, DerivativeType & derivative, bool calculateValue) const
 {
+  // Local support is checked below, because its derivative may be stored per point.
+  if (!this->HasLocalSupport())
+  {
+    this->VerifyLocalAndFullParameterCountsAgree();
+  }
+
   this->InitializeForIteration();
 
   // Virtual point set will be the same size as fixed point set as long as it's
