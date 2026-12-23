@@ -14,7 +14,8 @@
 # but not required.
 set(VERSION_MIN "9.1.0")
 
-set(_vtk_required_components
+set(
+  _vtk_required_components
   CommonCore
   CommonDataModel
   CommonExecutionModel
@@ -23,16 +24,22 @@ set(_vtk_required_components
   vtksys
   kwiml
 )
-set(_vtk_optional_components
+set(
+  _vtk_optional_components
   RenderingOpenGL2
   RenderingFreeType
   RenderingFreeTypeOpenGL2
   InteractionStyle
   InteractionWidgets
 )
-find_package(VTK ${VERSION_MIN} NO_MODULE
-  COMPONENTS ${_vtk_required_components}
-  OPTIONAL_COMPONENTS ${_vtk_optional_components}
+find_package(
+  VTK
+  ${VERSION_MIN}
+  NO_MODULE
+  COMPONENTS
+    ${_vtk_required_components}
+  OPTIONAL_COMPONENTS
+    ${_vtk_optional_components}
 )
 if(NOT VTK_FOUND)
   message(
