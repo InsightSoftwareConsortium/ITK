@@ -56,11 +56,14 @@
 #include "gdcmGlobal.h"
 #include "gdcmMediaStorage.h"
 #include "gdcmDirectionCosines.h"
+#include "gdcmSequenceOfItems.h"
 
+#include <algorithm>
 #include <fstream>
 #include <itkImageBase.h>
 #include <mutex>
 #include <sstream>
+#include <vector>
 
 
 #if GDCM_MAJOR_VERSION == 2 && GDCM_MINOR_VERSION == 0 && GDCM_BUILD_VERSION <= 12
@@ -69,6 +72,65 @@
 
 namespace itk
 {
+
+namespace
+{
+// Returns one rescaler per frame if the frames of an enhanced image have different rescale values, otherwise none.
+std::vector<gdcm::Rescaler>
+GetFrameRescalers(const gdcm::DataSet & ds, const gdcm::Image & image, const double intercept, const double slope)
+{
+  const auto frames = ds.GetDataElement(gdcm::Tag(0x5200, 0x9230)).GetValueAsSQ();
+  if (!frames || frames->GetNumberOfItems() == 0 || frames->GetNumberOfItems() != image.GetDimension(2) ||
+      image.GetPixelFormat().GetSamplesPerPixel() != 1)
+  {
+    return {};
+  }
+
+  std::vector<gdcm::Rescaler> rescalers(frames->GetNumberOfItems());
+  for (size_t i = 0; i < rescalers.size(); ++i)
+  {
+    const gdcm::DataSet & frame = frames->GetItem(i + 1).GetNestedDataSet();
+    const auto            transformations = frame.GetDataElement(gdcm::Tag(0x0028, 0x9145)).GetValueAsSQ();
+    if (!transformations || transformations->GetNumberOfItems() == 0)
+    {
+      return {};
+    }
+    const gdcm::DataSet &           transformation = transformations->GetItem(1).GetNestedDataSet();
+    gdcm::Attribute<0x0028, 0x1052> rescaleIntercept;
+    gdcm::Attribute<0x0028, 0x1053> rescaleSlope;
+    if (transformation.GetDataElement(rescaleIntercept.GetTag()).IsEmpty() ||
+        transformation.GetDataElement(rescaleSlope.GetTag()).IsEmpty())
+    {
+      return {};
+    }
+    rescaleIntercept.SetFromDataSet(transformation);
+    rescaleSlope.SetFromDataSet(transformation);
+    rescalers[i].SetIntercept(rescaleIntercept.GetValue());
+    rescalers[i].SetSlope(rescaleSlope.GetValue());
+    rescalers[i].SetPixelFormat(image.GetPixelFormat());
+  }
+
+  const auto hasImageValues = [intercept, slope](const gdcm::Rescaler & rescaler) {
+    return rescaler.GetIntercept() == intercept && rescaler.GetSlope() == slope;
+  };
+  // GDCM takes the values of the first frame, unless it finds values that apply to the whole image.
+  if (!hasImageValues(rescalers.front()) || std::all_of(rescalers.begin(), rescalers.end(), hasImageValues))
+  {
+    return {};
+  }
+  return rescalers;
+}
+
+gdcm::PixelFormat::ScalarType
+ComputeCommonPixelType(std::vector<gdcm::Rescaler> & rescalers)
+{
+  const gdcm::PixelFormat::ScalarType firstType = rescalers.front().ComputeInterceptSlopePixelType();
+  const bool isCommon = std::all_of(rescalers.begin(), rescalers.end(), [firstType](gdcm::Rescaler & rescaler) {
+    return rescaler.ComputeInterceptSlopePixelType() == firstType;
+  });
+  return isCommon ? firstType : gdcm::PixelFormat::FLOAT64;
+}
+} // namespace
 
 GDCMImageIO::GDCMImageIO()
   : m_RescaleSlope(1.0)
@@ -402,7 +464,25 @@ GDCMImageIO::Read(void * pointer)
     }
 #endif
 
-    if (m_RescaleSlope != 1.0 || m_RescaleIntercept != 0.0)
+    if (auto frameRescalers =
+          GetFrameRescalers(reader.GetFile().GetDataSet(), image, m_RescaleIntercept, m_RescaleSlope);
+        !frameRescalers.empty())
+    {
+      const gdcm::PixelFormat outputpt = ComputeCommonPixelType(frameRescalers);
+      const SizeValueType     frameLength = len / frameRescalers.size();
+      const SizeValueType     outputFrameLength = frameLength * outputpt.GetPixelSize() / pixeltype.GetPixelSize();
+      const auto              copy = make_unique_for_overwrite<char[]>(len);
+      memcpy(copy.get(), static_cast<char *>(pointer), len);
+      for (size_t i = 0; i < frameRescalers.size(); ++i)
+      {
+        gdcm::Rescaler & r = frameRescalers[i];
+        r.SetTargetPixelType(outputpt);
+        r.SetUseTargetPixelType(true);
+        r.Rescale(static_cast<char *>(pointer) + i * outputFrameLength, copy.get() + i * frameLength, frameLength);
+      }
+      len = outputFrameLength * frameRescalers.size();
+    }
+    else if (m_RescaleSlope != 1.0 || m_RescaleIntercept != 0.0)
     {
       gdcm::Rescaler r;
       r.SetIntercept(m_RescaleIntercept);
@@ -516,7 +596,11 @@ GDCMImageIO::InternalReadImageInformation()
   {
     m_RescaleIntercept = image.GetIntercept();
     m_RescaleSlope = image.GetSlope();
-    if (m_RescaleSlope != 1.0 || m_RescaleIntercept != 0.0)
+    if (auto frameRescalers = GetFrameRescalers(ds, image, m_RescaleIntercept, m_RescaleSlope); !frameRescalers.empty())
+    {
+      outputpt = ComputeCommonPixelType(frameRescalers);
+    }
+    else if (m_RescaleSlope != 1.0 || m_RescaleIntercept != 0.0)
     {
       gdcm::Rescaler r;
       r.SetIntercept(m_RescaleIntercept);
