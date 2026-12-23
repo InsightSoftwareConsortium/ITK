@@ -913,6 +913,14 @@ if(ITK_USE_BRAINWEB_DATA)
         RUN_SERIAL
           True
     )
+    # Explicit PDF derivatives need about 2 GB per work unit; one thread keeps it to one array.
+    set_tests_properties(
+      ITKv3DeformableRegistration8Test7
+      ITKv3DeformableRegistration8Test8
+      PROPERTIES
+        ENVIRONMENT
+          ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=1
+    )
 
     set(NUMBER_OF_BSPLINE_GRID_NODES 100)
     itk_add_test(
@@ -1012,7 +1020,8 @@ if(ITK_USE_BRAINWEB_DATA)
           MEMORY_SIZE
     )
 
-    if("${ITK_COMPUTER_MEMORY_SIZE}" GREATER 16)
+    # Explicit PDF derivatives on 100 grid nodes need about 60 GB per work unit.
+    if("${ITK_COMPUTER_MEMORY_SIZE}" GREATER 128)
       itk_add_test(
         NAME ITKv3DeformableRegistration8Test11
         COMMAND
@@ -1089,15 +1098,19 @@ if(ITK_USE_BRAINWEB_DATA)
             RUNS_LONG
       )
 
-      # Due to the large memory requirements this tests lock the memory size resource
+      # Memory grows with the work-unit count, so use one thread and run alone.
       set_tests_properties(
         ITKv3DeformableRegistration8Test11
         ITKv3DeformableRegistration8Test12
         PROPERTIES
           RESOURCE_LOCK
             MEMORY_SIZE
+          RUN_SERIAL
+            True
+          ENVIRONMENT
+            ITK_GLOBAL_DEFAULT_NUMBER_OF_THREADS=1
       )
-    endif() # ITK_COMPUTER_MEMORY_SIZE GREATER 16
+    endif() # ITK_COMPUTER_MEMORY_SIZE GREATER 128
   endif() # ITK_COMPUTER_MEMORY_SIZE GREATER 6
 endif() # ITK_USE_BRAINWEB_DATA
 
