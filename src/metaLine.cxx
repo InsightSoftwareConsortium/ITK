@@ -269,7 +269,7 @@ MetaLine::M_Read()
   mF = MET_GetFieldRecord("PointDim", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_PointDim, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_PointDim, reinterpret_cast<char *>(mF->value));
   }
 
   int     pntDim;
@@ -283,78 +283,49 @@ MetaLine::M_Read()
   }
   delete[] pntVal;
 
+  if (m_NPoints > 0 && m_NDims < 1)
+  {
+    std::cout << "MetaLine: M_Read: points need at least 1 dimension" << '\n';
+    return false;
+  }
+
   float v[16];
 
   if (m_BinaryData)
   {
-    int elementSize;
-    MET_SizeOfType(m_ElementType, &elementSize);
-    int readSize = m_NPoints * (m_NDims * m_NDims + 4) * elementSize;
-
-    char * _data = new char[readSize];
-    m_ReadStream->read(_data, readSize);
-
-    int gc = static_cast<int>(m_ReadStream->gcount());
-    if (gc != readSize)
+    std::vector<float> values;
+    if (!MET_ReadPointValues(*m_ReadStream, m_ElementType, m_NPoints, m_NDims * m_NDims + 4, values))
     {
-      std::cout << "MetaLine: m_Read: data not read completely" << '\n';
-      std::cout << "   ideal = " << readSize << " : actual = " << gc << '\n';
-      delete[] _data;
+      std::cout << "MetaLine: M_Read: data not read completely" << '\n';
       return false;
     }
 
-    int          i = 0;
-    int          d;
-    unsigned int k;
+    size_t i = 0;
+    int    d;
     for (int j = 0; j < m_NPoints; j++)
     {
       auto * pnt = new LinePnt(m_NDims);
 
       for (d = 0; d < m_NDims; d++)
       {
-        float        td;
-        char * const num = reinterpret_cast<char *>(&td);
-        for (k = 0; k < sizeof(float); k++)
-        {
-          num[k] = _data[i + k];
-        }
-        MET_SwapByteIfSystemMSB(&td, MET_FLOAT);
-        i += sizeof(float);
-        pnt->m_X[d] = td;
+        pnt->m_X[d] = values[i++];
       }
 
       for (int l = 0; l < m_NDims - 1; l++)
       {
         for (d = 0; d < m_NDims; d++)
         {
-          float        td;
-          char * const num = reinterpret_cast<char *>(&td);
-          for (k = 0; k < sizeof(float); k++)
-          {
-            num[k] = _data[i + k];
-          }
-          MET_SwapByteIfSystemMSB(&td, MET_FLOAT);
-          i += sizeof(float);
-          pnt->m_V[l][d] = td;
+          pnt->m_V[l][d] = values[i++];
         }
       }
 
       for (d = 0; d < 4; d++)
       {
-        float        td;
-        char * const num = reinterpret_cast<char *>(&td);
-        for (k = 0; k < sizeof(float); k++)
-        {
-          num[k] = _data[i + k];
-        }
-        MET_SwapByteIfSystemMSB(&td, MET_FLOAT);
-        i += sizeof(float);
-        pnt->m_Color[d] = td;
+        pnt->m_Color[d] = values[i++];
       }
 
       m_PointList.push_back(pnt);
     }
-    delete[] _data;
   }
   else
   {
@@ -405,7 +376,7 @@ MetaLine::M_Read()
 
 
     char c = ' ';
-    while ((c != '\n') && (!m_ReadStream->eof()))
+    while ((c != '\n') && m_ReadStream->good())
     {
       c = static_cast<char>(m_ReadStream->get()); // to avoid unrecognized characters
     }

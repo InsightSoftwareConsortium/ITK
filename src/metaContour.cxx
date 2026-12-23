@@ -16,7 +16,9 @@
 
 #include "metaContour.h"
 
-#include <cassert>
+#include <algorithm>
+#include <limits>
+
 
 #if (METAIO_USE_NAMESPACE)
 namespace METAIO_NAMESPACE
@@ -373,7 +375,7 @@ MetaContour::M_Read()
   mF = MET_GetFieldRecord("ControlPointDim", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_ControlPointDim, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_ControlPointDim, reinterpret_cast<char *>(mF->value));
   }
 
   int     pntDim;
@@ -387,8 +389,19 @@ MetaContour::M_Read()
   }
   delete[] pntVal;
 
+  if (m_NControlPoints > 0 && pntDim < 1 + m_NDims * 3 + 4)
+  {
+    std::cout << "MetaContour: M_Read: ControlPointDim has too few entries" << '\n';
+    return false;
+  }
+
   if (m_BinaryData)
   {
+    if (m_NControlPoints < 0 || m_NControlPoints > std::numeric_limits<int>::max() / std::max(pntDim, 1) / 4)
+    {
+      std::cout << "MetaContour: M_Read: NControlPoints is out of range" << '\n';
+      return false;
+    }
     int readSize = m_NControlPoints * pntDim * 4;
 
     char * _data = new char[readSize];
@@ -480,8 +493,6 @@ MetaContour::M_Read()
   else
   {
     auto * v = new float[pntDim];
-    // Ensure that there is enough space.
-    assert(pntDim >= 1 + m_NDims * 3 + 4);
 
     for (int j = 0; j < m_NControlPoints; j++)
     {
@@ -528,7 +539,7 @@ MetaContour::M_Read()
     delete[] v;
 
     char c = ' ';
-    while ((c != '\n') && (!m_ReadStream->eof()))
+    while ((c != '\n') && m_ReadStream->good())
     {
       c = static_cast<char>(m_ReadStream->get()); // to avoid unrecognize charactere
     }
@@ -576,7 +587,7 @@ MetaContour::M_Read()
     mF = MET_GetFieldRecord("InterpolatedPointDim", &m_Fields);
     if (mF->defined)
     {
-      strcpy(m_InterpolatedPointDim, reinterpret_cast<char *>(mF->value));
+      MET_CopyString(m_InterpolatedPointDim, reinterpret_cast<char *>(mF->value));
     }
 
     MET_StringToWordArray(m_InterpolatedPointDim, &pntDim, &pntVal);
@@ -587,8 +598,20 @@ MetaContour::M_Read()
     }
     delete[] pntVal;
 
+    if (m_NInterpolatedPoints > 0 && pntDim < 1 + m_NDims + 4)
+    {
+      std::cout << "MetaContour: M_Read: InterpolatedPointDim has too few entries" << '\n';
+      return false;
+    }
+
     if (m_BinaryData)
     {
+      if (m_NInterpolatedPoints < 0 ||
+          m_NInterpolatedPoints > std::numeric_limits<int>::max() / std::max(pntDim, 1) / 4)
+      {
+        std::cout << "MetaContour: M_Read: NInterpolatedPoints is out of range" << '\n';
+        return false;
+      }
       int readSize = m_NInterpolatedPoints * pntDim * 4;
 
       char * _data = new char[readSize];
@@ -654,8 +677,6 @@ MetaContour::M_Read()
     else
     {
       auto * v = new float[pntDim];
-      // Ensure that there is enough space.
-      assert(pntDim >= 1 + m_NDims + 4);
 
       for (int j = 0; j < m_NInterpolatedPoints; j++)
       {
@@ -690,7 +711,7 @@ MetaContour::M_Read()
       delete[] v;
 
       char c = ' ';
-      while ((c != '\n') && (c != -1) && (!m_ReadStream->eof()))
+      while ((c != '\n') && m_ReadStream->good())
       {
         c = static_cast<char>(m_ReadStream->get()); // to avoid unrecognize charactere
       }

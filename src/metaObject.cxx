@@ -14,6 +14,7 @@
 #include <algorithm>
 
 #include <cstring>
+#include <limits>
 #if defined(__BORLANDC__) && (__BORLANDC__ >= 0x0580)
 #  include <mem.h>
 #endif
@@ -1517,6 +1518,11 @@ MetaObject::M_Read()
   mF = MET_GetFieldRecord("NDims", &m_Fields);
   if (mF && mF->defined)
   {
+    if (!(mF->value[0] >= 0 && mF->value[0] <= std::numeric_limits<int>::max()))
+    {
+      std::cerr << "MetaObject: Read: NDims is out of range" << '\n';
+      return false;
+    }
     m_NDims = static_cast<int>(mF->value[0]);
   }
   if (m_NDims > 0)
@@ -1538,25 +1544,25 @@ MetaObject::M_Read()
   mF = MET_GetFieldRecord("Comment", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_Comment, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_Comment, reinterpret_cast<char *>(mF->value));
   }
 
   mF = MET_GetFieldRecord("ObjectType", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_ObjectTypeName, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_ObjectTypeName, reinterpret_cast<char *>(mF->value));
   }
 
   mF = MET_GetFieldRecord("ObjectSubType", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_ObjectSubTypeName, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_ObjectSubTypeName, reinterpret_cast<char *>(mF->value));
   }
 
   mF = MET_GetFieldRecord("Name", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_Name, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_Name, reinterpret_cast<char *>(mF->value));
   }
 
   mF = MET_GetFieldRecord("ID", &m_Fields);
@@ -1574,11 +1580,7 @@ MetaObject::M_Read()
   mF = MET_GetFieldRecord("AcquisitionDate", &m_Fields);
   if (mF && mF->defined)
   {
-    for (size_t i = 0; i < strlen(reinterpret_cast<char *>(mF->value)); i++)
-    {
-      m_AcquisitionDate[i] = (reinterpret_cast<char *>(mF->value))[i];
-    }
-    m_AcquisitionDate[strlen(reinterpret_cast<char *>(mF->value))] = '\0';
+    MET_CopyString(m_AcquisitionDate, reinterpret_cast<char *>(mF->value));
   }
 
   mF = MET_GetFieldRecord("CompressedData", &m_Fields);
@@ -1714,7 +1716,7 @@ MetaObject::M_Read()
   mF = MET_GetFieldRecord("CenterOfRotation", &m_Fields);
   if (mF && mF->defined)
   {
-    for (i = 0; i < mF->length; i++)
+    for (i = 0; i < mF->length && i < m_NDims; i++)
     {
       m_CenterOfRotation[i] = mF->value[i];
     }
