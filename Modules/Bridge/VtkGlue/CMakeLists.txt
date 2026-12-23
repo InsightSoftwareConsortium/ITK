@@ -145,7 +145,27 @@ set(
   "
 if(NOT ITK_BINARY_DIR)
   set(VTK_DIR \"${VTK_DIR}\")
-  find_package(VTK 9.1 NO_MODULE REQUIRED)
+  find_package(
+    VTK
+    9.1
+    NO_MODULE
+    REQUIRED
+    COMPONENTS
+      CommonCore
+      CommonDataModel
+      CommonExecutionModel
+      IOImage
+      ImagingSources
+      vtksys
+      kwiml
+    OPTIONAL_COMPONENTS
+      RenderingOpenGL2
+      RenderingFreeType
+      RenderingFreeTypeOpenGL2
+      InteractionStyle
+      InteractionWidgets
+      WrappingPythonCore
+  )
   if(NOT VTK_RENDERING_BACKEND)
     if(TARGET VTK::RenderingOpenGL2)
       set(VTK_RENDERING_BACKEND OpenGL2)
