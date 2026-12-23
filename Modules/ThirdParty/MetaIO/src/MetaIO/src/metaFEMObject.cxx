@@ -697,6 +697,11 @@ MetaFEMObject::M_Read_Node()
     std::cout << "Error reading Node dimensions" << '\n';
     return false;
   }
+  if (n > 3)
+  {
+    std::cout << "Error: Node has more than 3 dimensions" << '\n';
+    return false;
+  }
   auto * node = new FEMObjectNode(n);
   node->m_GN = GN;
 

@@ -792,19 +792,19 @@ MetaForm::M_Read()
   mF = MET_GetFieldRecord("Comment", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_Comment, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_Comment, reinterpret_cast<char *>(mF->value));
   }
 
   mF = MET_GetFieldRecord("FormTypeName", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_FormTypeName, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_FormTypeName, reinterpret_cast<char *>(mF->value));
   }
 
   mF = MET_GetFieldRecord("Name", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_Name, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_Name, reinterpret_cast<char *>(mF->value));
   }
 
   mF = MET_GetFieldRecord("BinaryData", &m_Fields);

@@ -16,6 +16,8 @@
 
 #include "metaBlob.h"
 
+#include <algorithm>
+
 #if (METAIO_USE_NAMESPACE)
 namespace METAIO_NAMESPACE
 {
@@ -260,15 +262,12 @@ MetaBlob::M_Read()
   mF = MET_GetFieldRecord("PointDim", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_PointDim, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_PointDim, reinterpret_cast<char *>(mF->value));
   }
 
-  int * posDim = new int[m_NDims];
-  int   i;
-  for (i = 0; i < m_NDims; i++)
-  {
-    posDim[i] = -1;
-  }
+  // x, y and z are always looked up, even when m_NDims < 3.
+  std::vector<int> posDim(static_cast<size_t>(std::max(m_NDims, 3)), -1);
+  int              i;
 
   int     pntDim;
   char ** pntVal = nullptr;
@@ -298,67 +297,35 @@ MetaBlob::M_Read()
 
   delete[] pntVal;
 
-  float v[16];
+  std::vector<float> v(static_cast<size_t>(std::max(pntDim, m_NDims + 4)));
 
   if (m_BinaryData)
   {
-    int elementSize;
-    MET_SizeOfType(m_ElementType, &elementSize);
-    size_t readSize = m_NPoints * (m_NDims + 4) * elementSize;
-
-    char * _data = new char[readSize];
-    m_ReadStream->read(_data, readSize);
-
-    auto gc = static_cast<size_t>(m_ReadStream->gcount());
-    if (gc != readSize)
+    std::vector<float> values;
+    if (!MET_ReadPointValues(*m_ReadStream, m_ElementType, static_cast<std::streamoff>(m_NPoints), m_NDims + 4, values))
     {
-      std::cout << "MetaBlob: m_Read: data not read completely" << '\n';
-      std::cout << "   ideal = " << readSize << " : actual = " << gc << '\n';
-      delete[] _data;
-      delete[] posDim;
+      std::cout << "MetaBlob: M_Read: data not read completely" << '\n';
       return false;
     }
 
-    i = 0;
-    int          d;
-    unsigned int k;
+    size_t index = 0;
+    int    d;
     for (size_t j = 0; j < m_NPoints; j++)
     {
       auto * pnt = new BlobPnt(m_NDims);
 
       for (d = 0; d < m_NDims; d++)
       {
-        auto * num = new float[1];
-        char * numAlias = reinterpret_cast<char *>(num);
-        for (k = 0; k < sizeof(float); k++)
-        {
-          numAlias[k] = _data[i + k];
-        }
-        float td = num[0];
-        MET_SwapByteIfSystemMSB(&td, MET_FLOAT);
-        i += sizeof(float);
-        pnt->m_X[d] = td;
-        delete[] num;
+        pnt->m_X[d] = values[index++];
       }
 
       for (d = 0; d < 4; d++)
       {
-        auto * num = new float[1];
-        char * numAlias = reinterpret_cast<char *>(num);
-        for (k = 0; k < sizeof(float); k++)
-        {
-          numAlias[k] = _data[i + k];
-        }
-        float td = num[0];
-        MET_SwapByteIfSystemMSB(&td, MET_FLOAT);
-        i += sizeof(float);
-        pnt->m_Color[d] = td;
-        delete[] num;
+        pnt->m_Color[d] = values[index++];
       }
 
       m_PointList.push_back(pnt);
     }
-    delete[] _data;
   }
   else
   {
@@ -375,7 +342,7 @@ MetaBlob::M_Read()
       int d;
       for (d = 0; d < m_NDims; d++)
       {
-        pnt->m_X[d] = v[posDim[d]];
+        pnt->m_X[d] = posDim[d] >= 0 ? v[posDim[d]] : 0;
       }
 
       for (d = 0; d < 4; d++)
@@ -389,14 +356,13 @@ MetaBlob::M_Read()
     if (m_NPoints > 0)
     {
       char c = ' ';
-      while ((c != '\n') && (!m_ReadStream->eof()))
+      while ((c != '\n') && m_ReadStream->good())
       {
         c = static_cast<char>(m_ReadStream->get()); // to avoid unrecognized characters
       }
     }
   }
 
-  delete[] posDim;
   return true;
 }
 

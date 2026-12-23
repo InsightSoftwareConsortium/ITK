@@ -16,6 +16,8 @@
 
 #include "metaSurface.h"
 
+#include <algorithm>
+
 #if (METAIO_USE_NAMESPACE)
 namespace METAIO_NAMESPACE
 {
@@ -258,7 +260,7 @@ MetaSurface::M_Read()
   mF = MET_GetFieldRecord("PointDim", &m_Fields);
   if (mF && mF->defined)
   {
-    strcpy(m_PointDim, reinterpret_cast<char *>(mF->value));
+    MET_CopyString(m_PointDim, reinterpret_cast<char *>(mF->value));
   }
 
   int     pntDim;
@@ -273,74 +275,39 @@ MetaSurface::M_Read()
   delete[] pntVal;
 
 
-  float v[16];
+  std::vector<float> v(static_cast<size_t>(std::max(pntDim, m_NDims * 2)));
 
   if (m_BinaryData)
   {
-    int elementSize;
-    MET_SizeOfType(m_ElementType, &elementSize);
-    int readSize = m_NPoints * (m_NDims * 2 + 4) * elementSize;
-
-    char * _data = new char[readSize];
-    m_ReadStream->read(_data, readSize);
-
-    int gc = static_cast<int>(m_ReadStream->gcount());
-    if (gc != readSize)
+    std::vector<float> values;
+    if (!MET_ReadPointValues(*m_ReadStream, m_ElementType, m_NPoints, m_NDims * 2 + 4, values))
     {
-      std::cout << "MetaSurface: m_Read: data not read completely" << '\n';
-      std::cout << "   ideal = " << readSize << " : actual = " << gc << '\n';
-      delete[] _data;
+      std::cout << "MetaSurface: M_Read: data not read completely" << '\n';
       return false;
     }
 
-    i = 0;
-    int          d;
-    unsigned int k;
+    size_t index = 0;
+    int    d;
     for (int j = 0; j < m_NPoints; j++)
     {
       auto * pnt = new SurfacePnt(m_NDims);
 
       for (d = 0; d < m_NDims; d++)
       {
-        float        td;
-        char * const num = reinterpret_cast<char *>(&td);
-        for (k = 0; k < sizeof(float); k++)
-        {
-          num[k] = _data[i + k];
-        }
-        MET_SwapByteIfSystemMSB(&td, MET_FLOAT);
-        i += sizeof(float);
-        pnt->m_X[d] = td;
+        pnt->m_X[d] = values[index++];
       }
 
       for (d = 0; d < m_NDims; d++)
       {
-        float        td;
-        char * const num = reinterpret_cast<char *>(&td);
-        for (k = 0; k < sizeof(float); k++)
-        {
-          num[k] = _data[i + k];
-        }
-        MET_SwapByteIfSystemMSB(&td, MET_FLOAT);
-        i += sizeof(float);
-        pnt->m_V[d] = td;
+        pnt->m_V[d] = values[index++];
       }
 
       for (d = 0; d < 4; d++)
       {
-        float        td;
-        char * const num = reinterpret_cast<char *>(&td);
-        for (k = 0; k < sizeof(float); k++)
-        {
-          num[k] = _data[i + k];
-        }
-        MET_SwapByteIfSystemMSB(&td, MET_FLOAT);
-        i += sizeof(float);
-        pnt->m_Color[d] = td;
+        pnt->m_Color[d] = values[index++];
       }
       m_PointList.push_back(pnt);
     }
-    delete[] _data;
   }
   else
   {
@@ -382,7 +349,7 @@ MetaSurface::M_Read()
 
 
     char c = ' ';
-    while ((c != '\n') && (!m_ReadStream->eof()))
+    while ((c != '\n') && m_ReadStream->good())
     {
       c = static_cast<char>(m_ReadStream->get()); // to avoid unrecognize charactere
     }
