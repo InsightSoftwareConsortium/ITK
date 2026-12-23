@@ -38,7 +38,8 @@ export PRE_COMMIT_ALLOW_NO_CONFIG=1
 #   tag
 #       The tag, branch or commit hash to use for upstream.
 #   shortlog
-#       Optional.  Set to 'true' to get a shortlog in the commit message.
+#       Optional.  Set to 'false' to omit the upstream shortlog from the
+#       commit message.
 #   exact_tree_match
 #       Optional. Set to 'false' to disable tree-object based matching for
 #       previous import commit (required for projects that allow modifying
@@ -163,7 +164,7 @@ readonly basehash
 
 [ -n "$basehash" ] || \
     warn "'basehash' is empty; performing initial import"
-readonly do_shortlog="${shortlog-false}"
+readonly do_shortlog="${shortlog-true}"
 
 readonly workdir="$PWD/work"
 readonly upstreamdir="$workdir/upstream"
@@ -209,18 +210,22 @@ upstream_datetime="$( git rev-list "$upstream_hash" --format='%ci' -n 1 | grep -
 readonly upstream_datetime
 upstream_date="$( echo "$upstream_datetime" | grep -o -e "$regex_date" )"
 readonly upstream_date
+commit_shortlog=""
 if $do_shortlog && [ -n "$basehash" ]; then
-    upstream_old_short="$( git -C "$toplevel_dir" cat-file commit "$basehash" | sed -n '/'"$basehash_regex"'/ {s/.*(//;s/)//;p;}' | grep -E '^[0-9a-f]+$' )"
+    upstream_old_short="$( git -C "$toplevel_dir" cat-file commit "$basehash" | sed -n '/'"$basehash_regex"'/ {s/.*(//;s/)//;p;}' | grep -E '^[0-9a-f]+$' || true )"
     readonly upstream_old_short
 
-    commit_shortlog="
+    if git rev-parse --quiet --verify "$upstream_old_short^{commit}" >/dev/null; then
+        # Split "#123" so that GitHub does not link or close ITK issues.
+        commit_shortlog="
 
 Upstream Shortlog
 -----------------
 
-$( git shortlog --no-merges --abbrev=8 --format='%h %s' "$upstream_old_short".."$upstream_hash" )"
-else
-    commit_shortlog=""
+$( git shortlog --no-merges --abbrev=8 --format='%h %s' "$upstream_old_short".."$upstream_hash" | sed -e 's/#\([0-9]\)/# \1/g' )"
+    else
+        warn "previous import '$upstream_old_short' not found upstream; omitting shortlog"
+    fi
 fi
 readonly commit_shortlog
 extract_source || \

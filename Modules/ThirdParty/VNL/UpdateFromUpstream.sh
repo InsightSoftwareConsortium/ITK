@@ -9,7 +9,6 @@ readonly ownership='Insight Software Consortium Maintainers <https://discourse.i
 readonly subtree="Modules/ThirdParty/VNL/src/vxl"
 readonly repo="https://github.com/InsightSoftwareConsortium/vxl.git"
 readonly tag="for/itk-vxl-master-873d285" # 2026-12-20 (873d285: vnl_vector::manages_own_memory(), unity-build name fixes, complex vnl_qr excluded under ITK_LEGACY_REMOVE or LTO)
-readonly shortlog=false
 readonly exact_tree_match=false
 readonly paths="
   CMakeLists.txt
