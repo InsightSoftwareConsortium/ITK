@@ -40,6 +40,13 @@ if(NIFTI_BUILD_TESTING AND NIFTI_BUILD_APPLICATIONS)
   add_executable(nifti_first_test_program nifti_tester001.c)
   target_link_libraries(nifti_first_test_program ${NIFTI_PACKAGE_PREFIX}niftiio )
 
+  add_executable(${NIFTI_PACKAGE_PREFIX}nifti_short_read_test nifti_short_read_test.c)
+  target_link_libraries(${NIFTI_PACKAGE_PREFIX}nifti_short_read_test ${NIFTI_NIFTILIB_NAME})
+  add_test(
+    NAME ${NIFTI_PACKAGE_PREFIX}nifti_short_read_test
+    COMMAND $<TARGET_FILE:${NIFTI_PACKAGE_PREFIX}nifti_short_read_test>
+    )
+
   add_executable(nifti_second_test_program nifti_tester002.c)
   target_link_libraries(nifti_second_test_program ${NIFTI_PACKAGE_PREFIX}niftiio )
 
@@ -84,6 +91,15 @@ if(NIFTI_BUILD_TESTING AND NIFTI_BUILD_APPLICATIONS)
   set_tests_properties(${TEST_PREFIX}_header_check PROPERTIES LABELS NEEDS_DATA)
   set_tests_properties(${TEST_PREFIX}_nim_check PROPERTIES LABELS NEEDS_DATA)
 
+  # The ASCII reader frees a repeated attribute's previous value; the
+  # sanitize-clang-linux leg's leak check fails the test if it does not.
+  add_test( NAME ${TEST_PREFIX}_tool_ascii_dup_attr COMMAND $<TARGET_FILE:${TOOL_NAME}> -disp_nim -infiles ${CMAKE_CURRENT_LIST_DIR}/testdata/dup_attr.nia )
+  set_tests_properties( ${TEST_PREFIX}_tool_ascii_dup_attr PROPERTIES PASS_REGULAR_EXPRESSION "dup2.nia"
+                        FAIL_REGULAR_EXPRESSION "LeakSanitizer|leaked in" )
+  add_test( NAME ${TEST_PREFIX}_tool_cbl_missing_input COMMAND $<TARGET_FILE:${TOOL_NAME}> -cbl -prefix cbl_missing.nii -infile ${CMAKE_CURRENT_BINARY_DIR}/no_such_input.nii[0] )
+  set_tests_properties( ${TEST_PREFIX}_tool_cbl_missing_input PROPERTIES PASS_REGULAR_EXPRESSION "failed to find header file"
+                        FAIL_REGULAR_EXPRESSION "LeakSanitizer|leaked in" )
+
   #The help screens always return 1; add_test( NAME ${NIFTI_PACKAGE_PREFIX}nifti1_tool1_help COMMAND $<TARGET_FILE:${TOOL_NAME}>)
   add_test( NAME ${TEST_PREFIX}_tool_n1  COMMAND $<TARGET_FILE:${TOOL_NAME}> -disp_hdr -infile ${CMAKE_CURRENT_BINARY_DIR}/n1 )
   add_test( NAME ${TEST_PREFIX}_tool_n2  COMMAND $<TARGET_FILE:${TOOL_NAME}> -disp_hdr -infile ${CMAKE_CURRENT_BINARY_DIR}/n2 )
@@ -105,6 +121,13 @@ if(NIFTI_BUILD_TESTING AND NIFTI_BUILD_APPLICATIONS)
   #add_test( NAME ${TEST_PREFIX}_tool_rm_ext /bin/sh ${NIFTI_SOURCE_DIR}/niftilib/rmthenrun rm_ext.nii COMMAND $<TARGET_FILE:${TOOL_NAME}> -rm_ext ALL -prefix rm_ext.nii -infile ${CMAKE_CURRENT_BINARY_DIR}/zn1.nii.gz )
   add_test( NAME ${TEST_PREFIX}_tool_check_hdr COMMAND $<TARGET_FILE:${TOOL_NAME}> -check_hdr -infile ${CMAKE_CURRENT_BINARY_DIR}/za2 )
   add_test( NAME ${TEST_PREFIX}_tool_check_nim COMMAND $<TARGET_FILE:${TOOL_NAME}> -check_nim -infile ${CMAKE_CURRENT_BINARY_DIR}/za2 )
+
+  if(FSLSTYLE_NAME_CONFLICTS)
+    add_test( NAME ${TEST_PREFIX}_ambiguous_hdrname
+              COMMAND ${CMAKE_COMMAND} -DTOOL=$<TARGET_FILE:${TOOL_NAME}>
+                      -DDIR=${CMAKE_CURRENT_BINARY_DIR}/ambig1
+                      -P ${PROJECT_SOURCE_DIR}/cmake/test_ambiguous_hdrname.cmake )
+  endif()
 
   #add_test( NAME ${TEST_PREFIX}_tool_copy_collapsed_image /bin/sh ${NIFTI_SOURCE_DIR}/niftilib/rmthenrun cci_zn1.nii COMMAND $<TARGET_FILE:${TOOL_NAME}> -cci 2 2 2 -1 -1 -1 -1 -prefix cci_zn1.nii -infile ${CMAKE_CURRENT_BINARY_DIR}/zn1.nii.gz )
 
@@ -147,6 +170,23 @@ if(NIFTI_BUILD_TESTING AND NIFTI_BUILD_APPLICATIONS)
           LABELS NEEDS_DATA
           )
   #==END NIFTI1 and NIFTI2 common tests ============================================
+
+  # The same guards in the NIFTI-1 library, reached through nifti1_tool.
+  add_test( NAME ${TEST_PREFIX}_tool_reject_nvox_overflow COMMAND $<TARGET_FILE:${TOOL_NAME}> -disp_nim -infiles ${CMAKE_CURRENT_LIST_DIR}/testdata/n1_overflow.nii )
+  add_test( NAME ${TEST_PREFIX}_tool_reject_volsize_overflow COMMAND $<TARGET_FILE:${TOOL_NAME}> -disp_nim -infiles ${CMAKE_CURRENT_LIST_DIR}/testdata/n1_volsize.nii )
+  set_tests_properties( ${TEST_PREFIX}_tool_reject_nvox_overflow
+                        PROPERTIES PASS_REGULAR_EXPRESSION "dim\\[\\] overflows the voxel count" )
+  set_tests_properties( ${TEST_PREFIX}_tool_reject_volsize_overflow
+                        PROPERTIES PASS_REGULAR_EXPRESSION "dim\\[\\] and datatype overflow the volume size" )
+  # A 32-bit size_t overflows the voxel count first, so this volume is
+  # refused before the volume-size check.
+  if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    set_tests_properties( ${TEST_PREFIX}_tool_reject_volsize_overflow PROPERTIES
+                          PASS_REGULAR_EXPRESSION "dim\\[\\] and datatype overflow the volume size|dim\\[\\] overflows the voxel count" )
+  endif()
+  # A pass regex ignores the exit code, so sanitizer output must fail these explicitly.
+  set_tests_properties( ${TEST_PREFIX}_tool_reject_nvox_overflow ${TEST_PREFIX}_tool_reject_volsize_overflow
+                        PROPERTIES FAIL_REGULAR_EXPRESSION "runtime error|Sanitizer|leaked in" )
 
   unset(TEST_SUFFIX)
   unset(TEST_PREFIX)

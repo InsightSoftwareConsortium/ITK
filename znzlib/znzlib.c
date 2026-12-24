@@ -145,7 +145,8 @@ size_t znzread(void* buf, size_t size, size_t nmemb, znzFile file)
     while( remain > 0 ) {
        n2read = (remain < ZNZ_MAX_BLOCK_SIZE) ? (unsigned)remain : ZNZ_MAX_BLOCK_SIZE;
        nread = gzread(file->zfptr, (void *)cbuf, n2read);
-       if( nread < 0 ) return nread; /* returns -1 on error */
+       /* size_t return: report gzread's -1 as 0 */
+       if( nread < 0 ) return 0;
 
        remain -= nread;
        cbuf += nread;
@@ -178,8 +179,8 @@ size_t znzwrite(const void* buf, size_t size, size_t nmemb, znzFile file)
        n2write = (remain < ZNZ_MAX_BLOCK_SIZE) ? (unsigned)remain : ZNZ_MAX_BLOCK_SIZE;
        nwritten = gzwrite(file->zfptr, (const void *)cbuf, n2write);
 
-       /* gzread returns 0 on error, but in case that ever changes... */
-       if( nwritten < 0 ) return nwritten;
+       /* gzwrite returns 0 on error, but in case that ever changes... */
+       if( nwritten < 0 ) return 0;
 
        remain -= nwritten;
        cbuf += nwritten;
@@ -290,35 +291,5 @@ int znzgetc(znzFile file)
 #endif
   return fgetc(file->nzfptr);
 }
-
-#if !defined (WIN32)
-int znzprintf(znzFile stream, const char *format, ...)
-{
-  int retval=0;
-  char *tmpstr;
-  va_list va;
-  if (stream==NULL) { return 0; }
-  va_start(va, format);
-#ifdef HAVE_ZLIB
-  if (stream->zfptr!=NULL) {
-    size_t size;  /* local to HAVE_ZLIB block */
-    size = strlen(format) + 1000000;  /* overkill I hope */
-    tmpstr = (char *)calloc(1, size);
-    if( tmpstr == NULL ){
-       fprintf(stderr,"** ERROR: znzprintf failed to alloc %zu bytes\n", size);
-       return retval;
-    }
-    vsprintf(tmpstr,format,va);
-    retval=gzprintf(stream->zfptr,"%s",tmpstr);
-    free(tmpstr);
-  } else
-#endif
-  {
-   retval=vfprintf(stream->nzfptr,format,va);
-  }
-  va_end(va);
-  return retval;
-}
-#endif
 
 #endif
