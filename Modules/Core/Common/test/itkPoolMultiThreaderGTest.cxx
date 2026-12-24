@@ -160,6 +160,40 @@ private:
 };
 
 
+// Runs the same work units by ParallelizeArray instead of ParallelizeImageRegion.
+class SlowArraySource : public SlowImageSource
+{
+public:
+  ITK_DISALLOW_COPY_AND_MOVE(SlowArraySource);
+
+  using Self = SlowArraySource;
+  using Superclass = SlowImageSource;
+  using Pointer = itk::SmartPointer<Self>;
+
+  itkNewMacro(Self);
+  itkOverrideGetNameOfClassMacro(SlowArraySource);
+
+protected:
+  SlowArraySource() = default;
+  ~SlowArraySource() override = default;
+
+  void
+  GenerateData() override
+  {
+    static constexpr itk::SizeValueType rows = 64 / numberOfWorkUnits;
+    this->GetMultiThreader()->SetNumberOfWorkUnits(numberOfWorkUnits);
+    this->GetMultiThreader()->ParallelizeArray(
+      0,
+      numberOfWorkUnits,
+      [this](const itk::SizeValueType i) {
+        const itk::Index<2> index{ { 0, static_cast<itk::IndexValueType>(i * rows) } };
+        this->DynamicThreadedGenerateData(OutputImageRegionType(index, itk::Size<2>{ { 64, rows } }));
+      },
+      this);
+  }
+};
+
+
 struct ObserverData
 {
   const SlowImageSource * Source;
@@ -180,6 +214,38 @@ ThrowOnSecondEventWhileWorkUnitsAreRunning(itk::Object *, const itk::EventObject
     throw std::runtime_error("Expected exception from a progress observer");
   }
 }
+
+
+// Sleeps first, to give work units that are already queued the time to start.
+void
+SleepAndThrow(itk::Object *, const itk::EventObject &, void *)
+{
+  std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  throw std::runtime_error("Expected exception from a progress observer");
+}
+
+
+template <typename TSource>
+void
+ExpectToKeepWaitingWhenReportingProgressThrows()
+{
+  const ScopedGlobalDefaultThreader scopedThreader(itk::MultiThreaderBase::ThreaderEnum::Pool);
+
+  const auto source = TSource::New();
+  source->SetNumberOfWorkUnits(numberOfWorkUnits);
+
+  ObserverData observerData{ source.GetPointer() };
+  const auto   command = itk::CStyleCommand::New();
+  command->SetCallback(ThrowOnSecondEventWhileWorkUnitsAreRunning);
+  command->SetClientData(&observerData);
+  source->AddObserver(itk::ProgressEvent(), command);
+
+  EXPECT_THROW(source->Update(), std::runtime_error);
+
+  EXPECT_TRUE(observerData.Thrown);
+  EXPECT_EQ(source->GetNumberOfFinishedWorkUnits(), source->GetNumberOfStartedWorkUnits());
+  EXPECT_EQ(source->GetNumberOfStartedWorkUnits(), static_cast<int>(numberOfWorkUnits));
+}
 } // namespace
 
 
@@ -197,22 +263,28 @@ TEST(PoolMultiThreader, ParallelizeImageRegionWaitsForAllWorkUnitsWhenAnotherWor
 
 TEST(PoolMultiThreader, ParallelizeImageRegionKeepsWaitingWhenReportingProgressThrows)
 {
+  ExpectToKeepWaitingWhenReportingProgressThrows<SlowImageSource>();
+}
+
+
+TEST(PoolMultiThreader, ParallelizeArrayKeepsWaitingWhenReportingProgressThrows)
+{
+  ExpectToKeepWaitingWhenReportingProgressThrows<SlowArraySource>();
+}
+
+
+TEST(PoolMultiThreader, ParallelizeArrayStartsNoWorkUnitWhenReportingInitialProgressThrows)
+{
   const ScopedGlobalDefaultThreader scopedThreader(itk::MultiThreaderBase::ThreaderEnum::Pool);
 
-  const auto source = SlowImageSource::New();
-  source->SetNumberOfWorkUnits(numberOfWorkUnits);
-
-  ObserverData observerData{ source.GetPointer() };
-  const auto   command = itk::CStyleCommand::New();
-  command->SetCallback(ThrowOnSecondEventWhileWorkUnitsAreRunning);
-  command->SetClientData(&observerData);
+  const auto source = SlowArraySource::New();
+  const auto command = itk::CStyleCommand::New();
+  command->SetCallback(SleepAndThrow);
   source->AddObserver(itk::ProgressEvent(), command);
 
   EXPECT_THROW(source->Update(), std::runtime_error);
 
-  EXPECT_TRUE(observerData.Thrown);
-  EXPECT_EQ(source->GetNumberOfFinishedWorkUnits(), source->GetNumberOfStartedWorkUnits());
-  EXPECT_EQ(source->GetNumberOfStartedWorkUnits(), static_cast<int>(numberOfWorkUnits));
+  EXPECT_EQ(source->GetNumberOfStartedWorkUnits(), 0);
 }
 
 
