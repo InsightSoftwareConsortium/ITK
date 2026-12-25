@@ -231,7 +231,7 @@ template <typename TImage, typename TBoundaryCondition>
 std::ostream &
 operator<<(std::ostream & os, const std::vector<ConstNeighborhoodIterator<TImage, TBoundaryCondition>> & mv)
 {
-  const itk::ConstNeighborhoodIterator<TImage, TBoundaryCondition> nbhd = mv[0];
+  const itk::ConstNeighborhoodIterator<TImage, TBoundaryCondition> & nbhd = mv[0];
   os << "Neighborhood: " << std::endl;
   os << "    Radius: " << nbhd.GetRadius() << std::endl;
   os << "    Size: " << nbhd.GetSize() << std::endl;

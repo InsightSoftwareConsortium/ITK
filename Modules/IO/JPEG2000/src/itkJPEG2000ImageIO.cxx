@@ -443,10 +443,10 @@ JPEG2000ImageIO::Read(void * buffer)
                                                               << "Reason: opj_read_header returns false");
   }
 
-  const ImageIORegion regionToRead = this->GetIORegion();
+  const ImageIORegion & regionToRead = this->GetIORegion();
 
-  ImageIORegion::SizeType  size = regionToRead.GetSize();
-  ImageIORegion::IndexType start = regionToRead.GetIndex();
+  const ImageIORegion::SizeType &  size = regionToRead.GetSize();
+  const ImageIORegion::IndexType & start = regionToRead.GetIndex();
 
   const unsigned int sizex = size[0];
   const unsigned int sizey = size[1];

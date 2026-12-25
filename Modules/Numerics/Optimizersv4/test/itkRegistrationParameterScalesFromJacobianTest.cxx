@@ -124,9 +124,8 @@ itkRegistrationParameterScalesFromJacobianTest(int, char *[])
   using MovingImageType = itk::Image<PixelType, ImageDimension>;
   using VirtualImageType = itk::Image<PixelType, ImageDimension>;
 
-  auto                            fixedImage = FixedImageType::New();
-  auto                            movingImage = MovingImageType::New();
-  const VirtualImageType::Pointer virtualImage = fixedImage;
+  auto fixedImage = FixedImageType::New();
+  auto movingImage = MovingImageType::New();
 
   auto size = MovingImageType::SizeType::Filled(100);
 
@@ -148,7 +147,7 @@ itkRegistrationParameterScalesFromJacobianTest(int, char *[])
   using MetricType = RegistrationParameterScalesFromJacobianTestMetric<FixedImageType, MovingImageType>;
   auto metric = MetricType::New();
 
-  metric->SetVirtualDomainFromImage(virtualImage);
+  metric->SetVirtualDomainFromImage(fixedImage);
   metric->SetFixedImage(fixedImage);
   metric->SetMovingImage(movingImage);
 
@@ -174,7 +173,7 @@ itkRegistrationParameterScalesFromJacobianTest(int, char *[])
   RegistrationParameterScalesFromJacobianType::ScalesType theoreticalJacobianScales(
     movingTransform->GetNumberOfParameters());
   VirtualImageType::PointType upperPoint;
-  virtualImage->TransformIndexToPhysicalPoint(virtualImage->GetLargestPossibleRegion().GetUpperIndex(), upperPoint);
+  fixedImage->TransformIndexToPhysicalPoint(fixedImage->GetLargestPossibleRegion().GetUpperIndex(), upperPoint);
 
   itk::SizeValueType param = 0;
   for (itk::SizeValueType row = 0; row < ImageDimension; ++row)
@@ -234,7 +233,7 @@ itkRegistrationParameterScalesFromJacobianTest(int, char *[])
   FloatType                   theoreticalStepScale = 0.0;
   FloatType                   count = 0.0;
   VirtualImageType::PointType lowerPoint;
-  virtualImage->TransformIndexToPhysicalPoint(virtualImage->GetLargestPossibleRegion().GetIndex(), lowerPoint);
+  fixedImage->TransformIndexToPhysicalPoint(fixedImage->GetLargestPossibleRegion().GetIndex(), lowerPoint);
 
   for (FloatType x = lowerPoint[0]; x <= upperPoint[0]; x += upperPoint[0] - lowerPoint[0])
   {
@@ -268,10 +267,10 @@ itkRegistrationParameterScalesFromJacobianTest(int, char *[])
   constexpr VectorType zero{};
 
   auto field = FieldType::New();
-  field->SetRegions(virtualImage->GetLargestPossibleRegion());
-  field->SetSpacing(virtualImage->GetSpacing());
-  field->SetOrigin(virtualImage->GetOrigin());
-  field->SetDirection(virtualImage->GetDirection());
+  field->SetRegions(fixedImage->GetLargestPossibleRegion());
+  field->SetSpacing(fixedImage->GetSpacing());
+  field->SetOrigin(fixedImage->GetOrigin());
+  field->SetDirection(fixedImage->GetDirection());
   field->Allocate();
   field->FillBuffer(zero);
 

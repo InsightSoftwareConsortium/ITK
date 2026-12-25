@@ -56,8 +56,8 @@ template <typename TImage>
 double
 ExpectedAverage(const TImage * image)
 {
-  const auto region = image->GetBufferedRegion();
-  double     sum = 0.0;
+  const auto & region = image->GetBufferedRegion();
+  double       sum = 0.0;
   for (itk::ImageRegionConstIteratorWithIndex<TImage> it(image, region); !it.IsAtEnd(); ++it)
   {
     for (unsigned int d = 0; d < TImage::ImageDimension; ++d)

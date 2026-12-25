@@ -187,7 +187,7 @@ VideoToVideoFilter<TInputVideoStream, TOutputVideoStream>::GenerateInputRequeste
   const OutputFrameSpatialRegionType outputRegion = this->GetOutput()->GetFrameRequestedSpatialRegion(outputStart);
 
   // Convert to input spatial region (TODO: handle difficult cases)
-  const InputFrameSpatialRegionType inputRegion = outputRegion;
+  const InputFrameSpatialRegionType & inputRegion = outputRegion;
 
   // Create input spatial regions for each frame of each input
   for (unsigned int i = 0; i < this->GetNumberOfInputs(); ++i)

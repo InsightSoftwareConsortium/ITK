@@ -124,9 +124,8 @@ itkRegistrationParameterScalesFromIndexShiftTest(int, char *[])
   using MovingImageType = itk::Image<PixelType, ImageDimension>;
   using VirtualImageType = itk::Image<PixelType, ImageDimension>;
 
-  auto                            fixedImage = FixedImageType::New();
-  auto                            movingImage = MovingImageType::New();
-  const VirtualImageType::Pointer virtualImage = fixedImage;
+  auto fixedImage = FixedImageType::New();
+  auto movingImage = MovingImageType::New();
 
   auto size = MovingImageType::SizeType::Filled(100);
 
@@ -148,7 +147,7 @@ itkRegistrationParameterScalesFromIndexShiftTest(int, char *[])
   using MetricType = RegistrationParameterScalesFromIndexShiftTestMetric<FixedImageType, MovingImageType>;
   auto metric = MetricType::New();
 
-  metric->SetVirtualDomainFromImage(virtualImage);
+  metric->SetVirtualDomainFromImage(fixedImage);
   metric->SetFixedImage(fixedImage);
   metric->SetMovingImage(movingImage);
 
@@ -171,7 +170,7 @@ itkRegistrationParameterScalesFromIndexShiftTest(int, char *[])
   RegistrationParameterScalesFromShiftType::ScalesType theoreticalMovingScales(
     movingTransform->GetNumberOfParameters());
   VirtualImageType::PointType upperPoint;
-  virtualImage->TransformIndexToPhysicalPoint(virtualImage->GetLargestPossibleRegion().GetUpperIndex(), upperPoint);
+  fixedImage->TransformIndexToPhysicalPoint(fixedImage->GetLargestPossibleRegion().GetUpperIndex(), upperPoint);
 
   itk::SizeValueType param = 0;
   for (itk::SizeValueType row = 0; row < ImageDimension; ++row)
@@ -263,10 +262,10 @@ itkRegistrationParameterScalesFromIndexShiftTest(int, char *[])
   constexpr VectorType zero{};
 
   auto field = FieldType::New();
-  field->SetRegions(virtualImage->GetLargestPossibleRegion());
-  field->SetSpacing(virtualImage->GetSpacing());
-  field->SetOrigin(virtualImage->GetOrigin());
-  field->SetDirection(virtualImage->GetDirection());
+  field->SetRegions(fixedImage->GetLargestPossibleRegion());
+  field->SetSpacing(fixedImage->GetSpacing());
+  field->SetOrigin(fixedImage->GetOrigin());
+  field->SetDirection(fixedImage->GetDirection());
   field->Allocate();
   field->FillBuffer(zero);
 

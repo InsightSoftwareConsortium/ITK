@@ -765,9 +765,7 @@ MRIBiasFieldCorrectionFilter<TInputImage, TOutputImage, TMaskImage>::CheckMaskIm
 {
   const InputImageRegionType region = this->GetInput()->GetBufferedRegion();
 
-  const ImageMaskRegionType maskRegion = mask->GetBufferedRegion();
-
-  if (region.GetSize() != maskRegion.GetSize())
+  if (region.GetSize() != mask->GetBufferedRegion().GetSize())
   {
     return false;
   }
