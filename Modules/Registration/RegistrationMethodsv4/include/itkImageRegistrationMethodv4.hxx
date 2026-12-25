@@ -280,6 +280,20 @@ ImageRegistrationMethodv4<TFixedImage, TMovingImage, TTransform, TVirtualImage, 
       itkExceptionStringMacro("There are no input objects.");
     }
 
+    if (this->m_MetricSamplingStrategy == MetricSamplingStrategyEnum::NONE)
+    {
+      for (SizeValueType sampledLevel = 0; sampledLevel < this->m_MetricSamplingPercentagePerLevel.GetSize();
+           ++sampledLevel)
+      {
+        if (this->m_MetricSamplingPercentagePerLevel[sampledLevel] < 1.0)
+        {
+          itkWarningMacro("The metric sampling percentage has no effect while the metric sampling strategy is NONE. "
+                          "Call SetMetricSamplingStrategy() with REGULAR or RANDOM to sample the virtual domain.");
+          break;
+        }
+      }
+    }
+
     if (this->m_Metric->GetMetricCategory() == ObjectToObjectMetricBaseTemplateEnums::MetricCategory::MULTI_METRIC)
     {
       this->m_NumberOfMetrics = multiMetric->GetNumberOfMetrics();
@@ -839,6 +853,17 @@ ImageRegistrationMethodv4<TFixedImage, TMovingImage, TTransform, TVirtualImage, 
 {
   if (this->m_NumberOfLevels != numberOfLevels)
   {
+    for (SizeValueType level = 0; level < this->m_MetricSamplingPercentagePerLevel.GetSize(); ++level)
+    {
+      if (this->m_MetricSamplingPercentagePerLevel[level] < 1.0)
+      {
+        itkWarningMacro("SetNumberOfLevels() discarded metric sampling percentages below 1.0. Call "
+                        "SetMetricSamplingPercentage() or SetMetricSamplingPercentagePerLevel() after "
+                        "SetNumberOfLevels().");
+        break;
+      }
+    }
+
     this->m_NumberOfLevels = numberOfLevels;
 
     // Set default transform adaptors which don't do anything to the input transform
