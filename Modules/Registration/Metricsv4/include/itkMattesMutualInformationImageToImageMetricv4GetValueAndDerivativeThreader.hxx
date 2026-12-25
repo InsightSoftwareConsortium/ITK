@@ -18,6 +18,7 @@
 #ifndef itkMattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader_hxx
 #define itkMattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader_hxx
 
+#include <algorithm>
 
 namespace itk
 {
@@ -184,11 +185,8 @@ MattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader<
       {
         jointPDFDerivatives = JointPDFDerivativesType::New();
         jointPDFDerivatives->SetRegions(jointPDFDerivativesRegion);
-        jointPDFDerivatives->AllocateInitialized();
-      }
-      else
-      {
-        jointPDFDerivatives->FillBuffer(0.0);
+        // ProcessPoint() clears each row at its first sample.
+        jointPDFDerivatives->Allocate();
       }
     }
     this->m_MattesAssociate->m_JointPDFDerivatives = this->m_MattesAssociate->m_ThreaderJointPDFDerivatives[0];
@@ -255,7 +253,18 @@ MattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader<
   // Since a zero-order BSpline (box car) kernel is used for
   // the fixed image marginal pdf, we need only increment the
   // fixedImageParzenWindowIndex by value of 1.0.
-  this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF[threadId][fixedImageParzenWindowIndex] += 1;
+  PDFValueType & fixedImageMarginalCount =
+    this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF[threadId][fixedImageParzenWindowIndex];
+  if (fixedImageMarginalCount == 0 && doComputeDerivative && !this->m_MattesAssociate->HasLocalSupport())
+  {
+    const SizeValueType rowSize =
+      this->GetCachedNumberOfLocalParameters() * this->m_MattesAssociate->m_NumberOfHistogramBins;
+    std::fill_n(this->m_MattesAssociate->m_ThreaderJointPDFDerivatives[threadId]->GetBufferPointer() +
+                  fixedImageParzenWindowIndex * rowSize,
+                rowSize,
+                JointPDFDerivativesValueType{});
+  }
+  fixedImageMarginalCount += 1;
 
   /**
    * The region of support of the parzen window determines which bins
@@ -387,46 +396,52 @@ MattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader<
       this->m_GetValueAndDerivativePerThreadVariables[workUnitID].NumberOfValidPoints;
   }
 
-  /* Porting: This code is from
-   * MattesMutualInformationImageToImageMetric::GetValueAndDerivativeThreadPostProcess */
-  /* Post-processing that is common the GetValue and GetValueAndDerivative */
-  this->m_MattesAssociate->GetValueCommonAfterThreadedExecution();
-
   if (this->m_MattesAssociate->GetComputeDerivative() && (!this->m_MattesAssociate->HasLocalSupport()))
   {
-    // This entire block of code is used to accumulate the per-thread buffers
-    // into 1 thread.
-    // For this thread, how many histogram elements are there?
-    const NumberOfParametersType rowSize =
+    const SizeValueType rowSize =
       this->GetCachedNumberOfLocalParameters() * this->m_MattesAssociate->m_NumberOfHistogramBins;
-    const SizeValueType histogramTotalElementsSize = rowSize * this->m_MattesAssociate->m_NumberOfHistogramBins;
 
     // NOTE:  Negative 1 so that accumulators can all be positive accumulators
     const PDFValueType nFactor =
       -1.0 / (this->m_MattesAssociate->m_MovingImageBinSize * this->m_MattesAssociate->GetNumberOfValidPoints());
 
-    JointPDFDerivativesValueType * const accumulatorPdfDPtrStart =
-      this->m_MattesAssociate->m_JointPDFDerivatives->GetBufferPointer();
-    for (ThreadIdType workUnitID = 1; workUnitID < localNumberOfWorkUnitsUsed; ++workUnitID)
-    {
-      JointPDFDerivativesValueType *       accumulatorPdfDPtr = accumulatorPdfDPtrStart;
-      const JointPDFDerivativesValueType * threadPdfDPtr =
-        this->m_MattesAssociate->m_ThreaderJointPDFDerivatives[workUnitID]->GetBufferPointer();
-      const JointPDFDerivativesValueType * const threadPdfDPtrEnd = threadPdfDPtr + histogramTotalElementsSize;
-      while (threadPdfDPtr < threadPdfDPtrEnd)
-      {
-        *(accumulatorPdfDPtr++) += *(threadPdfDPtr++);
-      }
-    }
-
-    JointPDFDerivativesValueType *             accumulatorPdfDPtr = accumulatorPdfDPtrStart;
-    const JointPDFDerivativesValueType * const tempThreadPdfDPtrEnd =
-      accumulatorPdfDPtrStart + histogramTotalElementsSize;
-    while (accumulatorPdfDPtr < tempThreadPdfDPtrEnd)
-    {
-      *(accumulatorPdfDPtr++) *= nFactor;
-    }
+    // Adding the arrays in work-unit order keeps each sum independent of the thread that computes it.
+    this->GetMultiThreader()->ParallelizeArray(
+      0,
+      this->m_MattesAssociate->m_NumberOfHistogramBins,
+      [this, rowSize, nFactor, localNumberOfWorkUnitsUsed](SizeValueType fixedBin) {
+        const auto &                         counts = this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF;
+        const SizeValueType                  rowOffset = fixedBin * rowSize;
+        JointPDFDerivativesValueType * const accumulatorRow =
+          this->m_MattesAssociate->m_JointPDFDerivatives->GetBufferPointer() + rowOffset;
+        // A row without samples was not cleared, so its content is stale.
+        if (counts[0][fixedBin] == 0)
+        {
+          std::fill_n(accumulatorRow, rowSize, JointPDFDerivativesValueType{});
+        }
+        for (ThreadIdType workUnitID = 1; workUnitID < localNumberOfWorkUnitsUsed; ++workUnitID)
+        {
+          if (counts[workUnitID][fixedBin] == 0)
+          {
+            continue;
+          }
+          const JointPDFDerivativesValueType * const workUnitRow =
+            this->m_MattesAssociate->m_ThreaderJointPDFDerivatives[workUnitID]->GetBufferPointer() + rowOffset;
+          for (SizeValueType i = 0; i < rowSize; ++i)
+          {
+            accumulatorRow[i] += workUnitRow[i];
+          }
+        }
+        for (SizeValueType i = 0; i < rowSize; ++i)
+        {
+          accumulatorRow[i] *= nFactor;
+        }
+      },
+      nullptr);
   }
+
+  // Adds the counts of every work unit to those of work unit 0, so it must follow the derivative reduction.
+  this->m_MattesAssociate->GetValueCommonAfterThreadedExecution();
 
   // Collect and compute results.
   // Value and derivative are stored in member vars.
