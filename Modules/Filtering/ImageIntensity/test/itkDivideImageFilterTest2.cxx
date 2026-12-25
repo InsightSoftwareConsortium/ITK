@@ -104,7 +104,7 @@ itkDivideImageFilterTest2(int, char *[])
   constexpr OutputImageType::PixelType::ValueType epsilon{ 1e-6 };
   while (!oIt.IsAtEnd())
   {
-    for (unsigned int i = 0; i < oIt.GetImageDimension(); ++i)
+    for (unsigned int i = 0; i < OutputImageIteratorType::GetImageDimension(); ++i)
     {
       if (!itk::Math::FloatAlmostEqual(oIt.Get()[i], expectedValue, 2, epsilon))
       {
