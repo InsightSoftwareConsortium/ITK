@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: DiscreteGaussianImageFilter smooths scalar images line by line
+
+summary: |
+  `itk::DiscreteGaussianImageFilter` now computes its convolutions a line at a
+  time when the pixels are scalars in `itk::Image` buffers and the boundary
+  conditions are the default ones. The pixels are the same bit for bit. With
+  other pixel types, other image types, or a boundary condition set by the
+  caller, the filter uses `itk::NeighborhoodOperatorImageFilter` as before.
+
+categories:
+  - Performance
+
+environment:
+  - cxx
+  - python
+
+impact: low
+
+pr: 7382

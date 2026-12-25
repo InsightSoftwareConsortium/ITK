@@ -23,6 +23,8 @@
 #include "itkImage.h"
 #include "itkZeroFluxNeumannBoundaryCondition.h"
 
+#include <type_traits> // For is_arithmetic_v and is_base_of_v.
+
 namespace itk
 {
 /**
@@ -345,6 +347,9 @@ protected:
 
     m_InputBoundaryCondition = &m_InputDefaultBoundaryCondition;
     m_RealBoundaryCondition = &m_RealDefaultBoundaryCondition;
+
+    // DynamicThreadedGenerateData() reports the progress.
+    this->ThreaderUpdateProgressOff();
   }
 
   ~DiscreteGaussianImageFilter() override = default;
@@ -360,13 +365,15 @@ protected:
   void
   GenerateInputRequestedRegion() override;
 
-  /** Standard pipeline method. While this class does not implement a
-   * ThreadedGenerateData(), its GenerateData() delegates all
-   * calculations to an NeighborhoodOperatorImageFilter.  Since the
-   * NeighborhoodOperatorImageFilter is multithreaded, this filter is
-   * multithreaded by default. */
+  /** Standard pipeline method. Smooths line by line with DynamicThreadedGenerateData() when the pixels are scalars
+   * in the buffers of itk::Image objects and the boundary conditions are the default ones. Otherwise delegates all
+   * calculations to NeighborhoodOperatorImageFilter objects. Both are multithreaded and yield the same pixels. */
   void
   GenerateData() override;
+
+  /** Smooths a region of the output line by line, with the sums of NeighborhoodOperatorImageFilter. */
+  void
+  DynamicThreadedGenerateData(const typename Superclass::OutputImageRegionType & outputRegionForThread) override;
 
   /** Build a directional kernel to match user specifications */
   void
@@ -377,6 +384,22 @@ protected:
   GetKernelVarianceArray() const;
 
 private:
+  /** Whether the pixels are scalars in the buffers of itk::Image objects, as smoothing line by line needs. */
+  static constexpr bool HasScalarPixelBuffers = std::is_arithmetic_v<InputPixelType> &&
+                                                std::is_arithmetic_v<OutputPixelType> &&
+                                                std::is_base_of_v<Image<InputPixelType, ImageDimension>, TInputImage> &&
+                                                std::is_base_of_v<Image<OutputPixelType, ImageDimension>, TOutputImage>;
+
+  /** Writes the region `written` of `destination`: `source` convolved with a kernel along an axis. A neighbor
+   * outside the largest possible region of `source` is the nearest pixel inside. */
+  template <typename TSourcePixel>
+  static void
+  ConvolveLines(const Image<TSourcePixel, ImageDimension> &      source,
+                RealOutputImageType &                            destination,
+                const typename RealOutputImageType::RegionType & written,
+                unsigned int                                     axis,
+                const KernelType &                               kernel);
+
   /** The variance of the gaussian blurring kernel in each dimensional
     direction. */
   ArrayType m_Variance{};
