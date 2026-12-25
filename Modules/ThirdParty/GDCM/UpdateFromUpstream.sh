@@ -9,7 +9,6 @@ readonly ownership="GDCM Upstream <gdcm-developers@lists.sourceforge.net>"
 readonly subtree="Modules/ThirdParty/GDCM/src/gdcm"
 readonly repo="https://github.com/malaterre/GDCM.git"
 readonly tag="v3.2.8"
-readonly shortlog=false
 readonly exact_tree_match=false
 readonly paths="
   .gitattributes

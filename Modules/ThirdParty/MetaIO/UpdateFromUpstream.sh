@@ -9,7 +9,6 @@ readonly ownership='MetaIO Maintainers <metaio@itk.org>'
 readonly subtree="Modules/ThirdParty/MetaIO/src/MetaIO"
 readonly repo="https://github.com/Kitware/MetaIO.git"
 readonly tag="master"
-readonly shortlog=false
 readonly exact_tree_match=false
 readonly paths="
   src
