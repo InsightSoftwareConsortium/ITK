@@ -342,7 +342,8 @@ protected:
    * Also throw when the moving transform has local support but its full
    * parameter count is not its local count for each virtual domain point.
    * A composite transform must optimize each displacement field in its own
-   * stage. */
+   * stage, in which that field is the transform that was added last. This
+   * function does not check which field was added last. */
   void
   VerifyLocalAndFullParameterCountsAgree() const;
 
