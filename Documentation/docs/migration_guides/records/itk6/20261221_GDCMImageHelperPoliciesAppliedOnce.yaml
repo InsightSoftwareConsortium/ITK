@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: '`GDCMImageIO` applies its GDCM policies once per process'
+summary: |
+  `itk::GDCMImageIO` now sets the process-wide `gdcm::ImageHelper` policies
+  `ForceRescaleInterceptSlope` and `SecondaryCaptureImagePlaneModule` once, when
+  the first `GDCMImageIO` is constructed, instead of on every read. If the
+  application changes these GDCM globals outside of ITK, call the new
+  `itk::GDCMImageIO::ApplyGlobalConfiguration()` to restore them.
+details: |
+  GDCM stores these policies in unsynchronized global variables. Writing them on
+  every read raced with concurrent reads and probes, so they are now written once
+  in a thread-safe way before any `GDCMImageIO` is used.
+
+  **Concerns**
+
+  - Previously every `ReadImageInformation()` re-applied both policies, so a
+    change made elsewhere in the process was silently undone before the next
+    read. That no longer happens: a value changed by the application, or by
+    another library that uses GDCM, persists and can change how DICOM files are
+    read, for example rescale intercept/slope handling and the position and
+    orientation of secondary capture images. Debug builds assert in `Read()` if
+    either policy is not set.
+  - `ApplyGlobalConfiguration()` is not synchronized. Do not call it while
+    another thread is constructing a `GDCMImageIO`, or reading, writing, or
+    probing a file with one, or is calling it.
+  - Applications that do not touch the GDCM `ImageHelper` globals see no change.
+    The impact is rated low for that reason.
+actions:
+  - 'Nothing if the application and the libraries it uses do not change `gdcm::ImageHelper::SetForceRescaleInterceptSlope` or `gdcm::ImageHelper::SetSecondaryCaptureImagePlaneModule`.'
+  - If they do, call `itk::GDCMImageIO::ApplyGlobalConfiguration()` after the change and before the next DICOM read, from a point where no other thread is using a `GDCMImageIO`.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+impact: low
+pr: 6941
+commits:
+  - 7099b369188
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/pull/7418
+examples:
+  - language: cpp
+    after: |
+      // Another component changed the GDCM globals.
+      gdcm::ImageHelper::SetForceRescaleInterceptSlope(false);
+
+      // Restore the policies ITK relies on before reading again.
+      itk::GDCMImageIO::ApplyGlobalConfiguration();
+hints:
+  - 'grep -rn "ImageHelper::Set" <source-dir> to find code that changes the GDCM globals.'
