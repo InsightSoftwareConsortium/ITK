@@ -383,6 +383,20 @@ TEST_F(MattesMutualInformationImageToImageMetricv4Concurrent, BSplineDerivativeI
   CheckReproducible(image, MakeBSpline(image));
 }
 
+TEST(MattesMutualInformationImageToImageMetricv4, MoreHistogramBinsMatchNewMetric)
+{
+  const auto image = MakeReproducibilityImage();
+  const auto transform = MakeAffine();
+
+  const auto expected = MakeMetric(image, transform, 4);
+  expected->SetNumberOfHistogramBins(200);
+
+  const auto metric = MakeMetric(image, transform, 4);
+  Evaluate(metric);
+  metric->SetNumberOfHistogramBins(200);
+  EXPECT_EQ(Evaluate(metric).valueAndDerivative, Evaluate(expected).valueAndDerivative);
+}
+
 namespace
 {
 // 32 bins and the 12 affine parameters: one joint PDF derivative array of doubles.
