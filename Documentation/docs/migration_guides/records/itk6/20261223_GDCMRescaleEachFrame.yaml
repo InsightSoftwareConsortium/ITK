@@ -1,0 +1,24 @@
+schema_version: 1
+title: '`GDCMImageIO` rescales each frame of an enhanced DICOM image with its own values'
+summary: |
+  `itk::GDCMImageIO` now applies the Rescale Slope and Rescale Intercept of
+  each frame of an enhanced multi-frame DICOM image. Before, it applied the
+  values of the first frame to all frames, so pixel values change for files
+  whose frames have different values, such as field maps, phase images and
+  arterial spin labeling series from Philips MR scanners.
+details: |
+  If the frames have different values, the component type of the image is the
+  type that suits all of them, or `double` if there is no such type.
+  `GetRescaleSlope()` and `GetRescaleIntercept()` return the values of the
+  first frame, as before. Images whose frames share one slope and intercept
+  are read as before.
+actions:
+  - Remove code that corrects the pixel values of such files after reading them.
+  - Regenerate results and test baselines computed from such files.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - python
+impact: medium
+pr: 7422
