@@ -59,20 +59,10 @@ MattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader<
             PDFValueType{});
 
   const ThreadIdType mattesAssociateNumWorkUnitsUsed = this->m_MattesAssociate->GetNumberOfWorkUnitsUsed();
-  const bool         reinitializeThreaderFixedImageMarginalPDF =
-    (this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF.size() != mattesAssociateNumWorkUnitsUsed);
-
-  if (reinitializeThreaderFixedImageMarginalPDF)
+  this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF.resize(mattesAssociateNumWorkUnitsUsed);
+  for (auto & fixedImageMarginalPDF : this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF)
   {
-    this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF.resize(
-      mattesAssociateNumWorkUnitsUsed,
-      std::vector<PDFValueType>(this->m_MattesAssociate->m_NumberOfHistogramBins, 0.0F));
-  }
-  for (ThreadIdType workUnitID = 0; workUnitID < mattesAssociateNumWorkUnitsUsed; ++workUnitID)
-  {
-    std::fill(this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF[workUnitID].begin(),
-              this->m_MattesAssociate->m_ThreaderFixedImageMarginalPDF[workUnitID].end(),
-              PDFValueType{});
+    fixedImageMarginalPDF.assign(this->m_MattesAssociate->m_NumberOfHistogramBins, PDFValueType{});
   }
 
   const ThreadIdType localNumberOfWorkUnitsUsed = this->GetNumberOfWorkUnitsUsed();
