@@ -383,6 +383,47 @@ TEST_F(MattesMutualInformationImageToImageMetricv4Concurrent, BSplineDerivativeI
   CheckReproducible(image, MakeBSpline(image));
 }
 
+TEST(MattesMutualInformationImageToImageMetricv4, MoreHistogramBinsMatchNewMetric)
+{
+  const auto image = MakeReproducibilityImage();
+  const auto transform = MakeAffine();
+
+  const auto expected = MakeMetric(image, transform, 4);
+  expected->SetNumberOfHistogramBins(200);
+
+  const auto metric = MakeMetric(image, transform, 4);
+  Evaluate(metric);
+  metric->SetNumberOfHistogramBins(200);
+  EXPECT_EQ(Evaluate(metric).valueAndDerivative, Evaluate(expected).valueAndDerivative);
+}
+
+// Evaluating one metric again reuses its joint PDF derivative arrays.
+TEST_F(MattesMutualInformationImageToImageMetricv4Concurrent, ReevaluationIsReproducible)
+{
+  const auto              image = MakeReproducibilityImage();
+  const auto              transform = MakeAffine();
+  const itk::ThreadIdType numberOfWorkUnits =
+    std::min<itk::ThreadIdType>(16, itk::MultiThreaderBase::GetGlobalMaximumNumberOfThreads());
+
+  for (const itk::SizeValueType numberOfHistogramBins : { 32, 200 })
+  {
+    const auto metric = MakeMetric(image, transform, numberOfWorkUnits);
+    metric->SetMaximumJointPDFDerivativesBytes(std::numeric_limits<uint64_t>::max());
+    metric->SetNumberOfHistogramBins(numberOfHistogramBins);
+    const auto initialParameters = transform->GetParameters();
+    const auto reference = Evaluate(metric);
+    ASSERT_EQ(reference.numberOfWorkUnitsUsed, numberOfWorkUnits);
+
+    auto otherParameters = initialParameters;
+    otherParameters[9] += 3.0;
+    transform->SetParameters(otherParameters);
+    EXPECT_NE(Evaluate(metric).valueAndDerivative, reference.valueAndDerivative);
+
+    transform->SetParameters(initialParameters);
+    EXPECT_EQ(Evaluate(metric).valueAndDerivative, reference.valueAndDerivative) << numberOfHistogramBins << " bins";
+  }
+}
+
 namespace
 {
 // 32 bins and the 12 affine parameters: one joint PDF derivative array of doubles.
