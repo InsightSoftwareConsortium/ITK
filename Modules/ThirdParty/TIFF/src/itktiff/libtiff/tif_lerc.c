@@ -632,7 +632,7 @@ static int LERCPreDecode(TIFF *tif, uint16_t s)
     else if (use_mask && td->td_sampleformat == SAMPLEFORMAT_IEEEFP)
     {
         unsigned i;
-#ifdef WORDS_BIGENDIAN
+#if WORDS_BIGENDIAN
         const unsigned char nan_bytes[] = {0x7f, 0xc0, 0, 0};
 #else
         const unsigned char nan_bytes[] = {0, 0, 0xc0, 0x7f};

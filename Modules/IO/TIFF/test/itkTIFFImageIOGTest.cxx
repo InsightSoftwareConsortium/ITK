@@ -499,6 +499,45 @@ TEST(TIFFImageIOGTest, ReadDecodes32BitUnsignedIntPixels)
   }
 }
 
+// The strip is made by hand, because libtiff's encoder shares the byte order check with its decoder.
+TEST(TIFFImageIOGTest, ReadUndoesFloatingPointPredictor)
+{
+  const std::vector<float> expected = { 1.0f, 2.5f, -3.0f };
+
+  // A zlib stream with one uncompressed block. The block has the first (sign and exponent) byte of every sample,
+  // then the second byte of every sample and so on, each byte as its difference from the previous byte.
+  std::vector<unsigned char> strip = { 0x78, 0x01, 0x01, 0x0C, 0x00, 0xF3, 0xFF,                               // header
+                                       0x3F, 0x01, 0x80, 0xC0, 0xA0, 0x20, 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, // block
+                                       0x19, 0x2B, 0x03, 0x01 }; // checksum
+
+  const std::string fileName = TIFFImageIOGTestOutputPath("itkTIFFImageIOGTest_FloatingPointPredictor.tif");
+
+  TIFF * tif = TIFFOpen(fileName.c_str(), "w");
+  ASSERT_NE(tif, nullptr);
+  TIFFSetField(tif, TIFFTAG_IMAGEWIDTH, static_cast<uint32_t>(expected.size()));
+  TIFFSetField(tif, TIFFTAG_IMAGELENGTH, 1);
+  TIFFSetField(tif, TIFFTAG_BITSPERSAMPLE, 32);
+  TIFFSetField(tif, TIFFTAG_SAMPLEFORMAT, SAMPLEFORMAT_IEEEFP);
+  TIFFSetField(tif, TIFFTAG_SAMPLESPERPIXEL, 1);
+  TIFFSetField(tif, TIFFTAG_PLANARCONFIG, PLANARCONFIG_CONTIG);
+  TIFFSetField(tif, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_MINISBLACK);
+  TIFFSetField(tif, TIFFTAG_ROWSPERSTRIP, 1);
+  TIFFSetField(tif, TIFFTAG_COMPRESSION, COMPRESSION_ADOBE_DEFLATE);
+  TIFFSetField(tif, TIFFTAG_PREDICTOR, PREDICTOR_FLOATINGPOINT);
+  ASSERT_EQ(TIFFWriteRawStrip(tif, 0, strip.data(), static_cast<tmsize_t>(strip.size())),
+            static_cast<tmsize_t>(strip.size()));
+  TIFFClose(tif);
+
+  auto tiffImageIO = itk::TIFFImageIO::New();
+  tiffImageIO->SetFileName(fileName);
+  tiffImageIO->ReadImageInformation();
+  ASSERT_EQ(tiffImageIO->GetComponentType(), itk::IOComponentEnum::FLOAT);
+
+  std::vector<float> buffer(expected.size());
+  ASSERT_NO_THROW(tiffImageIO->Read(buffer.data()));
+  EXPECT_EQ(buffer, expected);
+}
+
 // ReadCurrentPage advances the per-slice buffer offset using the component
 // type; the 32-bit UINT/INT arms must advance by 4 bytes per element, not the
 // default 1-byte (unsigned char) stride, or every slice past the first lands

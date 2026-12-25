@@ -637,7 +637,7 @@ static int fpAcc(TIFF *tif, uint8_t *cp0, tmsize_t cc)
         uint32_t byte;
         for (byte = 0; byte < bps; byte++)
         {
-#ifdef WORDS_BIGENDIAN
+#if WORDS_BIGENDIAN
             cp[bps * count + byte] = tmp[byte * wc + count];
 #else
             cp[bps * count + byte] = tmp[(bps - byte - 1) * wc + count];
@@ -934,7 +934,7 @@ static int fpDiff(TIFF *tif, uint8_t *cp0, tmsize_t cc)
         uint32_t byte;
         for (byte = 0; byte < bps; byte++)
         {
-#ifdef WORDS_BIGENDIAN
+#if WORDS_BIGENDIAN
             cp[byte * wc + count] = tmp[bps * count + byte];
 #else
             cp[(bps - byte - 1) * wc + count] = tmp[bps * count + byte];
