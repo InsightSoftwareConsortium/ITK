@@ -19,8 +19,12 @@
 // First include the header file to be tested:
 #include "itkArray.h"
 #include "itkNumericTraits.h"
+#include "itkOptimizerParameters.h"
 #include <gtest/gtest.h>
 #include <iostream>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 #if defined(__has_feature)
 #  if __has_feature(address_sanitizer)
@@ -271,4 +275,336 @@ TEST(Array, HeapBufferOwnedByArrayIsFreed)
 #if ITK_ARRAY_GTEST_HAS_ASAN
   __lsan_do_recoverable_leak_check();
 #endif
+}
+
+
+// vnl_vector::set_data is public, so ownership given through it must be honored like SetData's.
+TEST(Array, HeapBufferGivenThroughInheritedSetDataIsFreed)
+{
+  constexpr unsigned int n{ 11 };
+  float                  buffer[n]{};
+  {
+    itk::Array<float> array(buffer, n, /*LetArrayManageMemory=*/false);
+    auto *            heap = new float[n]{};
+    array.set_data(heap, n, /*LetArrayManageMemory=*/true);
+    EXPECT_EQ(array.data_block(), heap);
+    EXPECT_TRUE(array.manages_own_memory());
+  }
+#if ITK_ARRAY_GTEST_HAS_ASAN
+  __lsan_do_recoverable_leak_check();
+#endif
+}
+
+
+// A view made with the inherited set_data must resize like one made with SetData.
+TEST(Array, ResizeOfViewMadeByInheritedSetDataOwnsNewBuffer)
+{
+  constexpr unsigned int n{ 4 };
+  float                  storage[n]{};
+  {
+    itk::Array<float> view(2, 0.0f);
+    view.set_data(storage, n, /*LetArrayManageMemory=*/false);
+    EXPECT_FALSE(view.manages_own_memory());
+
+    const itk::Array<float> source(n + 2, 6.0f);
+    view = source;
+
+    EXPECT_TRUE(view.manages_own_memory());
+    EXPECT_NE(view.data_block(), storage);
+    EXPECT_EQ(view.GetSize(), n + 2);
+    EXPECT_EQ(view[n + 1], 6.0f);
+    EXPECT_EQ(storage[0], 0.0f);
+  }
+#if ITK_ARRAY_GTEST_HAS_ASAN
+  __lsan_do_recoverable_leak_check();
+#endif
+}
+
+
+TEST(Array, MoveConstructFromOwningArrayStealsBuffer)
+{
+  itk::Array<float>   source(5, 1.5f);
+  const float * const sourceData = source.data_block();
+
+  const itk::Array<float> target(std::move(source));
+
+  EXPECT_EQ(target.data_block(), sourceData);
+  EXPECT_EQ(target.GetSize(), 5u);
+  EXPECT_EQ(target[4], 1.5f);
+  EXPECT_EQ(source.GetSize(), 0u); // NOLINT(bugprone-use-after-move)
+}
+
+
+TEST(Array, MoveAssignBetweenOwningArraysStealsBuffer)
+{
+  itk::Array<float>   source(5, 2.5f);
+  const float * const sourceData = source.data_block();
+  itk::Array<float>   target(3, 0.0f);
+
+  target = std::move(source);
+
+  EXPECT_EQ(target.data_block(), sourceData);
+  EXPECT_EQ(target.GetSize(), 5u);
+  EXPECT_EQ(target[4], 2.5f);
+  EXPECT_EQ(source.GetSize(), 0u); // NOLINT(bugprone-use-after-move)
+}
+
+
+// The constructor does not allocate, so a moved view remains a view of the same buffer.
+TEST(Array, MoveConstructFromViewStaysView)
+{
+  constexpr unsigned int n{ 4 };
+  float                  buffer[n]{ 1.0f, 2.0f, 3.0f, 4.0f };
+  {
+    itk::Array<float> view(buffer, n, /*LetArrayManageMemory=*/false);
+
+    itk::Array<float> constructed(std::move(view));
+
+    EXPECT_EQ(constructed.data_block(), buffer);
+    EXPECT_EQ(constructed.GetSize(), n);
+    EXPECT_EQ(view.GetSize(), 0u); // NOLINT(bugprone-use-after-move)
+    constructed[0] = 9.0f;
+  }
+  EXPECT_EQ(buffer[0], 9.0f);
+  EXPECT_EQ(buffer[n - 1], 4.0f);
+}
+
+
+// Move assignment never takes over a buffer that its source does not own.
+TEST(Array, MoveAssignFromViewCopies)
+{
+  constexpr unsigned int n{ 4 };
+  float                  buffer[n]{ 1.0f, 2.0f, 3.0f, 4.0f };
+  itk::Array<float>      view(buffer, n, /*LetArrayManageMemory=*/false);
+  itk::Array<float>      assigned(2, 0.0f);
+
+  assigned = std::move(view);
+
+  EXPECT_NE(assigned.data_block(), buffer);
+  EXPECT_EQ(assigned.GetSize(), n);
+  EXPECT_EQ(assigned[n - 1], 4.0f);
+  EXPECT_EQ(view.data_block(), buffer); // NOLINT(bugprone-use-after-move)
+  EXPECT_EQ(view.GetSize(), n);
+  assigned[0] = 9.0f;
+  EXPECT_EQ(buffer[0], 1.0f);
+}
+
+
+// Move assignment into a non-owning Array behaves as copy assignment does.
+TEST(Array, MoveAssignIntoNonOwningArrayMatchesCopyAssignment)
+{
+  constexpr unsigned int n{ 4 };
+
+  float             sameSizeBuffer[n]{};
+  itk::Array<float> sameSizeView(sameSizeBuffer, n, /*LetArrayManageMemory=*/false);
+  itk::Array<float> sameSizeSource(n, 7.0f);
+  sameSizeView = std::move(sameSizeSource);
+  EXPECT_EQ(sameSizeView.data_block(), sameSizeBuffer);
+  EXPECT_EQ(sameSizeBuffer[n - 1], 7.0f);
+  EXPECT_EQ(sameSizeSource.GetSize(), n); // NOLINT(bugprone-use-after-move)
+
+  float             otherSizeBuffer[n]{};
+  itk::Array<float> otherSizeView(otherSizeBuffer, n, /*LetArrayManageMemory=*/false);
+  itk::Array<float> otherSizeSource(n + 2, 8.0f);
+  otherSizeView = std::move(otherSizeSource);
+  EXPECT_NE(otherSizeView.data_block(), otherSizeBuffer);
+  EXPECT_EQ(otherSizeView.GetSize(), n + 2u);
+  EXPECT_EQ(otherSizeView[n + 1], 8.0f);
+  EXPECT_EQ(otherSizeBuffer[0], 0.0f);
+}
+
+
+// A move into a view made with the inherited set_data must not write past the view's size.
+TEST(Array, MoveAssignIntoViewMadeByInheritedSetDataStaysInBounds)
+{
+  constexpr unsigned int viewSize{ 4 };
+  constexpr unsigned int storageSize{ 8 };
+
+  float             sameSizeStorage[storageSize]{};
+  itk::Array<float> sameSizeView(2, 0.0f);
+  sameSizeView.set_data(sameSizeStorage, viewSize, /*LetArrayManageMemory=*/false);
+  itk::Array<float> sameSizeSource(viewSize, 9.0f);
+  sameSizeView = std::move(sameSizeSource);
+  EXPECT_EQ(sameSizeView.data_block(), sameSizeStorage);
+  EXPECT_EQ(sameSizeStorage[viewSize - 1], 9.0f);
+  EXPECT_EQ(sameSizeStorage[viewSize], 0.0f);
+
+  float             largerStorage[storageSize]{};
+  itk::Array<float> largerView(2, 0.0f);
+  largerView.set_data(largerStorage, viewSize, /*LetArrayManageMemory=*/false);
+  itk::Array<float> largerSource(storageSize, 9.0f);
+  largerView = std::move(largerSource);
+  EXPECT_NE(largerView.data_block(), largerStorage);
+  EXPECT_EQ(largerView.GetSize(), storageSize);
+  for (const float value : largerStorage)
+  {
+    EXPECT_EQ(value, 0.0f);
+  }
+}
+
+
+TEST(Array, MoveFromEmptyArrayLeavesBothEmpty)
+{
+  itk::Array<double>       source;
+  const itk::Array<double> constructed(std::move(source));
+  EXPECT_EQ(constructed.GetSize(), 0u);
+  EXPECT_EQ(constructed.data_block(), nullptr);
+
+  itk::Array<double> emptySource;
+  itk::Array<double> target(3, 1.0);
+  target = std::move(emptySource);
+  EXPECT_EQ(target.GetSize(), 0u);
+  EXPECT_EQ(target.data_block(), nullptr);
+  EXPECT_EQ(emptySource.GetSize(), 0u); // NOLINT(bugprone-use-after-move)
+}
+
+
+TEST(Array, SelfMoveAssignmentKeepsContents)
+{
+  itk::Array<float>   array(4, 6.0f);
+  const float * const data = array.data_block();
+  itk::Array<float> & alias = array;
+
+  array = std::move(alias);
+
+  EXPECT_EQ(array.data_block(), data);
+  EXPECT_EQ(array.GetSize(), 4u);
+  EXPECT_EQ(array[3], 6.0f);
+}
+
+
+TEST(Array, MovedFromArrayCanBeReused)
+{
+  itk::Array<float> source(5, 1.0f);
+  itk::Array<float> target(std::move(source));
+
+  source.SetSize(3); // NOLINT(bugprone-use-after-move)
+  source.Fill(2.0f);
+  EXPECT_EQ(source.GetSize(), 3u);
+  EXPECT_EQ(source[2], 2.0f);
+  EXPECT_NE(source.data_block(), target.data_block());
+
+  source = target;
+  EXPECT_EQ(source.GetSize(), 5u);
+  EXPECT_EQ(source[4], 1.0f);
+  EXPECT_EQ(target[4], 1.0f);
+}
+
+
+TEST(Array, StdSwapOfOwningArraysExchangesBuffers)
+{
+  itk::Array<float>   first(2, 1.0f);
+  itk::Array<float>   second(6, 2.0f);
+  const float * const firstData = first.data_block();
+  const float * const secondData = second.data_block();
+
+  std::swap(first, second);
+
+  EXPECT_EQ(first.data_block(), secondData);
+  EXPECT_EQ(first.GetSize(), 6u);
+  EXPECT_EQ(second.data_block(), firstData);
+  EXPECT_EQ(second.GetSize(), 2u);
+}
+
+
+// std::vector moves its elements on reallocation only when the move constructor is noexcept.
+TEST(Array, StdVectorGrowthMovesElements)
+{
+  static_assert(std::is_nothrow_move_constructible_v<itk::Array<float>>);
+
+  constexpr unsigned int         count{ 20 };
+  std::vector<itk::Array<float>> arrays;
+  std::vector<const float *>     buffers;
+  for (unsigned int i = 0; i < count; ++i)
+  {
+    itk::Array<float> element(i + 1, static_cast<float>(i));
+    buffers.push_back(element.data_block());
+    arrays.push_back(std::move(element));
+  }
+  for (unsigned int i = 0; i < count; ++i)
+  {
+    EXPECT_EQ(arrays[i].data_block(), buffers[i]);
+    ASSERT_EQ(arrays[i].GetSize(), i + 1);
+    EXPECT_EQ(arrays[i][i], static_cast<float>(i));
+  }
+}
+
+
+TEST(Array, MoveAssignViewIntoViewMatchesCopyAssignment)
+{
+  constexpr unsigned int n{ 4 };
+  float                  sourceBuffer[n + 2]{ 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f };
+
+  float             sameSizeBuffer[n]{};
+  itk::Array<float> sameSizeTarget(sameSizeBuffer, n, /*LetArrayManageMemory=*/false);
+  itk::Array<float> sameSizeSource(sourceBuffer, n, /*LetArrayManageMemory=*/false);
+  sameSizeTarget = std::move(sameSizeSource);
+  EXPECT_EQ(sameSizeTarget.data_block(), sameSizeBuffer);
+  EXPECT_EQ(sameSizeBuffer[n - 1], 4.0f);
+  EXPECT_EQ(sameSizeSource.data_block(), sourceBuffer); // NOLINT(bugprone-use-after-move)
+
+  float             otherSizeBuffer[n]{};
+  itk::Array<float> otherSizeTarget(otherSizeBuffer, n, /*LetArrayManageMemory=*/false);
+  itk::Array<float> otherSizeSource(sourceBuffer, n + 2, /*LetArrayManageMemory=*/false);
+  otherSizeTarget = std::move(otherSizeSource);
+  EXPECT_TRUE(otherSizeTarget.manages_own_memory());
+  EXPECT_NE(otherSizeTarget.data_block(), sourceBuffer);
+  EXPECT_EQ(otherSizeTarget.GetSize(), n + 2);
+  EXPECT_EQ(otherSizeTarget[n + 1], 6.0f);
+  EXPECT_EQ(otherSizeBuffer[0], 0.0f);
+}
+
+
+TEST(Array, MoveAssignBetweenOwningArraysOfEqualSizeStealsBuffer)
+{
+  itk::Array<float>   source(4, 2.5f);
+  const float * const sourceData = source.data_block();
+  itk::Array<float>   target(4, 0.0f);
+
+  target = std::move(source);
+
+  EXPECT_EQ(target.data_block(), sourceData);
+  EXPECT_EQ(target[3], 2.5f);
+  EXPECT_EQ(source.GetSize(), 0u); // NOLINT(bugprone-use-after-move)
+}
+
+
+TEST(Array, MoveAssignFromViewOfEqualSizeCopiesIntoOwnBuffer)
+{
+  constexpr unsigned int n{ 4 };
+  float                  buffer[n]{ 1.0f, 2.0f, 3.0f, 4.0f };
+  itk::Array<float>      view(buffer, n, /*LetArrayManageMemory=*/false);
+  itk::Array<float>      assigned(n, 0.0f);
+  const float * const    assignedData = assigned.data_block();
+
+  assigned = std::move(view);
+
+  EXPECT_EQ(assigned.data_block(), assignedData);
+  EXPECT_TRUE(assigned.manages_own_memory());
+  EXPECT_EQ(assigned[n - 1], 4.0f);
+  EXPECT_EQ(view.data_block(), buffer); // NOLINT(bugprone-use-after-move)
+}
+
+
+// OptimizerParameters has no move operations of its own, so a move into an Array takes its Array part.
+TEST(Array, MoveConstructFromOptimizerParametersStealsBuffer)
+{
+  itk::OptimizerParameters<double> parameters(4);
+  parameters.Fill(3.0);
+  const double * const parametersData = parameters.data_block();
+
+  const itk::Array<double> moved = std::move(parameters);
+
+  EXPECT_EQ(moved.data_block(), parametersData);
+  EXPECT_EQ(moved.GetSize(), 4u);
+  EXPECT_EQ(moved[3], 3.0);
+  EXPECT_EQ(parameters.GetSize(), 0u); // NOLINT(bugprone-use-after-move)
+
+  parameters.SetSize(2);
+  parameters.Fill(1.0);
+  EXPECT_EQ(parameters[1], 1.0);
+
+  itk::OptimizerParameters<double> copied = std::move(parameters);
+  EXPECT_NE(copied.data_block(), parameters.data_block()); // NOLINT(bugprone-use-after-move)
+  EXPECT_EQ(parameters.GetSize(), 2u);
 }
