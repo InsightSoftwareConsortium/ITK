@@ -18,6 +18,7 @@
 #ifndef itkImageToImageMetricv4_hxx
 #define itkImageToImageMetricv4_hxx
 
+#include "itkCompositeTransform.h"
 #include "itkPixelTraits.h"
 #include "itkLinearInterpolateImageFunction.h"
 #include "itkIdentityTransform.h"
@@ -223,6 +224,38 @@ ImageToImageMetricv4<TFixedImage, TMovingImage, TVirtualImage, TInternalComputat
 {
   // Throw before the derivative is allocated.
   this->VerifyLocalAndFullParameterCountsAgree();
+  if (this->HasLocalSupport())
+  {
+    // Initialize() compares the virtual domain only with the displacement field that was added last.
+    using MovingCompositeTransformType = CompositeTransform<CoordinateRepresentationType, MovingImageDimension>;
+    const auto * const composite =
+      dynamic_cast<const MovingCompositeTransformType *>(this->m_MovingTransform.GetPointer());
+    // An empty composite has no local support.
+    const bool optimizesFieldAddedLast =
+      composite == nullptr || composite->GetNthTransformToOptimize(composite->GetNumberOfTransforms() - 1);
+    if (!optimizesFieldAddedLast)
+    {
+      itkExceptionMacro("The derivative does not fit the moving transform. A CompositeTransform must optimize only the"
+                        " displacement field that was added last.");
+    }
+    const auto * const fieldTransform = this->GetMovingDisplacementFieldTransform();
+    if (fieldTransform == nullptr || fieldTransform->GetDisplacementField() == nullptr ||
+        this->GetNumberOfLocalParameters() != VirtualImageDimension)
+    {
+      itkExceptionMacro("The derivative does not fit the moving transform. The optimized transform must be a"
+                        " DisplacementFieldTransform that has a displacement field and "
+                        << VirtualImageDimension << " local parameters. The moving transform has "
+                        << this->GetNumberOfLocalParameters() << " local parameters.");
+    }
+    const auto & fieldRegion = fieldTransform->GetDisplacementField()->GetBufferedRegion();
+    if (fieldRegion != this->GetVirtualRegion())
+    {
+      itkExceptionMacro("The derivative does not fit the moving transform. The displacement field has index "
+                        << fieldRegion.GetIndex() << " and size " << fieldRegion.GetSize()
+                        << ", but the virtual domain has index " << this->GetVirtualRegion().GetIndex() << " and size "
+                        << this->GetVirtualRegion().GetSize() << '.');
+    }
+  }
 
   this->m_ComputeDerivative = true;
 

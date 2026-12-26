@@ -25,7 +25,8 @@ actions:
     Optimize a dense field and a global transform in separate stages, for
     example with `CompositeTransform::SetOnlyMostRecentTransformToOptimizeOn()`.
   - |
-    Optimize each displacement field of a `CompositeTransform` in its own stage.
+    Optimize each displacement field of a `CompositeTransform` in its own
+    stage, in which that field is the transform that was added last.
 categories:
   - ResultsChange
 environment:

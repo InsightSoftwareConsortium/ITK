@@ -194,7 +194,7 @@ ObjectToObjectMetric<TFixedDimension, TMovingDimension, TVirtualImage, TParamete
                       << numberOfLocalParameters << " local parameters and " << numberOfParameters
                       << " parameters, which is not its local count for each of the " << numberOfVirtualPoints
                       << " points of the virtual domain. A composite transform must optimize each "
-                         "displacement field in its own stage.");
+                         "displacement field in its own stage, as the transform that was added last.");
   }
 }
 

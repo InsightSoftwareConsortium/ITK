@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: v4 image metrics throw when their derivative does not fit the moving transform
+
+summary: |
+  The v4 image metrics now throw when asked for a derivative while a
+  `CompositeTransform` optimizes two displacement fields of the same size, or
+  optimizes a displacement field other than the one that was added last. They
+  also throw when the region of the optimized field is not the region of the
+  virtual domain. These configurations previously could return a wrong
+  derivative or access memory past the end of a buffer. `GetValue()` is unchanged.
+
+details: |
+  Few users are affected. The change applies only when a displacement field
+  is optimized. The optimized parameters must be those of one displacement
+  field covering the virtual domain, which in a `CompositeTransform` must be
+  the field that was added last. The new behavior is an exception with a
+  message, not a silent change in results.
+
+actions:
+  - |
+    Optimize only the displacement field that was added last, for example with
+    `CompositeTransform::SetOnlyMostRecentTransformToOptimizeOn()`.
+
+categories:
+  - ResultsChange
+
+environment:
+  - cxx
+  - python
+
+impact: low
+
+pr: 7395
