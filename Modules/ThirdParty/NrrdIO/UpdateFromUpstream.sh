@@ -9,7 +9,7 @@ readonly ownership="Teem Upstream <kwrobot@kitware.com>"
 readonly subtree="Modules/ThirdParty/NrrdIO/src/NrrdIO"
 readonly exact_tree_match=false
 readonly repo="https://github.com/InsightSoftwareConsortium/teem"
-readonly tag="for/itk-nrrdio-6c69aca72"
+readonly tag="for/itk-nrrdio-eff4653b5"
 readonly paths="
 "
 

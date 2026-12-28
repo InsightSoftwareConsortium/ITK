@@ -10,13 +10,3 @@
    fun:dlopen_implementation
    fun:dlopen@@GLIBC_2.*
 }
-{
-   NrrdIO process-lifetime cached C locale
-   Memcheck:Leak
-   match-leak-kinds: reachable
-   fun:malloc
-   fun:newlocale
-   fun:myCLocaleInit
-   ...
-   fun:itk_air__CLocale
-}
