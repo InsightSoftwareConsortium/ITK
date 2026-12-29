@@ -45,8 +45,8 @@ namespace itk
  * the algorithm will only locate the level set within the input narrowband.
  *
  * Implementation of this class is based on \cite krissian2003.
- * NOTE: Attribution is incorrect, the manuscript does not appear to be
- * part of the EUROCAST'03 proceedings \cite morenodiaz2003.
+ * NOTE: The manuscript does not appear to be part of the main
+ * EUROCAST'03 proceedings \cite morenodiaz2003.
  *
  *
  * \ingroup LevelSetSegmentation

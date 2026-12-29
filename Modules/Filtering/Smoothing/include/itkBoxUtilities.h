@@ -29,10 +29,10 @@
 #include "itkZeroFluxNeumannBoundaryCondition.h"
 #include <algorithm> // For min.
 
-/*
+/**
+ * \file itkBoxUtilities.h
  *
  * This code was contributed in the Insight Journal paper \cite Beare_2007_b.
- *
  */
 
 namespace itk_impl_details

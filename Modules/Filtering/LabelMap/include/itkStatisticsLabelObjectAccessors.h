@@ -18,10 +18,10 @@
 #ifndef itkStatisticsLabelObjectAccessors_h
 #define itkStatisticsLabelObjectAccessors_h
 
-/*
+/**
+ * \file itkStatisticsLabelObjectAccessors.h
  *
  * This code was contributed in the Insight Journal paper \cite Lehmann_2007.
- *
  */
 
 namespace itk::Functor
