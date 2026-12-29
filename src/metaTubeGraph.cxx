@@ -372,8 +372,9 @@ MetaTubeGraph::M_Read()
 
   if (m_BinaryData)
   {
-    std::vector<float> values;
-    if (!MET_ReadPointValues(*m_ReadStream, m_ElementType, m_NPoints, pntDim, values))
+    // Unlike other objects, graphs are stored in the byte order that the header names.
+    std::vector<double> values;
+    if (!MET_ReadPointValues(*m_ReadStream, m_ElementType, m_NPoints, pntDim, values, m_BinaryDataByteOrderMSB))
     {
       std::cout << "MetaTubeGraph: M_Read: data not read completely" << '\n';
       return false;
@@ -391,19 +392,19 @@ MetaTubeGraph::M_Read()
 
       if (posR != -1)
       {
-        pnt->m_R = values[pntPos + posR];
+        pnt->m_R = static_cast<float>(values[pntPos + posR]);
       }
 
       if (posP != -1)
       {
-        pnt->m_P = values[pntPos + posP];
+        pnt->m_P = static_cast<float>(values[pntPos + posP]);
       }
 
       if (posTx != -1)
       {
         for (int r = 0; r < m_NDims * m_NDims; r++)
         {
-          pnt->m_T[r] = values[pntPos + posTx + r];
+          pnt->m_T[r] = static_cast<float>(values[pntPos + posTx + r]);
         }
       }
       m_PointList.push_back(pnt);
@@ -502,14 +503,12 @@ MetaTubeGraph::M_Write()
     char * data = new char[dataSize];
     int    i = 0;
     int    d;
-    // Swap each value as a float before converting it, as MET_ReadPointValues expects.
-    const auto store = [&](float value) {
-      MET_SwapByteIfSystemMSB(&value, MET_FLOAT);
-      MET_DoubleToValueN(static_cast<double>(value), m_ElementType, data, dataSize, i++);
+    const auto store = [&](double value) {
+      MET_StorePointValue(value, m_ElementType, data, dataSize, i++, m_BinaryDataByteOrderMSB);
     };
     while (it != itEnd)
     {
-      store(static_cast<float>((*it)->m_GraphNode));
+      store((*it)->m_GraphNode);
 
       store((*it)->m_R);
 

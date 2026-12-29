@@ -60,7 +60,7 @@ public:
   {
     m_Dim = static_cast<unsigned int>(dim);
     m_Id = 0;
-    m_X = new float[m_Dim];
+    m_X = new float[m_Dim]();
     // Color is red by default
     m_Color[0] = 1.0f;
     m_Color[1] = 0.0f;

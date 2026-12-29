@@ -48,7 +48,7 @@ public:
     m_GraphNode = -1;
     m_R = 0;
     m_P = 0;
-    m_T = new float[m_Dim * m_Dim];
+    m_T = new float[m_Dim * m_Dim]();
   }
 
   ~TubeGraphPnt() { delete[] m_T; }
