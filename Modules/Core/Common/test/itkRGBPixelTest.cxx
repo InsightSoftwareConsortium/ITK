@@ -40,10 +40,10 @@ itkRGBPixelTest(int, char *[])
               << 3 * sizeof(itk::RGBPixel<float>::ComponentType) << std::endl;
     return EXIT_FAILURE;
   }
-  std::cout << "pixel.GetNumberOfComponents = " << pixel.GetNumberOfComponents() << std::endl;
+  std::cout << "pixel.GetNumberOfComponents = " << itk::RGBPixel<float>::GetNumberOfComponents() << std::endl;
   std::cout << "pixel.GetScalarValue() = " << pixel.GetScalarValue() << std::endl;
   std::cout << "pixel.GetNthComponent()" << std::endl;
-  for (unsigned int i = 0; i < pixel.GetNumberOfComponents(); ++i)
+  for (unsigned int i = 0; i < itk::RGBPixel<float>::GetNumberOfComponents(); ++i)
   {
     std::cout << "\tpixel[" << i << "] = " << pixel.GetNthComponent(i) << std::endl;
   }
@@ -51,7 +51,7 @@ itkRGBPixelTest(int, char *[])
   pixel.SetGreen(22.0);
   pixel.SetBlue(33.0);
   std::cout << "pixel.SetRed (11.0); pixel.SetGreen (22.0); pixel.SetBlue (33.0);" << std::endl;
-  for (unsigned int i = 0; i < pixel.GetNumberOfComponents(); ++i)
+  for (unsigned int i = 0; i < itk::RGBPixel<float>::GetNumberOfComponents(); ++i)
   {
     std::cout << "\tpixel[" << i << "] = " << pixel.GetNthComponent(i) << std::endl;
   }
@@ -64,7 +64,7 @@ itkRGBPixelTest(int, char *[])
   pixel[0] = 111;
   pixel[1] = 222;
   pixel[2] = 333;
-  for (unsigned int i = 0; i < pixel.GetNumberOfComponents(); ++i)
+  for (unsigned int i = 0; i < itk::RGBPixel<float>::GetNumberOfComponents(); ++i)
   {
     std::cout << "\tpixel[" << i << "] = " << pixel.GetNthComponent(i) << std::endl;
   }
@@ -74,12 +74,12 @@ itkRGBPixelTest(int, char *[])
 
   for (unsigned int j = 0; j < 2; ++j)
   {
-    std::cout << "pixelArray[" << j << "].GetNumberOfComponents = " << pixelArray[j].GetNumberOfComponents()
-              << std::endl;
+    std::cout << "pixelArray[" << j
+              << "].GetNumberOfComponents = " << itk::RGBPixel<unsigned char>::GetNumberOfComponents() << std::endl;
     std::cout << "pixelArray[" << j << "].GetScalarValue() = " << static_cast<int>(pixelArray[j].GetScalarValue())
               << std::endl;
     std::cout << "pixelArray[" << j << "].GetNthComponent()" << std::endl;
-    for (unsigned int i = 0; i < pixelArray[j].GetNumberOfComponents(); ++i)
+    for (unsigned int i = 0; i < itk::RGBPixel<unsigned char>::GetNumberOfComponents(); ++i)
     {
       std::cout << "\tpixelArray[" << j << "].GetNthComponent(" << i
                 << ") = " << static_cast<int>(pixelArray[j].GetNthComponent(i)) << std::endl;

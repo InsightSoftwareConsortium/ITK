@@ -74,7 +74,7 @@ FiniteDifferenceSparseImageFilter<TInputImageType, TSparseOutputImageType>::Appl
 
   str.Filter = this;
   str.TimeStep = dt;
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->ApplyUpdateThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::ApplyUpdateThreaderCallback, &str);
 }
 
 template <typename TInputImageType, typename TSparseOutputImageType>
@@ -124,7 +124,7 @@ FiniteDifferenceSparseImageFilter<TInputImageType, TSparseOutputImageType>::Prec
 
   str.Filter = this;
 
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->PrecalculateChangeThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::PrecalculateChangeThreaderCallback, &str);
 }
 
 template <typename TInputImageType, typename TSparseOutputImageType>
@@ -151,7 +151,7 @@ FiniteDifferenceSparseImageFilter<TInputImageType, TSparseOutputImageType>::Calc
   str.TimeStepList.resize(workUnitCount, false);
   str.ValidTimeStepList.resize(workUnitCount);
 
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->CalculateChangeThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::CalculateChangeThreaderCallback, &str);
 
   // Resolve the single value time step to return.  The default implementation
   // of ResolveTimeStep is to return the lowest value in the list that it is

@@ -41,7 +41,8 @@ ImageRegionSplitterMultidimensional::GetNumberOfSplitsInternal(unsigned int     
   // number of splits in each dimension
   std::vector<unsigned int> splits(dim); // Note: stack allocation preferred
 
-  const unsigned int numberOfPieces = this->ComputeSplits(dim, requestedNumber, regionIndex, regionSize, &splits[0]);
+  const unsigned int numberOfPieces =
+    ImageRegionSplitterMultidimensional::ComputeSplits(dim, requestedNumber, regionIndex, regionSize, &splits[0]);
 
   return numberOfPieces;
 }
@@ -59,7 +60,8 @@ ImageRegionSplitterMultidimensional::GetSplitInternal(unsigned int   dim,
   // index into splitted regions
   std::vector<unsigned int> splittedRegionIndex(dim); // Note: stack allocation preferred
 
-  numberOfPieces = this->ComputeSplits(dim, numberOfPieces, regionIndex, regionSize, &splits[0]);
+  numberOfPieces =
+    ImageRegionSplitterMultidimensional::ComputeSplits(dim, numberOfPieces, regionIndex, regionSize, &splits[0]);
 
   // determine which splitted region we are in
   unsigned int offset = splitI;

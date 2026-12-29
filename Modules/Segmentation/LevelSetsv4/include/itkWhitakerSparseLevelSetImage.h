@@ -132,7 +132,7 @@ public:
     using OutputLabelObjectType = LabelObject<TLabel, Dimension>;
     auto object = OutputLabelObjectType::New();
 
-    for (LayerIdType status = this->MinusThreeLayer(); status < this->PlusOneLayer(); ++status)
+    for (LayerIdType status = Self::MinusThreeLayer(); status < Self::PlusOneLayer(); ++status)
     {
       const LabelObjectPointer labelObject = this->m_LabelMap->GetLabelObject(status);
 

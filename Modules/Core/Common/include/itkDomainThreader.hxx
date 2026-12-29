@@ -102,7 +102,7 @@ DomainThreader<TDomainPartitioner, TAssociate>::StartThreadingSequence()
   ThreadStruct str;
   str.domainThreader = this;
 
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->ThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::ThreaderCallback, &str);
 }
 
 template <typename TDomainPartitioner, typename TAssociate>

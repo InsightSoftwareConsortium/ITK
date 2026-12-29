@@ -623,7 +623,7 @@ PatchBasedDenoisingImageFilter<TInputImage, TOutputImage>::DispatchedRiemannianM
   ThreadFilterStruct str;
   str.Filter = this;
   str.Img = const_cast<InputImageType *>(img);
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->RiemannianMinMaxThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::RiemannianMinMaxThreaderCallback, &str);
   this->ResolveRiemannianMinMax();
 }
 
@@ -1332,7 +1332,7 @@ PatchBasedDenoisingImageFilter<TInputImage, TOutputImage>::ApplyUpdate()
   // Set up for multithreaded processing.
   ThreadFilterStruct str;
   str.Filter = this;
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->ApplyUpdateThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::ApplyUpdateThreaderCallback, &str);
 
   // Explicitly call Modified on GetOutput here since ThreadedApplyUpdate
   // changes this buffer through iterators which don't increment the output
@@ -1384,7 +1384,7 @@ PatchBasedDenoisingImageFilter<TInputImage, TOutputImage>::ComputeKernelBandwidt
   str.Filter = this;
 
   // Calculate sigma update
-  this->GetMultiThreader()->SetSingleMethod(this->ComputeSigmaUpdateThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethod(Self::ComputeSigmaUpdateThreaderCallback, &str);
 
   m_SigmaConverged.SetSize(m_NumIndependentComponents);
   m_SigmaConverged.Fill(0);
@@ -1878,7 +1878,7 @@ PatchBasedDenoisingImageFilter<TInputImage, TOutputImage>::ComputeImageUpdate()
 
   // Compute smoothing updated for intensities at each pixel
   // based on gradient of the joint entropy
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->ComputeImageUpdateThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::ComputeImageUpdateThreaderCallback, &str);
 }
 
 template <typename TInputImage, typename TOutputImage>

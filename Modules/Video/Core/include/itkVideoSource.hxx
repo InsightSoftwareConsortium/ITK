@@ -235,7 +235,7 @@ VideoSource<TOutputVideoStream>::TemporalStreamingGenerateData()
   ThreadStruct str;
   str.Filter = this;
 
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->ThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::ThreaderCallback, &str);
 
   // Call a method that can be overridden by a subclass to perform
   // some calculations after all the threads have completed

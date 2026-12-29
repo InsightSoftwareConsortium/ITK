@@ -30,11 +30,11 @@ TEST(DataType, VectorElementAccess)
   v[3] = 4;
 
   std::cout << "Vector value = ";
-  for (unsigned int i = 0; i < v.GetVectorDimension(); ++i)
+  for (unsigned int i = 0; i < itk::Vector<int, 4>::GetVectorDimension(); ++i)
   {
     EXPECT_EQ(v[i], static_cast<int>(i + 1));
     std::cout << v[i];
-    if (i < v.GetVectorDimension() - 1)
+    if (i < itk::Vector<int, 4>::GetVectorDimension() - 1)
     {
       std::cout << ", ";
     }

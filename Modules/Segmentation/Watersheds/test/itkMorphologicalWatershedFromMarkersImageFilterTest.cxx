@@ -76,7 +76,7 @@ itkMorphologicalWatershedFromMarkersImageFilterTest(int argc, char * argv[])
 
   ImageType::RegionType           region = reader->GetOutput()->GetLargestPossibleRegion();
   ImageType::RegionType::SizeType size = region.GetSize();
-  for (unsigned int i = 0; i < size.GetSizeDimension(); ++i)
+  for (unsigned int i = 0; i < ImageType::RegionType::SizeType::GetSizeDimension(); ++i)
   {
     size[i] = size[i] * 2;
   }

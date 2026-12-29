@@ -42,7 +42,7 @@ FileListVideoIO::SetFileName(const std::string & fileList)
 void
 FileListVideoIO::SetFileName(const char * fileList)
 {
-  m_FileNames = this->SplitFileNames(fileList);
+  m_FileNames = FileListVideoIO::SplitFileNames(fileList);
 
   // Set the number of frames
   m_FrameTotal = static_cast<SizeValueType>(m_FileNames.size());
@@ -103,7 +103,7 @@ FileListVideoIO::CanReadFile(const char * filename)
 {
   // Make sure file names have been specified
   const std::string        strFileName = filename;
-  std::vector<std::string> fileList = this->SplitFileNames(strFileName);
+  std::vector<std::string> fileList = FileListVideoIO::SplitFileNames(strFileName);
   if (fileList.empty())
   {
     return false;
@@ -265,7 +265,7 @@ bool
 FileListVideoIO::CanWriteFile(const char * filename)
 {
   // Make sure file names have been specified
-  std::vector<std::string> fileList = this->SplitFileNames(filename);
+  std::vector<std::string> fileList = FileListVideoIO::SplitFileNames(filename);
   if (fileList.empty())
   {
     return false;

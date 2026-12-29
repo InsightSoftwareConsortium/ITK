@@ -48,16 +48,16 @@ ShiSparseLevelSetImage<VDimension>::Evaluate(const InputType & inputIndex) const
     ++layerIt;
   }
 
-  if (this->m_LabelMap->GetLabelObject(this->MinusThreeLayer())->HasIndex(mapIndex))
+  if (this->m_LabelMap->GetLabelObject(Self::MinusThreeLayer())->HasIndex(mapIndex))
   {
-    return static_cast<OutputType>(this->MinusThreeLayer());
+    return static_cast<OutputType>(Self::MinusThreeLayer());
   }
 
   const LayerIdType status = this->m_LabelMap->GetPixel(mapIndex);
 
-  if (status == this->PlusThreeLayer())
+  if (status == Self::PlusThreeLayer())
   {
-    return static_cast<OutputType>(this->PlusThreeLayer());
+    return static_cast<OutputType>(Self::PlusThreeLayer());
   }
   else
   {

@@ -1282,7 +1282,7 @@ FlatStructuringElement<VDimension>
 FlatStructuringElement<VDimension>::FromImage(const ImageType * image)
 {
   Self              res{};
-  RadiusType        size = res.CheckImageSize(image);
+  RadiusType        size = Self::CheckImageSize(image);
   Index<VDimension> centerIdx;
 
   for (unsigned int i = 0; i < VDimension; ++i)

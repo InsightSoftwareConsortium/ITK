@@ -200,7 +200,7 @@ public:
   InverseTransformBasePointer
   GetInverseTransform() const override
   {
-    return this->New().GetPointer();
+    return Self::New().GetPointer();
   }
 
   /** Indicates that this transform is linear. That is, given two

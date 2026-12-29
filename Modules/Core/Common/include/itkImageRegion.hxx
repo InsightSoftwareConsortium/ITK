@@ -87,7 +87,7 @@ template <unsigned int VImageDimension>
 void
 ImageRegion<VImageDimension>::PrintSelf(std::ostream & os, Indent indent) const
 {
-  os << indent << "Dimension: " << this->GetImageDimension() << std::endl;
+  os << indent << "Dimension: " << Self::GetImageDimension() << std::endl;
   os << indent << "Index: " << m_Index << std::endl;
   os << indent << "Size: " << m_Size << std::endl;
 }

@@ -81,7 +81,7 @@ MatchCardinalityImageToImageMetric<TFixedImage, TMovingImage>::GetNonconstValue(
   str.Metric = this;
 
   this->GetMultiThreader()->SetNumberOfWorkUnits(this->GetNumberOfWorkUnits());
-  this->GetMultiThreader()->SetSingleMethodAndExecute(this->ThreaderCallback, &str);
+  this->GetMultiThreader()->SetSingleMethodAndExecute(Self::ThreaderCallback, &str);
 
   // Collect the contribution to the metric for each thread
   //

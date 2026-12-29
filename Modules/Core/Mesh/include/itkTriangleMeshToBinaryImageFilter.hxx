@@ -387,7 +387,7 @@ TriangleMeshToBinaryImageFilter<TInputMesh, TOutputImage>::RasterizeTriangles()
           p[2] = newpoint[2];
           coords.push_back(p);
         }
-        this->PolygonToImageRaster(coords, zymatrix, extent);
+        Self::PolygonToImageRaster(coords, zymatrix, extent);
       }
       break;
       default:

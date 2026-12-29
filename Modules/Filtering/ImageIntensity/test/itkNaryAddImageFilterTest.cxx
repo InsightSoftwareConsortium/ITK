@@ -222,7 +222,7 @@ itkNaryAddImageFilterTest(int, char *[])
   {
     VectorImageType::PixelType expectedValue =
       static_cast<VectorImageType::PixelType>(vIterA.Get() + vIterB.Get() + vIterC.Get());
-    for (unsigned int i = 0; i < vOutIter.GetImageIteratorDimension(); ++i)
+    for (unsigned int i = 0; i < VectorIteratorType::GetImageIteratorDimension(); ++i)
     {
       if (!itk::Math::ExactlyEquals(vOutIter.Get()[i], expectedValue[i]))
       {

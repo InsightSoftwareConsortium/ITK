@@ -172,7 +172,7 @@ PlatformMultiThreader::SpawnDispatchSingleMethodThread(PlatformMultiThreader::Wo
   pthread_t threadHandle = {};
   const int threadError = pthread_create(&threadHandle,
                                          nullptr,
-                                         reinterpret_cast<c_void_cast>(this->SingleMethodProxy),
+                                         reinterpret_cast<c_void_cast>(PlatformMultiThreader::SingleMethodProxy),
                                          reinterpret_cast<void *>(threadInfo));
   if (threadError != 0)
   {
