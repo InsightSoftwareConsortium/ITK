@@ -41,6 +41,7 @@ set(
   itkMultiGradientOptimizerv4GTest.cxx
   itkMultiStartOptimizerv4GTest.cxx
   itkObjectToObjectMetricGTest.cxx
+  itkRegistrationParameterScalesFromJacobianGTest.cxx
   itkWindowConvergenceMonitoringFunctionGTest.cxx
 )
 creategoogletestdriver(ITKOptimizersv4 "${ITKOptimizersv4-Test_LIBRARIES}" "${ITKOptimizersv4GTests}")

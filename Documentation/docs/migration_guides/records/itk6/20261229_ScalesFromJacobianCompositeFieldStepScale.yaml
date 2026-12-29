@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: RegistrationParameterScalesFromJacobian step scales no longer depend on uninitialized memory
+summary: |
+  `itk::RegistrationParameterScalesFromJacobian` now computes correct step scales when the
+  transform is an `itk::CompositeTransform` of two or more transforms that optimizes only a
+  displacement field. Before, `EstimateStepScale()` and `EstimateLocalStepScales()` read
+  uninitialized memory and memory past the end of the local step in that configuration.
+details: |
+  The earlier step scales were correct only by chance, typically when the uninitialized memory
+  held zeros. Builds with assertions enabled stopped at an assertion instead.
+  Learning rates estimated from the step scales, and so registration results, may change. Image
+  registrations that optimize other transforms are not affected.
+actions:
+  - |
+    If a registration in this configuration estimates its learning rate with this class, compare
+    its results with the test baselines, and update the baselines if they differ.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - python
+  - data
+impact: medium
+pr: 7433
+hints:
+  - grep -rn 'RegistrationParameterScalesFromJacobian' <source-dir>
