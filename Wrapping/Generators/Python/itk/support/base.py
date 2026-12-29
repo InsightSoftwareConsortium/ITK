@@ -36,7 +36,7 @@ def create_itk_module(name: str):
     swig_module_name: str = f"itk.{name}Python"
     spec = ilu_spec_from_file_location(
         swig_module_name,
-        os.path.join(os.path.dirname(__file__), "..", f"{name}Python.py"),
+        os.path.join(os.path.dirname(os.path.dirname(__file__)), f"{name}Python.py"),
     )
     l_module = ilu_module_from_spec(spec)
     return l_module
