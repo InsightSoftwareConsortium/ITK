@@ -62,6 +62,10 @@ public:
    *  setting for memory management. */
   Array(const Array &);
 
+  /** Move constructor. Takes over the buffer and the memory management
+   *  setting of rhs, so a moved view stays a view, and leaves rhs empty. */
+  Array(Array && rhs) noexcept;
+
   /** Construct from a VnlVectorType */
   explicit Array(const VnlVectorType &);
 
@@ -120,6 +124,12 @@ public:
   /** Copy operator */
   Self &
   operator=(const Self & rhs);
+
+  /** Move assignment. Takes over the buffer of rhs when both Arrays manage
+   *  their own memory, and behaves as copy assignment otherwise. Not
+   *  noexcept: the copy may allocate. */
+  Self &
+  operator=(Self && rhs);
 
   Self &
   operator=(const VnlVectorType & rhs);
@@ -186,7 +196,7 @@ public:
 
   /** This destructor is not virtual for performance reasons. However, this
    * means that subclasses cannot allocate memory. */
-  ~Array() override;
+  ~Array() override = default;
 
 #if !defined(ITK_LEGACY_REMOVE)
   void
@@ -199,14 +209,8 @@ public:
   void
   Swap(Array & other) noexcept
   {
-    using std::swap;
     this->VnlVectorType::swap(other);
-    swap(this->m_LetArrayManageMemory, other.m_LetArrayManageMemory);
   }
-
-private:
-  /** Indicates whether this array manages the memory of its data. */
-  bool m_LetArrayManageMemory{ true };
 };
 
 // Deduction guide to avoid compiler warnings (-wctad-maybe-unsupported) when using class template argument deduction.

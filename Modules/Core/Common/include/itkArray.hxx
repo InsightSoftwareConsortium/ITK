@@ -31,6 +31,12 @@ Array<TValue>::Array(const Self & rhs)
 {}
 
 template <typename TValue>
+Array<TValue>::Array(Self && rhs) noexcept
+{
+  this->Swap(rhs);
+}
+
+template <typename TValue>
 Array<TValue>::Array(const VnlVectorType & rhs)
   : vnl_vector<TValue>(rhs)
 // The vnl vector copy constructor creates new memory
@@ -52,7 +58,6 @@ Array<TValue>::Array(const SizeValueType dimension, const TValue & value)
 
 template <typename TValue>
 Array<TValue>::Array(ValueType * datain, SizeValueType sz, bool LetArrayManageMemory)
-  : m_LetArrayManageMemory(LetArrayManageMemory)
 {
   vnl_vector<TValue>::protected_set_data(datain, sz, LetArrayManageMemory);
 }
@@ -77,36 +82,17 @@ Array<TValue>::Array(const ValueType * datain, SizeValueType sz, bool /* LetArra
 #endif
 
 template <typename TValue>
-Array<TValue>::~Array()
-{
-  if (!m_LetArrayManageMemory)
-  {
-    vnl_vector<TValue>::protected_set_data(nullptr, 0, false);
-  }
-}
-
-template <typename TValue>
 void
 Array<TValue>::SetDataSameSize(TValue * datain, bool LetArrayManageMemory)
 {
-  if (m_LetArrayManageMemory)
-  {
-    vnl_vector<TValue>::destroy();
-  }
-  vnl_vector<TValue>::protected_set_data(datain, this->size(), LetArrayManageMemory);
-  m_LetArrayManageMemory = LetArrayManageMemory;
+  VnlVectorType::set_data(datain, this->size(), LetArrayManageMemory);
 }
 
 template <typename TValue>
 void
 Array<TValue>::SetData(TValue * datain, SizeValueType sz, bool LetArrayManageMemory)
 {
-  if (m_LetArrayManageMemory)
-  {
-    vnl_vector<TValue>::destroy();
-  }
-  vnl_vector<TValue>::protected_set_data(datain, sz, LetArrayManageMemory);
-  m_LetArrayManageMemory = LetArrayManageMemory;
+  VnlVectorType::set_data(datain, sz, LetArrayManageMemory);
 }
 
 template <typename TValue>
@@ -117,17 +103,13 @@ Array<TValue>::SetSize(SizeValueType sz)
   {
     // If the array doesn't own the data we do not want to erase it
     // on a resize
-    if (!m_LetArrayManageMemory)
+    if (!this->manages_own_memory())
     {
       vnl_vector<TValue>::protected_set_data(nullptr, 0, true);
     }
 
     // Call the superclass's set_size
     this->set_size(sz);
-
-    // Size we have allocated new data we need to take
-    // responsibility for deleting it
-    m_LetArrayManageMemory = true;
   }
 }
 
@@ -146,6 +128,25 @@ Array<TValue>::operator=(const Self & rhs) -> Self &
 
     // Call the superclass implementation
     this->VnlVectorType::operator=(rhs);
+  }
+  return *this;
+}
+
+template <typename TValue>
+auto
+Array<TValue>::operator=(Self && rhs) -> Self &
+{
+  if (this != &rhs)
+  {
+    if (this->manages_own_memory() && rhs.manages_own_memory())
+    {
+      this->VnlVectorType::operator=(static_cast<VnlVectorType &&>(rhs));
+    }
+    else
+    {
+      // A view target is written through, and a view source is never adopted.
+      this->operator=(static_cast<const Self &>(rhs));
+    }
   }
   return *this;
 }
