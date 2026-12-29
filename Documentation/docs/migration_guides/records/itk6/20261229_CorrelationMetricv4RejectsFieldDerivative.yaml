@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: CorrelationImageToImageMetricv4 throws for the derivative of a displacement field
+summary: |
+  `itk::CorrelationImageToImageMetricv4` now throws an exception when its derivative is requested
+  and the moving transform is a displacement field. The exception also occurs in SyN and velocity
+  field registration, with a composite that optimizes only a displacement field, and with an
+  `itk::ObjectToObjectMultiMetricv4` that contains this metric. Before, this metric returned a
+  wrong, mostly zero derivative without an error. `GetValue()` still accepts a displacement field.
+actions:
+  - |
+    To optimize a displacement field, use a metric that supports one, such as
+    `itk::ANTSNeighborhoodCorrelationImageToImageMetricv4` or `itk::MeanSquaresImageToImageMetricv4`.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - python
+impact: medium
+pr: 7434
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/pull/7248
+hints:
+  - grep -rn 'CorrelationImageToImageMetricv4' <source-dir> | grep -v Neighborhood
