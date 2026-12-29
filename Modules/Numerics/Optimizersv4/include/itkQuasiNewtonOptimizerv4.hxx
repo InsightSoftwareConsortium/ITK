@@ -193,7 +193,8 @@ QuasiNewtonOptimizerv4Template<TInternalComputationValueType>::CombineGradientNe
   }
 
   TInternalComputationValueType ratio = NumericTraits<TInternalComputationValueType>::OneValue();
-  if (validNewtonStepExists)
+  // Without a scales estimator, the gradient steps are not rescaled.
+  if (validNewtonStepExists && this->m_ScalesEstimator.IsNotNull())
   {
     TInternalComputationValueType gradStepScale = this->m_ScalesEstimator->EstimateStepScale(this->m_Gradient);
     TInternalComputationValueType newtonStepScale = this->m_ScalesEstimator->EstimateStepScale(this->m_NewtonStep);
