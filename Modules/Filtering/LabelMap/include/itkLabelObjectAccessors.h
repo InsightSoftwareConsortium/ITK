@@ -19,10 +19,10 @@
 #define itkLabelObjectAccessors_h
 
 
-/*
+/**
+ * \file itkLabelObjectAccessors.h
  *
  * This code was contributed in the Insight Journal paper \cite Lehmann_2007.
- *
  */
 
 namespace itk::Functor

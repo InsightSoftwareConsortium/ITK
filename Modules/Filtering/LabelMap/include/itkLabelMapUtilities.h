@@ -18,10 +18,10 @@
 #ifndef itkLabelMapUtilities_h
 #define itkLabelMapUtilities_h
 
-/*
+/**
+ * \file itkLabelMapUtilities.h
  *
  * This code was contributed in the Insight Journal paper \cite Lehmann_2007.
- *
  */
 
 #define itkShapeLabelMapFilterDispatchMacro()                                                                \

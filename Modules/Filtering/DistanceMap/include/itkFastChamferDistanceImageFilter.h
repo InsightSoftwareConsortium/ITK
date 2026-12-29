@@ -43,8 +43,8 @@ namespace itk
  *
  * \par REFERENCES
  * \cite krissian2003
- * NOTE: Attribution is incorrect, the manuscript does not appear to be
- * part of the EUROCAST'03 proceedings \cite morenodiaz2003.
+ * NOTE: The manuscript does not appear to be part of the main
+ * EUROCAST'03 proceedings \cite morenodiaz2003.
  *
  * \ingroup ImageFeatureExtraction
  * \ingroup ITKDistanceMap

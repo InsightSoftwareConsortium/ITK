@@ -28,7 +28,7 @@
 namespace itk::Function
 {
 
-/* \class RankHistogram
+/** \class RankHistogram
  * \brief A simple histogram class hierarchy. One specialization will
  * be maps, the other vectors.
  *
@@ -40,7 +40,9 @@ namespace itk::Function
  *
  * This code was contributed in the Insight Journal paper \cite Beare_2007_b.
  *
- * /sa VectorRankHistogram
+ * \sa VectorRankHistogram
+ *
+ * \ingroup ITKMathematicalMorphology
  */
 template <typename TInputPixel>
 class RankHistogram
