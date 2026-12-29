@@ -134,10 +134,7 @@ RegistrationParameterScalesFromJacobian<TMetric>::ComputeSampleStepScales(const 
   itk::Array<FloatType> dTdt(dim);
 
   JacobianType jacobianCache;
-  JacobianType jacobian(dim,
-                        (this->GetTransformForward() ? this->m_Metric->GetMovingTransform()->GetNumberOfParameters()
-                                                     : this->m_Metric->GetFixedTransform()->GetNumberOfParameters()));
-
+  JacobianType jacobian(dim, numPara);
 
   // checking each sample point
   for (SizeValueType c = 0; c < numSamples; ++c)
