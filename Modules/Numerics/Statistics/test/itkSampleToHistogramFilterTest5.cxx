@@ -126,7 +126,7 @@ itkSampleToHistogramFilterTest5(int argc, char * argv[])
       count++;
       if (count % 1000)
       {
-        MeasurementVectorType measurementVector = histogramItr.GetMeasurementVector();
+        const MeasurementVectorType & measurementVector = histogramItr.GetMeasurementVector();
         std::cout << static_cast<PrintType>(measurementVector[0]) << "  ";
         std::cout << static_cast<PrintType>(measurementVector[1]) << "  ";
         std::cout << static_cast<PrintType>(measurementVector[2]) << "  ";

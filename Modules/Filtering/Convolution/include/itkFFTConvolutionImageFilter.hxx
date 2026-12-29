@@ -147,15 +147,15 @@ FFTConvolutionImageFilter<TInputImage, TKernelImage, TOutputImage, TInternalPrec
 {
   float remainingProgress = 1.0f;
 
-  const InputRegionType  inputLargestRegion = input->GetLargestPossibleRegion();
-  InputSizeType          inputLargestSize = inputLargestRegion.GetSize();
-  InputIndexType         inputLargestIndex = inputLargestRegion.GetIndex();
-  const InputRegionType  inputRequestedRegion = input->GetRequestedRegion();
-  InputSizeType          inputRequestedSize = inputRequestedRegion.GetSize();
-  InputIndexType         inputRequestedIndex = inputRequestedRegion.GetIndex();
-  const OutputRegionType outputRequestedRegion = this->GetOutput()->GetRequestedRegion();
-  OutputSizeType         outputRequestedSize = outputRequestedRegion.GetSize();
-  OutputIndexType        outputRequestedIndex = outputRequestedRegion.GetIndex();
+  const InputRegionType &  inputLargestRegion = input->GetLargestPossibleRegion();
+  InputSizeType            inputLargestSize = inputLargestRegion.GetSize();
+  InputIndexType           inputLargestIndex = inputLargestRegion.GetIndex();
+  const InputRegionType &  inputRequestedRegion = input->GetRequestedRegion();
+  InputSizeType            inputRequestedSize = inputRequestedRegion.GetSize();
+  InputIndexType           inputRequestedIndex = inputRequestedRegion.GetIndex();
+  const OutputRegionType & outputRequestedRegion = this->GetOutput()->GetRequestedRegion();
+  OutputSizeType           outputRequestedSize = outputRequestedRegion.GetSize();
+  OutputIndexType          outputRequestedIndex = outputRequestedRegion.GetIndex();
 
   // Pad the input image such that the requested region, expanded by
   // twice the kernel radius, lies entirely within the buffered region.
@@ -325,8 +325,7 @@ FFTConvolutionImageFilter<TInputImage, TKernelImage, TOutputImage, TInternalPrec
   ProgressAccumulator *             progress,
   float                             progressWeight)
 {
-  const KernelRegionType kernelRegion = kernel->GetLargestPossibleRegion();
-  KernelSizeType         kernelSize = kernelRegion.GetSize();
+  KernelSizeType kernelSize = kernel->GetLargestPossibleRegion().GetSize();
 
   InputSizeType                      inputPadSize = m_PaddedInputRegion.GetSize();
   typename KernelImageType::SizeType kernelUpperBound;

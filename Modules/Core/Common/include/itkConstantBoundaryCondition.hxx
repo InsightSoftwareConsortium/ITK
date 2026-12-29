@@ -79,8 +79,7 @@ auto
 ConstantBoundaryCondition<TInputImage, TOutputImage>::GetPixel(const IndexType & index, const TInputImage * image) const
   -> OutputPixelType
 {
-  const RegionType imageRegion = image->GetLargestPossibleRegion();
-  if (imageRegion.IsInside(index))
+  if (image->GetLargestPossibleRegion().IsInside(index))
   {
     return static_cast<OutputPixelType>(image->GetPixel(index));
   }

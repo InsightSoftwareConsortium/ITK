@@ -184,7 +184,7 @@ TimeVaryingVelocityFieldIntegrationImageFilter<TTimeVaryingVelocityField, TDispl
     typename TimeVaryingVelocityFieldType::PointType spaceTimeOrigin = inputField->GetOrigin();
 
     using RegionType = typename TimeVaryingVelocityFieldType::RegionType;
-    const RegionType region = inputField->GetLargestPossibleRegion();
+    const RegionType & region = inputField->GetLargestPossibleRegion();
 
     typename RegionType::IndexType lastIndex = region.GetIndex();
     typename RegionType::SizeType  size = region.GetSize();

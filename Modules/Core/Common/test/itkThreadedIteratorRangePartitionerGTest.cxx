@@ -160,7 +160,7 @@ ThreadedIteratorRangePartitionerRunTest(
     domainInThreadedExecution = domainThreader->GetDomainInThreadedExecution();
   for (itk::ThreadIdType i = 0; i < domainThreader->GetNumberOfWorkUnitsUsed(); ++i)
   {
-    BorderValuesType subRange = domainInThreadedExecution[i];
+    const BorderValuesType & subRange = domainInThreadedExecution[i];
     /* Check that the sub range was assigned something at all */
     EXPECT_NE(subRange[0], -1);
     EXPECT_NE(subRange[1], -1);

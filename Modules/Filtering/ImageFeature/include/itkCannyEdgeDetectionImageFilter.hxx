@@ -302,7 +302,7 @@ CannyEdgeDetectionImageFilter<TInputImage, TOutputImage>::FollowEdge(IndexType  
   // This is the Zero crossings of the Second derivative multiplied with the
   // gradients of the image. HysteresisThresholding of this image should give
   // the Canny output.
-  const InputImageRegionType inputRegion = multiplyImageFilterOutput->GetRequestedRegion();
+  const InputImageRegionType & inputRegion = multiplyImageFilterOutput->GetRequestedRegion();
 
   // Assign iterator radius
   constexpr auto radius = Size<ImageDimension>::Filled(1);

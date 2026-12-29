@@ -155,9 +155,7 @@ ZeroFluxNeumannBoundaryCondition<TInputImage, TOutputImage>::GetPixel(const Inde
                                                                       const TInputImage * image) const
   -> OutputPixelType
 {
-  const RegionType imageRegion = image->GetLargestPossibleRegion();
-  IndexType        imageIndex = imageRegion.GetIndex();
-  SizeType         imageSize = imageRegion.GetSize();
+  const auto [imageIndex, imageSize] = image->GetLargestPossibleRegion();
 
   IndexType lookupIndex;
 

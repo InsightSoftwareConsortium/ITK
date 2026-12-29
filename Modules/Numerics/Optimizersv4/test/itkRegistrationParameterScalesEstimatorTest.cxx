@@ -232,9 +232,8 @@ itkRegistrationParameterScalesEstimatorTest(int, char *[])
   using MovingImageType = itk::Image<PixelType, ImageDimension>;
   using VirtualImageType = itk::Image<PixelType, ImageDimension>;
 
-  auto                            fixedImage = FixedImageType::New();
-  auto                            movingImage = MovingImageType::New();
-  const VirtualImageType::Pointer virtualImage = fixedImage;
+  auto fixedImage = FixedImageType::New();
+  auto movingImage = MovingImageType::New();
 
   auto size = MovingImageType::SizeType::Filled(100);
 
@@ -256,7 +255,7 @@ itkRegistrationParameterScalesEstimatorTest(int, char *[])
   using MetricType = RegistrationParameterScalesEstimatorTestMetric<FixedImageType, MovingImageType>;
   auto metric = MetricType::New();
 
-  metric->SetVirtualDomainFromImage(virtualImage);
+  metric->SetVirtualDomainFromImage(fixedImage);
   metric->SetFixedImage(fixedImage);
   metric->SetMovingImage(movingImage);
 
@@ -281,7 +280,7 @@ itkRegistrationParameterScalesEstimatorTest(int, char *[])
   RegistrationParameterScalesEstimatorTestType::ScalesType theoreticalJacobianScales(
     movingTransform->GetNumberOfParameters());
   VirtualImageType::PointType upperPoint;
-  virtualImage->TransformIndexToPhysicalPoint(virtualImage->GetLargestPossibleRegion().GetUpperIndex(), upperPoint);
+  fixedImage->TransformIndexToPhysicalPoint(fixedImage->GetLargestPossibleRegion().GetUpperIndex(), upperPoint);
 
   itk::SizeValueType param = 0;
   for (itk::SizeValueType row = 0; row < ImageDimension; ++row)

@@ -105,9 +105,7 @@ StretchIntensityImageFilter<TInputImage, TOutputImage>::DynamicThreadedGenerateD
 
   TotalProgressReporter progress(this, outputPtr->GetRequestedRegion().GetNumberOfPixels());
 
-  const InputImageRegionType inputRegionForThread = outputRegionForThread;
-
-  ImageRegionConstIterator inputIt(inputPtr, inputRegionForThread);
+  ImageRegionConstIterator inputIt(inputPtr, outputRegionForThread);
   ImageRegionIterator      outputIt(outputPtr, outputRegionForThread);
 
   while (!inputIt.IsAtEnd())

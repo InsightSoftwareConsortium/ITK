@@ -820,9 +820,9 @@ typename SyNImageRegistrationMethod<TFixedImage, TMovingImage, TOutputTransform,
   }
   const RealType weight2 = 1.0 - weight1;
 
-  const typename DisplacementFieldType::RegionType region = field->GetLargestPossibleRegion();
-  const typename DisplacementFieldType::SizeType   size = region.GetSize();
-  const typename DisplacementFieldType::IndexType  startIndex = region.GetIndex();
+  const typename DisplacementFieldType::RegionType & region = field->GetLargestPossibleRegion();
+  const typename DisplacementFieldType::SizeType     size = region.GetSize();
+  const typename DisplacementFieldType::IndexType    startIndex = region.GetIndex();
 
   if (variance >= 0.5)
   {

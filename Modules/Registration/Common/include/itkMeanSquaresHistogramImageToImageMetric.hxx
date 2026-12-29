@@ -36,7 +36,7 @@ MeanSquaresHistogramImageToImageMetric<TFixedImage, TMovingImage>::EvaluateMeasu
     const HistogramFrequencyType freq = it.GetFrequency();
     if (freq > 0)
     {
-      HistogramMeasurementVectorType value = it.GetMeasurementVector();
+      const HistogramMeasurementVectorType & value = it.GetMeasurementVector();
       measure += (value[0] - value[1]) * (value[0] - value[1]) * freq;
       totalNumberOfSamples += freq;
     }
