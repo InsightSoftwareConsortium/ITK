@@ -29,6 +29,7 @@
 #include "itkMetricv4TestHelpers.h"
 
 #include <cmath>
+#include <type_traits>
 
 namespace
 {
@@ -89,6 +90,11 @@ ComputeDerivative(const TMetric & metric)
   metric.GetValueAndDerivative(value, derivative);
   return derivative;
 }
+
+// The correlation metric has a value, but no derivative, for a displacement field.
+template <typename TMetric>
+constexpr bool HasFieldDerivative =
+  !std::is_same_v<TMetric, itk::CorrelationImageToImageMetricv4<ImageType, ImageType>>;
 } // namespace
 
 template <typename TMetric>
@@ -169,10 +175,18 @@ TYPED_TEST(ImageToImageMetricv4DerivativeStorage, AcceptsDenseFieldOptimizedOver
     itk::Testing::MakeMetricv4FullyOptimizedComposite<Dimension>(AffineType::New(), MakeFieldTransform());
   composite->SetOnlyMostRecentTransformToOptimizeOn();
 
-  const auto derivative = ComputeDerivative(*MakeInitializedMetric<TypeParam>(composite));
-  EXPECT_EQ(derivative.GetSize(), composite->GetNumberOfParameters());
-  EXPECT_GT(derivative.inf_norm(), 0.0);
-  EXPECT_EQ(derivative, ComputeDerivative(*MakeInitializedMetric<TypeParam>(MakeFieldTransform())));
+  const auto metric = MakeInitializedMetric<TypeParam>(composite);
+  if constexpr (HasFieldDerivative<TypeParam>)
+  {
+    const auto derivative = ComputeDerivative(*metric);
+    EXPECT_EQ(derivative.GetSize(), composite->GetNumberOfParameters());
+    EXPECT_GT(derivative.inf_norm(), 0.0);
+    EXPECT_EQ(derivative, ComputeDerivative(*MakeInitializedMetric<TypeParam>(MakeFieldTransform())));
+  }
+  else
+  {
+    EXPECT_THROW(ComputeDerivative(*metric), itk::ExceptionObject);
+  }
 }
 
 TYPED_TEST(ImageToImageMetricv4DerivativeStorage, GetValueAcceptsTwoDenseFields)
@@ -189,8 +203,42 @@ TYPED_TEST(ImageToImageMetricv4DerivativeStorage, GetValueAcceptsTwoDenseFieldsA
     itk::Testing::MakeMetricv4FullyOptimizedComposite<Dimension>(MakeFieldTransform(), MakeFieldTransform());
   composite->SetOnlyMostRecentTransformToOptimizeOn();
   const auto metric = MakeInitializedMetric<TypeParam>(composite);
-  ComputeDerivative(*metric);
+  if constexpr (HasFieldDerivative<TypeParam>)
+  {
+    ComputeDerivative(*metric);
+  }
+  else
+  {
+    EXPECT_THROW(ComputeDerivative(*metric), itk::ExceptionObject);
+  }
 
   composite->SetAllTransformsToOptimizeOn();
   EXPECT_EQ(metric->GetValue(), MakeInitializedMetric<TypeParam>(MakeFieldTransform())->GetValue());
+}
+
+TEST(CorrelationImageToImageMetricv4, RejectsOnlyTheDerivativeForDisplacementField)
+{
+  using MetricType = itk::CorrelationImageToImageMetricv4<ImageType, ImageType>;
+  const auto metric = MakeInitializedMetric<MetricType>(MakeFieldTransform());
+  const auto expectedValue = MakeInitializedMetric<MetricType>(AffineType::New())->GetValue();
+  EXPECT_DOUBLE_EQ(metric->GetValue(), expectedValue);
+
+  // The rejection precedes the derivative allocation.
+  MetricType::MeasureType    value{};
+  MetricType::DerivativeType derivative;
+  EXPECT_THROW(metric->GetValueAndDerivative(value, derivative), itk::ExceptionObject);
+  EXPECT_EQ(derivative.GetSize(), 0U);
+
+  EXPECT_DOUBLE_EQ(metric->GetValue(), expectedValue);
+}
+
+TEST(CorrelationImageToImageMetricv4, AcceptsAffineOptimizedOverFixedDisplacementField)
+{
+  const auto composite =
+    itk::Testing::MakeMetricv4FullyOptimizedComposite<Dimension>(MakeFieldTransform(), AffineType::New());
+  composite->SetOnlyMostRecentTransformToOptimizeOn();
+  using MetricType = itk::CorrelationImageToImageMetricv4<ImageType, ImageType>;
+  const auto derivative = ComputeDerivative(*MakeInitializedMetric<MetricType>(composite));
+  EXPECT_EQ(derivative.GetSize(), composite->GetNumberOfParameters());
+  EXPECT_GT(derivative.inf_norm(), 0.0);
 }

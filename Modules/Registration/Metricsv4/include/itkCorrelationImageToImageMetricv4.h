@@ -64,8 +64,9 @@ namespace itk
  *  CorrelationImageToImageMetricv4GetValueAndDerivativeThreader::ProcessPoint
  *  for algorithm implementation.
  *
- *  This metric only works with the global transform. It throws an exception if the
- *  transform has local support.
+ *  The derivative only works with global transforms. Computing it throws an
+ *  exception if the moving transform has local support, as a displacement
+ *  field does. GetValue() accepts any transform.
  *
  * \ingroup ITKMetricsv4
  */

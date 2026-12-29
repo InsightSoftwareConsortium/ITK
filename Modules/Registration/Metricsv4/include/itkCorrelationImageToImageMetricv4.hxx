@@ -39,11 +39,6 @@ CorrelationImageToImageMetricv4<TFixedImage,
 {
   this->m_DenseGetValueAndDerivativeThreader = CorrelationDenseGetValueAndDerivativeThreaderType::New();
   this->m_SparseGetValueAndDerivativeThreader = CorrelationSparseGetValueAndDerivativeThreaderType::New();
-
-  if (this->m_MovingTransform->GetTransformCategory() == MovingTransformType::TransformCategoryEnum::DisplacementField)
-  {
-    itkExceptionStringMacro("does not support displacement field transforms!!");
-  }
 }
 
 template <typename TFixedImage,
@@ -74,6 +69,11 @@ CorrelationImageToImageMetricv4<TFixedImage,
                                 TInternalComputationValueType,
                                 TMetricTraits>::InitializeForIteration() const
 {
+  // Throw before the superclass allocates the derivative.
+  if (this->GetComputeDerivative() && this->HasLocalSupport())
+  {
+    itkExceptionStringMacro("The derivative does not support displacement field transforms.");
+  }
 
   Superclass::InitializeForIteration();
 
