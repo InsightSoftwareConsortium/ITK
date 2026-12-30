@@ -60,6 +60,7 @@ set(
   itkAnchorErodeDilateImageFilterGTest.cxx
   itkFlatMorphologyDegenerateRegionGTest.cxx
   itkMathematicalMorphologyEnumsGTest.cxx
+  itkMovingHistogramThinImageGTest.cxx
   itkReconstructionImageFilterGTest.cxx
 )
 creategoogletestdriver(

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: Moving histogram filters corrected for images 1 or 2 pixels wide
+summary: |
+  `itk::MovingHistogramImageFilter` and `itk::MaskedMovingHistogramImageFilter` now give correct
+  results for images that are 1 or 2 pixels wide in a dimension. Before, the filters built on
+  them could return wrong pixel values for such images, and the values could change with the
+  number of work units.
+details: |
+  The filters built on these classes are `itk::RankImageFilter`, `itk::MaskedRankImageFilter`,
+  `itk::FastApproximateRankImageFilter`, `itk::AdaptiveHistogramEqualizationImageFilter`, and the
+  grayscale erode, dilate, opening, closing and morphological gradient filters when they use the
+  `HISTO` algorithm. `itk::AdaptiveHistogramEqualizationImageFilter` could also crash.
+
+  Few users are affected: results do not change if the requested region has 3 or more pixels in
+  every dimension.
+actions:
+  - |
+    If a test baseline comes from one of these filters and an image that is 1 or 2 pixels wide in
+    a dimension, compare it with the new result, and update it if it differs.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - python
+  - data
+impact: low
+pr: 7436
+hints:
+  - grep -rnE 'MovingHistogram|RankImageFilter|AdaptiveHistogramEqualization' <source-dir>

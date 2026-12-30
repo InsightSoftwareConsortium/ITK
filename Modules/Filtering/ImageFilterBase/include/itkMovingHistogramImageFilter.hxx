@@ -80,7 +80,6 @@ MovingHistogramImageFilter<TInputImage, TOutputImage, TKernel, THistogram>::Dyna
   }
 
   const int BestDirection = this->m_Axes[axis];
-  const int LineLength = inputRegion.GetSize()[BestDirection];
 
   // init the offset and get the lists for the best axis
   offset[BestDirection] = direction[BestDirection];
@@ -100,15 +99,10 @@ MovingHistogramImageFilter<TInputImage, TOutputImage, TKernel, THistogram>::Dyna
   using IndexVecType = typename std::vector<IndexType>;
   IndexVecType PrevLineStartVec(ImageDimension);
 
-  // Steps is used to keep track of the order in which the line
-  // iterator passes over the various dimensions.
-  int Steps[ImageDimension];
-
   for (unsigned int i = 0; i < ImageDimension; ++i)
   {
     HistVec[i] = histogram;
     PrevLineStartVec[i] = InLineIt.GetIndex();
-    Steps[i] = 0;
   }
 
   while (!InLineIt.IsAtEnd())
@@ -124,7 +118,6 @@ MovingHistogramImageFilter<TInputImage, TOutputImage, TKernel, THistogram>::Dyna
       stRegion.SetIndex(currentIdx - centerOffset);
       PushHistogram(histRef, addedList, removedList, inputRegion, stRegion, inputImage, currentIdx);
     }
-    Steps[BestDirection] += LineLength;
     InLineIt.NextLine();
     if (InLineIt.IsAtEnd())
     {
@@ -143,7 +136,6 @@ MovingHistogramImageFilter<TInputImage, TOutputImage, TKernel, THistogram>::Dyna
     OffsetType LineOffset;
     OffsetType Changes;
     this->GetDirAndOffset(LineStart, PrevLineStart, LineOffset, Changes, LineDirection);
-    ++(Steps[LineDirection]);
     const IndexType        PrevLineStartHist = LineStart - LineOffset;
     const OffsetListType * addedListLine = &this->m_AddedOffsets[LineOffset];
     const OffsetListType * removedListLine = &this->m_RemovedOffsets[LineOffset];
@@ -156,9 +148,10 @@ MovingHistogramImageFilter<TInputImage, TOutputImage, TKernel, THistogram>::Dyna
     // copy the updated histogram and line start entries to the
     // relevant directions. When updating direction 2, for example,
     // new copies of directions 0 and 1 should be made.
-    for (unsigned int i = 0; i < ImageDimension; ++i)
+    // The line iterator passes over BestDirection first, then over the other dimensions in increasing order.
+    for (int i = 0; i < static_cast<int>(ImageDimension); ++i)
     {
-      if (Steps[i] > Steps[LineDirection])
+      if (i == BestDirection || i < LineDirection)
       {
         // PrevLineStartVec[i] = LineStart;
         HistVec[i] = HistVec[LineDirection];
