@@ -21,11 +21,13 @@
 #include "itkGradientDescentLineSearchOptimizerv4.h"
 #include "itkGradientDescentOptimizerv4.h"
 #include "itkObjectToObjectMetricBase.h"
+#include "itkQuasiNewtonOptimizerv4.h"
 #include "itkRegularStepGradientDescentOptimizerv4.h"
 
 #include "itkGTest.h"
 
 #include <functional>
+#include <limits>
 
 
 namespace
@@ -272,6 +274,15 @@ public:
   }
 };
 
+QuadraticMetric::ParametersType
+MakePosition(double x, double y)
+{
+  QuadraticMetric::ParametersType position(QuadraticMetric::SpaceDimension);
+  position[0] = x;
+  position[1] = y;
+  return position;
+}
+
 template <typename TOptimizer>
 class GradientDescentOptimizerv4BestResult : public testing::Test
 {};
@@ -294,6 +305,193 @@ TYPED_TEST(GradientDescentOptimizerv4BestResult, IncludesTheLastStep)
   optimizer->StartOptimization();
 
   EXPECT_LT(metric->GetValue(), initialValue);
+  EXPECT_EQ(optimizer->GetCurrentPosition(), metric->GetLastUpdatePosition());
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), metric->GetValue());
+}
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, StoppingBeforeAnyEvaluationKeepsThePosition)
+{
+  auto metric = QuadraticMetric::New();
+  auto optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  optimizer->SetLearningRate(0.1);
+  optimizer->StartOptimization();
+
+  optimizer->StartOptimization(true);
+  auto position = MakePosition(5.0, 5.0);
+  metric->SetParameters(position);
+  optimizer->StopOptimization();
+
+  EXPECT_EQ(optimizer->GetCurrentPosition(), position);
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), std::numeric_limits<double>::max());
+}
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, ReusedOptimizerForgetsTheEarlierRun)
+{
+  auto metric = QuadraticMetric::New();
+  auto optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  optimizer->SetLearningRate(0.1);
+  optimizer->StartOptimization();
+  const auto firstValue = optimizer->GetCurrentMetricValue();
+
+  auto position = MakePosition(100.0, 100.0);
+  metric->SetParameters(position);
+  optimizer->SetReturnBestParametersAndValue(false);
+  optimizer->StartOptimization(true);
+  optimizer->SetReturnBestParametersAndValue(true);
+  optimizer->ResumeOptimization();
+
+  EXPECT_GT(optimizer->GetCurrentMetricValue(), firstValue);
+  EXPECT_LT(optimizer->GetCurrentMetricValue(), QuadraticMetric::EvaluateAt(position));
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), metric->GetValue());
+
+  const auto bestPosition = optimizer->GetCurrentPosition();
+  metric->SetParameters(position);
+  optimizer->StopOptimization();
+  EXPECT_EQ(optimizer->GetCurrentPosition(), bestPosition);
+}
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, StoppingDuringAnEvaluationKeepsValueAndPositionTogether)
+{
+  auto       metric = InterceptedMetric::New();
+  const auto initialPosition = metric->GetParameters();
+  auto       optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  optimizer->SetNumberOfIterations(5);
+  optimizer->SetLearningRate(0.1);
+  metric->m_InterceptValueAndDerivative = [&optimizer](double value) {
+    if (optimizer->GetCurrentIteration() == 1)
+    {
+      optimizer->StopOptimization();
+    }
+    return value;
+  };
+  optimizer->StartOptimization();
+
+  EXPECT_EQ(optimizer->GetCurrentIteration(), 1u);
+  EXPECT_EQ(optimizer->GetCurrentPosition(), initialPosition);
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), QuadraticMetric::EvaluateAt(initialPosition));
+
+  optimizer->StopOptimization();
+  EXPECT_EQ(optimizer->GetCurrentPosition(), initialPosition);
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), QuadraticMetric::EvaluateAt(initialPosition));
+}
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, StoppingDuringTheLastEvaluationStopsOnce)
+{
+  auto       metric = InterceptedMetric::New();
+  const auto initialPosition = metric->GetParameters();
+  auto       optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  optimizer->SetLearningRate(0.1);
+  metric->m_InterceptValue = [&optimizer](double value) {
+    if (optimizer->GetCurrentIteration() == 1)
+    {
+      optimizer->StopOptimization();
+    }
+    return value;
+  };
+  unsigned int numberOfEndEvents = 0;
+  optimizer->AddObserver(itk::EndEvent(), [&numberOfEndEvents](const itk::EventObject &) { ++numberOfEndEvents; });
+  optimizer->StartOptimization();
+
+  EXPECT_EQ(numberOfEndEvents, 1u);
+  EXPECT_EQ(optimizer->GetCurrentPosition(), initialPosition);
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), QuadraticMetric::EvaluateAt(initialPosition));
+}
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, StoppingDuringTheFirstEvaluationKeepsItsValue)
+{
+  auto       metric = InterceptedMetric::New();
+  const auto initialPosition = metric->GetParameters();
+  auto       optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  metric->m_InterceptValueAndDerivative = [&optimizer](double value) {
+    optimizer->StopOptimization();
+    return value;
+  };
+  optimizer->StartOptimization();
+
+  EXPECT_EQ(optimizer->GetCurrentPosition(), initialPosition);
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), QuadraticMetric::EvaluateAt(initialPosition));
+}
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, StoppingDuringAStepKeepsValueAndPositionTogether)
+{
+  auto metric = InterceptedMetric::New();
+  auto optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  optimizer->SetNumberOfIterations(5);
+  optimizer->SetLearningRate(0.1);
+  metric->m_BeforeUpdate = [&optimizer] {
+    if (optimizer->GetCurrentIteration() == 1)
+    {
+      optimizer->StopOptimization();
+    }
+  };
+  optimizer->StartOptimization();
+
+  EXPECT_LT(optimizer->GetCurrentIteration(), 5u);
+  EXPECT_NE(optimizer->GetCurrentPosition(), metric->GetLastUpdatePosition());
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), QuadraticMetric::EvaluateAt(optimizer->GetCurrentPosition()));
+}
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, StoppingFromAnObserverAndResumingKeepsValueAndPositionTogether)
+{
+  auto metric = QuadraticMetric::New();
+  auto optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  optimizer->SetNumberOfIterations(4);
+  optimizer->SetLearningRate(0.1);
+  const auto tag = optimizer->AddObserver(itk::IterationEvent(), [&optimizer](const itk::EventObject &) {
+    if (optimizer->GetCurrentIteration() == 2)
+    {
+      optimizer->StopOptimization();
+    }
+  });
+  optimizer->StartOptimization();
+
+  EXPECT_EQ(optimizer->GetCurrentIteration(), 2u);
+  const auto valueAtStop = optimizer->GetCurrentMetricValue();
+  EXPECT_EQ(valueAtStop, metric->GetValue());
+
+  optimizer->RemoveObserver(tag);
+  optimizer->ResumeOptimization();
+  EXPECT_EQ(optimizer->GetCurrentIteration(), 4u);
+  EXPECT_LE(optimizer->GetCurrentMetricValue(), valueAtStop);
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), metric->GetValue());
+}
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, KeepsTheStartingPositionIfNoValueIsUsable)
+{
+  auto       metric = InterceptedMetric::New();
+  const auto initialPosition = metric->GetParameters();
+  metric->m_InterceptValue = [](double) { return std::numeric_limits<double>::quiet_NaN(); };
+  metric->m_InterceptValueAndDerivative = metric->m_InterceptValue;
+  auto optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  optimizer->SetLearningRate(0.1);
+  optimizer->StartOptimization();
+
+  EXPECT_EQ(optimizer->GetCurrentPosition(), initialPosition);
+}
+
+
+TEST(QuasiNewtonOptimizerv4BestResult, BestParametersMatchReportedValue)
+{
+  RunAndAssertBestParametersConsistency<itk::QuasiNewtonOptimizerv4>();
+}
+
+
+TEST(GradientDescentOptimizerv4, ReplacesAnUnusableBestValue)
+{
+  auto metric = InterceptedMetric::New();
+  metric->m_InterceptValueAndDerivative = [](double) { return std::numeric_limits<double>::quiet_NaN(); };
+  auto optimizer = MakeBestTrackingOptimizer<itk::GradientDescentOptimizerv4>(metric);
+  optimizer->SetLearningRate(0.1);
+  optimizer->StartOptimization();
+
   EXPECT_EQ(optimizer->GetCurrentPosition(), metric->GetLastUpdatePosition());
   EXPECT_EQ(optimizer->GetCurrentMetricValue(), metric->GetValue());
 }
