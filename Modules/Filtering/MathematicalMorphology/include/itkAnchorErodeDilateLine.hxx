@@ -43,7 +43,7 @@ AnchorErodeDilateLine<TInputPix, TCompare>::DoLine(std::vector<TInputPix> & buff
     InputImagePixelType Extreme = inbuffer[0];
     for (unsigned int i = 0; i < bufflength; ++i)
     {
-      if (StrictCompare(Extreme, inbuffer[i]))
+      if (StrictCompare(inbuffer[i], Extreme))
       {
         Extreme = inbuffer[i];
       }

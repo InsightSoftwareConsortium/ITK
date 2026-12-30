@@ -88,7 +88,7 @@ void
 ExpectSameAsBasicAlgorithm()
 {
   const ImageType::SizeType    sizes[] = { { { 16, 1 } }, { { 1, 16 } }, { { 16, NumberOfThreads } }, { { 3, 16 } } };
-  const KernelType::RadiusType radii[] = { { { 1, 1 } }, { { 1, 0 } }, { { 0, 1 } } };
+  const KernelType::RadiusType radii[] = { { { 1, 1 } }, { { 1, 0 } }, { { 0, 1 } }, { { 5, 5 } } };
   for (const auto algorithm : { AlgorithmEnum::ANCHOR, AlgorithmEnum::VHGW })
   {
     for (const auto & size : sizes)
