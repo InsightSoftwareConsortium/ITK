@@ -18,6 +18,7 @@
 #ifndef itkAnchorErodeDilateLine_hxx
 #define itkAnchorErodeDilateLine_hxx
 
+#include <algorithm>
 
 namespace itk
 {
@@ -35,6 +36,11 @@ AnchorErodeDilateLine<TInputPix, TCompare>::DoLine(std::vector<TInputPix> & buff
   // closing, and then copy the result to the output. Hopefully this
   // will improve cache performance when working along non raster
   // directions.
+  if (m_Size <= 1)
+  {
+    std::copy_n(inbuffer.cbegin(), bufflength, buffer.begin());
+    return;
+  }
   if (bufflength <= m_Size / 2)
   {
     // No point doing anything fancy - just look for the extreme value

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: Anchor morphology corrected for kernels larger than the image and for lines of one pixel
+summary: |
+  Grayscale erosion, dilation, opening and closing with the `ANCHOR` algorithm, the default for
+  box and polygon kernels, now give correct results when a line of the kernel is longer than the
+  image or one pixel long. Before, dilation and erosion could return wrong values, and opening
+  and closing could crash.
+details: |
+  The faults were in `itk::AnchorErodeDilateLine` and `itk::AnchorOpenCloseLine`.
+
+  - With a box kernel whose radius is at least the image size plus 2 in one direction, dilation
+    and erosion returned the border value for every pixel.
+  - With a polygon kernel that contains lines of one pixel, such as `Polygon({1, 1}, 4)`,
+    dilation and erosion returned wrong values.
+  - Opening and closing with polygon kernels could read outside a buffer and crash.
+
+  Few users are affected: the first case needs a kernel larger than the image, and the second a
+  polygon of small radius.
+actions:
+  - |
+    If a test baseline comes from grayscale morphology with a polygon kernel, or with a box kernel
+    larger than the image in one direction, compare it with the new result, and update it if it
+    differs.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - python
+  - data
+impact: low
+pr: 7435
+hints:
+  - grep -rnE 'FlatStructuringElement.*::(Box|Polygon)|sitkBox|sitkPolygon' <source-dir>

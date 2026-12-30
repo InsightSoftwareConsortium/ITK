@@ -52,7 +52,7 @@ void
 ForEachLine(int border, TFunction function)
 {
   std::mt19937 generator(1);
-  for (const unsigned int size : { 3, 5, 9, 15 })
+  for (const unsigned int size : { 1, 3, 5, 9, 15 })
   {
     for (size_t length = 3; length <= 2 * size + 3; ++length)
     {
