@@ -179,6 +179,8 @@ public:
    *  calculated during the optimization. This captures the best
    *  solution when the optimizer oversteps or oscillates near the end
    *  of an optimization.
+   *  When the maximum number of iterations is reached, the metric is
+   *  evaluated once more, so that the last step is considered too.
    *  Results are stored in m_CurrentMetricValue and in the assigned metric's
    *  parameters, retrievable via optimizer->GetCurrentPosition().
    *  This option requires additional memory to store the best
@@ -247,6 +249,17 @@ protected:
    * Quasi Newton optimizers.
    */
   DerivativeType m_PreviousGradient{};
+
+private:
+  /** Save the value just computed and its position, if they are the best of this run.
+   * If StopOptimization() was called meanwhile, restore the best ones instead. */
+  void
+  UpdateBestResult();
+
+  /** Set the current value and position to the best ones of this run.
+   * If there are none, keep the position, and set the value to its maximum. */
+  void
+  RestoreBestResult();
 };
 
 /** This helps to meet backward compatibility */

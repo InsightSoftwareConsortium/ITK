@@ -17,11 +17,15 @@
  *=========================================================================*/
 
 #include "itkCommand.h"
+#include "itkConjugateGradientLineSearchOptimizerv4.h"
+#include "itkGradientDescentLineSearchOptimizerv4.h"
 #include "itkGradientDescentOptimizerv4.h"
 #include "itkObjectToObjectMetricBase.h"
 #include "itkRegularStepGradientDescentOptimizerv4.h"
 
 #include "itkGTest.h"
+
+#include <functional>
 
 
 namespace
@@ -232,7 +236,67 @@ RunAndAssertBestParametersConsistency()
   EXPECT_DOUBLE_EQ(opt->GetCurrentMetricValue(), metric->GetValue());
 }
 
+// Calls functions during evaluations and steps, which may change a value, throw, or stop the optimizer.
+class InterceptedMetric : public QuadraticMetric
+{
+public:
+  using Self = InterceptedMetric;
+  using Pointer = itk::SmartPointer<Self>;
+  itkNewMacro(Self);
+
+  using InterceptorType = std::function<MeasureType(MeasureType)>;
+  InterceptorType m_InterceptValue{ [](MeasureType value) { return value; } };
+  InterceptorType m_InterceptValueAndDerivative{ [](MeasureType value) { return value; } };
+
+  std::function<void()> m_BeforeUpdate{ [] {} };
+
+  void
+  UpdateTransformParameters(const DerivativeType & update, ParametersValueType factor) override
+  {
+    m_BeforeUpdate();
+    QuadraticMetric::UpdateTransformParameters(update, factor);
+  }
+
+  MeasureType
+  GetValue() const override
+  {
+    return m_InterceptValue(QuadraticMetric::GetValue());
+  }
+
+  void
+  GetValueAndDerivative(MeasureType & value, DerivativeType & derivative) const override
+  {
+    MeasureType computed{};
+    QuadraticMetric::GetValueAndDerivative(computed, derivative);
+    value = m_InterceptValueAndDerivative(computed);
+  }
+};
+
+template <typename TOptimizer>
+class GradientDescentOptimizerv4BestResult : public testing::Test
+{};
+
+using BestResultOptimizers = testing::Types<itk::GradientDescentOptimizerv4,
+                                            itk::RegularStepGradientDescentOptimizerv4<double>,
+                                            itk::GradientDescentLineSearchOptimizerv4,
+                                            itk::ConjugateGradientLineSearchOptimizerv4>;
+TYPED_TEST_SUITE(GradientDescentOptimizerv4BestResult, BestResultOptimizers);
+
 } // namespace
+
+
+TYPED_TEST(GradientDescentOptimizerv4BestResult, IncludesTheLastStep)
+{
+  auto       metric = QuadraticMetric::New();
+  const auto initialValue = metric->GetValue();
+  auto       optimizer = MakeBestTrackingOptimizer<TypeParam>(metric);
+  optimizer->SetLearningRate(0.1);
+  optimizer->StartOptimization();
+
+  EXPECT_LT(metric->GetValue(), initialValue);
+  EXPECT_EQ(optimizer->GetCurrentPosition(), metric->GetLastUpdatePosition());
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), metric->GetValue());
+}
 
 
 // Regression guard for issue #2570: at every IterationEvent, the value reported by
@@ -255,4 +319,18 @@ TEST(GradientDescentOptimizerv4, BestParametersMatchReportedValue)
 TEST(RegularStepGradientDescentOptimizerv4, BestParametersMatchReportedValue)
 {
   RunAndAssertBestParametersConsistency<itk::RegularStepGradientDescentOptimizerv4<double>>();
+}
+
+
+TEST(GradientDescentOptimizerv4, KeepsTheBestResultIfTheLastEvaluationFails)
+{
+  auto metric = InterceptedMetric::New();
+  metric->m_InterceptValue = [](double) -> double { itkGenericExceptionMacro("No value"); };
+  const auto initialPosition = metric->GetParameters();
+  auto       optimizer = MakeBestTrackingOptimizer<itk::GradientDescentOptimizerv4>(metric);
+  optimizer->SetLearningRate(0.1);
+
+  EXPECT_NO_THROW(optimizer->StartOptimization());
+  EXPECT_EQ(optimizer->GetCurrentPosition(), initialPosition);
+  EXPECT_EQ(optimizer->GetCurrentMetricValue(), QuadraticMetric::EvaluateAt(initialPosition));
 }

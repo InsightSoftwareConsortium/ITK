@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: Gradient descent v4 optimizers return matching best parameters and value
+
+summary: |
+  With `ReturnBestParametersAndValue` on, the gradient descent, regular step,
+  quasi-Newton, and gradient line search v4 optimizers now return the
+  parameters at which the reported metric value was computed. Registration
+  results and test baselines may change.
+
+details: |
+  The best value used to be saved together with the parameters of the next
+  step, so the two did not belong to each other. Now:
+
+  - The returned parameters are the ones that gave the returned value.
+  - When the maximum number of iterations is reached, the metric is evaluated
+    once more, so that the last step can be the best one.
+  - Enabling the option after `StartOptimization` no longer reuses the best
+    value of an earlier run.
+
+  The option is on by default in `GradientDescentLineSearchOptimizerv4` and
+  `ConjugateGradientLineSearchOptimizerv4`, and off by default in
+  `GradientDescentOptimizerv4`, `RegularStepGradientDescentOptimizerv4`, and
+  `QuasiNewtonOptimizerv4`.
+  Nothing changes when the option is off.
+
+actions:
+  - Compare registration results with the earlier ones, and update baselines
+    that depend on the final parameters or metric value.
+
+categories:
+  - ResultsChange
+
+environment:
+  - cxx
+  - python
+  - data
+
+impact: medium
+
+pr: 7373
+
+hints:
+  - grep -rnE 'ReturnBestParametersAndValue|LineSearchOptimizerv4' <source-dir>
