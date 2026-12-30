@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: ANTSNeighborhoodCorrelation uses shifted double-precision variance and a relative variance floor
+
+summary: |
+  `ANTSNeighborhoodCorrelationImageToImageMetricv4` now accumulates shifted
+  neighborhood sums in `double` precision, replaces the mismatched correlation
+  and derivative variance checks with one scale-invariant floor, and adds
+  `SetRelativeVarianceThreshold()` / `GetRelativeVarianceThreshold()` (default
+  `1e-5`) to suppress gradient-filter spikes in near-constant border regions.
+
+details: |
+  Previously, neighborhood variance was accumulated in
+  `TInternalComputationValueType` without mean shifting, causing catastrophic
+  cancellation in `float` mode or under large intensity offsets, and local
+  correlation checked `|sFF * sMM| > epsilon` while the derivative checked
+  `sFF > epsilon && sMM > epsilon`. Under the default recursive Gaussian
+  gradient filter, near-constant regions adjacent to sharp object or mask
+  boundaries could produce large derivative spikes.
+
+  During `Initialize()`, the metric now computes per-image global mean and
+  variance in `double` (respecting image masks and ignoring non-finite pixels)
+  and treats neighborhoods with local variance at or below
+  `max(RelativeVarianceThreshold, epsilon) * count * globalVariance` as
+  constant (`localCC = 1`, derivative `0`). Outputs and derivatives may differ
+  slightly from prior releases, especially for `float` computation, large
+  intensity offsets, or near-constant masked border regions.
+
+actions:
+  - |
+    Call `metric->SetRelativeVarianceThreshold(0.0)` to disable the relative
+    border-suppression floor and use only the scale-invariant machine-epsilon
+    floor, or adjust the threshold for low-contrast images with extreme global
+    outliers.
+  - |
+    Update test baselines that depend on previous `float` rounding or
+    near-constant border derivatives in
+    `ANTSNeighborhoodCorrelationImageToImageMetricv4`.
+
+categories:
+  - ResultsChange
+  - DefaultChanged
+
+environment:
+  - cxx
+  - python
+  - data
+
+impact: medium
+
+pr: 7313
