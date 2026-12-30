@@ -20,7 +20,7 @@
 #include "ITKIONRRDExport.h"
 
 
-#include "itkImageIOBase.h"
+#include "itkStreamingImageIOBase.h"
 
 struct NrrdEncoding_t;
 
@@ -84,17 +84,21 @@ using AxesReorderEnum = NrrdImageIOEnums::AxesReorder;
  * requires NRRD0004; and so on.  No explicit version switch is
  * required on the ITK side.
  *
+ * A region of the image is read without the rest of the file if the pixels
+ * are stored uncompressed ("encoding: raw"), in a single file and in the
+ * axis order of the ITK image. Other files are read as a whole.
+ *
  *  \ingroup IOFilters
  * \ingroup ITKIONRRD
  */
-class ITKIONRRD_EXPORT NrrdImageIO : public ImageIOBase
+class ITKIONRRD_EXPORT NrrdImageIO : public StreamingImageIOBase
 {
 public:
   ITK_DISALLOW_COPY_AND_MOVE(NrrdImageIO);
 
   /** Standard class type aliases. */
   using Self = NrrdImageIO;
-  using Superclass = ImageIOBase;
+  using Superclass = StreamingImageIOBase;
   using Pointer = SmartPointer<Self>;
 
   /** Method for creation through the object factory. */
@@ -115,6 +119,20 @@ public:
    * file specified. */
   bool
   CanReadFile(const char *) override;
+
+  /** Returns true if ReadImageInformation() found that a region of the file can be read on its own. */
+  bool
+  CanStreamRead() override
+  {
+    return !m_StreamableDataFileName.empty();
+  }
+
+  /** Writing in pieces is not supported. */
+  bool
+  CanStreamWrite() override
+  {
+    return false;
+  }
 
   /** Set the spacing and dimension information for the set filename. */
   void
@@ -222,9 +240,21 @@ protected:
   IOComponentEnum
   NrrdToITKComponentType(const int) const;
 
+  /** Position of the pixels in the file that holds them. It is 0 for a detached data file without a skip. */
+  SizeType
+  GetHeaderSize() const override
+  {
+    return m_StreamableDataPosition;
+  }
+
   const NrrdEncoding_t * m_NrrdCompressionEncoding{ nullptr };
 
   AxesReorderEnum m_AxesReorder{ AxesReorderEnum::UseAnyRangeAxisAsPixel };
+
+private:
+  /** File that holds the pixels, empty if a region cannot be read on its own. */
+  std::string m_StreamableDataFileName{};
+  SizeType    m_StreamableDataPosition{ 0 };
 };
 } // end namespace itk
 

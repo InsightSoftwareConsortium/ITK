@@ -69,7 +69,7 @@ itkNrrdImageIOTestReadWriteTest(const std::string & fn,
 
   const itk::NrrdImageIO::Pointer io = itk::NrrdImageIO::New();
 
-  ITK_EXERCISE_BASIC_OBJECT_METHODS(io, NrrdImageIO, ImageIOBase);
+  ITK_EXERCISE_BASIC_OBJECT_METHODS(io, NrrdImageIO, StreamingImageIOBase);
 
 
   ITK_TEST_EXPECT_TRUE(io->SupportsDimension(VImageDimension));

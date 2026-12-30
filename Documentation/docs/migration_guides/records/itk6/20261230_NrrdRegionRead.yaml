@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: NrrdImageIO reads only the requested region of uncompressed files
+summary: |
+  `itk::NrrdImageIO` now supports streamed reading. If only a region of an uncompressed NRRD file
+  is requested, only that region is read and buffered. Before, the whole image was read and
+  buffered for every request.
+details: |
+  This applies to files with `encoding: raw` whose pixels are in a single attached or detached
+  file and in the axis order of the ITK image. All other files are still read as a whole.
+  `itk::NrrdImageIO` now derives from `itk::StreamingImageIOBase`, like the MetaImage and VTK
+  image IO classes.
+actions:
+  - |
+    Code that requests a region of a NRRD file and then uses pixels outside of it must request
+    the largest possible region, or call `UseStreamingOff()` on the `itk::ImageFileReader`.
+categories:
+  - Performance
+environment:
+  - cxx
+  - python
+impact: low
+pr: 7438
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/issues/6805
+hints:
+  - grep -rn 'NrrdImageIO' <source-dir>

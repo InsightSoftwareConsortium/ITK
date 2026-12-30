@@ -21,7 +21,12 @@
 #include "itkImageFileWriter.h"
 #include "itkMetaDataObject.h"
 #include "itkGTest.h"
+#include "itkImageRegionConstIteratorWithIndex.h"
+#include "itkRGBPixel.h"
+#include "itkSymmetricSecondRankTensor.h"
+#include "itkVectorImage.h"
 #include <fstream>
+#include <vector>
 
 namespace
 {
@@ -52,6 +57,88 @@ WriteRaw(const std::string & path, const std::size_t numberOfBytes)
   const std::string zeros(numberOfBytes, '\0');
   file << zeros;
   return path;
+}
+
+// Returns distinct unsigned short values in the given byte order.
+std::string
+MakePixels(const unsigned int numberOfValues, const bool bigEndian = false)
+{
+  std::string bytes;
+  for (unsigned int i = 0; i < numberOfValues; ++i)
+  {
+    const unsigned int value = 1 + 263 * i;
+    const char         low = static_cast<char>(value & 0xff);
+    const char         high = static_cast<char>((value >> 8) & 0xff);
+    bytes += bigEndian ? high : low;
+    bytes += bigEndian ? low : high;
+  }
+  return bytes;
+}
+
+std::string
+MakeHeader(const std::string & fields, const std::string & endian = "little")
+{
+  return "NRRD0004\ntype: ushort\nencoding: raw\nendian: " + endian + '\n' + fields;
+}
+
+const std::string scalarFields = "dimension: 3\nsizes: 5 4 3\n";
+
+// Compares region reads with a read of the whole image. If the format allows it, only the region may be read.
+template <typename TImage>
+void
+ExpectRegionReadsMatchImage(const std::string &        path,
+                            const bool                 readsOnlyRegion,
+                            const itk::AxesReorderEnum reorder = itk::AxesReorderEnum::UseAnyRangeAxisAsPixel)
+{
+  using RegionType = typename TImage::RegionType;
+  const auto makeReader = [&] {
+    auto io = itk::NrrdImageIO::New();
+    io->SetAxesReorder(reorder);
+    auto reader = itk::ImageFileReader<TImage>::New();
+    reader->SetFileName(path);
+    reader->SetImageIO(io);
+    return reader;
+  };
+  const auto wholeReader = makeReader();
+  ASSERT_NO_THROW(wholeReader->Update());
+  const TImage * const whole = wholeReader->GetOutput();
+  const auto           largest = whole->GetLargestPossibleRegion();
+  ASSERT_EQ(whole->GetBufferedRegion(), largest);
+
+  constexpr unsigned int  dimension = TImage::ImageDimension;
+  std::vector<RegionType> regions;
+  for (unsigned int d = 0; d < dimension; ++d)
+  {
+    RegionType slab = largest;
+    slab.SetIndex(d, largest.GetSize(d) - 1);
+    slab.SetSize(d, 1);
+    regions.push_back(slab);
+  }
+  RegionType inner = largest;
+  for (unsigned int d = 0; d < dimension; ++d)
+  {
+    if (largest.GetSize(d) > 1)
+    {
+      inner.SetIndex(d, 1);
+      inner.SetSize(d, largest.GetSize(d) - 1);
+    }
+  }
+  inner.SetSize(0, 2);
+  regions.push_back(inner);
+
+  for (const RegionType & region : regions)
+  {
+    const auto reader = makeReader();
+    reader->UpdateOutputInformation();
+    TImage * const part = reader->GetOutput();
+    part->SetRequestedRegion(region);
+    ASSERT_NO_THROW(reader->Update());
+    EXPECT_EQ(part->GetBufferedRegion(), readsOnlyRegion ? region : largest);
+    for (itk::ImageRegionConstIteratorWithIndex<TImage> it(part, region); !it.IsAtEnd(); ++it)
+    {
+      ASSERT_EQ(it.Get(), whole->GetPixel(it.GetIndex())) << "at " << it.GetIndex() << " of region " << region;
+    }
+  }
 }
 } // namespace
 
@@ -164,4 +251,138 @@ TEST(NrrdImageIO, PerAxisPrefixedCustomKeySurvivesRoundTrip)
 
   std::string value;
   EXPECT_TRUE(itk::ExposeMetaData(restored->GetMetaDataDictionary(), "NRRD_kinds[0]_vendor", value));
+}
+
+TEST(NrrdImageIO, RegionReadOfRawFile)
+{
+  const std::string dir = ::testing::TempDir();
+  using UShortImageType = itk::Image<unsigned short, 3>;
+  for (const bool bigEndian : { false, true })
+  {
+    const auto path =
+      WriteFile(dir + "/region_raw.nrrd",
+                MakeHeader(scalarFields, bigEndian ? "big" : "little") + '\n' + MakePixels(60, bigEndian));
+    ExpectRegionReadsMatchImage<UShortImageType>(path, true);
+
+    // check the values themselves once, both reads could be wrong
+    auto reader = itk::ImageFileReader<UShortImageType>::New();
+    reader->SetFileName(path);
+    reader->SetImageIO(itk::NrrdImageIO::New());
+    reader->UpdateOutputInformation();
+    reader->GetOutput()->SetRequestedRegion({ { { 3, 2, 1 } }, { { 1, 1, 1 } } });
+    reader->Update();
+    EXPECT_EQ(reader->GetOutput()->GetPixel({ { 3, 2, 1 } }), 1 + 263 * (3 + 5 * (2 + 4 * 1)));
+  }
+}
+
+TEST(NrrdImageIO, RegionReadOf2DFileAs3DImage)
+{
+  const auto path = WriteFile(std::string(::testing::TempDir()) + "/region_2d.nrrd",
+                              MakeHeader("dimension: 2\nsizes: 5 4\n") + '\n' + MakePixels(20));
+  using UShortImageType = itk::Image<unsigned short, 3>;
+  ExpectRegionReadsMatchImage<UShortImageType>(path, true);
+
+  auto reader = itk::ImageFileReader<UShortImageType>::New();
+  reader->SetFileName(path);
+  reader->SetImageIO(itk::NrrdImageIO::New());
+  reader->UpdateOutputInformation();
+  reader->GetOutput()->SetRequestedRegion({ { { 1, 2, 0 } }, { { 2, 1, 1 } } });
+  reader->Update();
+  EXPECT_EQ(reader->GetOutput()->GetPixel({ { 2, 2, 0 } }), 1 + 263 * (2 + 5 * 2));
+}
+
+TEST(NrrdImageIO, RegionReadOfDetachedDataFile)
+{
+  const std::string dir = ::testing::TempDir();
+  using UShortImageType = itk::Image<unsigned short, 3>;
+  WriteFile(dir + "/region_plain.raw", MakePixels(60));
+  ExpectRegionReadsMatchImage<UShortImageType>(
+    WriteFile(dir + "/region_plain.nhdr", MakeHeader(scalarFields + "data file: region_plain.raw\n")), true);
+
+  WriteFile(dir + "/region_skip.raw", "first\nsecond\nabc" + MakePixels(60));
+  ExpectRegionReadsMatchImage<UShortImageType>(
+    WriteFile(dir + "/region_skip.nhdr",
+              MakeHeader(scalarFields + "line skip: 2\nbyte skip: 3\ndata file: region_skip.raw\n")),
+    true);
+  ExpectRegionReadsMatchImage<UShortImageType>(
+    WriteFile(dir + "/region_end.nhdr", MakeHeader(scalarFields + "byte skip: -1\ndata file: region_skip.raw\n")),
+    true);
+}
+
+TEST(NrrdImageIO, RegionReadOfMultiComponentImage)
+{
+  const std::string dir = ::testing::TempDir();
+  const auto        write = [&dir](const std::string & name, const std::string & fields, const unsigned int count) {
+    return WriteFile(dir + '/' + name, MakeHeader(fields) + '\n' + MakePixels(count));
+  };
+  ExpectRegionReadsMatchImage<itk::Image<itk::RGBPixel<unsigned short>, 3>>(
+    write("region_rgb.nrrd", "dimension: 4\nsizes: 3 5 4 3\nkinds: RGB-color domain domain domain\n", 180), true);
+  ExpectRegionReadsMatchImage<itk::VectorImage<unsigned short, 3>>(
+    write("region_vector.nrrd", "dimension: 4\nsizes: 2 5 4 3\nkinds: list domain domain domain\n", 120), true);
+  ExpectRegionReadsMatchImage<itk::Image<itk::SymmetricSecondRankTensor<unsigned short, 3>, 3>>(
+    write("region_tensor.nrrd", "dimension: 4\nsizes: 6 5 4 3\nkinds: 3D-symmetric-matrix domain domain domain\n", 360),
+    true);
+
+  // a time sequence as a 4D image
+  const auto sequence =
+    write("region_sequence.nrrd", "dimension: 4\nsizes: 5 4 3 2\nkinds: domain domain domain list\n", 120);
+  ExpectRegionReadsMatchImage<itk::Image<unsigned short, 4>>(
+    sequence, true, itk::AxesReorderEnum::UseNonListRangeAxisAsPixel);
+}
+
+TEST(NrrdImageIO, RegionReadOfOtherLayoutsReadsWholeImage)
+{
+  const std::string dir = ::testing::TempDir();
+  using UShortImageType = itk::Image<unsigned short, 3>;
+
+  // the components of a pixel are not next to each other
+  ExpectRegionReadsMatchImage<itk::VectorImage<unsigned short, 3>>(
+    WriteFile(dir + "/region_permuted.nrrd",
+              MakeHeader("dimension: 4\nsizes: 5 4 3 2\nkinds: domain domain domain list\n\n") + MakePixels(120)),
+    false);
+
+  // the file has a mask in front of the six components
+  ExpectRegionReadsMatchImage<itk::Image<itk::SymmetricSecondRankTensor<unsigned short, 3>, 3>>(
+    WriteFile(dir + "/region_masked.nrrd",
+              MakeHeader("dimension: 4\nsizes: 7 5 4 3\nkinds: 3D-masked-symmetric-matrix domain domain domain\n\n") +
+                MakePixels(420)),
+    false);
+
+  // one file for each slice
+  const std::string pixels = MakePixels(60);
+  for (unsigned int i = 0; i < 3; ++i)
+  {
+    WriteFile(dir + "/region_slice" + std::to_string(i) + ".raw", pixels.substr(i * 40, 40));
+  }
+  ExpectRegionReadsMatchImage<UShortImageType>(
+    WriteFile(dir + "/region_list.nhdr",
+              MakeHeader(scalarFields + "data file: LIST\nregion_slice0.raw\nregion_slice1.raw\nregion_slice2.raw\n")),
+    false);
+  ExpectRegionReadsMatchImage<UShortImageType>(
+    WriteFile(dir + "/region_numbered.nhdr", MakeHeader(scalarFields + "data file: region_slice%d.raw 0 2 1\n")),
+    false);
+
+  auto reader = itk::ImageFileReader<UShortImageType>::New();
+  reader->SetImageIO(itk::NrrdImageIO::New());
+  reader->SetFileName(dir + "/region_numbered.nhdr");
+  auto writer = itk::ImageFileWriter<UShortImageType>::New();
+  writer->SetImageIO(itk::NrrdImageIO::New());
+  writer->SetFileName(dir + "/region_gzip.nrrd");
+  writer->SetInput(reader->GetOutput());
+  writer->UseCompressionOn();
+  ASSERT_NO_THROW(writer->Update());
+  ExpectRegionReadsMatchImage<UShortImageType>(dir + "/region_gzip.nrrd", false);
+}
+
+TEST(NrrdImageIO, ReadWithoutIORegionReadsWholeImage)
+{
+  const auto path =
+    WriteFile(::testing::TempDir() + "/no_region.nrrd", MakeHeader(scalarFields) + '\n' + MakePixels(60));
+  auto io = itk::NrrdImageIO::New();
+  io->SetFileName(path);
+  io->ReadImageInformation();
+  std::vector<unsigned short> buffer(60);
+  io->Read(buffer.data());
+  EXPECT_EQ(buffer.front(), 1);
+  EXPECT_EQ(buffer.back(), 1 + 263 * 59);
 }
