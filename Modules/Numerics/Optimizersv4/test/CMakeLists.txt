@@ -41,6 +41,7 @@ set(
   itkMultiGradientOptimizerv4GTest.cxx
   itkMultiStartOptimizerv4GTest.cxx
   itkObjectToObjectMetricGTest.cxx
+  itkQuasiNewtonOptimizerv4GTest.cxx
   itkRegistrationParameterScalesFromJacobianGTest.cxx
   itkWindowConvergenceMonitoringFunctionGTest.cxx
 )
