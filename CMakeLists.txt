@@ -235,6 +235,17 @@ endif()
 # ITK build configuration options.
 option(BUILD_SHARED_LIBS "Build ITK with shared libraries." OFF)
 set(ITK_BUILD_SHARED_LIBS ${BUILD_SHARED_LIBS})
+# Bundled HDF5 reads BUILD_STATIC_LIBS and creates no static targets when both are OFF.
+if(BUILD_SHARED_LIBS)
+  set(BUILD_STATIC_LIBS OFF CACHE BOOL "Opposite of BUILD_SHARED_LIBS, which controls it." FORCE)
+else()
+  if(DEFINED CACHE{BUILD_STATIC_LIBS} AND NOT BUILD_STATIC_LIBS)
+    message(WARNING "Resetting BUILD_STATIC_LIBS to ON because BUILD_SHARED_LIBS is OFF.\
+  To build shared libraries, set BUILD_SHARED_LIBS to ON.")
+  endif()
+  set(BUILD_STATIC_LIBS ON CACHE BOOL "Opposite of BUILD_SHARED_LIBS, which controls it." FORCE)
+endif()
+mark_as_advanced(BUILD_STATIC_LIBS)
 
 set(ITK_DYNAMIC_LOADING_DEFAULT ON)
 if(WASI OR EMSCRIPTEN)
