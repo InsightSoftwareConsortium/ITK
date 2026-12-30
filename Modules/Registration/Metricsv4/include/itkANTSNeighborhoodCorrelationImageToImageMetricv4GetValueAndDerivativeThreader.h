@@ -27,7 +27,7 @@
 #endif
 
 #include <deque>
-#include <mutex>
+#include <vector>
 
 namespace itk
 {
@@ -324,6 +324,18 @@ protected:
     itkExceptionStringMacro("ProcessPoint should never be reached in ANTS CC metric threader class.");
   }
 
+  /** The dense threader evaluates the images at each voxel of the virtual domain in advance, so scanning windows
+   * that contain the voxel don't duplicate work. */
+  void
+  BeforeThreadedExecution() override;
+
+  void
+  AfterThreadedExecution() override
+  {
+    Superclass::AfterThreadedExecution();
+    std::vector<ImageValuesType>().swap(this->m_ImageValues);
+  }
+
   void
   ThreadedExecution(const DomainType & domain, const ThreadIdType threadId) override
   {
@@ -391,10 +403,27 @@ protected:
                                    const ThreadIdType         threadId) const;
 
 private:
+  /** The values of both images at a voxel of the virtual domain. */
+  struct ImageValuesType
+  {
+    FixedImagePixelType  fixed{};
+    MovingImagePixelType moving{};
+    bool                 areValid{};
+  };
+
+  ImageValuesType
+  EvaluateImages(const VirtualIndexType & index) const;
+
+  /** For the dense threader, returns the values stored. For the sparse threader, evaluates the images. */
+  ImageValuesType
+  GetImageValues(const VirtualIndexType & index) const;
+
   /** Internal pointer to the metric object in use by this threader.
    *  This will avoid costly dynamic casting in tight loops. */
   TNeighborhoodCorrelationMetric * m_ANTSAssociate{};
-  std::once_flag                   m_ANTSAssociateOnceFlag{};
+
+  /** Image values for each voxel of the virtual domain. Empty for the sparse threader. */
+  std::vector<ImageValuesType> m_ImageValues{};
 };
 
 

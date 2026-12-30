@@ -18,9 +18,76 @@
 #ifndef itkANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader_hxx
 #define itkANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader_hxx
 
+#include "itkIndexRange.h"
+#include <type_traits>
+
 
 namespace itk
 {
+
+template <typename TDomainPartitioner, typename TImageToImageMetric, typename TNeighborhoodCorrelationMetric>
+void
+ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
+  TDomainPartitioner,
+  TImageToImageMetric,
+  TNeighborhoodCorrelationMetric>::BeforeThreadedExecution()
+{
+  Superclass::BeforeThreadedExecution();
+
+  /* Store the casted pointer to avoid dynamic casting in tight loops. */
+  this->m_ANTSAssociate = dynamic_cast<TNeighborhoodCorrelationMetric *>(this->m_Associate);
+  if (this->m_ANTSAssociate == nullptr)
+  {
+    itkExceptionStringMacro("Dynamic casting of associate pointer failed.");
+  }
+
+  if constexpr (!std::is_same_v<TDomainPartitioner, ThreadedIndexedContainerPartitioner>)
+  {
+    const ImageRegionType virtualRegion = this->m_ANTSAssociate->GetVirtualRegion();
+    this->m_ImageValues.resize(virtualRegion.GetNumberOfPixels());
+    this->GetMultiThreader()->template ParallelizeImageRegion<VirtualImageType::ImageDimension>(
+      virtualRegion,
+      [this](const ImageRegionType & region) {
+        for (const VirtualIndexType & index : ImageRegionIndexRange<VirtualImageType::ImageDimension>(region))
+        {
+          this->m_ImageValues[this->m_ANTSAssociate->GetVirtualImage()->ComputeOffset(index)] =
+            this->EvaluateImages(index);
+        }
+      },
+      nullptr);
+  }
+}
+
+template <typename TDomainPartitioner, typename TImageToImageMetric, typename TNeighborhoodCorrelationMetric>
+auto
+ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
+  TDomainPartitioner,
+  TImageToImageMetric,
+  TNeighborhoodCorrelationMetric>::EvaluateImages(const VirtualIndexType & index) const -> ImageValuesType
+{
+  VirtualPointType     virtualPoint;
+  FixedImagePointType  mappedFixedPoint;
+  MovingImagePointType mappedMovingPoint;
+  ImageValuesType      values;
+
+  this->m_ANTSAssociate->TransformVirtualIndexToPhysicalPoint(index, virtualPoint);
+  values.areValid =
+    this->m_ANTSAssociate->TransformAndEvaluateFixedPoint(virtualPoint, mappedFixedPoint, values.fixed) &&
+    this->m_ANTSAssociate->TransformAndEvaluateMovingPoint(virtualPoint, mappedMovingPoint, values.moving);
+  return values;
+}
+
+template <typename TDomainPartitioner, typename TImageToImageMetric, typename TNeighborhoodCorrelationMetric>
+auto
+ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
+  TDomainPartitioner,
+  TImageToImageMetric,
+  TNeighborhoodCorrelationMetric>::GetImageValues(const VirtualIndexType & index) const -> ImageValuesType
+{
+  return this->m_ImageValues.empty()
+           ? this->EvaluateImages(index)
+           : this->m_ImageValues[this->m_ANTSAssociate->GetVirtualImage()->ComputeOffset(index)];
+}
 
 template <typename TDomainPartitioner, typename TImageToImageMetric, typename TNeighborhoodCorrelationMetric>
 void
@@ -32,15 +99,6 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<TDo
     const DomainType &                                                                         virtualImageSubRegion,
     const ThreadIdType                                                                         threadId)
 {
-  /* Store the casted pointer to avoid dynamic casting in tight loops. */
-  auto associate = dynamic_cast<TNeighborhoodCorrelationMetric *>(this->m_Associate);
-  if (associate == nullptr)
-  {
-    itkExceptionStringMacro("Dynamic casting of associate pointer failed.");
-  }
-
-  std::call_once(this->m_ANTSAssociateOnceFlag, [this, &associate]() { this->m_ANTSAssociate = associate; });
-
   VirtualPointType   virtualPoint;
   MeasureType        metricValueResult{};
   MeasureType        metricValueSum{};
@@ -60,7 +118,7 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<TDo
   while (!scanIt.IsAtEnd())
   {
     /* Get the virtual point */
-    associate->TransformVirtualIndexToPhysicalPoint(scanIt.GetIndex(), virtualPoint);
+    this->m_ANTSAssociate->TransformVirtualIndexToPhysicalPoint(scanIt.GetIndex(), virtualPoint);
 
     /* Call the user method in derived classes to do the specific
      * calculations for value and derivative. */
@@ -113,15 +171,6 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
                                                           const DomainType & domain,
                                                           const ThreadIdType threadId)
 {
-  std::call_once(this->m_ANTSAssociateOnceFlag, [this]() {
-    /* Store the casted pointer to avoid dynamic casting in tight loops. */
-    this->m_ANTSAssociate = dynamic_cast<TNeighborhoodCorrelationMetric *>(this->m_Associate);
-    if (this->m_ANTSAssociate == nullptr)
-    {
-      itkExceptionStringMacro("Dynamic casting of associate pointer failed.");
-    }
-  });
-
   /* call base method */
   Superclass::ThreadedExecution(domain, threadId);
 }
@@ -169,42 +218,15 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
         continue;
       }
 
-      const typename VirtualImageType::IndexType index = scanIt.GetIndex(indct);
-
-      VirtualPointType     virtualPoint;
-      FixedImagePointType  mappedFixedPoint;
-      FixedImagePixelType  fixedImageValue;
-      MovingImagePointType mappedMovingPoint;
-      MovingImagePixelType movingImageValue;
-
-      this->m_ANTSAssociate->TransformVirtualIndexToPhysicalPoint(index, virtualPoint);
-
-      try
+      const ImageValuesType values = this->GetImageValues(scanIt.GetIndex(indct));
+      if (values.areValid)
       {
-        bool pointIsValid =
-          this->m_ANTSAssociate->TransformAndEvaluateFixedPoint(virtualPoint, mappedFixedPoint, fixedImageValue);
-        if (pointIsValid)
-        {
-          pointIsValid =
-            this->m_ANTSAssociate->TransformAndEvaluateMovingPoint(virtualPoint, mappedMovingPoint, movingImageValue);
-
-          if (pointIsValid)
-          {
-            sumFixed2 += fixedImageValue * fixedImageValue;
-            sumMoving2 += movingImageValue * movingImageValue;
-            sumFixed += fixedImageValue;
-            sumMoving += movingImageValue;
-            sumFixedMoving += fixedImageValue * movingImageValue;
-            count += NumericTraits<LocalRealType>::OneValue();
-          }
-        }
-      }
-      catch (const ExceptionObject & exc)
-      {
-        // NOTE: there must be a cleaner way to do this:
-        std::string msg("Caught exception: \n");
-        msg += exc.what();
-        throw ExceptionObject(__FILE__, __LINE__, msg);
+        sumFixed2 += values.fixed * values.fixed;
+        sumMoving2 += values.moving * values.moving;
+        sumFixed += values.fixed;
+        sumMoving += values.moving;
+        sumFixedMoving += values.fixed * values.moving;
+        count += NumericTraits<LocalRealType>::OneValue();
       }
     } // for indct
 
@@ -249,41 +271,15 @@ ANTSNeighborhoodCorrelationImageToImageMetricv4GetValueAndDerivativeThreader<
       continue;
     }
 
-    const typename VirtualImageType::IndexType index = scanIt.GetIndex(indct);
-
-    VirtualPointType     virtualPoint;
-    FixedImagePointType  mappedFixedPoint;
-    FixedImagePixelType  fixedImageValue;
-    MovingImagePointType mappedMovingPoint;
-    MovingImagePixelType movingImageValue;
-
-    this->m_ANTSAssociate->TransformVirtualIndexToPhysicalPoint(index, virtualPoint);
-    try
+    const ImageValuesType values = this->GetImageValues(scanIt.GetIndex(indct));
+    if (values.areValid)
     {
-      bool pointIsValid =
-        this->m_ANTSAssociate->TransformAndEvaluateFixedPoint(virtualPoint, mappedFixedPoint, fixedImageValue);
-      if (pointIsValid)
-      {
-        pointIsValid =
-          this->m_ANTSAssociate->TransformAndEvaluateMovingPoint(virtualPoint, mappedMovingPoint, movingImageValue);
-
-        if (pointIsValid)
-        {
-          sumFixed2 += fixedImageValue * fixedImageValue;
-          sumMoving2 += movingImageValue * movingImageValue;
-          sumFixed += fixedImageValue;
-          sumMoving += movingImageValue;
-          sumFixedMoving += fixedImageValue * movingImageValue;
-          count += NumericTraits<LocalRealType>::OneValue();
-        }
-      }
-    }
-    catch (const ExceptionObject & exc)
-    {
-      // NOTE: there must be a cleaner way to do this:
-      std::string msg("Caught exception: \n");
-      msg += exc.what();
-      throw ExceptionObject(__FILE__, __LINE__, msg);
+      sumFixed2 += values.fixed * values.fixed;
+      sumMoving2 += values.moving * values.moving;
+      sumFixed += values.fixed;
+      sumMoving += values.moving;
+      sumFixedMoving += values.fixed * values.moving;
+      count += NumericTraits<LocalRealType>::OneValue();
     }
   }
   scanMem.QsumFixed2.push_back(sumFixed2);
