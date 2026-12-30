@@ -203,6 +203,7 @@ set(
   ITKDisplacementFieldGTests
   itkDisplacementFieldTransformTransformPointGTest.cxx
   itkExponentialDisplacementFieldImageFilterGTest.cxx
+  itkGaussianDisplacementTransformBoundaryGTest.cxx
   itkInverseDisplacementFieldImageFilterGTest.cxx
   itkInvertDisplacementFieldImageFilterGTest.cxx
   itkIterativeInverseDisplacementFieldImageFilterGTest.cxx
