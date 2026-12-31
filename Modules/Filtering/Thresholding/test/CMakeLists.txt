@@ -91,6 +91,12 @@ itk_add_test(
   NAME itkOtsuMultipleThresholdsCalculatorTest2
   COMMAND
     ITKThresholdingTestDriver
+    itkOtsuMultipleThresholdsCalculatorTest2
+)
+itk_add_test(
+  NAME itkOtsuMultipleThresholdsCalculatorTest3
+  COMMAND
+    ITKThresholdingTestDriver
     itkOtsuMultipleThresholdsCalculatorTest
     1
     0
