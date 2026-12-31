@@ -88,6 +88,9 @@ set(GDCMV2_0_COMPATIBILITY ON CACHE INTERNAL "")
 set(GDCM_WRITE_ODD_LENGTH OFF CACHE INTERNAL "Do not change")
 set(GDCM_DEBUG_POSTFIX "" CACHE INTERNAL "")
 
+# Shared on MSVC too: static copies in each binary would split GDCM's global state.
+set(BUILD_SHARED_LIBS ${ITK_BUILD_SHARED_LIBS})
+
 add_subdirectory(gdcm)
 
 # gdcmDeflateStream.cxx in gdcmCommon includes zlib, but GDCM links zlib only to gdcmDSED.
@@ -111,6 +114,16 @@ foreach(
 )
   if(TARGET ${lib}) # some gdcm targets are conditional
     itk_module_target(${lib} NO_INSTALL)
+    if(WIN32 AND BUILD_SHARED_LIBS)
+      # GDCM installs its DLLs only in its own Applications component.
+      install(
+        TARGETS
+          ${lib}
+        RUNTIME
+          DESTINATION ${ITKGDCM_INSTALL_RUNTIME_DIR}
+          COMPONENT RuntimeLibraries
+      )
+    endif()
   endif()
 endforeach()
 
