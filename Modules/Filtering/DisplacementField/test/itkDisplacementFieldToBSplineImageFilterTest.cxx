@@ -139,6 +139,7 @@ itkDisplacementFieldToBSplineImageFilterTest(int, char *[])
   {
     std::cerr << "Exception thrown " << std::endl;
     std::cerr << excp << std::endl;
+    return EXIT_FAILURE;
   }
 
   bSplineDomainOrigin = field->GetOrigin();
@@ -211,6 +212,7 @@ itkDisplacementFieldToBSplineImageFilterTest(int, char *[])
   {
     std::cerr << "Exception thrown " << std::endl;
     std::cerr << excp << std::endl;
+    return EXIT_FAILURE;
   }
 
   return EXIT_SUCCESS;

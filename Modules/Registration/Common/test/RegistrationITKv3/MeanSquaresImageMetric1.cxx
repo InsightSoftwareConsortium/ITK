@@ -84,6 +84,7 @@ main(int argc, char * argv[])
   {
     std::cerr << "Exception catched !" << std::endl;
     std::cerr << excep << std::endl;
+    return EXIT_FAILURE;
   }
 
   //

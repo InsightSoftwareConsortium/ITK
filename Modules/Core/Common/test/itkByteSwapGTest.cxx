@@ -118,6 +118,7 @@ TEST(ByteSwap, DoubleSwapRestoresUnsignedLong)
   {
     std::cout << "Caught unsigned long exception size is: " << sizeof(unsigned long) << std::endl;
     err.Print(std::cerr);
+    FAIL() << "Unexpected exception";
   }
 }
 
@@ -144,6 +145,7 @@ TEST(ByteSwap, DoubleSwapRestoresUnsignedLongLong)
   {
     std::cout << "Caught unsigned long long exception size is: " << sizeof(unsigned long long) << std::endl;
     err.Print(std::cerr);
+    FAIL() << "Unexpected exception";
   }
 }
 

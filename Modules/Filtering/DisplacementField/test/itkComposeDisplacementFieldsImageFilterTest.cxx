@@ -62,6 +62,7 @@ itkComposeDisplacementFieldsImageFilterTest(int, char *[])
   {
     std::cerr << "Exception thrown " << std::endl;
     std::cerr << excp << std::endl;
+    return EXIT_FAILURE;
   }
 
   DisplacementFieldType::IndexType index;

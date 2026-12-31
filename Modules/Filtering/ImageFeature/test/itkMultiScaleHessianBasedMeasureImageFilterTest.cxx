@@ -183,6 +183,7 @@ itkMultiScaleHessianBasedMeasureImageFilterTest(int argc, char * argv[])
   catch (const itk::ExceptionObject & e)
   {
     std::cerr << e << std::endl;
+    return EXIT_FAILURE;
   }
 
   auto writer = FileWriterType::New();
@@ -197,6 +198,7 @@ itkMultiScaleHessianBasedMeasureImageFilterTest(int argc, char * argv[])
   catch (const itk::ExceptionObject & e)
   {
     std::cerr << e << std::endl;
+    return EXIT_FAILURE;
   }
 
   writer->SetFileName(argv[3]);
@@ -210,6 +212,7 @@ itkMultiScaleHessianBasedMeasureImageFilterTest(int argc, char * argv[])
   catch (const itk::ExceptionObject & e)
   {
     std::cerr << e << std::endl;
+    return EXIT_FAILURE;
   }
 
   const HessianImageType * hessianImage = multiScaleEnhancementFilter->GetHessianOutput();
@@ -232,6 +235,7 @@ itkMultiScaleHessianBasedMeasureImageFilterTest(int argc, char * argv[])
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
 
     auto writer2 = FileWriterType::New();
@@ -246,6 +250,7 @@ itkMultiScaleHessianBasedMeasureImageFilterTest(int argc, char * argv[])
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
   }
 
@@ -263,6 +268,7 @@ itkMultiScaleHessianBasedMeasureImageFilterTest(int argc, char * argv[])
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
 
     auto writer3 = FileWriterType::New();
@@ -277,19 +283,15 @@ itkMultiScaleHessianBasedMeasureImageFilterTest(int argc, char * argv[])
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
   }
 
-  // Test for NumberOfSigmaSteps = 0
+  // Test for NumberOfSigmaSteps = 0: no work is done, so itk::SimpleFilterWatcher throws for the missing progress.
   multiScaleEnhancementFilter->SetNumberOfSigmaSteps(0);
-  try
-  {
-    multiScaleEnhancementFilter->Update();
-  }
-  catch (const itk::ExceptionObject & e)
-  {
-    std::cerr << e << std::endl;
-  }
+  ITK_TRY_EXPECT_EXCEPTION(multiScaleEnhancementFilter->Update());
+  // The exception leaves the filter marked as updating, which would make the next Update() do nothing.
+  multiScaleEnhancementFilter->ResetPipeline();
 
   // Test for NumberOfSigmaSteps = 1
   multiScaleEnhancementFilter->SetNumberOfSigmaSteps(1);
@@ -300,6 +302,7 @@ itkMultiScaleHessianBasedMeasureImageFilterTest(int argc, char * argv[])
   catch (const itk::ExceptionObject & e)
   {
     std::cerr << e << std::endl;
+    return EXIT_FAILURE;
   }
 
   // Test streaming enumeration for MultiScaleHessianBasedMeasureImageFilterEnums::SigmaStepMethod elements

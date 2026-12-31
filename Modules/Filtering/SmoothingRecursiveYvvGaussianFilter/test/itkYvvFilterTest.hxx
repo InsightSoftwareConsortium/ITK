@@ -66,6 +66,7 @@ writeImage(std::string filterLabel, ImageType * result)
   catch (itk::ExceptionObject & e)
   {
     std::cerr << e << std::endl;
+    throw;
   }
 }
 

@@ -46,6 +46,7 @@ itkVTKPolyDataReaderQuadEdgeMeshTest(int argc, char * argv[])
   {
     std::cerr << "Error during Update() " << std::endl;
     std::cerr << excp << std::endl;
+    return EXIT_FAILURE;
   }
 
   std::cout << "polyDataReader:" << std::endl;
