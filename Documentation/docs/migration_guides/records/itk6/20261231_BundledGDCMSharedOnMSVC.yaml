@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: Shared MSVC builds produce GDCM DLLs
+summary: |
+  With `BUILD_SHARED_LIBS=ON`, MSVC builds of ITK now build the bundled GDCM as
+  DLLs instead of static libraries. Applications that ship ITK DLLs must also
+  ship the `itkgdcm*` DLLs.
+details: |
+  GDCM was linked statically into `ITKIOGDCM` and into each binary that used
+  GDCM directly, so each had its own copy of GDCM's global state, such as the
+  `gdcm::ImageHelper` policies. They now share one copy: a policy the
+  application changes also applies to `itk::GDCMImageIO`.
+
+  The new DLLs are `itkgdcmCommon`, `itkgdcmDICT`, `itkgdcmDSED`, `itkgdcmIOD`,
+  `itkgdcmMEXD`, `itkgdcmMSFF`, `itkgdcmcharls`, and `itkgdcmsocketxx`, each
+  with ITK's library suffix, for example `itkgdcmMSFF-6.0.dll`. They are
+  installed next to the other ITK DLLs.
+
+  Static builds, other platforms, and builds with `ITK_USE_SYSTEM_GDCM=ON` are
+  not affected.
+actions:
+  - Add the `itkgdcm*` DLLs to installers and scripts that copy ITK DLLs by name.
+  - If the application changes `gdcm::ImageHelper` policies, call `itk::GDCMImageIO::ApplyGlobalConfiguration()` before the next DICOM read with ITK.
+categories:
+  - Dependency
+environment:
+  - cxx
+  - cmake
+impact: low
+pr: 7444
+links:
+  - https://github.com/InsightSoftwareConsortium/ITK/issues/7442
+hints:
+  - 'grep -rn "ITKIOGDCM" <source-dir> to find packaging scripts that list ITK DLLs by name.'
