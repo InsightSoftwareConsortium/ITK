@@ -556,9 +556,12 @@ NiftiImageIO::Read(void * buffer)
   }
 
   unsigned int numComponents = this->GetNumberOfComponents();
+  // NIfTI fuses COMPLEX/RGB/RGBA (and scalar) into one element; vectors split by component.
+  const bool packedPixel = numComponents == 1 || this->GetPixelType() == IOPixelEnum::COMPLEX ||
+                           this->GetPixelType() == IOPixelEnum::RGB || this->GetPixelType() == IOPixelEnum::RGBA;
   //
   // special case for images of vector pixels
-  if (numComponents > 1 && this->GetPixelType() != IOPixelEnum::COMPLEX)
+  if (!packedPixel)
   {
     // nifti always sticks vec size in dim 4, so have to shove
     // other dims out of the way
@@ -672,8 +675,7 @@ NiftiImageIO::Read(void * buffer)
   }
   //
   // if single or complex, nifti layout == itk layout
-  if (numComponents == 1 || this->GetPixelType() == IOPixelEnum::COMPLEX || this->GetPixelType() == IOPixelEnum::RGB ||
-      this->GetPixelType() == IOPixelEnum::RGBA)
+  if (packedPixel)
   {
     const size_t NumBytes = numElts * pixelSize;
     memcpy(buffer, data, NumBytes);
@@ -691,10 +693,11 @@ NiftiImageIO::Read(void * buffer)
     // vec x y z t l m o
     const auto * niftibuf = (const char *)data;
     auto *       itkbuf = (char *)buffer;
-    const size_t rowdist = this->m_NiftiImage->dim[1];
-    const size_t slicedist = rowdist * this->m_NiftiImage->dim[2];
-    const size_t volumedist = slicedist * this->m_NiftiImage->dim[3];
-    const size_t seriesdist = volumedist * this->m_NiftiImage->dim[4];
+    // Both buffers hold only the region that was read, which can be smaller than the image.
+    const size_t rowdist = _size[0];
+    const size_t slicedist = rowdist * _size[1];
+    const size_t volumedist = slicedist * _size[2];
+    const size_t seriesdist = volumedist * _size[3];
     //
     // as per ITK bug 0007485
     // NIfTI is lower triangular, ITK is upper triangular.
@@ -712,13 +715,13 @@ NiftiImageIO::Read(void * buffer)
         vecOrder[i] = i;
       }
     }
-    for (int t = 0; t < this->m_NiftiImage->dim[4]; ++t)
+    for (int t = 0; t < _size[3]; ++t)
     {
-      for (int z = 0; z < this->m_NiftiImage->dim[3]; ++z)
+      for (int z = 0; z < _size[2]; ++z)
       {
-        for (int y = 0; y < this->m_NiftiImage->dim[2]; ++y)
+        for (int y = 0; y < _size[1]; ++y)
         {
-          for (int x = 0; x < this->m_NiftiImage->dim[1]; ++x)
+          for (int x = 0; x < _size[0]; ++x)
           {
             for (unsigned int c = 0; c < numComponents; ++c)
             {
