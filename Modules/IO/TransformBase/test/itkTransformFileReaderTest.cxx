@@ -18,6 +18,7 @@
 
 
 #include "itkTransformFileReader.h"
+#include "itkTestingMacros.h"
 
 int
 itkTransformFileReaderTest(int, char *[])
@@ -30,26 +31,12 @@ itkTransformFileReaderTest(int, char *[])
             << dynamic_cast<TransformReaderType::Superclass *>(transformReader.GetPointer())->GetNameOfClass()
             << std::endl;
 
-  try
-  {
-    // trigger empty read exception
-    transformReader->Update();
-  }
-  catch (const itk::ExceptionObject & excp)
-  {
-    std::cerr << "Expected exception (no filename)" << std::endl << excp << std::endl;
-  }
+  // No file name is set.
+  ITK_TRY_EXPECT_EXCEPTION(transformReader->Update());
+
+  // No registered TransformIO can read this file type.
   transformReader->SetFileName("transform.garbage");
-  try
-  {
-    // trigger exception for transformIO not found
-    transformReader->Update();
-  }
-  catch (const itk::ExceptionObject & excp)
-  {
-    std::cerr << "Expected exception (no transformIO that can read garbage and no transformIO should be registered)"
-              << excp << std::endl;
-  }
+  ITK_TRY_EXPECT_EXCEPTION(transformReader->Update());
 
   std::cout << "Test PASSED!" << std::endl;
 
