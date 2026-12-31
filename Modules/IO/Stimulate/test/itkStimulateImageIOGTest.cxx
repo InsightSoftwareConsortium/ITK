@@ -32,17 +32,19 @@ protected:
   void
   SetUp() override
   {
-    const auto temporaryRoot = std::filesystem::temp_directory_path();
+    const auto      temporaryRoot = std::filesystem::temp_directory_path();
+    std::error_code error;
     for (unsigned int attempt = 0; attempt < 10000; ++attempt)
     {
       const auto directory = temporaryRoot / ("itk-stimulate-" + std::to_string(attempt));
-      if (std::filesystem::create_directory(directory))
+      // The throwing overload fails if a concurrent test removes the directory during the call.
+      if (std::filesystem::create_directory(directory, error))
       {
         m_Directory = directory;
         return;
       }
     }
-    FAIL() << "Could not reserve a temporary directory";
+    FAIL() << "Could not reserve a temporary directory: " << error.message();
   }
 
   void
