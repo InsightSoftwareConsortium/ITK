@@ -18,6 +18,7 @@
 
 
 #include "itkTransformFileWriter.h"
+#include "itkTestingMacros.h"
 
 int
 itkTransformFileWriterTest(int, char *[])
@@ -31,28 +32,12 @@ itkTransformFileWriterTest(int, char *[])
             << dynamic_cast<TransformWriterType::Superclass *>(transformWriter.GetPointer())->GetNameOfClass()
             << std::endl;
 
-  try
-  {
-    // trigger empty write exception
-    transformWriter->Update();
-  }
-  catch (const itk::ExceptionObject & excp)
-  {
-    std::cerr << "Expected exception (no filename)" << std::endl << excp << std::endl;
-  }
+  // No file name is set.
+  ITK_TRY_EXPECT_EXCEPTION(transformWriter->Update());
+
+  // No registered TransformIO can write this file type.
   transformWriter->SetFileName("transform.garbage");
-  try
-  {
-    // trigger exception for transformIO not found
-    transformWriter->Update();
-  }
-  catch (const itk::ExceptionObject & excp)
-  {
-
-    std::cerr << "Expected exception (no transformIO that can write garbage and no transformIO should be registered)"
-              << excp << std::endl;
-  }
-
+  ITK_TRY_EXPECT_EXCEPTION(transformWriter->Update());
 
   std::cout << "Test PASSED!" << std::endl;
 
