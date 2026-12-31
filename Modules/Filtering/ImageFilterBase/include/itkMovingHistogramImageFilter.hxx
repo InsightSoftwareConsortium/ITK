@@ -92,17 +92,13 @@ MovingHistogramImageFilter<TInputImage, TOutputImage, TKernel, THistogram>::Dyna
 
   InLineIt.GoToBegin();
   IndexType LineStart;
-  // PrevLineStart = InLineIt.GetIndex();
 
   using HistVecType = typename std::vector<HistogramType>;
   HistVecType HistVec(ImageDimension);
-  using IndexVecType = typename std::vector<IndexType>;
-  IndexVecType PrevLineStartVec(ImageDimension);
 
   for (unsigned int i = 0; i < ImageDimension; ++i)
   {
     HistVec[i] = histogram;
-    PrevLineStartVec[i] = InLineIt.GetIndex();
   }
 
   while (!InLineIt.IsAtEnd())
@@ -144,8 +140,7 @@ MovingHistogramImageFilter<TInputImage, TOutputImage, TKernel, THistogram>::Dyna
     // Now move the histogram
     PushHistogram(tmpHist, addedListLine, removedListLine, inputRegion, stRegion, inputImage, PrevLineStartHist);
 
-    // PrevLineStartVec[LineDirection] = LineStart;
-    // copy the updated histogram and line start entries to the
+    // copy the updated histogram to the
     // relevant directions. When updating direction 2, for example,
     // new copies of directions 0 and 1 should be made.
     // The line iterator passes over BestDirection first, then over the other dimensions in increasing order.
@@ -153,7 +148,6 @@ MovingHistogramImageFilter<TInputImage, TOutputImage, TKernel, THistogram>::Dyna
     {
       if (i == BestDirection || i < LineDirection)
       {
-        // PrevLineStartVec[i] = LineStart;
         HistVec[i] = HistVec[LineDirection];
       }
     }

@@ -186,13 +186,10 @@ MaskedMovingHistogramImageFilter<TInputImage, TMaskImage, TOutputImage, TKernel,
 
   using HistVecType = typename std::vector<HistogramType>;
   HistVecType HistVec(ImageDimension);
-  using IndexVecType = typename std::vector<IndexType>;
-  IndexVecType PrevLineStartVec(ImageDimension);
 
   for (unsigned int i = 0; i < ImageDimension; ++i)
   {
     HistVec[i] = histogram;
-    PrevLineStartVec[i] = InLineIt.GetIndex();
   }
 
   while (!InLineIt.IsAtEnd())
@@ -252,8 +249,7 @@ MaskedMovingHistogramImageFilter<TInputImage, TMaskImage, TOutputImage, TKernel,
     pushHistogram(
       tmpHist, addedListLine, removedListLine, inputRegion, stRegion, inputImage, maskImage, PrevLineStartHist);
 
-    // PrevLineStartVec[LineDirection] = LineStart;
-    // copy the updated histogram and line start entries to the
+    // copy the updated histogram to the
     // relevant directions. When updating direction 2, for example,
     // new copies of directions 0 and 1 should be made.
     // The line iterator passes over BestDirection first, then over the other dimensions in increasing order.
