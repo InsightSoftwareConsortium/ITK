@@ -312,6 +312,10 @@ MattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader<
 
   SizeValueType movingParzenBin = 0;
 
+  // The cubic BSpline derivative and the PDF derivatives of each affected bin for global support transforms.
+  std::array<PDFValueType, 4>                   cubicBSplineDerivativeValues{};
+  std::array<JointPDFDerivativesValueType *, 4> jointPDFDerivatives{};
+
   const bool transformIsDisplacement = this->m_MattesAssociate->m_MovingTransform->GetTransformCategory() ==
                                        MovingTransformType::TransformCategoryEnum::DisplacementField;
   while (pdfMovingIndex <= pdfMovingIndexMax)
@@ -344,17 +348,20 @@ MattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader<
           (fixedImageParzenWindowIndex * this->m_MattesAssociate->m_JointPDFDerivatives->GetOffsetTable()[2]) +
           (pdfMovingIndex * this->m_MattesAssociate->m_JointPDFDerivatives->GetOffsetTable()[1]);
 
-        this->AccumulatePDFDerivatives(
-          jacobian,
-          movingImageGradient,
-          cubicBSplineDerivativeValue,
-          this->m_MattesAssociate->m_ThreaderJointPDFDerivatives[threadId]->GetBufferPointer() + ThisIndexOffset);
+        cubicBSplineDerivativeValues[movingParzenBin] = cubicBSplineDerivativeValue;
+        jointPDFDerivatives[movingParzenBin] =
+          this->m_MattesAssociate->m_ThreaderJointPDFDerivatives[threadId]->GetBufferPointer() + ThisIndexOffset;
       }
     }
 
     movingImageParzenWindowArg += 1.0;
     ++pdfMovingIndex;
     ++movingParzenBin;
+  }
+
+  if (doComputeDerivative && !transformIsDisplacement)
+  {
+    this->AccumulatePDFDerivatives(jacobian, movingImageGradient, cubicBSplineDerivativeValues, jointPDFDerivatives);
   }
 
   // have to do this here since we're returning false
@@ -374,8 +381,10 @@ MattesMutualInformationImageToImageMetricv4GetValueAndDerivativeThreader<TDomain
                                              const PDFValueType &            cubicBSplineDerivativeValue,
                                              DerivativeValueType *           localSupportDerivativeResultPtr) const
 {
-  this->AccumulatePDFDerivatives(
-    jacobian, movingImageGradient, cubicBSplineDerivativeValue, localSupportDerivativeResultPtr);
+  this->AccumulatePDFDerivatives(jacobian,
+                                 movingImageGradient,
+                                 std::array{ cubicBSplineDerivativeValue },
+                                 std::array{ localSupportDerivativeResultPtr });
 }
 
 template <typename TDomainPartitioner, typename TImageToImageMetric, typename TMattesMutualInformationMetric>
