@@ -836,11 +836,19 @@ ${DO_NOT_WAIT_FOR_THREADS_CALLS}
   # Add testing
   set(wrapping_test_directory ${CMAKE_CURRENT_SOURCE_DIR}/test)
   # As for C++ tests, only an enabled <module>-Test brings in the module's TEST_DEPENDS.
+  # DISABLE_MODULE_TESTS removes every <module>-Test but must keep the wrapping tests,
+  # which run under the itkTestDriver of ITKTestKernel.
   if(
     BUILD_TESTING
     AND
       (
         EXTERNAL_WRAP_ITK_PROJECT
+        OR
+          (
+            DISABLE_MODULE_TESTS
+            AND
+              ITKTestKernel_ENABLED
+          )
         OR
           ${WRAPPER_LIBRARY_NAME}-Test_ENABLED
       )
