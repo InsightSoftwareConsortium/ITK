@@ -671,6 +671,7 @@ itkMeshTest(int, char *[])
       else
       {
         std::cerr << "Edge of the QuadraticTriangle couldn't be extracted " << std::endl;
+        return EXIT_FAILURE;
       }
     } // end of local scope for this part of the test.
 

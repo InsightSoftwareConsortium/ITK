@@ -94,6 +94,7 @@ itkLabelImageGaussianInterpolateImageFunctionTest(int, char *[])
   if (interpolator->GetSigma()[0] != 1.0 || interpolator->GetSigma()[1] != 1.0 || interpolator->GetAlpha() != 1.0)
   {
     std::cerr << "Parameters were not returned correctly." << std::endl;
+    test_status = EXIT_FAILURE;
   }
 
   // ########################

@@ -129,6 +129,7 @@ itkTransformCloneTest(int, char *[])
     if (compositeXfrm->GetNthTransformToOptimize(i) != cloneCompositeXfrm->GetNthTransformToOptimize(i))
     {
       std::cerr << "Transform optimize flag mismatch at " << i << std::endl;
+      return EXIT_FAILURE;
     }
   }
   return EXIT_SUCCESS;

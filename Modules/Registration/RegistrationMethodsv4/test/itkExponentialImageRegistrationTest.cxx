@@ -440,6 +440,7 @@ PerformExpImageRegistration(int argc, char * argv[])
   if (stats->GetMean() > 0.1)
   {
     std::cerr << "Identity test failed." << std::endl;
+    return EXIT_FAILURE;
   }
 
   timer.Report(std::cout);

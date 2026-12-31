@@ -159,6 +159,7 @@ itkJensenHavrdaCharvatTsallisPointSetMetricTestRun()
       if (itk::Math::Absolute(value - metricValues2D[i]) > 0.01)
       {
         std::cerr << "calculated value is different than expected." << std::endl;
+        return EXIT_FAILURE;
       }
     }
     else if constexpr (Dimension == 3)
@@ -169,6 +170,7 @@ itkJensenHavrdaCharvatTsallisPointSetMetricTestRun()
       if (itk::Math::Absolute(value - metricValues3D[i]) > 0.01)
       {
         std::cerr << "calculated value is different than expected." << std::endl;
+        return EXIT_FAILURE;
       }
     }
 
@@ -177,11 +179,13 @@ itkJensenHavrdaCharvatTsallisPointSetMetricTestRun()
     {
       std::cerr << "value does not match between calls to different methods: "
                 << "value: " << value << " value2: " << value2 << std::endl;
+      return EXIT_FAILURE;
     }
     if (derivative != derivative2)
     {
       std::cerr << "derivative does not match between calls to different methods: "
                 << "derivative: " << derivative << " derivative2: " << derivative2 << std::endl;
+      return EXIT_FAILURE;
     }
 
     std::ofstream moving_str1("sourceMoving.txt");

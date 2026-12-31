@@ -96,6 +96,7 @@ itkPNGImageIOTest2(int argc, char * argv[])
     std::cout << "No filename specified." << std::endl;
     std::cout << "CanReadFile: "
               << "Expected false but got true" << std::endl;
+    return EXIT_FAILURE;
   }
 
   if (io->CanStreamRead())

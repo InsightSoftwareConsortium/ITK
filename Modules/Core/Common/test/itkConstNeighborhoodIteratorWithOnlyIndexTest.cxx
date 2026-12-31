@@ -81,6 +81,7 @@ itkConstNeighborhoodIteratorWithOnlyIndexTestRun()
   if (it.GetIndex(0) != truthIndex)
   {
     std::cerr << "Error getting index from nhood index 0. Returned " << it.GetIndex(0) << std::endl;
+    return EXIT_FAILURE;
   }
 
   std::cout << "Testing GoToBegin()" << std::endl;

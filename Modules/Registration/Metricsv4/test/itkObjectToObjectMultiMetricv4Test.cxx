@@ -360,6 +360,7 @@ itkObjectToObjectMultiMetricv4TestRun(bool useDisplacementTransform)
   if (multiVariateMetric->GetMovingTransform() != transform.GetPointer())
   {
     std::cerr << "Retrieval of transform failed." << std::endl;
+    return EXIT_FAILURE;
   }
 
   // Test with images
