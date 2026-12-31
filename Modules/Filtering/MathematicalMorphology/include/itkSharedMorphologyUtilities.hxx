@@ -19,6 +19,7 @@
 #define itkSharedMorphologyUtilities_hxx
 
 #include "itkImageRegionConstIterator.h"
+#include <algorithm> // For partition_point.
 
 namespace itk
 {
@@ -79,185 +80,46 @@ NeedToDoFace(const TRegion AllImage, const TRegion face, const TLine line)
 template <typename TImage, typename TBres, typename TLine>
 int
 ComputeStartEnd(const typename TImage::IndexType  StartIndex,
-                const TLine                       line,
-                const float                       tol,
+                const TLine                       itkNotUsed(line),
+                const float                       itkNotUsed(tol),
                 const typename TBres::OffsetArray LineOffsets,
                 const typename TImage::RegionType AllImage,
                 unsigned int &                    start,
                 unsigned int &                    end)
 {
-  // compute intersection between ray and box
-  typename TImage::IndexType ImStart = AllImage.GetIndex();
-  typename TImage::SizeType  ImSize = AllImage.GetSize();
-  float                      Tfar = NumericTraits<float>::max();
-  float                      Tnear = NumericTraits<float>::NonpositiveMin();
-  float                      domdir = NumericTraits<float>::NonpositiveMin();
+  // Along a Bresenham line each coordinate only increases or only decreases.
+  // So for each dimension, the positions that are inside the image form one
+  // range, which a binary search finds exactly. The result is the
+  // intersection of these ranges.
+  using OffsetType = typename TBres::OffsetArray::value_type;
 
-  unsigned int perpdir = 0;
-  for (unsigned int i = 0; i < TImage::RegionType::ImageDimension; ++i)
+  auto first = LineOffsets.begin();
+  auto last = LineOffsets.end();
+  for (unsigned int i = 0; i < TImage::ImageDimension && first != last; ++i)
   {
-    const auto abs_line_elmt_tmp = itk::Math::Absolute(line[i]);
-    if (abs_line_elmt_tmp > domdir)
+    const OffsetValueType lowest = AllImage.GetIndex(i) - StartIndex[i];
+    const OffsetValueType highest = lowest + static_cast<OffsetValueType>(AllImage.GetSize(i)) - 1;
+    if (LineOffsets.front()[i] <= LineOffsets.back()[i])
     {
-      domdir = abs_line_elmt_tmp;
-      perpdir = i;
-    }
-    if (abs_line_elmt_tmp > tol)
-    {
-      const float P1{ static_cast<float>(ImStart[i] - StartIndex[i]) };
-      const float P2{ P1 + static_cast<float>(ImSize[i]) - 1.0F };
-      float       T1 = P1 / line[i];
-      float       T2 = P2 / line[i];
-
-      if (T1 > T2)
-      {
-        // T1 is meant to be the near face
-        std::swap(T1, T2);
-      }
-      // want the farthest Tnear and nearest TFar
-      if (T1 > Tnear)
-      {
-        Tnear = T1;
-      }
-      if (T2 < Tfar)
-      {
-        Tfar = T2;
-      }
+      first = std::partition_point(first, last, [i, lowest](const OffsetType & offset) { return offset[i] < lowest; });
+      last =
+        std::partition_point(first, last, [i, highest](const OffsetType & offset) { return offset[i] <= highest; });
     }
     else
     {
-      // parallel to an axis - check for intersection at all
-      if ((StartIndex[i] < ImStart[i]) || (StartIndex[i] > ImStart[i] + static_cast<int>(ImSize[i]) - 1))
-      {
-        // no intersection
-        start = end = 0;
-        return 0;
-      }
+      first =
+        std::partition_point(first, last, [i, highest](const OffsetType & offset) { return offset[i] > highest; });
+      last = std::partition_point(first, last, [i, lowest](const OffsetType & offset) { return offset[i] >= lowest; });
     }
   }
-  int sPos = static_cast<int>(Tnear * itk::Math::Absolute(line[perpdir]) + 0.5);
-  int ePos = static_cast<int>(Tfar * itk::Math::Absolute(line[perpdir]) + 0.5);
-
-  // std::cout << Tnear << ' ' << Tfar << std::endl;
-  if (Tfar < Tnear) // seems to need some margin
+  if (first == last)
   {
-    // in theory, no intersection, but search between them
-    bool         intersection = false;
-    unsigned int inside = 0; // initialize to avoid warning
-    if (Tnear - Tfar < 10)
-    {
-      //      std::cout << "Searching " << Tnear << ' ' << Tfar << std::endl;
-      itkAssertInDebugAndIgnoreInReleaseMacro(ePos >= 0);
-      itkAssertInDebugAndIgnoreInReleaseMacro(sPos < static_cast<int>(LineOffsets.size()));
-      for (int i = ePos; i <= sPos; ++i)
-      {
-        if (AllImage.IsInside(StartIndex + LineOffsets[i]))
-        {
-          inside = i;
-          intersection = true;
-          break;
-        }
-      }
-    }
-    if (intersection)
-    {
-      //      std::cout << "Found intersection after all :: " << inside << std::endl;
-      sPos = ePos = inside;
-      itkAssertInDebugAndIgnoreInReleaseMacro(ePos + 1 >= 0);
-      itkAssertInDebugAndIgnoreInReleaseMacro(ePos + 1 < static_cast<int>(LineOffsets.size()));
-      while (AllImage.IsInside(StartIndex + LineOffsets[ePos + 1]))
-      {
-        ++ePos;
-        itkAssertInDebugAndIgnoreInReleaseMacro(ePos + 1 >= 0);
-        itkAssertInDebugAndIgnoreInReleaseMacro(ePos + 1 < static_cast<int>(LineOffsets.size()));
-      }
-      itkAssertInDebugAndIgnoreInReleaseMacro(sPos - 1 >= 0);
-      itkAssertInDebugAndIgnoreInReleaseMacro(sPos - 1 < static_cast<int>(LineOffsets.size()));
-      while (AllImage.IsInside(StartIndex + LineOffsets[sPos - 1]))
-      {
-        --sPos;
-        itkAssertInDebugAndIgnoreInReleaseMacro(sPos - 1 >= 0);
-        itkAssertInDebugAndIgnoreInReleaseMacro(sPos - 1 < static_cast<int>(LineOffsets.size()));
-      }
-      start = sPos;
-      end = ePos;
-    }
-    else
-    {
-      //      std::cout << StartIndex << "No intersection" << std::endl;
-      start = end = 0;
-      return 0;
-    }
+    // no intersection
+    start = end = 0;
+    return 0;
   }
-  else
-  {
-    itkAssertInDebugAndIgnoreInReleaseMacro(sPos >= 0);
-    itkAssertInDebugAndIgnoreInReleaseMacro(sPos < static_cast<int>(LineOffsets.size()));
-    if (AllImage.IsInside(StartIndex + LineOffsets[sPos]))
-    {
-      for (; sPos > 0;)
-      {
-        itkAssertInDebugAndIgnoreInReleaseMacro(sPos - 1 >= 0);
-        itkAssertInDebugAndIgnoreInReleaseMacro(sPos - 1 < static_cast<int>(LineOffsets.size()));
-        if (!AllImage.IsInside(StartIndex + LineOffsets[sPos - 1]))
-        {
-          break;
-        }
-
-        --sPos;
-      }
-    }
-    else
-    {
-      for (; sPos < static_cast<int>(LineOffsets.size());)
-      {
-        itkAssertInDebugAndIgnoreInReleaseMacro(sPos >= 0);
-        itkAssertInDebugAndIgnoreInReleaseMacro(sPos < static_cast<int>(LineOffsets.size()));
-        ++sPos;
-        if (!AllImage.IsInside(StartIndex + LineOffsets[sPos]))
-        {
-          ++sPos;
-        }
-        else
-        {
-          break;
-        }
-      }
-    }
-    if (AllImage.IsInside(StartIndex + LineOffsets[ePos]))
-    {
-      for (; ePos < static_cast<int>(LineOffsets.size());)
-      {
-        itkAssertInDebugAndIgnoreInReleaseMacro(ePos + 1 >= 0);
-        itkAssertInDebugAndIgnoreInReleaseMacro(ePos + 1 < static_cast<int>(LineOffsets.size()));
-        if (!AllImage.IsInside(StartIndex + LineOffsets[ePos + 1]))
-        {
-          break;
-        }
-
-        ++ePos;
-      }
-    }
-    else
-    {
-      for (; ePos > 0;)
-      {
-        --ePos;
-        itkAssertInDebugAndIgnoreInReleaseMacro(ePos >= 0);
-        itkAssertInDebugAndIgnoreInReleaseMacro(ePos < static_cast<int>(LineOffsets.size()));
-        if (!AllImage.IsInside(StartIndex + LineOffsets[ePos]))
-        {
-          --ePos;
-        }
-        else
-        {
-          break;
-        }
-      }
-    }
-  }
-  start = sPos;
-  end = ePos;
+  start = static_cast<unsigned int>(first - LineOffsets.begin());
+  end = static_cast<unsigned int>(last - LineOffsets.begin()) - 1;
   return 1;
 }
 

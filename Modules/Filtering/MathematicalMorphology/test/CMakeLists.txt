@@ -61,6 +61,7 @@ set(
   itkFlatMorphologyDegenerateRegionGTest.cxx
   itkMathematicalMorphologyEnumsGTest.cxx
   itkReconstructionImageFilterGTest.cxx
+  itkSharedMorphologyUtilitiesGTest.cxx
 )
 creategoogletestdriver(
   ITKMathematicalMorphology
