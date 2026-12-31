@@ -17,12 +17,14 @@
  *=========================================================================*/
 
 #include <iostream>
+#include <numeric>
 
 #include "itkMersenneTwisterRandomVariateGenerator.h"
 
 #include "itkStatisticsImageFilter.h"
 #include "itkRandomImageSource.h"
 #include "itkSimpleFilterWatcher.h"
+#include "itkImageBufferRange.h"
 #include "itkMath.h"
 #include "itkTestingMacros.h"
 
@@ -122,16 +124,28 @@ itkStatisticsImageFilterTest(int argc, char * argv[])
   source->SetMin(static_cast<FloatImage::PixelType>(minValue));
   source->SetMax(static_cast<FloatImage::PixelType>(maxValue));
 
+  // Buffer the whole image, because the random values depend on how the region is split.
+  ITK_TRY_EXPECT_NO_EXCEPTION(source->Update());
+
   filter->SetInput(source->GetOutput());
   filter->SetNumberOfStreamDivisions(numberOfStreamDivisions);
   ITK_TRY_EXPECT_NO_EXCEPTION(filter->UpdateLargestPossibleRegion());
 
-  const double     expectedSigma = std::sqrt((maxValue - minValue) * (maxValue - minValue) / 12.0);
-  constexpr double epsilon{ (maxValue - minValue) * .001 };
+  const itk::ImageBufferRange<const FloatImage> randomPixels(*source->GetOutput());
+  const auto                                    numberOfPixels = static_cast<double>(randomPixels.size());
+  const double randomMean = std::accumulate(randomPixels.cbegin(), randomPixels.cend(), 0.0) / numberOfPixels;
+  double       sumOfSquaredDeviations = 0.0;
+  for (const double pixel : randomPixels)
+  {
+    sumOfSquaredDeviations += itk::Math::sqr(pixel - randomMean);
+  }
+  const double     expectedSigma = std::sqrt(sumOfSquaredDeviations / (numberOfPixels - 1.0));
+  constexpr double epsilon{ 1e-6 };
 
   if (itk::Math::Absolute(filter->GetSigma() - expectedSigma) > epsilon)
   {
     std::cerr << "GetSigma failed! Got " << filter->GetSigma() << " but expected " << expectedSigma << std::endl;
+    status++;
   }
 
   // Now generate an image with a known mean and variance
