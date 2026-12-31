@@ -201,7 +201,7 @@ itk_add_test(
     c0674d2b9a01cb2d6fae981c32c95877
     itkMaximumProjectionImageFilterTest4
     2
-    DATA{${ITK_DATA_ROOT}/Input/VHFColor.mhd,VHFColor.mhd.raw}
+    DATA{${ITK_DATA_ROOT}/Input/VHFColor.mhd,VHFColor.raw}
     ${ITK_TEST_OUTPUT_DIR}/VHFColorMaximumProjection2D1.tif
   ITK_REMOVE_TEMPORARY_TEST_FILES
     ${ITK_TEST_OUTPUT_DIR}/VHFColorMaximumProjection2D1.tif
