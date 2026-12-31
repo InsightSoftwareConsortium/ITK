@@ -272,6 +272,7 @@ itkANTSNeighborhoodCorrelationImageToImageMetricv4Test(int, char ** const)
   if (itk::Math::NotExactlyEquals(valueReturn1, valueReturn2))
   {
     std::cerr << "Results for Value don't match: " << valueReturn1 << ", " << valueReturn2 << std::endl;
+    return EXIT_FAILURE;
   }
 
   std::cout << "Test passed." << std::endl;
@@ -328,10 +329,13 @@ itkANTSNeighborhoodCorrelationImageToImageMetricv4Test(int, char ** const)
 
   std::cout << "Check Value return values between dense and sparse threader..." << std::endl;
   std::cout << "dense: " << valueReturn1 << ", sparse: " << valueReturnSparse << std::endl;
-  if (itk::Math::NotExactlyEquals(valueReturn1, valueReturnSparse))
+  constexpr double tolerance{ 1e-7 };
+  // The threaders partition the points differently, so the sums may round differently.
+  if (!(itk::Math::Absolute(valueReturn1 - valueReturnSparse) <= tolerance))
   {
     std::cerr << "Results for Value don't match using dense and sparse threaders: " << valueReturn1 << ", (sparse) "
               << valueReturnSparse << std::endl;
+    return EXIT_FAILURE;
   }
   std::cout << "Test passed." << std::endl;
 
@@ -341,13 +345,13 @@ itkANTSNeighborhoodCorrelationImageToImageMetricv4Test(int, char ** const)
   std::cout << std::endl << "derivative of moving transform as a field  (sparse threader):" << std::endl;
   ANTSNeighborhoodCorrelationImageToImageMetricv4Test_PrintDerivativeAsVectorImage(
     fixedImage, derivativeReturnSparse, ImageDimension);
-  constexpr double tolerance{ 1e-7 };
   if (!derivativeReturn.is_equal(derivativeReturnSparse, tolerance))
   {
     std::cerr << "Results for derivative don't match using dense and sparse threaders: "
               << "dense threader: " << std::endl;
     ANTSNeighborhoodCorrelationImageToImageMetricv4Test_PrintDerivativeAsVectorImage(
       fixedImage, derivativeReturn, ImageDimension);
+    return EXIT_FAILURE;
   }
 
   // Test that non-overlapping images will generate a warning
@@ -366,6 +370,7 @@ itkANTSNeighborhoodCorrelationImageToImageMetricv4Test(int, char ** const)
               << "  Number of valid points: " << metric->GetNumberOfValidPoints() << std::endl
               << "  Metric value: " << valueReturn << std::endl
               << "  Expected metric max value: " << expectedMetricMax << std::endl;
+    return EXIT_FAILURE;
   }
 
   std::cout << "Test PASSED." << std::endl;
