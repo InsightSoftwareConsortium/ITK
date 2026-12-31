@@ -43,18 +43,6 @@ OutputPath(const std::string & name)
   return TOSTRING(ITK_TEST_OUTPUT_DIR) + "/" + name;
 }
 
-template <typename TComponent>
-typename itk::VectorImage<TComponent, 3>::Pointer
-MakeVectorImage(const itk::Size<3> & size, unsigned int numComponents)
-{
-  using ImageType = itk::VectorImage<TComponent, 3>;
-  auto image = ImageType::New();
-  image->SetNumberOfComponentsPerPixel(numComponents);
-  image->SetRegions(typename ImageType::RegionType(size));
-  image->Allocate();
-  return image;
-}
-
 template <typename TImage>
 void
 WriteWithRescale(TImage * image, const std::string & path, double slope, double intercept)
@@ -209,7 +197,7 @@ TEST(NiftiImageIO, RescaleCastOfMultiComponentImageStaysWithinCastBuffer)
   constexpr unsigned int numComponents = 4;
 
   const itk::Size<3>                        size{ { 5, 4, 3 } };
-  auto                                      image = MakeVectorImage<short>(size, numComponents);
+  auto                                      image = MakeImage<OnDiskImageType>(size, numComponents);
   itk::ImageRegionIterator<OnDiskImageType> it(image, image->GetLargestPossibleRegion());
   short                                     value = 0;
   for (it.GoToBegin(); !it.IsAtEnd(); ++it)
@@ -238,7 +226,7 @@ TEST(NiftiImageIO, RescaleAppliesToEveryComponentOfEveryVoxel)
   constexpr double       intercept = 1.0;
 
   const itk::Size<3>                  size{ { 4, 3, 2 } };
-  auto                                image = MakeVectorImage<float>(size, numComponents);
+  auto                                image = MakeImage<ImageType>(size, numComponents);
   itk::ImageRegionIterator<ImageType> it(image, image->GetLargestPossibleRegion());
   float                               value = 0.0f;
   for (it.GoToBegin(); !it.IsAtEnd(); ++it)
@@ -336,7 +324,7 @@ TEST(NiftiImageIO, RASConversionRejectsNonThreeComponentVector)
   constexpr unsigned int numComponents = 2;
 
   const itk::Size<3>   size{ { 3, 2, 2 } };
-  auto                 image = MakeVectorImage<float>(size, numComponents);
+  auto                 image = MakeImage<ImageType>(size, numComponents);
   ImageType::PixelType fillPixel(numComponents);
   fillPixel.Fill(1.0f);
   image->FillBuffer(fillPixel);
@@ -368,7 +356,7 @@ TEST(NiftiImageIO, TwoComponentDisplacementFieldReadsWithoutRASConversion)
   constexpr unsigned int numComponents = 2;
 
   const itk::Size<3>   size{ { 3, 2, 2 } };
-  auto                 image = MakeVectorImage<float>(size, numComponents);
+  auto                 image = MakeImage<ImageType>(size, numComponents);
   ImageType::PixelType fillPixel(numComponents);
   fillPixel[0] = 1.0f;
   fillPixel[1] = 2.0f;
