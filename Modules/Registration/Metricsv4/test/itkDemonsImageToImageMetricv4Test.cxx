@@ -167,6 +167,7 @@ itkDemonsImageToImageMetricv4Test(int, char ** const)
   if (itk::Math::NotExactlyEquals(valueReturn1, valueReturn2))
   {
     std::cerr << "Results for Value don't match: " << valueReturn1 << ", " << valueReturn2 << std::endl;
+    return EXIT_FAILURE;
   }
 
   /* Test with moving image as gradient source. The default is
@@ -233,6 +234,7 @@ itkDemonsImageToImageMetricv4Test(int, char ** const)
   {
     std::cerr << "Moving image gradient source: results for Value don't match: " << valueReturn1 << ", " << valueReturn2
               << std::endl;
+    return EXIT_FAILURE;
   }
 
   /* Test expected exceptions when transform is not right type */

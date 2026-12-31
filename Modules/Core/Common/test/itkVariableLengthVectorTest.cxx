@@ -64,6 +64,7 @@ itkVariableLengthVectorTest(int, char *[])
   if (h != static_cast<FloatVariableLengthVectorType>(g))
   {
     std::cerr << "Casts: [FAILED]" << std::endl;
+    result = EXIT_FAILURE;
   }
 
   {
@@ -79,6 +80,7 @@ itkVariableLengthVectorTest(int, char *[])
       if ((itk::Math::NotExactlyEquals(d[0], 0.1)) || (itk::Math::NotExactlyEquals(x[0], 0.1)))
       {
         std::cerr << "Memory management(1): [FAILED]" << std::endl;
+        result = EXIT_FAILURE;
       }
       std::cout << x << std::endl;
       x.SetSize(5, false);
@@ -89,12 +91,14 @@ itkVariableLengthVectorTest(int, char *[])
           itk::Math::NotExactlyEquals(x[0], 0.1)) // increase length but preserve existing data
       {
         std::cerr << "Memory management(2): [FAILED]" << std::endl;
+        result = EXIT_FAILURE;
       }
       x.SetSize(2, false); // reduce length but preserve existing data
       std::cout << x << std::endl;
       if ((x.GetSize() != 2) || (itk::Math::NotExactlyEquals(d[0], 0.1)) || (itk::Math::NotExactlyEquals(x[0], 0.1)))
       {
         std::cerr << "Memory management(3): [FAILED]" << std::endl;
+        result = EXIT_FAILURE;
       }
       x.SetSize(5, true); // increase size, destroy data.
       x.SetSize(7, true); // increase size, destroy data.

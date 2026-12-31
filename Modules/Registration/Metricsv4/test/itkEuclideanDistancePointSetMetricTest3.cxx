@@ -137,11 +137,13 @@ itkEuclideanDistancePointSetMetricTest3Run(double distanceThreshold)
   {
     std::cerr << "value does not match between calls to different methods: "
               << "value: " << value << " value2: " << value2 << std::endl;
+    return EXIT_FAILURE;
   }
   if (derivative != derivative2)
   {
     std::cerr << "derivative does not match between calls to different methods: "
               << "derivative: " << derivative << " derivative2: " << derivative2 << std::endl;
+    return EXIT_FAILURE;
   }
 
   // Check if the points outside threshold are skipped in metric calculation

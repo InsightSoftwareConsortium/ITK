@@ -69,6 +69,7 @@ runRieszFrequencyFunctionTest(unsigned int inputOrder)
   {
     std::cerr << "Error. EvaluateWithIndices with order 1, index (1,...,0):\n actual: " << resultFirstOrderWithIndices
               << " expected: " << trueResult << " are not equal!" << std::endl;
+    testPassed = false;
   }
 
   // Test getting subIndexs

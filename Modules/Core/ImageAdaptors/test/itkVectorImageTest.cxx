@@ -763,6 +763,7 @@ itkVectorImageTest(int, char * argv[])
       if (numPixelsTraversed)
       {
         std::cerr << "  IsAtEnd() [FAILED]" << std::endl;
+        failed = true;
       }
 
       // Test operator-

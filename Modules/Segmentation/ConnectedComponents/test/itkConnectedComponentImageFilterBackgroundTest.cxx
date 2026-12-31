@@ -76,6 +76,7 @@ itkConnectedComponentImageFilterBackgroundTest(int argc, char * argv[])
   if (filter->GetObjectCount() != 2)
   {
     std::cerr << "Expected 2 objects, got " << filter->GetObjectCount() << " instead.\n";
+    return EXIT_FAILURE;
   }
 
   ImageType * output = filter->GetOutput();

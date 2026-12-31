@@ -113,6 +113,7 @@ itkCorrelationImageToImageMetricv4Test_WithSpecifiedThreads(TMetricPointer &  me
   if (itk::Math::NotExactlyEquals(valueReturn1, valueReturn2))
   {
     std::cerr << "Results for Value don't match: " << valueReturn1 << ", " << valueReturn2 << std::endl;
+    return EXIT_FAILURE;
   }
 
   value = valueReturn1;
@@ -259,6 +260,7 @@ itkCorrelationImageToImageMetricv4Test(int, char ** const)
               << "  Number of valid points: " << metric->GetNumberOfValidPoints() << std::endl
               << "  Metric value: " << valueReturn << std::endl
               << "  Expected metric max value: " << expectedMetricMax << std::endl;
+    result = EXIT_FAILURE;
   }
 
   return result;

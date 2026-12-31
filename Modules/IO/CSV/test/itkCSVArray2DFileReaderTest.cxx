@@ -384,6 +384,7 @@ itkCSVArray2DFileReaderTest(int argc, char * argv[])
     if (!testValue(test_item1, nan))
     {
       std::cerr << "Wrong value! Test failed!";
+      return EXIT_FAILURE;
     }
   }
   catch (const itk::ExceptionObject & exp)

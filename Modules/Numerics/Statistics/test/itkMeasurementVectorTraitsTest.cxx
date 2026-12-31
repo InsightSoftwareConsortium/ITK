@@ -23,6 +23,7 @@
   if (itk::NumericTraits<type>::GetLength((measure)) != len2)       \
   {                                                                 \
     std::cerr << "Set/GetLength() failed in measure " << std::endl; \
+    return EXIT_FAILURE;                                            \
   }                                                                 \
   ITK_MACROEND_NOOP_STATEMENT
 

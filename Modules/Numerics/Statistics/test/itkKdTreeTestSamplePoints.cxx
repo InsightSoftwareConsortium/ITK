@@ -87,6 +87,8 @@ itkKdTreeTestSamplePoints(int, char *[])
 
   auto distanceMetric = DistanceMetricType::New();
 
+  int testStatus = EXIT_SUCCESS;
+
   OriginType origin(measurementVectorSize);
   for (unsigned int k = 0; k < sample->Size(); ++k)
   {
@@ -113,6 +115,7 @@ itkKdTreeTestSamplePoints(int, char *[])
                   << "k = " << numberOfNeighbors << std::endl;
         std::cerr << "measurement vector : distance" << std::endl;
         std::cerr << '[' << tree->GetMeasurementVector(neighbors[i]) << "] : " << distance << std::endl;
+        testStatus = EXIT_FAILURE;
       }
     }
   }
@@ -176,6 +179,7 @@ itkKdTreeTestSamplePoints(int, char *[])
     std::cerr << "Actual   closest point " << min_point << " distance " << min_dist << std::endl;
     std::cerr << std::endl;
     std::cerr << "Test FAILED." << std::endl;
+    testStatus = EXIT_FAILURE;
   }
 
   //
@@ -186,5 +190,5 @@ itkKdTreeTestSamplePoints(int, char *[])
   tree->PlotTree(plotFile);
   plotFile.close();
 
-  return EXIT_SUCCESS;
+  return testStatus;
 }
