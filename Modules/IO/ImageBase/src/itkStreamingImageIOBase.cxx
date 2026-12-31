@@ -22,6 +22,16 @@
 
 namespace itk
 {
+namespace
+{
+// The IO region may have more dimensions than the file, which has size 1 there.
+SizeValueType
+GetFileSize(const ImageIOBase & io, const unsigned int dimension)
+{
+  return dimension < io.GetNumberOfDimensions() ? io.GetDimensions(dimension) : 1;
+}
+} // namespace
+
 StreamingImageIOBase::StreamingImageIOBase()
   : ImageIOBase()
 {}
@@ -52,7 +62,7 @@ StreamingImageIOBase::StreamReadBufferAsBinary(std::istream & file, void * _buff
     sizeOfChunk *= m_IORegion.GetSize(movingDirection);
     ++movingDirection;
   } while (movingDirection < m_IORegion.GetImageDimension() &&
-           m_IORegion.GetSize(movingDirection - 1) == this->GetDimensions(movingDirection - 1));
+           m_IORegion.GetSize(movingDirection - 1) == GetFileSize(*this, movingDirection - 1));
   sizeOfChunk *= this->GetPixelSize();
 
   ImageIORegion::IndexType currentIndex = m_IORegion.GetIndex();
@@ -65,7 +75,7 @@ StreamingImageIOBase::StreamReadBufferAsBinary(std::istream & file, void * _buff
     for (unsigned int i = 0; i < m_IORegion.GetImageDimension(); ++i)
     {
       seekPos = seekPos + static_cast<std::streamoff>(subDimensionQuantity * this->GetPixelSize() * currentIndex[i]);
-      subDimensionQuantity *= this->GetDimensions(i);
+      subDimensionQuantity *= GetFileSize(*this, i);
     }
 
     itkDebugMacro("Reading " << sizeOfChunk << " of " << sizeOfRegion << " bytes for " << m_FileName << " at "
@@ -179,7 +189,7 @@ StreamingImageIOBase::StreamWriteBufferAsBinary(std::ostream & file, const void 
     sizeOfChunk *= m_IORegion.GetSize(movingDirection);
     ++movingDirection;
   } while (movingDirection < m_IORegion.GetImageDimension() &&
-           m_IORegion.GetSize(movingDirection - 1) == this->GetDimensions(movingDirection - 1));
+           m_IORegion.GetSize(movingDirection - 1) == GetFileSize(*this, movingDirection - 1));
   sizeOfChunk *= this->GetPixelSize();
 
   ImageIORegion::IndexType currentIndex = m_IORegion.GetIndex();
@@ -191,7 +201,7 @@ StreamingImageIOBase::StreamWriteBufferAsBinary(std::ostream & file, const void 
     for (unsigned int i = 0; i < m_IORegion.GetImageDimension(); ++i)
     {
       seekPos = seekPos + static_cast<std::streamoff>(subDimensionQuantity * this->GetPixelSize() * currentIndex[i]);
-      subDimensionQuantity *= this->GetDimensions(i);
+      subDimensionQuantity *= GetFileSize(*this, i);
     }
 
     file.seekp(dataPos + seekPos, std::ios::beg);

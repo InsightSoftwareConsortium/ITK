@@ -237,3 +237,39 @@ TEST(VTKImageIO, TensorNonNumericFieldThrowsOnRead)
   reader->SetFileName(path);
   EXPECT_THROW(reader->Update(), itk::ExceptionObject);
 }
+
+TEST(VTKImageIO, RegionReadOf2DFileAs3DImage)
+{
+  const std::string path = std::string(::testing::TempDir()) + "/itkVTKImageIOGTest_region_2d_as_3d.vtk";
+  {
+    std::ofstream ofs(path, std::ios::binary);
+    ofs << "# vtk DataFile Version 3.0\n"
+        << "2D fixture\n"
+        << "BINARY\n"
+        << "DATASET STRUCTURED_POINTS\n"
+        << "DIMENSIONS 5 4 1\n"
+        << "SPACING 1 1 1\n"
+        << "ORIGIN 0 0 0\n"
+        << "POINT_DATA 20\n"
+        << "SCALARS scalars unsigned_char 1\n"
+        << "LOOKUP_TABLE default\n";
+    for (int value = 0; value < 20; ++value)
+    {
+      ofs.put(static_cast<char>(value));
+    }
+  }
+
+  using ImageType = itk::Image<unsigned char, 3>;
+  auto reader = itk::ImageFileReader<ImageType>::New();
+  reader->SetImageIO(itk::VTKImageIO::New());
+  reader->SetFileName(path);
+  reader->UpdateOutputInformation();
+  const ImageType::IndexType  index{ { 1, 2, 0 } };
+  const ImageType::SizeType   size{ { 2, 1, 1 } };
+  const ImageType::RegionType region{ index, size };
+  reader->GetOutput()->SetRequestedRegion(region);
+  ASSERT_NO_THROW(reader->Update());
+  EXPECT_EQ(reader->GetOutput()->GetBufferedRegion(), region);
+  EXPECT_EQ(reader->GetOutput()->GetPixel(index), 1 + 5 * 2);
+  EXPECT_EQ(reader->GetOutput()->GetPixel({ { 2, 2, 0 } }), 2 + 5 * 2);
+}
