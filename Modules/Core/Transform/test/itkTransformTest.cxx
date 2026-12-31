@@ -177,7 +177,7 @@ public:
   using InputSymmetricSecondRankTensorType = typename TransformType::InputSymmetricSecondRankTensorType;
   using OutputSymmetricSecondRankTensorType = typename TransformType::OutputSymmetricSecondRankTensorType;
 
-  bool
+  [[nodiscard]] int
   RunTests()
   {
     std::cout << "Testing itkTransform<" << VInputDimension << ',' << VOutputDimension << '>' << std::endl;
@@ -236,6 +236,7 @@ public:
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
 
     try
@@ -245,6 +246,7 @@ public:
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
 
     typename TransformType::JacobianType jacobian;
@@ -255,6 +257,7 @@ public:
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
 
     typename TransformType::JacobianPositionType jacobian_position;
@@ -265,6 +268,7 @@ public:
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
 
     typename TransformType::InverseJacobianPositionType inv_jacobian_position;
@@ -275,6 +279,7 @@ public:
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
 
     typename TransformType::DerivativeType update(transform->GetNumberOfParameters(), 1);
@@ -285,6 +290,7 @@ public:
     catch (const itk::ExceptionObject & e)
     {
       std::cerr << e << std::endl;
+      return EXIT_FAILURE;
     }
 
     // Exercise some methods
@@ -320,7 +326,7 @@ public:
       std::cout << "STREAMED ENUM VALUE TransformBaseTemplateEnums::TransformCategory: " << ee << std::endl;
     }
 
-    return true;
+    return EXIT_SUCCESS;
   }
 };
 
@@ -332,15 +338,24 @@ int
 itkTransformTest(int, char *[])
 {
   itk::itkTransformTestHelpers::TransformTester<double, 3, 3> tester33;
-  tester33.RunTests();
+  if (tester33.RunTests() != EXIT_SUCCESS)
+  {
+    return EXIT_FAILURE;
+  }
   std::cout << "passed 3 3" << std::endl;
 
   itk::itkTransformTestHelpers::TransformTester<double, 3, 2> tester32;
-  tester32.RunTests();
+  if (tester32.RunTests() != EXIT_SUCCESS)
+  {
+    return EXIT_FAILURE;
+  }
   std::cout << "passed 3 2" << std::endl;
 
   itk::itkTransformTestHelpers::TransformTester<double, 2, 3> tester23;
-  tester23.RunTests();
+  if (tester23.RunTests() != EXIT_SUCCESS)
+  {
+    return EXIT_FAILURE;
+  }
   std::cout << "passed 2 3" << std::endl;
 
 

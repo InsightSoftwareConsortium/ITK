@@ -575,6 +575,7 @@ GetDRRSiddonJacobsRayTracing(int argc, char * argv[])
     {
       std::cerr << "ERROR: ExceptionObject caught !" << std::endl;
       std::cerr << err << std::endl;
+      return EXIT_FAILURE;
     }
   }
   else

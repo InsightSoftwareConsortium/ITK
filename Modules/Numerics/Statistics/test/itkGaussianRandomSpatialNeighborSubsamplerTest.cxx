@@ -121,6 +121,7 @@ itkGaussianRandomSpatialNeighborSubsamplerTest(int argc, char * argv[])
     catch (const itk::ExceptionObject & excp)
     {
       std::cerr << excp << std::endl;
+      return EXIT_FAILURE;
     }
   }
 

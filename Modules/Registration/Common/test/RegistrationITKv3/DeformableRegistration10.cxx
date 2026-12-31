@@ -198,6 +198,7 @@ main(int argc, char * argv[])
     catch (const itk::ExceptionObject & e)
     {
       e.Print(std::cerr);
+      return EXIT_FAILURE;
     }
   }
 

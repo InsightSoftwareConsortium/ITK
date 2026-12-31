@@ -75,6 +75,7 @@ itkOtsuMultipleThresholdsCalculatorTest2(int, char *[])
     catch (const itk::ExceptionObject & excp)
     {
       std::cerr << excp << std::endl;
+      return EXIT_FAILURE;
     }
 
     std::cout << thresholdCount << " thresholds:";

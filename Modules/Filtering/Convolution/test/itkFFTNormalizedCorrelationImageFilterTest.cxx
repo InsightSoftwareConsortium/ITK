@@ -108,6 +108,7 @@ itkFFTNormalizedCorrelationImageFilterTest(int argc, char * argv[])
   {
     std::cerr << "Exception caught !" << std::endl;
     std::cerr << excep << std::endl;
+    return EXIT_FAILURE;
   }
 
   std::cout << "Maximum overlapping pixels: " << filter->GetMaximumNumberOfOverlappingPixels() << std::endl;

@@ -114,6 +114,7 @@ TransformTest(bool expectSameType)
   catch (...)
   {
     std::cerr << "Unknown exception" << std::endl;
+    return 1;
   }
   return 0;
 }

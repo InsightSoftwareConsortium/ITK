@@ -62,6 +62,7 @@ itkGDCMLoadImageSpacingTest(int argc, char * argv[])
   catch (const itk::ExceptionObject & error)
   {
     std::cerr << "Error when reading input: " << error << std::endl;
+    return EXIT_FAILURE;
   }
 
   const ImageType::Pointer image = reader->GetOutput();

@@ -135,6 +135,7 @@ itkScalarConnectedComponentImageFilterTest(int argc, char * argv[])
   {
     std::cerr << "Relabel: exception caught !" << std::endl;
     std::cerr << excep << std::endl;
+    return EXIT_FAILURE;
   }
 
   // Remap the labels to viewable colors
@@ -185,6 +186,7 @@ itkScalarConnectedComponentImageFilterTest(int argc, char * argv[])
   {
     std::cerr << "Exception caught !" << std::endl;
     std::cerr << excep << std::endl;
+    return EXIT_FAILURE;
   }
 
   return EXIT_SUCCESS;
