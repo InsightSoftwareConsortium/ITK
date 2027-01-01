@@ -175,7 +175,8 @@ public:
   void
   Write(const void * buffer) override;
 
-  /** Macro to access Rescale Slope and Rescale Intercept. */
+  /** Macro to access Rescale Slope and Rescale Intercept. If the frames of a
+   * multi-frame image have different values, these are those of the first frame. */
   /** @ITKStartGrouping */
   itkGetConstMacro(RescaleSlope, double);
   itkGetConstMacro(RescaleIntercept, double);
