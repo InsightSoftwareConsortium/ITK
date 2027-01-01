@@ -11,7 +11,7 @@ set(
   "
 set(TBB_DIR \"${TBB_DIR}\")
 find_package(Threads REQUIRED)
-find_package(TBB REQUIRED CONFIG)
+find_package(TBB ${ITKTBB_MINIMUM_VERSION} REQUIRED CONFIG)
 "
 )
 
@@ -22,7 +22,7 @@ set(
 if(NOT ITK_BINARY_DIR)
   set(TBB_DIR \"${TBB_DIR}\")
   find_package(Threads REQUIRED)
-  find_package(TBB REQUIRED CONFIG)
+  find_package(TBB ${ITKTBB_MINIMUM_VERSION} REQUIRED CONFIG)
 endif()
 "
 )
