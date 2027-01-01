@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: SyN with a mask on one image no longer reuses an earlier mask
+
+summary: |
+  `SyNImageRegistrationMethod` and `BSplineSyNImageRegistrationMethod` swap the
+  fixed and moving images between the two half-steps of an iteration. With
+  `DownsampleImagesForMetricDerivatives` on (the default) and a mask on only
+  one image, the metric kept the mask of an earlier half-step for the image
+  without a mask. Each half-step now uses only its own masks, so results can
+  change for registrations with exactly one mask.
+
+details: |
+  Results do not change without a mask, with a mask on both images, or with
+  `DownsampleImagesForMetricDerivatives` off.
+
+actions:
+  - Regenerate the test baselines of SyN registrations that set exactly one image mask.
+
+categories:
+  - ResultsChange
+
+environment:
+  - cxx
+  - python
+  - data
+
+impact: medium
+
+pr: 7312
