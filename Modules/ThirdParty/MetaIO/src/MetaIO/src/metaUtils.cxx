@@ -983,17 +983,21 @@ MET_StringToWordArray(const char * s, int * n, char *** val)
   return true;
 }
 
-bool
-MET_ReadPointValues(std::istream &       _fp,
-                    MET_ValueEnumType    _type,
-                    std::streamoff       _nPoints,
-                    int                  _valuesPerPoint,
-                    std::vector<float> & _values)
+template <typename TValue>
+static bool
+ReadPointValues(std::istream &        _fp,
+                MET_ValueEnumType     _type,
+                std::streamoff        _nPoints,
+                int                   _valuesPerPoint,
+                std::vector<TValue> & _values,
+                bool                  _msb)
 {
   _values.clear();
 
+  // MET_SizeOfType returns false for the array types, which are stored like their elements.
   int elementSize;
-  if (!MET_SizeOfType(_type, &elementSize) || elementSize <= 0)
+  MET_SizeOfType(_type, &elementSize);
+  if (_type == MET_STRING || elementSize <= 0)
   {
     std::cerr << "MET_ReadPointValues: unsupported element type" << '\n';
     return false;
@@ -1020,22 +1024,60 @@ MET_ReadPointValues(std::istream &       _fp,
     }
     for (std::streamoff i = 0; i < count; i++)
     {
-      float value;
-      if (_type == MET_FLOAT)
+      if (_msb != MET_SystemByteOrderMSB())
       {
-        memcpy(&value, &buffer[static_cast<size_t>(i) * sizeof(float)], sizeof(float));
+        char * const element = &buffer[static_cast<size_t>(i * elementSize)];
+        std::reverse(element, element + elementSize);
       }
-      else
-      {
-        double converted;
-        MET_ValueToDouble(_type, buffer.data(), i, &converted);
-        value = static_cast<float>(converted);
-      }
-      // The writers swap each value as a float before converting it to _type.
-      MET_SwapByteIfSystemMSB(&value, MET_FLOAT);
-      _values.push_back(value);
+      double value;
+      MET_ValueToDouble(_type, buffer.data(), i, &value);
+      _values.push_back(static_cast<TValue>(value));
     }
     remaining -= count;
+  }
+  return true;
+}
+
+bool
+MET_ReadPointValues(std::istream &       _fp,
+                    MET_ValueEnumType    _type,
+                    std::streamoff       _nPoints,
+                    int                  _valuesPerPoint,
+                    std::vector<float> & _values,
+                    bool                 _msb)
+{
+  return ReadPointValues(_fp, _type, _nPoints, _valuesPerPoint, _values, _msb);
+}
+
+bool
+MET_ReadPointValues(std::istream &        _fp,
+                    MET_ValueEnumType     _type,
+                    std::streamoff        _nPoints,
+                    int                   _valuesPerPoint,
+                    std::vector<double> & _values,
+                    bool                  _msb)
+{
+  return ReadPointValues(_fp, _type, _nPoints, _valuesPerPoint, _values, _msb);
+}
+
+bool
+MET_StorePointValue(double            _value,
+                    MET_ValueEnumType _type,
+                    void *            _data,
+                    size_t            _dataSize,
+                    std::streamoff    _index,
+                    bool              _msb)
+{
+  if (!MET_DoubleToValueN(_value, _type, _data, _dataSize, _index))
+  {
+    return false;
+  }
+  if (_msb != MET_SystemByteOrderMSB())
+  {
+    int elementSize;
+    MET_SizeOfType(_type, &elementSize);
+    char * const element = static_cast<char *>(_data) + _index * elementSize;
+    std::reverse(element, element + elementSize);
   }
   return true;
 }

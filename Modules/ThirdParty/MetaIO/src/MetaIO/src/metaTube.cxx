@@ -16,6 +16,8 @@
 
 #include "metaTube.h"
 
+#include <cstdint>
+
 
 #if (METAIO_USE_NAMESPACE)
 namespace METAIO_NAMESPACE
@@ -536,8 +538,7 @@ MetaTube::M_GetPosition(const char * name, std::vector<bool> & used) const
 void
 MetaTube::M_SetFloatIntoBinaryData(float val, char * _data, int i) const
 {
-  MET_SwapByteIfSystemMSB(&val, MET_FLOAT);
-  MET_DoubleToValue(static_cast<double>(val), m_ElementType, _data, i);
+  MET_StorePointValue(static_cast<double>(val), m_ElementType, _data, SIZE_MAX, i);
 }
 
 bool

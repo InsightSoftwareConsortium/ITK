@@ -668,15 +668,13 @@ MetaDTITube::M_Write()
       for (d = 0; d < m_NDims; d++)
       {
         float x = (*it)->m_X[d];
-        MET_SwapByteIfSystemMSB(&x, MET_FLOAT);
-        MET_DoubleToValueN(static_cast<double>(x), m_ElementType, data, dataSize, i++);
+        MET_StorePointValue(static_cast<double>(x), m_ElementType, data, dataSize, i++);
       }
 
       for (d = 0; d < 6; d++)
       {
         float x = (*it)->m_TensorMatrix[d];
-        MET_SwapByteIfSystemMSB(&x, MET_FLOAT);
-        MET_DoubleToValueN(static_cast<double>(x), m_ElementType, data, dataSize, i++);
+        MET_StorePointValue(static_cast<double>(x), m_ElementType, data, dataSize, i++);
       }
 
       // Add the extra fields
@@ -686,8 +684,7 @@ MetaDTITube::M_Write()
       while (itFields != itFieldsEnd)
       {
         float x = (*itFields).second;
-        MET_SwapByteIfSystemMSB(&x, MET_FLOAT);
-        MET_DoubleToValueN(static_cast<double>(x), m_ElementType, data, dataSize, i++);
+        MET_StorePointValue(static_cast<double>(x), m_ElementType, data, dataSize, i++);
         ++itFields;
       }
 
