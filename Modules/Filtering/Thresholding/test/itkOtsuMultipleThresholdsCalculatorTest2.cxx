@@ -43,16 +43,13 @@ itkOtsuMultipleThresholdsCalculatorTest2(int, char *[])
 
     histogram->Initialize(size, lowerBound, upperBound);
 
-    if (thresholdCount == 1)
+    std::cout << "Bin centers:";
+    for (HistogramType::Iterator iter = histogram->Begin(); iter != histogram->End(); ++iter)
     {
-      std::cout << "Bin centers:";
-      for (HistogramType::Iterator iter = histogram->Begin(); iter != histogram->End(); ++iter)
-      {
-        iter.SetFrequency(1);
-        std::cout << ' ' << iter.GetMeasurementVector()[0];
-      }
-      std::cout << std::endl;
+      iter.SetFrequency(1);
+      std::cout << ' ' << iter.GetMeasurementVector()[0];
     }
+    std::cout << std::endl;
 
     using OtsuMultipleThresholdCalculatorType = itk::OtsuMultipleThresholdsCalculator<HistogramType>;
     auto otsuThresholdCalculator = OtsuMultipleThresholdCalculatorType::New();
