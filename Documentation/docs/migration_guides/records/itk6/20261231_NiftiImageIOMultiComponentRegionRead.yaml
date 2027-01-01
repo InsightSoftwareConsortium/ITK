@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: NiftiImageIO reads a region of a multi-component image correctly
+summary: |
+  `itk::NiftiImageIO` now reads a requested region of a multi-component NIfTI image correctly, so
+  streaming works for displacement fields, vector images and tensor images. Before, such a read
+  returned wrong values or crashed.
+details: |
+  The same holds for a region of an RGB or RGBA image with five dimensions.
+
+  Few users are affected: a read of the whole image, the common case, does not change.
+actions:
+  - |
+    If a test baseline comes from a region read of a multi-component NIfTI image, compare it with
+    the new result, and update it if it differs.
+categories:
+  - ResultsChange
+  - FileFormat
+environment:
+  - cxx
+  - python
+  - data
+impact: low
+pr: 7437
