@@ -20,6 +20,8 @@
 
 #include "itkImageToImageMetricv4GetValueAndDerivativeThreader.h"
 
+#include <array>
+
 namespace itk
 {
 
@@ -119,13 +121,14 @@ protected:
                                              DerivativeValueType *           localSupportDerivativeResultPtr) const;
 
   /** Adds, for each local parameter, the inner product of its Jacobian column with the moving image gradient, times
-   * cubicBSplineDerivativeValue, to derivatives. Shared by the local and global support paths. */
-  template <typename TDerivativeValue>
+   * the cubicBSplineDerivativeValue of each bin, to the derivatives of that bin. Shared by the local and global support
+   * paths. */
+  template <typename TDerivativeValue, size_t VNumberOfBins>
   void
-  AccumulatePDFDerivatives(const JacobianType &            jacobian,
-                           const MovingImageGradientType & movingImageGradient,
-                           const PDFValueType &            cubicBSplineDerivativeValue,
-                           TDerivativeValue *              derivatives) const
+  AccumulatePDFDerivatives(const JacobianType &                                  jacobian,
+                           const MovingImageGradientType &                       movingImageGradient,
+                           const std::array<PDFValueType, VNumberOfBins> &       cubicBSplineDerivativeValues,
+                           const std::array<TDerivativeValue *, VNumberOfBins> & derivatives) const
   {
     for (NumberOfParametersType mu = 0, maxElement = this->GetCachedNumberOfLocalParameters(); mu < maxElement; ++mu)
     {
@@ -134,7 +137,14 @@ protected:
       {
         innerProduct += jacobian[dim][mu] * movingImageGradient[dim];
       }
-      derivatives[mu] += innerProduct * cubicBSplineDerivativeValue;
+      // Many parameters of a transform have no effect at a given point. Skip updating if there's no change.
+      if (innerProduct != 0.0)
+      {
+        for (size_t bin = 0; bin < VNumberOfBins; ++bin)
+        {
+          derivatives[bin][mu] += innerProduct * cubicBSplineDerivativeValues[bin];
+        }
+      }
     }
   }
 
