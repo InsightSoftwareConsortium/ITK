@@ -52,6 +52,43 @@ class PointSetTestCase(unittest.TestCase):
                 self.assertEqual(points.shape[0], number_of_points)
                 np.testing.assert_allclose(np_array, points)
 
+    def test_pointset_from_dict(self) -> None:
+        """Tests that pointset_from_dict stores points in a container of PointType"""
+
+        def rtti_typeinfo(container) -> str:
+            return next(
+                line.strip()
+                for line in str(container).splitlines()
+                if "RTTI typeinfo" in line
+            )
+
+        number_of_points = 4
+
+        for dimension in [2, 3]:
+            with self.subTest(dimension=dimension):
+                point_set = itk.PointSet[itk.F, dimension].New()
+                coordinates = np.arange(number_of_points * dimension, dtype=np.float64)
+                point_set.SetPointsByCoordinates(coordinates)
+                point_data = np.arange(number_of_points, dtype=np.float32)
+                point_set.SetPointData(itk.vector_container_from_array(point_data))
+
+                result = itk.pointset_from_dict(itk.dict_from_pointset(point_set))
+
+                self.assertEqual(result.GetNumberOfPoints(), number_of_points)
+                np.testing.assert_array_equal(
+                    result.GetPointsByCoordinates(),
+                    coordinates.reshape(number_of_points, dimension),
+                )
+                np.testing.assert_array_equal(
+                    itk.array_from_vector_container(result.GetPointData()), point_data
+                )
+
+                # Coordinates read back correctly even from a container of the wrong type.
+                points = result.GetPoints()
+                self.assertEqual(
+                    rtti_typeinfo(points), rtti_typeinfo(type(points).New())
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1091,7 +1091,7 @@ def pointset_from_dict(pointset_dict: dict) -> itkt.PointSet:
 
     points = pointset_dict["points"]
     points = itk.vector_container_from_array(points)
-    mesh.SetPoints(points)
+    mesh.SetPointsByCoordinates(points)
 
     point_data = pointset_dict["pointData"]
     point_data = itk.vector_container_from_array(point_data)
