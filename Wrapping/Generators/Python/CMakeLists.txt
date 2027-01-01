@@ -655,6 +655,7 @@ endmacro()
 
 ###############################################################################
 # Add the Python tests; these integration tests use classes from many default modules.
+# A DISABLE_MODULE_TESTS build with fewer modules adds only the tests that need few of them.
 if(
   BUILD_TESTING
   AND
@@ -663,7 +664,15 @@ if(
     NOT
       EXTERNAL_WRAP_ITK_PROJECT
   AND
-    ITK_BUILD_DEFAULT_MODULES
+    (
+      ITK_BUILD_DEFAULT_MODULES
+      OR
+        (
+          DISABLE_MODULE_TESTS
+          AND
+            ITKTestKernel_ENABLED
+        )
+    )
 )
   add_subdirectory(Tests)
 endif()

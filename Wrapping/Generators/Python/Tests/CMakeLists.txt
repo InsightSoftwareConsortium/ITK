@@ -19,23 +19,25 @@ itk_python_add_test(
     SpatialObject
     ${ITK_INCLUDE_DIRS}
 )
-itk_python_add_test(
-  NAME NonBlockingPythonCostFunctionCoverage
-  COMMAND
-    ${CMAKE_CURRENT_SOURCE_DIR}/wrappingCoverage.py
-    -E
-    -b
-    CostFunction
-    ${ITK_INCLUDE_DIRS}
-)
-itk_python_add_test(
-  NAME PythonOptimizerCoverage
-  COMMAND
-    ${CMAKE_CURRENT_SOURCE_DIR}/wrappingCoverage.py
-    -b
-    Optimizer
-    ${ITK_INCLUDE_DIRS}
-)
+if(ITK_BUILD_DEFAULT_MODULES)
+  itk_python_add_test(
+    NAME NonBlockingPythonCostFunctionCoverage
+    COMMAND
+      ${CMAKE_CURRENT_SOURCE_DIR}/wrappingCoverage.py
+      -E
+      -b
+      CostFunction
+      ${ITK_INCLUDE_DIRS}
+  )
+  itk_python_add_test(
+    NAME PythonOptimizerCoverage
+    COMMAND
+      ${CMAKE_CURRENT_SOURCE_DIR}/wrappingCoverage.py
+      -b
+      Optimizer
+      ${ITK_INCLUDE_DIRS}
+  )
+endif()
 
 itk_python_add_test(
   NAME PythonImageIOCoverage
@@ -149,7 +151,7 @@ itk_python_add_test(
 # some tests will fail if dim=2 and unsigned short are not wrapped
 intersection(WRAP_2 2 "${ITK_WRAP_IMAGE_DIMS}")
 intersection(WRAP_3 3 "${ITK_WRAP_IMAGE_DIMS}")
-if(ITK_WRAP_unsigned_char AND WRAP_2)
+if(ITK_BUILD_DEFAULT_MODULES AND ITK_WRAP_unsigned_char AND WRAP_2)
   itk_python_add_test(
     NAME PythonTypemapsTest
     COMMAND
