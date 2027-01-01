@@ -97,6 +97,7 @@ public:
   using typename Superclass::ParametersType;
   using typename Superclass::ParametersValueType;
   using typename Superclass::NumberOfParametersType;
+  using typename Superclass::FullNumberOfParametersType;
 
   /**  Type of the derivative. */
   using typename Superclass::DerivativeType;
@@ -413,6 +414,7 @@ protected:
   /**
    * Store a derivative from a single point in a field.
    * Only relevant when active transform has local support.
+   * The size of the point derivative must be the number of local parameters.
    */
   void
   StorePointDerivative(const VirtualPointType &, const DerivativeType &, DerivativeType &) const;

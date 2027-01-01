@@ -41,9 +41,15 @@ ConjugateGradientLineSearchOptimizerv4Template<TInternalComputationValueType>::S
   bool doOnlyInitialization)
 {
   this->m_LearningRate = this->m_InitialLearningRate;
-  this->m_ConjugateGradient.SetSize(this->m_Metric->GetNumberOfParameters());
+  if (!this->m_Metric->HasLocalSupport())
+  {
+    // Throws for an oversized count before anything is allocated.
+    this->m_Metric->GetNumberOfParameters();
+  }
+  const SizeValueType numberOfParameters = this->m_Metric->GetFullNumberOfParameters();
+  this->m_ConjugateGradient.SetSize(numberOfParameters);
   this->m_ConjugateGradient.Fill(TInternalComputationValueType{});
-  this->m_LastGradient.SetSize(this->m_Metric->GetNumberOfParameters());
+  this->m_LastGradient.SetSize(numberOfParameters);
   this->m_LastGradient.Fill(TInternalComputationValueType{});
   Superclass::StartOptimization(doOnlyInitialization);
 }
