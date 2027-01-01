@@ -19,13 +19,16 @@
 #include "itkNrrdImageIO.h"
 #include "NrrdIO.h"
 
+#include "itkByteSwapper.h"
 #include "itkMetaDataObject.h"
 #include "itkIOCommon.h"
 #include "itkFloatingPointExceptions.h"
 #include "itkNumberToString.h"
+#include "itksys/SystemTools.hxx"
 
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <sstream>
 #include <type_traits>
 
@@ -356,6 +359,42 @@ TryDispatchNrrdReservedField(NrrdWriteReservedFieldCtx & ctx, const char * keyFi
   return false;
 }
 
+// Returns the name of the only file that holds the pixels, or an empty string if there are several.
+std::string
+GetSingleDataFileName(const NrrdIoState * nio, const std::string & headerFileName)
+{
+  if (nio->dataFNFormat != nullptr || nio->dataFNArr->len > 1)
+  {
+    return {};
+  }
+  if (nio->dataFNArr->len == 0)
+  {
+    return headerFileName;
+  }
+  const std::string name = nio->dataFN[0];
+  if (name.size() < 2 || name[0] == '-')
+  {
+    return {}; // possibly the standard input
+  }
+  const std::string path = name[0] == '/' || name[1] == ':' ? name : std::string(nio->path) + '/' + name;
+  return itksys::SystemTools::FileExists(path) ? path : std::string{};
+}
+
+template <typename TComponent>
+void
+SwapToSystem(void * buffer, const itk::SizeValueType numberOfComponents, const bool isBigEndian)
+{
+  auto * const components = static_cast<TComponent *>(buffer);
+  if (isBigEndian)
+  {
+    itk::ByteSwapper<TComponent>::SwapRangeFromSystemToBigEndian(components, numberOfComponents);
+  }
+  else
+  {
+    itk::ByteSwapper<TComponent>::SwapRangeFromSystemToLittleEndian(components, numberOfComponents);
+  }
+}
+
 } // namespace
 
 namespace itk
@@ -416,6 +455,8 @@ NrrdImageIO::PrintSelf(std::ostream & os, Indent indent) const
   Superclass::PrintSelf(os, indent);
 
   os << indent << "NrrdCompressionEncoding: " << m_NrrdCompressionEncoding << std::endl;
+  os << indent << "StreamableDataFileName: " << m_StreamableDataFileName << std::endl;
+  os << indent << "StreamableDataPosition: " << m_StreamableDataPosition << std::endl;
 }
 
 void
@@ -615,6 +656,9 @@ NrrdImageIO::ReadImageInformation()
   // image origin
   // meta data dictionary information
 
+  m_StreamableDataFileName.clear();
+  m_StreamableDataPosition = 0;
+
   Nrrd *        nrrd = nrrdNew();
   NrrdIoState * nio = nrrdIoStateNew();
 
@@ -631,6 +675,8 @@ NrrdImageIO::ReadImageInformation()
     // this is the mechanism by which we tell nrrdLoad to read
     // just the header, and none of the data
     nrrdIoStateSet(nio, nrrdIoStateSkipData, 1);
+    // a single data file is left open at its first pixel
+    nrrdIoStateSet(nio, nrrdIoStateKeepNrrdDataFileOpen, 1);
     if (nrrdLoad(nrrd, this->GetFileName(), nio) != 0)
     {
       char * err = biffGetDone(NRRD);
@@ -644,6 +690,9 @@ NrrdImageIO::ReadImageInformation()
       free(err);
       throw e_;
     }
+
+    const long dataPosition = nio->dataFile ? std::ftell(nio->dataFile) : -1;
+    nio->dataFile = airFclose(nio->dataFile);
 
     // restore state
     if (FloatingPointExceptions::HasFloatingPointExceptionsSupport())
@@ -793,6 +842,15 @@ NrrdImageIO::ReadImageInformation()
         default:
           itkExceptionMacro("ReadImageInformation: nrrdKind " << kind << " not known!");
       }
+    }
+
+    // The components of a masked tensor in the file include the mask, those of the ITK image do not.
+    const bool hasLayoutOfImage =
+      !needPermutation && (pixelAxisIndex < 0 || nrrd->axis[pixelAxisIndex].size == this->GetNumberOfComponents());
+    if (nio->encoding == nrrdEncodingRaw && hasLayoutOfImage && dataPosition >= 0)
+    {
+      m_StreamableDataFileName = GetSingleDataFileName(nio, this->GetFileName());
+      m_StreamableDataPosition = dataPosition;
     }
 
     unsigned int imageDimensions = imageAxes_nrrd.size();
@@ -1112,6 +1170,34 @@ NrrdImageIO::ReadImageInformation()
 void
 NrrdImageIO::Read(void * buffer)
 {
+  // Without an IORegion the whole image is read.
+  if (this->CanStreamRead() && m_IORegion.GetNumberOfPixels() > 0 && this->RequestedToStream())
+  {
+    std::ifstream file;
+    this->OpenFileForReading(file, m_StreamableDataFileName);
+    this->StreamReadBufferAsBinary(file, buffer);
+
+    const SizeType numberOfComponents = m_IORegion.GetNumberOfPixels() * this->GetNumberOfComponents();
+    const bool     isBigEndian = this->GetByteOrder() == IOByteOrderEnum::BigEndian;
+    switch (this->GetComponentSize())
+    {
+      case 1:
+        break;
+      case 2:
+        SwapToSystem<uint16_t>(buffer, numberOfComponents, isBigEndian);
+        break;
+      case 4:
+        SwapToSystem<uint32_t>(buffer, numberOfComponents, isBigEndian);
+        break;
+      case 8:
+        SwapToSystem<uint64_t>(buffer, numberOfComponents, isBigEndian);
+        break;
+      default:
+        itkExceptionMacro("Unknown component size " << this->GetComponentSize());
+    }
+    return;
+  }
+
   Nrrd * nrrd = nrrdNew();
   bool   nrrdAllocated;
 
