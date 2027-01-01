@@ -1,0 +1,17 @@
+schema_version: 1
+title: Minimum oneTBB version raised to 2021.3.0, or 2023.3.0 on ARM
+summary: |
+  Builds with `Module_ITKTBB=ON` require oneTBB 2021.3.0 or newer, and 2023.3.0 or newer when targeting ARM, including Apple Silicon. Configuring stops with an error when only older versions are found. `Module_ITKTBB` is off by default.
+details: |
+  On ARM, oneTBB before 2023.3.0 can lose a thread wakeup, which leaves a parallel loop hanging. The fix is [oneTBB pull request 2136](https://github.com/uxlfoundation/oneTBB/pull/2136). x86 processors are not affected.
+
+  Projects that use an ITK built with TBB get the same minimum from `find_package(ITK)`.
+actions:
+  - Install oneTBB at or above the minimum and set `TBB_DIR` to its CMake package directory.
+  - Where no such oneTBB is available, set `Module_ITKTBB=OFF` to use ITK's own thread pool.
+categories:
+  - Dependency
+environment:
+  - cmake
+impact: low
+pr: 7459

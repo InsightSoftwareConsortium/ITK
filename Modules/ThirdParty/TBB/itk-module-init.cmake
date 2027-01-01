@@ -1,3 +1,4 @@
 find_package(Threads REQUIRED) # TBB depends on Threads::Threads
-find_package(TBB REQUIRED CONFIG) # must have TBBConfig.cmake, provided since version tbb2017_20170604oss
+include("${CMAKE_CURRENT_LIST_DIR}/itkTBBMinimumVersion.cmake")
+find_package(TBB ${ITKTBB_MINIMUM_VERSION} REQUIRED CONFIG)
 get_target_property(TBB_INCLUDE_DIRS TBB::tbb INTERFACE_INCLUDE_DIRECTORIES)
