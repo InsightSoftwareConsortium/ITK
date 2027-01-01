@@ -58,6 +58,7 @@ createtestdriver(ITKMathematicalMorphology "${ITKMathematicalMorphology-Test_LIB
 set(
   ITKMathematicalMorphologyGTests
   itkAnchorErodeDilateImageFilterGTest.cxx
+  itkAnchorLineGTest.cxx
   itkFlatMorphologyDegenerateRegionGTest.cxx
   itkMathematicalMorphologyEnumsGTest.cxx
   itkMovingHistogramThinImageGTest.cxx
