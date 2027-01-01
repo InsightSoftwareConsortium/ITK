@@ -82,6 +82,21 @@ runWithStallDeadline(unsigned int stallSeconds, TFunctor && body)
   watchdog.join();
 }
 
+// Starts no repeat after the first minute: memcheck marks the whole stack of every thread the filter creates.
+template <typename TFunctor>
+void
+repeatForUpToAMinute(unsigned int maximumRepeats, TFunctor && body)
+{
+  const auto   deadline = std::chrono::steady_clock::now() + std::chrono::minutes(1);
+  unsigned int rep = 0;
+  do
+  {
+    body();
+    ++rep;
+  } while (rep < maximumRepeats && std::chrono::steady_clock::now() < deadline);
+  std::cout << "Completed " << rep << " of " << maximumRepeats << " repeats\n";
+}
+
 float
 sphere(unsigned int x, unsigned int y, unsigned int z)
 {
@@ -329,8 +344,7 @@ TEST(ParallelSparseFieldLevelSetRobustness, SweepRepeat)
     const std::vector<unsigned int> sweep{ 1, 2, 4, 8, 11, 16, 32 };
     constexpr unsigned int          kSweepRepeats = 10;
     constexpr unsigned int          kSweepIterations = 30;
-    for (unsigned int rep = 0; rep < kSweepRepeats; ++rep)
-    {
+    repeatForUpToAMinute(kSweepRepeats, [&] {
       for (const unsigned int wu : sweep)
       {
         auto         out = run_one(wu, kSweepIterations, &heartbeat);
@@ -339,7 +353,7 @@ TEST(ParallelSparseFieldLevelSetRobustness, SweepRepeat)
         EXPECT_GT(summary, 0.0);
         EXPECT_LT(summary, 100.0);
       }
-    }
+    });
   });
 }
 
@@ -365,8 +379,7 @@ TEST(ParallelSparseFieldLevelSetRobustness, ConcurrentMultiPipeline)
   runWithStallDeadline(120, [](std::atomic<std::uint64_t> & heartbeat) {
     constexpr unsigned int kConcurrentReps = 6;
     constexpr unsigned int kConcurrentPipelines = 8;
-    for (unsigned int rep = 0; rep < kConcurrentReps; ++rep)
-    {
+    repeatForUpToAMinute(kConcurrentReps, [&] {
       std::vector<std::future<ImageType::Pointer>> futures;
       futures.reserve(kConcurrentPipelines);
       for (unsigned int p = 0; p < kConcurrentPipelines; ++p)
@@ -378,6 +391,6 @@ TEST(ParallelSparseFieldLevelSetRobustness, ConcurrentMultiPipeline)
         ImageType::Pointer out = f.get();
         EXPECT_TRUE(out.IsNotNull());
       }
-    }
+    });
   });
 }
