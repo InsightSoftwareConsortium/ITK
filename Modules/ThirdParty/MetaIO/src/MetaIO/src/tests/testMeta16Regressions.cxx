@@ -1,6 +1,7 @@
 // Regression tests for UTF-8 field values, '%' in directory names, malformed
 // headers, and image regions.
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -8,6 +9,7 @@
 #include <iostream>
 #include <new>
 #include <string>
+#include <vector>
 
 #if defined(__SANITIZE_ADDRESS__)
 #  define METAIO_TEST_ASAN
@@ -494,6 +496,25 @@ TestFixedSizeMembers()
         "Reject FEM node with too many coordinates");
 }
 
+// The bytes of the values in the given order, whatever the order of this system is.
+template <typename TValue>
+std::string
+ToBytes(const std::vector<TValue> & values, bool msb)
+{
+  std::string bytes;
+  for (const TValue value : values)
+  {
+    char element[sizeof(TValue)];
+    memcpy(element, &value, sizeof(value));
+    if (msb != MET_SystemByteOrderMSB())
+    {
+      std::reverse(element, element + sizeof(value));
+    }
+    bytes.append(element, sizeof(value));
+  }
+  return bytes;
+}
+
 // Write two binary points as the given element type and read them back.
 template <typename TObject, typename TPoint>
 bool
@@ -529,7 +550,7 @@ RoundTripPoints(MET_ValueEnumType elementType)
 void
 TestPointElementTypes()
 {
-  for (const auto elementType : { MET_FLOAT, MET_DOUBLE, MET_SHORT, MET_UCHAR })
+  for (const auto elementType : { MET_FLOAT, MET_DOUBLE, MET_SHORT, MET_UCHAR, MET_INT, MET_FLOAT_ARRAY, MET_FLOAT_MATRIX })
   {
     const std::string suffix = std::string(" points stored as ") + MET_ValueTypeName[elementType];
     Check(RoundTripPoints<MetaLine, LinePnt>(elementType), "Line" + suffix);
@@ -555,13 +576,46 @@ TestPointElementTypes()
           "Tube graph" + suffix);
   }
 
+  // float cannot represent this id.
+  for (const auto elementType : { MET_INT, MET_DOUBLE })
+  {
+    MetaTubeGraph graph(3);
+    graph.BinaryData(true);
+    graph.ElementType(elementType);
+    graph.GetPoints().push_back(new TubeGraphPnt(3));
+    graph.GetPoints().back()->m_GraphNode = 16777217;
+    MetaTubeGraph graphRead;
+    Check(graph.Write("testMeta16_graph.meta") && graphRead.Read("testMeta16_graph.meta") &&
+            graphRead.GetPoints().size() == 1 && graphRead.GetPoints().front()->m_GraphNode == 16777217,
+          std::string("Large tube graph id stored as ") + MET_ValueTypeName[elementType]);
+  }
+
+  for (const bool msb : { false, true })
+  {
+    const std::string suffix = msb ? " big-endian tube graph" : " little-endian tube graph";
+    MetaTubeGraph     graph;
+    Check(ReadText(graph,
+                   std::string("ObjectType = TubeGraph\nNDims = 3\nBinaryData = True\nBinaryDataByteOrderMSB = ") +
+                     (msb ? "True" : "False") + "\nPointDim = Node r p\nNPoints = 2\nPoints = \n" +
+                     ToBytes<float>({ 1, 2.5F, 3, 4, 5.5F, 6 }, msb) + "\n") &&
+            graph.GetPoints().size() == 2 && graph.GetPoints().front()->m_R == 2.5F &&
+            graph.GetPoints().back()->m_GraphNode == 4,
+          "Read" + suffix);
+    graph.PointDim("Node r p txx txy txz tyx tyy tyz tzx tzy tzz");
+    graph.BinaryData(true);
+    MetaTubeGraph graphRead;
+    Check(graph.Write("testMeta16_graph.meta") && graphRead.Read("testMeta16_graph.meta") &&
+            graphRead.BinaryDataByteOrderMSB() == msb && graphRead.GetPoints().size() == 2 &&
+            graphRead.GetPoints().back()->m_R == 5.5F,
+          "Rewrite" + suffix);
+  }
+
   // MetaTube has no ElementType setter, so build the file by hand.
-  const double doubles[6] = { 1, 2, 3, 11, 12, 13 };
   MetaTube     doubleTube;
   Check(ReadText(doubleTube,
                  "ObjectType = Tube\nNDims = 3\nBinaryData = True\nPointDim = x y z\nElementType = MET_DOUBLE\n"
                  "NPoints = 2\nPoints = \n" +
-                   std::string(reinterpret_cast<const char *>(doubles), sizeof(doubles)) + "\n") &&
+                   ToBytes<double>({ 1, 2, 3, 11, 12, 13 }, false) + "\n") &&
           doubleTube.GetPoints().size() == 2 && doubleTube.GetPoints().back()->m_X[2] == 13,
         "Tube points stored as MET_DOUBLE");
   doubleTube.BinaryData(true);
@@ -584,6 +638,22 @@ TestPointElementTypes()
                   "NPoints = 1\nPoints = \n" +
                     Repeat("0", 16)),
         "Reject DTI tube without tensor columns");
+}
+
+// Without initialization, these can pass by chance, except with AddressSanitizer or valgrind.
+void
+TestNewPointsAreZero()
+{
+  const auto isZero = [](float value) { return value == 0; };
+
+  const TubeGraphPnt graphPoint(3);
+  Check(std::all_of(graphPoint.m_T, graphPoint.m_T + 9, isZero), "Transform of a new tube graph point");
+
+  const ContourInterpolatedPnt contourPoint(3);
+  Check(std::all_of(contourPoint.m_X, contourPoint.m_X + 3, isZero), "Coordinates of a new interpolated point");
+
+  const LinePnt linePoint(1);
+  Check(isZero(linePoint.m_X[0]), "Coordinate of a new 1D line point");
 }
 
 void
@@ -945,6 +1015,7 @@ main(int, char *[])
   TestPointDimColumns();
   TestFixedSizeMembers();
   TestPointElementTypes();
+  TestNewPointsAreZero();
   TestMeshAndContourCounts();
   TestImpossibleImageSizes();
   TestSliceRanges();

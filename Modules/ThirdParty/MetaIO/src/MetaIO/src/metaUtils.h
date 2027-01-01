@@ -170,17 +170,39 @@ METAIO_EXPORT
 bool
 MET_StringToWordArray(const char * s, int * n, char *** val);
 
-/** Read nPoints * valuesPerPoint binary values stored as _type, converted to
- *  float. Returns false if the type is not a scalar number, the counts are
- *  negative, or the stream ends early. Memory use is bounded by the data
- *  actually present, not by the requested count. */
+/** Read nPoints * valuesPerPoint binary values stored as _type, in big-endian
+ *  byte order if _msb is true. Returns false if the type is not a number, the
+ *  counts are negative, or the stream ends early. Memory use is bounded by the
+ *  data actually present, not by the requested count. */
 METAIO_EXPORT
 bool
 MET_ReadPointValues(std::istream &       _fp,
                     MET_ValueEnumType    _type,
                     std::streamoff       _nPoints,
                     int                  _valuesPerPoint,
-                    std::vector<float> & _values);
+                    std::vector<float> & _values,
+                    bool                 _msb = false);
+
+/** The same without rounding to float, for values such as large ids. */
+METAIO_EXPORT
+bool
+MET_ReadPointValues(std::istream &        _fp,
+                    MET_ValueEnumType     _type,
+                    std::streamoff        _nPoints,
+                    int                   _valuesPerPoint,
+                    std::vector<double> & _values,
+                    bool                  _msb = false);
+
+/** Store a value as MET_ReadPointValues reads it: converted to _type, then put
+ *  in little-endian byte order, or big-endian if _msb is true. */
+METAIO_EXPORT
+bool
+MET_StorePointValue(double            _value,
+                    MET_ValueEnumType _type,
+                    void *            _data,
+                    size_t            _dataSize,
+                    std::streamoff    _index,
+                    bool              _msb = false);
 
 /** Read an ASCII number to store as _type. It may be nan or inf, as the writers
  *  print them, if _type is a floating-point type.
