@@ -1,3 +1,6 @@
+/* popen()/pclose() in the PIGZ write path are POSIX, not ISO C11. */
+#define _POSIX_C_SOURCE 200809L
+
 #define NIFTI1_IO_C
 
 #include <stdint.h>
@@ -7,6 +10,33 @@
 
 #include <errno.h>
 #include <limits.h>
+
+/* nifti_ckd_mul_size(&r, a, b): r = a * b, true when the product does not fit
+   in r, as C23 ckd_mul() */
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L && \
+    defined(__has_include)
+#  if __has_include(<stdckdint.h>)
+#    include <stdckdint.h>
+#    define NIFTI_HAVE_CKD_MUL
+#  endif
+#endif
+#if defined(NIFTI_HAVE_CKD_MUL)
+#  define nifti_ckd_mul_size(r, a, b) ckd_mul((r), (a), (b))
+#elif defined(__clang__) || (defined(__GNUC__) && __GNUC__ >= 5)
+#  define nifti_ckd_mul_size(r, a, b) __builtin_mul_overflow((a), (b), (r))
+#else
+#  include <stdbool.h>
+static bool nifti_ckd_mul_size_private(size_t *r, size_t a, int64_t b)
+{
+   bool ovf;
+   if( b < 0 )                     ovf = a != 0;
+   else if( (uint64_t)b > SIZE_MAX ) ovf = a != 0;
+   else                            ovf = b != 0 && a > SIZE_MAX / (size_t)b;
+   *r = a * (size_t)b;
+   return ovf;
+}
+#  define nifti_ckd_mul_size(r, a, b) nifti_ckd_mul_size_private((r), (a), (b))
+#endif
 
 /*****===================================================================*****/
 /*****     Sample functions to deal with NIFTI-1 and ANALYZE files       *****/
@@ -412,6 +442,8 @@ static const nifti_type_ele nifti_type_list[] = {
 
 /*---------------------------------------------------------------------------*/
 /* prototypes for internal functions - not part of exported library          */
+
+static int  nifti_fileexists(const char* fname);
 
 /* extension routines */
 static int  nifti_read_extensions( nifti_image *nim, znzFile fp, int remain );
@@ -1171,6 +1203,7 @@ int nifti_disp_matrix_orient( const char * mesg, mat44 mat )
  *
  * \return allocated pointer (or NULL on failure)
 *//*--------------------------------------------------------------------*/
+NIO_RETURNS_MALLOCED
 char *nifti_strdup(const char *str)
 {
   if( !str ) return NULL;       /* allow calls passing NULL */
@@ -2109,7 +2142,7 @@ void nifti_mat44_to_orientation( mat44 R , int *icod, int *jcod, int *kcod )
      case -2: i = NIFTI_A2P ; break ;
      case  3: i = NIFTI_I2S ; break ;
      case -3: i = NIFTI_S2I ; break ;
-     default: assert(0) ; break ;
+     default: assert(0) ; i = 0 ; break ;
    }
 
    switch( jbest*qbest ){
@@ -2119,7 +2152,7 @@ void nifti_mat44_to_orientation( mat44 R , int *icod, int *jcod, int *kcod )
      case -2: j = NIFTI_A2P ; break ;
      case  3: j = NIFTI_I2S ; break ;
      case -3: j = NIFTI_S2I ; break ;
-     default: assert(0) ; break ;
+     default: assert(0) ; j = 0 ; break ;
    }
 
    switch( kbest*rbest ){
@@ -2129,7 +2162,7 @@ void nifti_mat44_to_orientation( mat44 R , int *icod, int *jcod, int *kcod )
      case -2: k = NIFTI_A2P ; break ;
      case  3: k = NIFTI_I2S ; break ;
      case -3: k = NIFTI_S2I ; break ;
-     default: assert(0) ; break ;
+     default: assert(0) ; k = 0 ; break ;
    }
 
    *icod = i ; *jcod = j ; *kcod = k ;
@@ -2485,7 +2518,7 @@ size_t nifti_get_volsize(const nifti_image *nim)
 
     \return 1 on existence, 0 otherwise
 *//*--------------------------------------------------------------------*/
-int nifti_fileexists(const char* fname)
+static int nifti_fileexists(const char* fname)
 {
    znzFile fp;
    fp = znzopen( fname , "rb" , nifti_is_gzfile(fname) ) ;
@@ -2685,6 +2718,7 @@ int nifti_compiled_with_zlib(void)
 
     This allocates memory for basename which should eventually be freed.
 *//*--------------------------------------------------------------------*/
+NIO_RETURNS_MALLOCED
 char * nifti_makebasename(const char* fname)
 {
    char *basename;
@@ -2752,13 +2786,14 @@ void nifti_set_fix_floats( int fix )
 /*! check current directory for existing header file
 
     \return filename of header on success and NULL if no appropriate file
-            could be found
+            could be found or (FSLSTYLE) if both .nii and .nii.gz exist
 
     If fname has an uppercase extension, check for uppercase files.
 
     NB: it allocates memory for hdrname which should be freed
         when no longer required
 *//*-------------------------------------------------------------------*/
+NIO_RETURNS_MALLOCED
 char * nifti_findhdrname(const char* fname)
 {
    char *basename, *hdrname;
@@ -2819,16 +2854,21 @@ char * nifti_findhdrname(const char* fname)
    strcat(hdrname,elist[efirst]);
    #ifdef FSLSTYLE
    if (nifti_fileexists(hdrname)) {
-      free(basename);
       char *gzname = (char *)calloc(sizeof(char),strlen(hdrname)+8);
+      if( !gzname ){
+         fprintf(stderr,"** nifti_findhdrname: failed to alloc gzname\n");
+         free(basename); free(hdrname);
+         return NULL;
+      }
       strcpy(gzname, hdrname);
       strcat(gzname,extzip);
       if (nifti_fileexists(gzname)) {
          fprintf(stderr,"Image Exception : Multiple possible filenames detected for basename (*.nii, *.nii.gz): %s\n", basename);
-         free(gzname);
-         exit(134);
+         free(gzname); free(basename); free(hdrname);
+         return NULL;
       }
       free(gzname);
+      free(basename);
       return hdrname;
    }
    #else
@@ -2874,6 +2914,7 @@ char * nifti_findhdrname(const char* fname)
     NB: it allocates memory for the image filename, which should be freed
         when no longer required
 *//*---------------------------------------------------------------------*/
+NIO_RETURNS_MALLOCED
 char * nifti_findimgname(const char* fname , int nifti_type)
 {
    /* store all extensions as strings, in case we need to go uppercase */
@@ -2959,6 +3000,7 @@ char * nifti_findimgname(const char* fname , int nifti_type)
 
    \sa nifti_set_filenames
 *//*-------------------------------------------------------------------*/
+NIO_RETURNS_MALLOCED
 char * nifti_makehdrname(const char * prefix, int nifti_type, int check,
                          int comp)
 {
@@ -3029,6 +3071,7 @@ char * nifti_makehdrname(const char * prefix, int nifti_type, int check,
 
    \sa nifti_set_filenames
 *//*-------------------------------------------------------------------*/
+NIO_RETURNS_MALLOCED
 char * nifti_makeimgname(const char * prefix, int nifti_type, int check,
                          int comp)
 {
@@ -3660,6 +3703,7 @@ int disp_nifti_1_header( const char * info, const nifti_1_header * hp )
 nifti_image* nifti_convert_nhdr2nim(struct nifti_1_header nhdr,
                                     const char * fname)
 {
+   size_t  vsize;
    int   ii , doswap , ioff ;
    int   is_nifti , is_onefile ;
    nifti_image *nim;
@@ -3764,7 +3808,9 @@ nifti_image* nifti_convert_nhdr2nim(struct nifti_1_header nhdr,
   nim->nw   = nim->dim[7] = nhdr.dim[7];
 
   for( ii=1, nim->nvox=1; ii <= nhdr.dim[0]; ii++ )
-     nim->nvox *= nhdr.dim[ii];
+     if( nifti_ckd_mul_size(&nim->nvox, nim->nvox, nhdr.dim[ii]) ){
+        free(nim); ERREX("dim[] overflows the voxel count");
+     }
 
   /**- set the type of data in voxels and how many bytes per voxel */
 
@@ -3772,6 +3818,11 @@ nifti_image* nifti_convert_nhdr2nim(struct nifti_1_header nhdr,
 
   nifti_datatype_sizes( nim->datatype , &(nim->nbyper) , &(nim->swapsize) ) ;
   if( nim->nbyper == 0 ){ free(nim); ERREX("bad datatype"); }
+
+  /* nifti_get_volsize() multiplies these two */
+  if( nifti_ckd_mul_size(&vsize, nim->nvox, nim->nbyper) ){
+     free(nim); ERREX("dim[] and datatype overflow the volume size");
+  }
 
   /**- set the grid spacings */
 
@@ -4290,13 +4341,6 @@ nifti_image *nifti_image_read( const char *hname , int read_data )
    /**- convert all nhdr fields to nifti_image fields */
    nim = nifti_convert_nhdr2nim(nhdr,hfile);
 
-   #ifdef REJECT_COMPLEX
-   if ((nim->datatype == DT_COMPLEX64) || (nim->datatype == DT_COMPLEX128) || (nim->datatype == DT_COMPLEX256)) {
-      fprintf(stderr,"Image Exception Unsupported datatype (COMPLEX64): use fslcomplex to manipulate: %s\n", hname);
-      exit(13);
-    }
-    #endif
-
    if( nim == NULL ){
       znzclose( fp ) ;                                   /* close the file */
       if( g_opts.debug > 0 )
@@ -4304,6 +4348,13 @@ nifti_image *nifti_image_read( const char *hname , int read_data )
       free(hfile); /* had to save this for debug message */
       return NULL;
    }
+
+   #ifdef REJECT_COMPLEX
+   if ((nim->datatype == DT_COMPLEX64) || (nim->datatype == DT_COMPLEX128) || (nim->datatype == DT_COMPLEX256)) {
+      fprintf(stderr,"Image Exception Unsupported datatype (COMPLEX64): use fslcomplex to manipulate: %s\n", hname);
+      exit(13);
+    }
+   #endif
 
    if( g_opts.debug > 3 ){
       fprintf(stderr,"+d nifti_image_read(), have nifti image:\n");
@@ -4393,7 +4444,7 @@ nifti_image * nifti_read_ascii_image(znzFile fp, char *fname, int flen,
       fprintf(stderr,"-d %s: have ASCII NIFTI file of size %d\n",fname,slen);
 
    if( slen > 65530 ) slen = 65530 ;
-   sbuf = (char *)calloc(sizeof(char),slen+1) ;
+   sbuf = (char *)calloc(slen+1, sizeof(char)) ;
    if( !sbuf ){
       fprintf(stderr,"** %s: failed to alloc %d bytes for sbuf",lfunc,65530);
       return NULL;
@@ -4689,7 +4740,7 @@ static int nifti_read_next_extension( nifti1_extension * nex, nifti_image *nim,
    if( count != 2 ){
       if( g_opts.debug > 2 )
          fprintf(stderr,"-d current extension read failed\n");
-      znzseek(fp, -4*count, SEEK_CUR); /* back up past any read */
+      znzseek(fp, -4L*count, SEEK_CUR); /* back up past any read */
       return 0;                        /* no extension, no error condition */
    }
 
@@ -5010,6 +5061,8 @@ int nifti_image_load( nifti_image *nim )
    (for any needed byte swapping), etc.
 
    This function does not allocate memory, so dataptr must be valid.
+
+   \return ntot (bytes read) on success; 0 on error or short read
 *//*--------------------------------------------------------------------*/
 size_t nifti_read_buffer(znzFile fp, void* dataptr, size_t ntot,
                                 nifti_image *nim)
@@ -5019,7 +5072,7 @@ size_t nifti_read_buffer(znzFile fp, void* dataptr, size_t ntot,
   if( dataptr == NULL ){
      if( g_opts.debug > 0 )
         fprintf(stderr,"** ERROR: nifti_read_buffer: NULL dataptr\n");
-     return -1;
+     return 0;
   }
 
   ii = znzread( dataptr , 1 , ntot , fp ) ;             /* data input */
@@ -5034,7 +5087,7 @@ size_t nifti_read_buffer(znzFile fp, void* dataptr, size_t ntot,
                nim->iname , (unsigned int)ntot ,
                (unsigned int)ii , (unsigned int)(ntot-ii) ) ;
     /* memset( (char *)(dataptr)+ii , 0 , ntot-ii ) ;  now failure [rickr] */
-    return -1 ;
+    return 0 ;
   }
 
   if( g_opts.debug > 2 )
@@ -5046,7 +5099,7 @@ size_t nifti_read_buffer(znzFile fp, void* dataptr, size_t ntot,
   if( nim->swapsize > 1 && nim->byteorder != nifti_short_order() ) {
     if( g_opts.debug > 1 )
        fprintf(stderr,"+d nifti_read_buffer: swapping data bytes...\n");
-    nifti_swap_Nbytes( (int)(ntot / nim->swapsize), nim->swapsize , dataptr ) ;
+    nifti_swap_Nbytes( ntot / (size_t)nim->swapsize, nim->swapsize , dataptr ) ;
   }
 
 #ifdef isfinite
@@ -5773,39 +5826,7 @@ znzFile nifti_image_write_hdr_img2(nifti_image *nim, int write_opts,
 
 #ifdef PIGZ
 #ifdef HAVE_ZLIB
-int doPigz2(nifti_image *nim, struct nifti_1_header nhdr, const nifti_brick_list * NBL) {
-	FILE *pigzPipe;
-	char command[768];
-    strcpy(command, "pigz" );
-    strcat(command, " -n -f > \"");
-    strcat(command, nim->fname);
-    strcat(command, "\"");
-	#ifdef _MSC_VER
-	if (( pigzPipe = _popen(command, "w")) == NULL)
-		return -1;
-	#else
-	if (( pigzPipe = popen(command, "w")) == NULL)
-		return -1;
-	#endif
-	znzFile fp;
-	fp = (znzFile) calloc(1,sizeof(struct znzptr));
-	fp->zfptr = NULL;
-	fp->withz = 0;
-    fp->nzfptr = pigzPipe;
-	fwrite(&nhdr, sizeof(nhdr), 1, pigzPipe);
-	if( nim->nifti_type != NIFTI_FTYPE_ANALYZE )
-    nifti_write_extensions(fp,nim);
-	nifti_write_all_data(fp,nim,NBL);
-	#ifdef _MSC_VER
-	_pclose(pigzPipe);
-	#else
-	pclose(pigzPipe);
-	#endif
-	free(fp);
-	return 0;
-}
-
-int doPigz(nifti_image *nim, struct nifti_1_header nhdr, const nifti_brick_list * NBL) {
+static int doPigz(nifti_image *nim, struct nifti_1_header nhdr, const nifti_brick_list * NBL) {
 	FILE *pigzPipe;
 	char command[768];
     strcpy(command, "pigz" );
@@ -6246,7 +6267,7 @@ static int unescape_string( char *str )
      } else if( str[ii] == CR ) {  /* is a carriage return */
 
         if( str[ii+1] == LF ){ str[jj] = LF ; ii++ ; nn++ ; }  /* CR LF */
-        else                 { str[jj] = LF ;      ; nn++ ; }  /* CR only */
+        else                 { str[jj] = LF ; nn++ ; }  /* CR only */
 
      } else { /* is a normal character, just copy to output */
 
@@ -6268,6 +6289,7 @@ static int unescape_string( char *str )
    The result should be free()-ed when you are done with it.
 --------------------------------------------------------------------------*/
 
+NIO_RETURNS_MALLOCED
 static char *escapize_string( const char * str )
 {
    int ii,jj , lstr,lout ;
@@ -6328,8 +6350,9 @@ static char *escapize_string( const char * str )
    that can later be converted back into a NIFTI header in
    nifti_image_from_ascii().
 
-   The resulting string can be free()-ed when you are done with it.
+   The resulting string should be free()-ed when you are done with it.
 *//*-------------------------------------------------------------------------*/
+NIO_RETURNS_MALLOCED
 char *nifti_image_to_ascii( const nifti_image *nim )
 {
    char *buf , *ebuf , *newbuf; int nbuf ;
@@ -6614,7 +6637,7 @@ int nifti_short_order(void)   /* determine this CPU's byte order */
    put rhs string into nim->"nam" string, with field size = "sz" */
 
 #define QSTR(nam,sz) if( strcmp(lhs,#nam) == 0 )                           \
-                       strncpy(nim->nam,rhs,sz), nim->nam[sz-1]='\0'
+                       strncpy(nim->nam,rhs,sz), nim->nam[(sz)-1]='\0'
 
 /*---------------------------------------------------------------------------*/
 /*! Take an XML-ish ASCII string and create a NIFTI image header to match.
@@ -6636,8 +6659,10 @@ nifti_image *nifti_image_from_ascii( const char *str, int * bytes_read )
    /* scan for opening string */
 
    spos = 0 ;
-   ii = sscanf( str+spos , "%1023s%n" , lhs , &nn ) ; spos += nn ;
-   if( ii == 0 || strcmp(lhs,"<nifti_image") != 0 ) return NULL ;
+   ii = sscanf( str+spos , "%1023s%n" , lhs , &nn ) ;
+   if( ii != 1 ) return NULL ;   /* nothing scanned: lhs and nn are unset */
+   spos += nn ;
+   if( strcmp(lhs,"<nifti_image") != 0 ) return NULL ;
 
    /* create empty image struct */
 
@@ -6666,8 +6691,10 @@ nifti_image *nifti_image_from_ascii( const char *str, int * bytes_read )
 
      /* get lhs string */
 
-     ii = sscanf( str+spos , "%1023s%n" , lhs , &nn ) ; spos += nn ;
-     if( ii == 0 || strcmp(lhs,"/>") == 0 ) break ;  /* end of input? */
+     ii = sscanf( str+spos , "%1023s%n" , lhs , &nn ) ;
+     if( ii != 1 ) break ;   /* nothing scanned: lhs and nn are unset */
+     spos += nn ;
+     if( strcmp(lhs,"/>") == 0 ) break ;  /* end of input? */
 
      /* skip whitespace and the '=' marker */
 
@@ -6684,8 +6711,9 @@ nifti_image *nifti_image_from_ascii( const char *str, int * bytes_read )
         memcpy(rhs,str+spos+1,nn) ; rhs[nn] = '\0' ;
         spos = (str[ii] == '\'') ? ii+1 : ii ;
      } else {
-        ii = sscanf( str+spos , "%1023s%n" , rhs , &nn ) ; spos += nn ;
-        if( ii == 0 ) break ;  /* nothing found? */
+        ii = sscanf( str+spos , "%1023s%n" , rhs , &nn ) ;
+        if( ii != 1 ) break ;  /* nothing found: rhs and nn are unset */
+        spos += nn ;
      }
      unescape_string(rhs) ;  /* remove any XML escape sequences */
 
@@ -6703,9 +6731,11 @@ nifti_image *nifti_image_from_ascii( const char *str, int * bytes_read )
                nim->nifti_type = NIFTI_FTYPE_ASCII ;
      }
      else if( strcmp(lhs,"header_filename") == 0 ){
+       free(nim->fname) ;
        nim->fname = nifti_strdup(rhs) ;
      }
      else if( strcmp(lhs,"image_filename") == 0 ){
+       free(nim->iname) ;
        nim->iname = nifti_strdup(rhs) ;
      }
      else if( strcmp(lhs,"sto_xyz_matrix") == 0 ){

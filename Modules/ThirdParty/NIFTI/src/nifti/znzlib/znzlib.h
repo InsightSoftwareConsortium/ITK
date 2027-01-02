@@ -130,8 +130,10 @@ ZNZ_API znzFile znzdopen(int fd, const char *mode, int use_compression);
 
 ZNZ_API int Xznzclose(znzFile * file);
 
+/* returns members read; 0 on error */
 ZNZ_API size_t znzread(void* buf, size_t size, size_t nmemb, znzFile file);
 
+/* returns members written; 0 on error */
 ZNZ_API size_t znzwrite(const void* buf, size_t size, size_t nmemb, znzFile file);
 
 ZNZ_API znz_off_t znzseek(znzFile file, znz_off_t offset, int whence);
@@ -148,10 +150,6 @@ ZNZ_API char * znzgets(char* str, int size, znzFile file);
 ZNZ_API int znzputc(int c, znzFile file);
 
 ZNZ_API int znzgetc(znzFile file);
-
-#if !defined(WIN32)
-ZNZ_API int znzprintf(znzFile stream, const char *format, ...);
-#endif
 #endif
 
 /*=================*/
