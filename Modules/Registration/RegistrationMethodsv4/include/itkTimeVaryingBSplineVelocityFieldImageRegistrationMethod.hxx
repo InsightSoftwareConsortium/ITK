@@ -712,6 +712,10 @@ TimeVaryingBSplineVelocityFieldImageRegistrationMethod<
 
   metricDerivative.Fill(typename MetricDerivativeType::ValueType{});
   this->m_Metric->GetValueAndDerivative(value, metricDerivative);
+  if (multiMetric)
+  {
+    value = multiMetric->GetWeightedValue();
+  }
 
   this->m_CurrentMetricValue += value;
 
