@@ -19,6 +19,7 @@
 #define itkGradientDescentOptimizerv4_hxx
 
 
+#include <cmath> // For isnan.
 #include "itkPrintHelper.h"
 namespace itk
 {
@@ -43,8 +44,9 @@ GradientDescentOptimizerv4Template<TInternalComputationValueType>::StartOptimiza
   if (this->m_ReturnBestParametersAndValue)
   {
     this->m_BestParameters = this->GetCurrentPosition();
-    this->m_CurrentBestValue = NumericTraits<MeasureType>::max();
   }
+  this->m_CurrentBestValue = NumericTraits<MeasureType>::max();
+  this->m_HasBestResult = false;
 
   this->m_CurrentIteration = 0;
   this->m_ConvergenceValue = NumericTraits<TInternalComputationValueType>::max();
@@ -59,11 +61,7 @@ template <typename TInternalComputationValueType>
 void
 GradientDescentOptimizerv4Template<TInternalComputationValueType>::StopOptimization()
 {
-  if (this->m_ReturnBestParametersAndValue)
-  {
-    this->m_Metric->SetParameters(this->m_BestParameters);
-    this->m_CurrentMetricValue = this->m_CurrentBestValue;
-  }
+  this->RestoreBestResult();
   Superclass::StopOptimization();
 }
 
@@ -81,6 +79,24 @@ GradientDescentOptimizerv4Template<TInternalComputationValueType>::ResumeOptimiz
     // Do not run the loop if the maximum number of iterations is reached or its value is zero.
     if (this->m_CurrentIteration >= this->m_NumberOfIterations)
     {
+      // The position after the last step has not been evaluated yet.
+      if (this->m_ReturnBestParametersAndValue && this->m_CurrentIteration > 0)
+      {
+        try
+        {
+          this->m_CurrentMetricValue = this->m_Metric->GetValue();
+          this->UpdateBestResult();
+        }
+        catch (const ExceptionObject & e)
+        {
+          itkWarningMacro("Ignoring the last step, because the metric failed there: " << e.what());
+        }
+        if (this->m_Stop)
+        {
+          this->m_StopConditionDescription << "StopOptimization() called";
+          break;
+        }
+      }
       this->m_StopConditionDescription << "Maximum number of iterations (" << this->m_NumberOfIterations
                                        << ") exceeded.";
       this->m_StopCondition = StopConditionObjectToObjectOptimizerEnum::MAXIMUM_NUMBER_OF_ITERATIONS;
@@ -107,6 +123,8 @@ GradientDescentOptimizerv4Template<TInternalComputationValueType>::ResumeOptimiz
       // Pass exception to caller
       throw;
     }
+
+    this->UpdateBestResult();
 
     // Check if optimization has been stopped externally.
     // (Presumably this could happen from a multi-threaded client app?)
@@ -155,17 +173,56 @@ GradientDescentOptimizerv4Template<TInternalComputationValueType>::ResumeOptimiz
     // This will modify the gradient and update the transform.
     this->AdvanceOneStep();
 
-    // Store best value and position
-    if (this->m_ReturnBestParametersAndValue && this->m_CurrentMetricValue < this->m_CurrentBestValue)
+    // If StopOptimization() was called during the step, the step may have moved the position since.
+    if (this->m_Stop)
     {
-      this->m_CurrentBestValue = this->m_CurrentMetricValue;
-      this->m_BestParameters = this->GetCurrentPosition();
+      this->RestoreBestResult();
     }
 
     // Update and check iteration count
     this->m_CurrentIteration++;
 
   } // while (!m_Stop)
+}
+
+template <typename TInternalComputationValueType>
+void
+GradientDescentOptimizerv4Template<TInternalComputationValueType>::UpdateBestResult()
+{
+  if (!this->m_ReturnBestParametersAndValue)
+  {
+    return;
+  }
+
+  if (this->m_Stop && this->m_HasBestResult)
+  {
+    this->RestoreBestResult();
+    return;
+  }
+
+  if (!this->m_HasBestResult || this->m_CurrentMetricValue < this->m_CurrentBestValue ||
+      (std::isnan(this->m_CurrentBestValue) && !std::isnan(this->m_CurrentMetricValue)))
+  {
+    this->m_BestParameters = this->GetCurrentPosition();
+    this->m_CurrentBestValue = this->m_CurrentMetricValue;
+    this->m_HasBestResult = true;
+  }
+}
+
+template <typename TInternalComputationValueType>
+void
+GradientDescentOptimizerv4Template<TInternalComputationValueType>::RestoreBestResult()
+{
+  if (!this->m_ReturnBestParametersAndValue)
+  {
+    return;
+  }
+
+  if (this->m_HasBestResult)
+  {
+    this->m_Metric->SetParameters(this->m_BestParameters);
+  }
+  this->m_CurrentMetricValue = this->m_CurrentBestValue;
 }
 
 template <typename TInternalComputationValueType>

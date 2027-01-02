@@ -46,8 +46,9 @@ RegularStepGradientDescentOptimizerv4<TInternalComputationValueType>::StartOptim
   if (this->m_ReturnBestParametersAndValue)
   {
     this->m_BestParameters = this->GetCurrentPosition();
-    this->m_CurrentBestValue = NumericTraits<MeasureType>::max();
   }
+  this->m_CurrentBestValue = NumericTraits<MeasureType>::max();
+  this->m_HasBestResult = false;
 
   const SizeValueType spaceDimension = this->m_Metric->GetNumberOfParameters();
 
