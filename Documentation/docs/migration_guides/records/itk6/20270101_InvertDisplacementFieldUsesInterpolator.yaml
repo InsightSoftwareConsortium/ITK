@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: InvertDisplacementFieldImageFilter uses its interpolator and zeroes the correct upper boundary
+
+summary: |
+  `InvertDisplacementFieldImageFilter` ignored the interpolator passed to
+  `SetInterpolator()` and always used linear interpolation. It now uses that
+  interpolator. With `EnforceBoundaryCondition` on (the default) and a field
+  whose start index is not zero, it now zeroes the upper boundary of the
+  field instead of a different plane or none.
+
+details: |
+  Results do not change with the default interpolator and a start index of
+  zero. `SyNImageRegistrationMethod` uses this filter with the default
+  interpolator, so only fields with a nonzero start index are affected there.
+
+actions:
+  - Regenerate the test baselines of code that sets an interpolator or inverts fields with a nonzero start index.
+  - Give each filter its own interpolator if several filters update concurrently.
+
+categories:
+  - ResultsChange
+
+environment:
+  - cxx
+  - python
+  - data
+
+impact: medium
+
+pr: 7309

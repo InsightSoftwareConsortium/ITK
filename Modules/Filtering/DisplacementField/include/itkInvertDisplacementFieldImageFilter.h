@@ -180,7 +180,7 @@ public:
   itkGetInputMacro(InverseFieldInitialEstimate, InverseDisplacementFieldType);
   /** @ITKEndGrouping */
 
-  /* Set the interpolator. */
+  /** Set the interpolator of the displacement field. With nullptr, linear interpolation is used. */
   virtual void
   SetInterpolator(InterpolatorType * interpolator);
 
