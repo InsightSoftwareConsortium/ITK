@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+
+title: Reading a truncated NIfTI file throws an exception
+
+summary: |
+  `NiftiImageIO` used to read a truncated NIfTI or Analyze file, or a damaged
+  compressed one, without an error and return an image with wrong voxels.
+  Reading the whole image from such a file now throws an exception.
+
+details: |
+  Binary headers whose dimensions overflow the voxel count or the volume size
+  are also refused. Other damage, such as changed voxel values in an
+  uncompressed file, is still not detected.
+
+  Byte-swapped images of 2^31 or more values (a complex voxel holds two), which
+  could crash or load with wrong values, now load correctly. Results do not
+  change for other intact files.
+
+actions:
+  - Replace damaged files, or catch `itk::ExceptionObject` (`RuntimeError` in Python) where they are expected.
+
+categories:
+  - FileFormat
+  - ResultsChange
+
+environment:
+  - cxx
+  - python
+  - data
+
+impact: medium
+
+pr: 7460
