@@ -62,6 +62,7 @@ set(
   itkMathematicalMorphologyEnumsGTest.cxx
   itkMovingHistogramThinImageGTest.cxx
   itkReconstructionImageFilterGTest.cxx
+  itkSharedMorphologyUtilitiesGTest.cxx
 )
 creategoogletestdriver(
   ITKMathematicalMorphology

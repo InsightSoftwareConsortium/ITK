@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../migration-record.schema.json
+schema_version: 1
+title: Anchor and van Herk/Gil-Werman morphology find the part of a line inside the image exactly
+summary: |
+  Grayscale morphology with the `ANCHOR` and `VHGW` algorithms now finds the part of each kernel
+  line inside the image exactly. Before, the search read past the end of an array. That could
+  crash, and the result could differ for very thin images and for elongated polygon kernels.
+details: |
+  The fault was in `ComputeStartEnd` of `itkSharedMorphologyUtilities.hxx`, which both algorithms
+  call for every line of a decomposed kernel.
+
+  A test ran 2,352 dilations and erosions with polygon kernels on images from 1 x 1 to 64 x 48
+  pixels, in a build without sanitizers. The earlier code crashed in 96 of them and gave a
+  different image in 19. All of these images were 1 or 2 pixels wide. With elongated kernels, a
+  few pixels can change on larger images too, and some polygon kernels gain pixels, for example
+  `Polygon({ { 1, 13 } }, 7)`.
+actions:
+  - |
+    If a test baseline comes from grayscale morphology with a polygon kernel, and the image is 1
+    or 2 pixels wide or one radius is more than twice the other, compare it with the new result,
+    and update it if it differs.
+categories:
+  - ResultsChange
+environment:
+  - cxx
+  - python
+  - data
+impact: medium
+pr: 7451
