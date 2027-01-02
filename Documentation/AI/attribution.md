@@ -41,10 +41,11 @@ generator and runner image.
 If the answer is a human, that human may be a Co-Author. If the answer
 is "whoever committed it," the committer is the sole author.
 
-## AI disclosure: PR description only
+## AI disclosure: PR description and comment attestation
 
-The PR description is the **sole location** for AI tool disclosure.
-Commits are clean.
+Commits are clean. PR descriptions use the disclosure format below;
+issue and PR comments use the short attestation in
+[Agent comment attestation](#agent-comment-attestation).
 
 When AI tools made a substantive contribution (root-cause analysis,
 algorithm design, hypothesis testing), disclose in the PR body:
@@ -63,6 +64,24 @@ Short visible summary of what changed and why.
 
 </details>
 ```
+
+## Agent comment attestation
+
+Every substantive issue or PR comment posted by an agent must state how
+the agent used the human discussion. Put one of the following at the end
+of the comment:
+
+- `AI usage: fully automated` when the agent generated the comment
+  without a human suggestion or draft.
+- `AI usage: acted on a suggestion or action from @USER` when the
+  comment implements or answers a specific human request. Link to the
+  request when it is not immediately above the comment.
+- `AI usage: expanded and supported @USER's comment` when the agent
+  added evidence, analysis, or detail to a human-written comment.
+
+The attestation describes the comment, not authorship of the underlying
+code. A brief acknowledgment with no technical content does not need an
+attestation.
 
 **No disclosure needed** for mechanical changes: reformatting, rename
 refactoring, boilerplate generation, applying a well-known pattern the
