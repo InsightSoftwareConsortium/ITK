@@ -26,6 +26,9 @@
 
 #include <array>
 #include <cmath>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <limits>
 #include <string>
 
@@ -376,4 +379,69 @@ TEST(NiftiImageIO, ZeroNonFinitePixelsOverwritesNonFiniteValues)
   {
     EXPECT_EQ(it.Get(), 0.0f) << "opting in should overwrite every non-finite value";
   }
+}
+
+TEST(NiftiImageIO, ReadingTruncatedFileThrows)
+{
+  using ImageType = itk::Image<short, 3>;
+  auto image = ImageType::New();
+  image->SetRegions(ImageType::SizeType::Filled(32));
+  image->Allocate();
+  // Values that compress poorly, so that half of the compressed file still holds the header.
+  unsigned int value = 1;
+  for (itk::ImageRegionIterator<ImageType> it(image, image->GetBufferedRegion()); !it.IsAtEnd(); ++it)
+  {
+    value = (value * 75) % 65537;
+    it.Set(static_cast<short>(value % 32749));
+  }
+
+  for (const std::string name : { "truncated.nii", "truncated_compressed.nii.gz" })
+  {
+    const std::string path = OutputPath(name);
+    WriteWithRescale(image.GetPointer(), path, 1.0, 0.0);
+    const auto read = [&path] {
+      auto reader = itk::ImageFileReader<ImageType>::New();
+      reader->SetImageIO(itk::NiftiImageIO::New());
+      reader->SetFileName(path);
+      reader->Update();
+    };
+    EXPECT_NO_THROW(read()) << path;
+
+    std::filesystem::resize_file(path, std::filesystem::file_size(path) / 2);
+    EXPECT_THROW(read(), itk::ExceptionObject) << path;
+  }
+}
+
+TEST(NiftiImageIO, HeaderWithOverflowingSizeThrows)
+{
+  auto image = itk::Image<short, 3>::New();
+  image->SetRegions(itk::Size<3>::Filled(8));
+  image->AllocateInitialized();
+  const std::string path = OutputPath("overflowing_size.nii");
+  WriteWithRescale(image.GetPointer(), path, 1.0, 0.0);
+
+  const auto readInformation = [&path] {
+    auto io = itk::NiftiImageIO::New();
+    io->SetFileName(path);
+    io->ReadImageInformation();
+  };
+  const auto setDimensions = [&path](const std::array<int16_t, 6> & dim) {
+    constexpr std::streamoff dimOffset = 40;
+    std::fstream             file(path, std::ios::in | std::ios::out | std::ios::binary);
+    file.seekp(dimOffset);
+    file.write(reinterpret_cast<const char *>(dim.data()), sizeof(dim));
+    file.close();
+    ASSERT_TRUE(file.good());
+  };
+
+  setDimensions({ 5, 2, 2, 2, 2, 2 });
+  EXPECT_NO_THROW(readInformation());
+
+  // The number of voxels is 418 modulo 2^64.
+  setDimensions({ 5, 3338, 5821, 5971, 7621, 20863 });
+  EXPECT_THROW(readInformation(), itk::ExceptionObject);
+
+  // 2^63 voxels of two bytes each: with a 64-bit size_t, only the number of bytes overflows.
+  setDimensions({ 5, 16384, 16384, 16384, 16384, 128 });
+  EXPECT_THROW(readInformation(), itk::ExceptionObject);
 }
